@@ -15,7 +15,7 @@ With no arguments the checker validates every `*.json` here and writes `tech.js`
 ```jsonc
 {
   "id": "t07",                       // t + two digits, fixed by the article plan (see PLAN below)
-  "track": "nlp",                    // basics | nlp | cv | apply | train | optimize | deploy | infra
+  "track": "nlp",                    // basics | python | nlp | cv | apply | agent | vibe | train | optimize | deploy | infra | aws | github
   "level": 2,                        // 1 = Dễ (intro), 2 = Trung bình, 3 = Khó (deeper / more math or systems)
   "title": "Tokenizers: how LLMs read text",
   "title_vi": "Tokenizer: LLM đọc chữ như thế nào",
@@ -115,3 +115,29 @@ infra — Infrastructure
 - t24 · infra · 1 · CI/CD: continuous integration vs delivery vs deployment, GitHub Actions pipeline, tests for ML code, building & pushing images, blue-green / canary
 - t25 · infra · 2 · Apache Kafka: topics, partitions, producers/consumers, consumer groups, offsets, use in AI systems (streaming inference, event logs, feature pipelines)
 - t26 · infra · 3 · System design for an AI product: end-to-end architecture of a document-AI / chatbot service — API gateway, queue, workers, model servers, vector DB, caching, observability
+
+agent — AI agents & frameworks
+- t27 · agent · 2 · LangChain: models, prompt templates, LCEL pipes, output parsers, retrievers, tools; when the abstraction helps and when plain SDK code is simpler
+- t28 · agent · 3 · LangGraph: agents as state graphs — state, nodes, edges, conditional routing, cycles, checkpointing/memory, human-in-the-loop, multi-agent (supervisor) pattern
+- t29 · agent · 2 · Model Context Protocol (MCP): hosts, clients, servers, tools/resources/prompts, stdio vs HTTP transport, building a small MCP server in Python, security
+- t30 · agent · 3 · Production agents: evaluation, tracing & observability (LangSmith / OpenTelemetry), cost and latency control, guardrails, retries, failure modes
+
+vibe — AI-assisted coding
+- t31 · vibe · 1 · Vibe coding: building software with AI assistants — the loop (describe, generate, run, review), good prompts for code, small steps, tests, risks (security, hidden bugs, licence), when to stop vibing and engineer
+- t32 · vibe · 2 · Claude Code for engineers: CLAUDE.md project memory, plan mode, slash commands, subagents, hooks, MCP servers, permissions, a good daily workflow
+- t33 · vibe · 2 · Agent Skills: what a skill is (folder with SKILL.md + YAML frontmatter name/description, optional scripts and reference files), progressive disclosure, writing a good skill, examples (code review, deploy, docs), skills vs prompts vs MCP
+
+python — Advanced Python
+- t34 · python · 2 · Pythonic code that scales: type hints, dataclasses, Pydantic models & validation, enums, f-strings, comprehensions, mypy
+- t35 · python · 3 · Concurrency in Python: GIL, threads vs processes vs asyncio, async/await, asyncio.gather, when each fits (I/O-bound API calls vs CPU-bound preprocessing), concurrent.futures; note free-threaded Python 3.13+ briefly
+- t36 · python · 2 · Generators, decorators and context managers: yield & lazy pipelines for big datasets, functools.wraps, retry/timing decorators, with-statements, contextlib
+- t37 · python · 1 · Python project tooling: virtual environments, uv / pip / poetry, pyproject.toml, pytest & fixtures, ruff, pre-commit, logging instead of print, project layout
+
+github — Git & GitHub
+- t38 · github · 1 · Git & GitHub team workflow: commits, branches, pull requests, code review etiquette, writing good commit messages and PR descriptions, protected branches, issues
+- t39 · github · 2 · Advanced Git: merge vs rebase, interactive rebase & squash, resolving conflicts, cherry-pick, stash, reflog to recover lost work, bisect, .gitignore & large files (Git LFS)
+
+aws — AWS cloud
+- t40 · aws · 1 · AWS fundamentals: regions & availability zones, IAM (users, roles, policies, least privilege), EC2, S3, VPC basics, shared responsibility, the free tier and billing alerts
+- t41 · aws · 2 · Serverless & containers on AWS: Lambda, API Gateway, SQS/SNS, Step Functions, DynamoDB, ECR, ECS/Fargate vs EKS — choosing for an AI API
+- t42 · aws · 2 · AI/ML on AWS: Amazon Bedrock (managed foundation models, Knowledge Bases, Agents), SageMaker (training jobs, endpoints), GPU instances (g5/g6, p4d/p5) & Inferentia/Trainium, S3 for datasets, cost tips

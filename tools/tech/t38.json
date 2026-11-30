@@ -1,0 +1,121 @@
+[
+{
+  "id": "t38",
+  "track": "github",
+  "level": 1,
+  "title": "Git & GitHub team workflow",
+  "title_vi": "Quy trình làm việc nhóm với Git & GitHub",
+  "tldr": ["Good teams work in small branches, open clear pull requests, review each other kindly, and protect the main branch so that it is always ready to deploy.", "Các team tốt làm việc trên những branch nhỏ, mở pull request rõ ràng, review code cho nhau một cách tử tế, và bảo vệ branch main để nó luôn sẵn sàng deploy."],
+  "sections": [
+    {"h": ["Who broke main?", "Ai làm hỏng main vậy?"], "blocks": [
+      {"t": "p", "s": [
+        ["It is Friday afternoon, and the demo of your RAG chatbot starts in one hour.", "Chiều thứ Sáu, và buổi demo chatbot RAG của bạn bắt đầu sau một tiếng nữa."],
+        ["Someone pushed a quick fix straight to the main branch, and now the API does not start.", "Có người push một bản sửa nhanh thẳng lên branch main, và giờ API không khởi động được."],
+        ["Nobody knows what changed, because the commit message just says \"update\".", "Không ai biết đã thay đổi gì, vì commit message chỉ ghi \"update\"."],
+        ["This story is common, and it is not a problem of skill but a problem of workflow.", "Câu chuyện này rất phổ biến, và nó không phải vấn đề kỹ năng mà là vấn đề quy trình."],
+        ["Git is the tool that records the history of your code, and GitHub is the website where your team shares that history and discusses changes.", "Git là công cụ ghi lại lịch sử code của bạn, còn GitHub là website nơi team chia sẻ lịch sử đó và thảo luận về các thay đổi."],
+        ["Together they give you a simple process that keeps a team of five or fifty engineers from stepping on each other.", "Kết hợp lại, chúng cho bạn một quy trình đơn giản giúp một team năm hay năm mươi kỹ sư không giẫm chân lên nhau."]
+      ]}
+    ]},
+    {"h": ["Commits and branches", "Commit và branch"], "blocks": [
+      {"t": "p", "s": [
+        ["A commit is a saved snapshot of your project with a message, an author and a unique ID called a hash.", "Commit là một bản chụp đã lưu của project, kèm message, tác giả và một ID duy nhất gọi là hash."],
+        ["A branch is a movable pointer to a line of commits, so you can work on a feature without touching the main code.", "Branch là một con trỏ di động trỏ tới một chuỗi commit, nhờ vậy bạn có thể làm một tính năng mà không đụng vào code chính."],
+        ["Most teams use a simple model often called GitHub flow: main is always deployable, and every change happens on a short-lived feature branch.", "Hầu hết các team dùng một mô hình đơn giản thường gọi là GitHub flow: main luôn deploy được, và mọi thay đổi diễn ra trên một feature branch ngắn hạn."],
+        ["A good branch lives for one to three days and contains one logical change, such as adding a reranker to the retrieval step.", "Một branch tốt sống từ một đến ba ngày và chứa một thay đổi logic, ví dụ thêm reranker vào bước retrieval."]
+      ]},
+      {"t": "note", "s": [
+        ["Analogy: main is the published book, and a branch is a draft copy of one chapter.", "Ví von: main là cuốn sách đã xuất bản, còn branch là bản nháp của một chương."],
+        ["You edit the draft freely, an editor reviews it, and only then does it go into the next printing.", "Bạn sửa bản nháp thoải mái, biên tập viên review nó, và chỉ sau đó nó mới được đưa vào lần in tiếp theo."]
+      ]},
+      {"t": "code", "lang": "bash", "code": "# Start from the latest main\ngit switch main && git pull\ngit switch -c feat/add-reranker\n\n# Work, then commit small logical steps\ngit add src/retrieval/rerank.py tests/test_rerank.py\ngit commit -m \"Add cross-encoder reranker to retrieval\"\n\n# Push and open a pull request with the GitHub CLI\ngit push -u origin feat/add-reranker\ngh pr create --title \"Add reranker to RAG retrieval\" --body-file pr.md\ngh pr checks   # watch CI results", "cap": ["The daily loop: branch from main, commit, push, and open a pull request with the gh CLI.", "Vòng lặp hằng ngày: tạo branch từ main, commit, push và mở pull request bằng gh CLI."]}
+    ]},
+    {"h": ["Writing good commit messages", "Viết commit message tốt"], "blocks": [
+      {"t": "p", "s": [
+        ["A commit message is a note to your future self and to the teammate who debugs your code at midnight.", "Commit message là lời nhắn cho chính bạn trong tương lai và cho đồng nghiệp phải debug code của bạn lúc nửa đêm."],
+        ["The common convention is a short subject line of about 50 characters, written in the imperative mood, like \"Fix tokenizer padding for batch inference\".", "Quy ước phổ biến là một dòng tiêu đề ngắn khoảng 50 ký tự, viết ở thể mệnh lệnh, ví dụ \"Fix tokenizer padding for batch inference\"."],
+        ["After a blank line, the body explains why the change was needed, not only what changed.", "Sau một dòng trống, phần body giải thích vì sao cần thay đổi, không chỉ là đã thay đổi gì."],
+        ["Many teams also use Conventional Commits, with prefixes such as feat:, fix: and docs:, so tools can generate changelogs automatically.", "Nhiều team còn dùng Conventional Commits, với các tiền tố như feat:, fix: và docs:, để công cụ tự sinh changelog."]
+      ]},
+      {"t": "list", "s": [
+        ["Bad: \"update\", \"wip\", \"fix bug\", because they tell the reader nothing.", "Tệ: \"update\", \"wip\", \"fix bug\", vì chúng không nói gì cho người đọc."],
+        ["Good: \"Lower temperature to 0.2 for JSON extraction to reduce invalid output\".", "Tốt: \"Lower temperature to 0.2 for JSON extraction to reduce invalid output\"."],
+        ["Keep each commit focused, so a single commit can be reverted without breaking other features.", "Giữ mỗi commit tập trung, để có thể revert một commit mà không làm hỏng tính năng khác."]
+      ]}
+    ]},
+    {"h": ["Pull requests and code review", "Pull request và code review"], "blocks": [
+      {"t": "p", "s": [
+        ["A pull request, or PR, is a request to merge your branch into main, with a page for discussion, review and automatic checks.", "Pull request, hay PR, là yêu cầu merge branch của bạn vào main, kèm một trang để thảo luận, review và chạy kiểm tra tự động."],
+        ["Size matters a lot here.", "Kích thước ở đây rất quan trọng."],
+        ["Research and experience both show that reviewers find far more problems in a 200-line PR than in a 2,000-line PR, which usually gets a quick \"LGTM\" (looks good to me).", "Cả nghiên cứu lẫn kinh nghiệm đều cho thấy reviewer tìm ra nhiều vấn đề hơn hẳn trong một PR 200 dòng so với PR 2.000 dòng, loại PR thường chỉ nhận một câu \"LGTM\" (looks good to me) cho nhanh."],
+        ["A good PR description has three parts: what changed, why it changed, and how you tested it.", "Một mô tả PR tốt có ba phần: thay đổi gì, vì sao thay đổi, và bạn đã test thế nào."],
+        ["For AI work, add evidence such as \"answer accuracy on our 300-question eval set went from 71% to 78%\".", "Với công việc AI, hãy thêm bằng chứng như \"độ chính xác câu trả lời trên bộ eval 300 câu hỏi tăng từ 71% lên 78%\"."],
+        ["Link the related issue with a phrase like \"Closes #42\", and GitHub will close the issue automatically when the PR merges.", "Hãy liên kết issue liên quan bằng câu như \"Closes #42\", và GitHub sẽ tự đóng issue khi PR được merge."]
+      ]},
+      {"t": "p", "s": [
+        ["Review etiquette is about the code, never about the person.", "Phép lịch sự khi review là nói về code, không bao giờ nói về con người."],
+        ["Ask questions instead of giving orders, for example \"What happens if the vector store times out here?\".", "Hãy đặt câu hỏi thay vì ra lệnh, ví dụ \"Chuyện gì xảy ra nếu vector store bị timeout ở đây?\"."],
+        ["Mark small style comments with \"nit:\" so the author knows they are optional.", "Đánh dấu các góp ý nhỏ về style bằng \"nit:\" để tác giả biết chúng không bắt buộc."],
+        ["As an author, reply to every comment and do not take feedback personally.", "Khi là tác giả, hãy trả lời mọi comment và đừng coi góp ý là chuyện cá nhân."],
+        ["Try to review your teammates' PRs within one working day, because a blocked PR slows the whole team.", "Hãy cố review PR của đồng nghiệp trong vòng một ngày làm việc, vì một PR bị kẹt làm chậm cả team."]
+      ]}
+    ]},
+    {"h": ["Protected branches and issues", "Protected branch và issue"], "blocks": [
+      {"t": "p", "s": [
+        ["The Friday disaster is easy to prevent with a protected branch, which is a rule in GitHub settings that limits how main can change.", "Thảm họa chiều thứ Sáu rất dễ ngăn bằng protected branch, tức một quy tắc trong cài đặt GitHub giới hạn cách main được thay đổi."],
+        ["Typical rules require a pull request, at least one approving review, and passing CI checks before merge.", "Các quy tắc điển hình yêu cầu phải có pull request, ít nhất một review chấp thuận, và CI phải pass trước khi merge."],
+        ["You can also block force pushes and use a CODEOWNERS file so that, for example, the ML lead must approve changes in the training folder.", "Bạn cũng có thể chặn force push và dùng file CODEOWNERS để, ví dụ, ML lead bắt buộc phải duyệt các thay đổi trong thư mục training."],
+        ["Issues are GitHub's to-do items for bugs, tasks and ideas, and you can organise them with labels, milestones and Projects boards.", "Issue là các mục việc cần làm của GitHub cho bug, task và ý tưởng, và bạn có thể sắp xếp chúng bằng label, milestone và bảng Projects."],
+        ["A good bug issue includes steps to reproduce, the expected result, the actual result, and the model version or commit hash.", "Một issue báo bug tốt gồm các bước tái hiện, kết quả mong đợi, kết quả thực tế, và phiên bản model hoặc commit hash."]
+      ]}
+    ]},
+    {"h": ["Common pitfalls", "Những lỗi thường gặp"], "blocks": [
+      {"t": "list", "s": [
+        ["Committing secrets such as an OpenAI key or AWS credentials, which stay in history even after you delete the file.", "Commit secret như OpenAI key hay AWS credentials, chúng vẫn nằm trong lịch sử ngay cả khi bạn xóa file."],
+        ["Committing large model weights or datasets, which makes every clone slow.", "Commit model weight hoặc dataset lớn, khiến mọi lần clone đều chậm."],
+        ["Long-lived branches that drift for weeks and end in painful merge conflicts.", "Branch sống quá lâu, lệch dần trong nhiều tuần rồi kết thúc bằng merge conflict đau đớn."],
+        ["Mixing a refactor, a new feature and a formatting change in one PR, so nobody can review it properly.", "Trộn refactor, tính năng mới và thay đổi format trong một PR, khiến không ai review nổi."]
+      ]},
+      {"t": "note", "s": [
+        ["Warning: if you ever push a secret, rotate the key immediately, because deleting the commit is not enough.", "Cảnh báo: nếu lỡ push một secret, hãy đổi key ngay lập tức, vì xóa commit là chưa đủ."]
+      ]},
+      {"t": "p", "s": [
+        ["In short, small branches, clear messages, kind reviews and protected main turn Git from a backup tool into a team habit.", "Tóm lại, branch nhỏ, message rõ ràng, review tử tế và main được bảo vệ biến Git từ một công cụ sao lưu thành một thói quen của cả team."]
+      ]}
+    ]}
+  ],
+  "takeaways": [
+    ["Keep main always deployable and do every change on a short-lived feature branch.", "Giữ main luôn deploy được và làm mọi thay đổi trên một feature branch ngắn hạn."],
+    ["Write commit subjects in the imperative mood and explain why in the body.", "Viết tiêu đề commit ở thể mệnh lệnh và giải thích lý do trong phần body."],
+    ["Small PRs with what, why and how-tested descriptions get better reviews.", "PR nhỏ với mô tả thay đổi gì, vì sao và test thế nào sẽ được review tốt hơn."],
+    ["Protected branches with required reviews and CI checks stop broken code from reaching main.", "Protected branch với review và CI bắt buộc ngăn code lỗi đi vào main."],
+    ["Never commit secrets or large model files; rotate any key that leaks.", "Không bao giờ commit secret hay file model lớn; đổi ngay key nào bị lộ."]
+  ],
+  "terms": [
+    {"w": "commit", "pos": "n", "ipa": "/kəˈmɪt/", "en": "A saved snapshot of the project with a message, author and unique hash.", "vi": "bản lưu trạng thái project kèm message và mã hash"},
+    {"w": "branch", "pos": "n", "ipa": "/bræntʃ/", "en": "A movable pointer to a line of commits, used to work on changes separately.", "vi": "nhánh code để làm thay đổi tách biệt"},
+    {"w": "pull request", "pos": "n", "ipa": "/pʊl rɪˈkwest/", "en": "A request to merge one branch into another, with review and discussion.", "vi": "yêu cầu merge code kèm review và thảo luận"},
+    {"w": "merge", "pos": "v", "ipa": "/mɜːrdʒ/", "en": "To combine the changes from one branch into another.", "vi": "gộp thay đổi từ branch này vào branch khác"},
+    {"w": "hash", "pos": "n", "ipa": "/hæʃ/", "en": "A unique ID that Git computes for each commit.", "vi": "mã định danh duy nhất của commit"},
+    {"w": "imperative mood", "pos": "n", "ipa": "/ɪmˈperətɪv muːd/", "en": "A verb form that gives a command, like \"Add\" or \"Fix\".", "vi": "thể mệnh lệnh của động từ"},
+    {"w": "protected branch", "pos": "n", "ipa": "/prəˈtektɪd bræntʃ/", "en": "A branch with rules that limit how it can be changed, such as required reviews.", "vi": "branch được bảo vệ bằng quy tắc như bắt buộc review"},
+    {"w": "force push", "f": "force pushes", "pos": "n", "ipa": "/fɔːrs pʊʃ/", "en": "A push that overwrites the remote history of a branch.", "vi": "push ghi đè lịch sử branch trên remote"},
+    {"w": "CODEOWNERS", "pos": "n", "ipa": "/koʊd ˈoʊnərz/", "en": "A GitHub file that names who must review changes to certain paths.", "vi": "file chỉ định ai phải review từng thư mục"},
+    {"w": "issue", "pos": "n", "ipa": "/ˈɪʃuː/", "en": "A GitHub item that tracks a bug, task or idea.", "vi": "mục theo dõi bug, task hoặc ý tưởng trên GitHub"},
+    {"w": "merge conflict", "f": "merge conflicts", "pos": "n", "ipa": "/mɜːrdʒ ˈkɑːnflɪkt/", "en": "A situation where Git cannot combine two changes to the same lines automatically.", "vi": "xung đột khi Git không tự gộp được hai thay đổi cùng dòng"},
+    {"w": "etiquette", "pos": "n", "ipa": "/ˈetɪket/", "en": "The polite and accepted way of behaving in a group.", "vi": "phép lịch sự, quy tắc ứng xử"}
+  ],
+  "questions": [
+    {"q": "Why do teams prefer small pull requests?", "o": ["GitHub rejects PRs over 500 lines.", "Reviewers can understand them and find real problems instead of skimming.", "Small PRs do not need CI checks.", "They make the commit hash shorter."], "a": 1, "vi": "PR nhỏ dễ hiểu nên reviewer tìm ra lỗi thật; PR lớn thường chỉ được duyệt qua loa. GitHub không giới hạn số dòng, và PR nhỏ vẫn cần CI."},
+    {"q": "What should the body of a commit message mainly explain?", "o": ["The list of every file you touched.", "Your name and the date.", "A copy of the code diff.", "Why the change was needed."], "a": 3, "vi": "Diff đã cho thấy thay đổi gì; body nên giải thích lý do. Tên, ngày và danh sách file Git đã tự lưu."},
+    {"q": "Someone pushed an API key to GitHub and then deleted the file in a new commit. What is the right action?", "o": ["Rotate the key immediately, because it still exists in the history.", "Nothing, the file is already deleted.", "Make the repository private and keep the key.", "Rename the file so nobody finds it."], "a": 0, "vi": "Secret vẫn nằm trong lịch sử Git và có thể đã bị bot quét; việc đúng là đổi (rotate) key ngay."},
+    {"q": "Which setting best prevents a broken commit from landing directly on main?", "o": ["Adding more labels to issues.", "Using longer branch names.", "A protected branch rule that requires a PR, a review and passing CI.", "Writing commit messages in the past tense."], "a": 2, "vi": "Protected branch buộc mọi thay đổi đi qua PR, review và CI trước khi vào main. Các lựa chọn khác không chặn được push trực tiếp."}
+  ],
+  "interview": [
+    {"q": ["Describe your team's Git workflow.", "Hãy mô tả quy trình Git của team bạn."],
+     "a": ["We follow a simple GitHub flow: main is protected and always deployable, and every change starts on a short-lived feature branch. I keep commits small and focused, with imperative subjects like \"Add retry to embedding client\". When the branch is ready, I open a PR that explains what changed, why, and how I tested it, including eval numbers for model changes. Merging needs one approval and green CI, and we usually squash-merge to keep main's history readable.", "Team chúng tôi theo GitHub flow đơn giản: main được bảo vệ và luôn deploy được, mọi thay đổi bắt đầu trên một feature branch ngắn hạn. Tôi giữ commit nhỏ và tập trung, với tiêu đề thể mệnh lệnh như \"Add retry to embedding client\". Khi branch xong, tôi mở PR giải thích thay đổi gì, vì sao và đã test thế nào, kèm số liệu eval nếu thay đổi model. Muốn merge cần một approval và CI xanh, và chúng tôi thường squash-merge để lịch sử main dễ đọc."]},
+    {"q": ["How do you give and receive code review feedback?", "Bạn đưa và nhận góp ý code review như thế nào?"],
+     "a": ["When I review, I focus on correctness, security and clarity first, and I mark style points as \"nit\" so they do not block the merge. I phrase comments as questions, like \"Could this fail if the model returns empty text?\", because it starts a discussion instead of a fight. When I receive feedback, I reply to every comment, either with a fix or a short reason. I also try to review teammates' PRs within a day, because waiting reviews are one of the biggest hidden costs in a team.", "Khi review, tôi tập trung trước vào tính đúng, bảo mật và độ rõ ràng, và đánh dấu góp ý style là \"nit\" để không chặn việc merge. Tôi viết comment dưới dạng câu hỏi, như \"Chỗ này có lỗi không nếu model trả về text rỗng?\", vì nó mở ra thảo luận thay vì tranh cãi. Khi nhận góp ý, tôi trả lời mọi comment, bằng một bản sửa hoặc một lý do ngắn. Tôi cũng cố review PR của đồng nghiệp trong một ngày, vì review bị chờ là một trong những chi phí ẩn lớn nhất của team."]}
+  ]
+}
+]

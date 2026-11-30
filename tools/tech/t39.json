@@ -1,0 +1,122 @@
+[
+{
+  "id": "t39",
+  "track": "github",
+  "level": 2,
+  "title": "Advanced Git: rebase, rescue and detective work",
+  "title_vi": "Git nâng cao: rebase, cứu hộ và điều tra lỗi",
+  "tldr": ["Beyond add, commit and push, a few advanced Git commands let you clean up history, resolve conflicts calmly, recover \"lost\" work and find the exact commit that broke your model.", "Ngoài add, commit và push, vài lệnh Git nâng cao giúp bạn dọn lịch sử, xử lý conflict bình tĩnh, cứu lại code \"bị mất\" và tìm đúng commit đã làm hỏng model."],
+  "sections": [
+    {"h": ["When the basics are not enough", "Khi những lệnh cơ bản là chưa đủ"], "blocks": [
+      {"t": "p", "s": [
+        ["You have twelve commits on your branch, and half of them are called \"wip\" or \"try again\".", "Branch của bạn có mười hai commit, và một nửa trong số đó tên là \"wip\" hoặc \"try again\"."],
+        ["Main has moved forward by thirty commits while you were working, and your PR now shows a conflict.", "Trong lúc bạn làm, main đã tiến thêm ba mươi commit, và PR của bạn giờ báo conflict."],
+        ["Then a teammate says the evaluation score dropped last week, but nobody knows which change caused it.", "Rồi một đồng nghiệp nói điểm evaluation giảm từ tuần trước, nhưng không ai biết thay đổi nào gây ra."],
+        ["These are everyday problems, and Git has a precise tool for each of them.", "Đây là những vấn đề hằng ngày, và Git có một công cụ chính xác cho từng cái."]
+      ]}
+    ]},
+    {"h": ["Merge vs rebase", "Merge và rebase"], "blocks": [
+      {"t": "p", "s": [
+        ["Both merge and rebase bring the new commits from main into your branch, but they shape history differently.", "Cả merge và rebase đều đưa commit mới từ main vào branch của bạn, nhưng chúng định hình lịch sử khác nhau."],
+        ["A merge creates a new merge commit that ties the two lines together and keeps every original commit untouched.", "Merge tạo ra một merge commit mới nối hai nhánh lại và giữ nguyên mọi commit gốc."],
+        ["A rebase replays your commits one by one on top of the latest main, so the history becomes a straight line.", "Rebase phát lại từng commit của bạn lên trên main mới nhất, nên lịch sử trở thành một đường thẳng."],
+        ["Because rebase rewrites commits, each one gets a new hash.", "Vì rebase viết lại commit, mỗi commit sẽ có hash mới."],
+        ["This leads to the golden rule: never rebase commits that other people have already pulled, such as main itself.", "Điều này dẫn tới quy tắc vàng: không bao giờ rebase những commit người khác đã pull về, chẳng hạn chính branch main."],
+        ["Rebasing your own feature branch before opening a PR is safe and common.", "Rebase feature branch của riêng bạn trước khi mở PR thì an toàn và rất phổ biến."],
+        ["After that rebase you must push with git push --force-with-lease, which refuses to overwrite the remote if someone else pushed in the meantime.", "Sau khi rebase bạn phải push bằng git push --force-with-lease, lệnh này từ chối ghi đè remote nếu có người khác vừa push lên."]
+      ]},
+      {"t": "note", "s": [
+        ["Analogy: merge is like adding a note \"the two stories joined here\" to a diary, while rebase rewrites the diary as if you had started your story yesterday.", "Ví von: merge giống như thêm một ghi chú \"hai câu chuyện nhập lại ở đây\" vào nhật ký, còn rebase viết lại cuốn nhật ký như thể bạn mới bắt đầu câu chuyện từ hôm qua."],
+        ["Rewriting your private diary is fine, but rewriting a shared book confuses every reader.", "Viết lại nhật ký riêng thì không sao, nhưng viết lại một cuốn sách chung sẽ làm mọi người đọc bối rối."]
+      ]}
+    ]},
+    {"h": ["Interactive rebase, squash and conflicts", "Interactive rebase, squash và conflict"], "blocks": [
+      {"t": "p", "s": [
+        ["Interactive rebase, started with git rebase -i, opens a list of your commits and lets you edit history before others see it.", "Interactive rebase, chạy bằng git rebase -i, mở ra danh sách commit và cho bạn sửa lịch sử trước khi người khác thấy."],
+        ["You can reorder commits, reword messages, drop mistakes, and squash several small commits into one clean commit.", "Bạn có thể sắp xếp lại commit, sửa message, bỏ commit sai, và squash nhiều commit nhỏ thành một commit gọn gàng."],
+        ["For example, twelve commits like \"wip\" and \"fix typo\" can become three meaningful ones: add data loader, add LoRA config, add eval script.", "Ví dụ, mười hai commit kiểu \"wip\" và \"fix typo\" có thể gom thành ba commit có nghĩa: thêm data loader, thêm config LoRA, thêm script eval."],
+        ["GitHub also offers a \"Squash and merge\" button, which turns the whole PR into one commit on main.", "GitHub cũng có nút \"Squash and merge\", biến cả PR thành một commit trên main."]
+      ]},
+      {"t": "p", "s": [
+        ["A conflict happens when two branches change the same lines, and Git cannot decide which version wins.", "Conflict xảy ra khi hai branch sửa cùng những dòng code, và Git không thể quyết định bản nào thắng."],
+        ["Git marks the file with <<<<<<<, ======= and >>>>>>> markers around the two versions.", "Git đánh dấu file bằng các ký hiệu <<<<<<<, ======= và >>>>>>> bao quanh hai phiên bản."],
+        ["You edit the file to the correct final result, remove the markers, run the tests, then git add the file and continue.", "Bạn sửa file thành kết quả cuối đúng, xóa các ký hiệu, chạy test, rồi git add file và tiếp tục."],
+        ["If things get messy, git rebase --abort or git merge --abort returns you to the state before you started.", "Nếu mọi thứ rối tung, git rebase --abort hoặc git merge --abort đưa bạn về trạng thái trước khi bắt đầu."]
+      ]},
+      {"t": "code", "lang": "bash", "code": "# Update your feature branch on top of the latest main\ngit fetch origin\ngit rebase origin/main\n# ...conflict in src/config.py: edit it, then\ngit add src/config.py\ngit rebase --continue\n\n# Clean up the last 5 commits before review\ngit rebase -i HEAD~5      # change 'pick' to 'squash' or 'reword'\n\n# Publish rewritten history safely\ngit push --force-with-lease", "cap": ["Rebasing a feature branch, resolving a conflict, squashing commits and pushing safely.", "Rebase feature branch, xử lý conflict, squash commit và push an toàn."]}
+    ]},
+    {"h": ["Stash, cherry-pick and reflog", "Stash, cherry-pick và reflog"], "blocks": [
+      {"t": "list", "s": [
+        ["git stash saves your unfinished changes on a shelf, so you can switch branches for an urgent fix and bring them back later with git stash pop.", "git stash cất các thay đổi dang dở lên kệ, để bạn chuyển branch sửa lỗi gấp rồi lấy lại sau bằng git stash pop."],
+        ["git cherry-pick copies one specific commit from another branch, which is useful for bringing a hotfix into a release branch.", "git cherry-pick sao chép đúng một commit từ branch khác, rất hữu ích để đưa một hotfix vào release branch."],
+        ["git reflog lists every position your HEAD has pointed to recently, even commits that no branch points to anymore.", "git reflog liệt kê mọi vị trí HEAD từng trỏ tới gần đây, kể cả commit không còn branch nào trỏ tới."]
+      ]},
+      {"t": "p", "s": [
+        ["The reflog is your safety net.", "Reflog là lưới an toàn của bạn."],
+        ["Imagine you ran git reset --hard and lost two days of work on a training script.", "Hãy tưởng tượng bạn chạy git reset --hard và mất hai ngày làm script training."],
+        ["Run git reflog, find the line before the reset, and run git branch rescue followed by that hash.", "Chạy git reflog, tìm dòng trước lệnh reset, rồi chạy git branch rescue kèm hash đó."],
+        ["By default Git keeps reflog entries for about 90 days, so committed work is almost never truly lost.", "Mặc định Git giữ các mục reflog khoảng 90 ngày, nên code đã commit gần như không bao giờ mất thật sự."],
+        ["Changes you never committed, however, cannot be recovered this way, which is one more reason to commit often.", "Tuy nhiên, những thay đổi chưa từng commit thì không cứu được bằng cách này, thêm một lý do để commit thường xuyên."]
+      ]}
+    ]},
+    {"h": ["Bisect: find the bad commit", "Bisect: tìm commit gây lỗi"], "blocks": [
+      {"t": "p", "s": [
+        ["git bisect uses binary search to find the commit that introduced a bug.", "git bisect dùng tìm kiếm nhị phân để tìm commit đã đưa lỗi vào."],
+        ["You mark one commit as good and one as bad, and Git checks out the commit in the middle for you to test.", "Bạn đánh dấu một commit là good và một commit là bad, và Git checkout commit ở giữa để bạn kiểm tra."],
+        ["With 1,000 commits between them, you need only about 10 tests, because each step halves the range.", "Với 1.000 commit ở giữa, bạn chỉ cần khoảng 10 lần test, vì mỗi bước chia đôi khoảng tìm kiếm."],
+        ["Even better, git bisect run can call a script, such as a quick eval that exits with code 1 when accuracy falls below 0.85, and find the culprit automatically.", "Tốt hơn nữa, git bisect run có thể gọi một script, ví dụ một bài eval nhanh trả về exit code 1 khi accuracy dưới 0,85, và tự động tìm ra thủ phạm."]
+      ]}
+    ]},
+    {"h": [".gitignore, large files and pitfalls", ".gitignore, file lớn và các lỗi thường gặp"], "blocks": [
+      {"t": "p", "s": [
+        ["A .gitignore file tells Git which files never to track, such as .env, __pycache__/, .venv/, checkpoints/ and wandb/ folders.", "File .gitignore cho Git biết những file nào không bao giờ theo dõi, như .env, __pycache__/, .venv/, checkpoints/ và thư mục wandb/."],
+        ["Git is designed for text, and GitHub blocks single files larger than 100 MB.", "Git được thiết kế cho text, và GitHub chặn các file đơn lẻ lớn hơn 100 MB."],
+        ["Git LFS (Large File Storage) stores big files on a separate server and keeps only small pointer files in the repository.", "Git LFS (Large File Storage) lưu file lớn ở server riêng và chỉ giữ các file con trỏ nhỏ trong repository."],
+        ["Run git lfs track \"*.safetensors\" to handle model weights this way, but remember that LFS storage and bandwidth have quotas.", "Chạy git lfs track \"*.safetensors\" để xử lý model weight theo cách này, nhưng nhớ rằng dung lượng và băng thông LFS có hạn mức."],
+        ["For multi-gigabyte models and datasets, S3, the Hugging Face Hub or DVC are usually a better home.", "Với model và dataset nhiều gigabyte, S3, Hugging Face Hub hoặc DVC thường là nơi phù hợp hơn."]
+      ]},
+      {"t": "list", "s": [
+        ["Do not use plain git push --force on a shared branch, because it can silently delete a teammate's commits.", "Đừng dùng git push --force thông thường trên branch chung, vì nó có thể âm thầm xóa commit của đồng nghiệp."],
+        ["Adding a file to .gitignore does not untrack it if it is already committed; run git rm --cached first.", "Thêm file vào .gitignore không làm Git bỏ theo dõi nếu file đã được commit; hãy chạy git rm --cached trước."],
+        ["Do not resolve conflicts by blindly choosing \"ours\" or \"theirs\" without running the tests.", "Đừng xử lý conflict bằng cách chọn mù quáng \"ours\" hoặc \"theirs\" mà không chạy test."]
+      ]},
+      {"t": "p", "s": [
+        ["Learn these commands once in a practice repository, and you will stay calm the next time Git surprises you.", "Hãy học các lệnh này một lần trên một repository tập luyện, và lần tới khi Git làm bạn bất ngờ, bạn sẽ vẫn bình tĩnh."]
+      ]}
+    ]}
+  ],
+  "takeaways": [
+    ["Merge preserves history; rebase rewrites it into a straight line, so rebase only your own unshared branches.", "Merge giữ nguyên lịch sử; rebase viết lại thành đường thẳng, nên chỉ rebase branch riêng chưa chia sẻ."],
+    ["Use interactive rebase to squash and reword commits, and push with --force-with-lease.", "Dùng interactive rebase để squash và sửa message commit, rồi push bằng --force-with-lease."],
+    ["git reflog can recover almost any committed work after a bad reset or rebase.", "git reflog có thể cứu gần như mọi code đã commit sau một lần reset hay rebase sai."],
+    ["git bisect finds the commit that broke something in about log2(N) steps, and can run an eval script automatically.", "git bisect tìm commit gây lỗi trong khoảng log2(N) bước, và có thể tự chạy script eval."],
+    ["Keep secrets and big artifacts out of Git with .gitignore, Git LFS or external storage like S3.", "Giữ secret và file lớn ngoài Git bằng .gitignore, Git LFS hoặc lưu trữ ngoài như S3."]
+  ],
+  "terms": [
+    {"w": "rebase", "pos": "v", "ipa": "/riːˈbeɪs/", "en": "To replay commits on top of another base commit, rewriting their history.", "vi": "phát lại commit lên một nền mới, viết lại lịch sử"},
+    {"w": "merge commit", "pos": "n", "ipa": "/mɜːrdʒ kəˈmɪt/", "en": "A commit with two parents that joins two branches.", "vi": "commit có hai cha dùng để nối hai branch"},
+    {"w": "squash", "pos": "v", "ipa": "/skwɑːʃ/", "en": "To combine several commits into one.", "vi": "gộp nhiều commit thành một"},
+    {"w": "conflict", "pos": "n", "ipa": "/ˈkɑːnflɪkt/", "en": "A case where two changes touch the same lines and Git needs a human to decide.", "vi": "xung đột khi hai thay đổi đụng cùng dòng code"},
+    {"w": "stash", "pos": "n", "ipa": "/stæʃ/", "en": "A temporary shelf for uncommitted changes.", "vi": "nơi cất tạm thay đổi chưa commit"},
+    {"w": "cherry-pick", "pos": "v", "ipa": "/ˈtʃeri pɪk/", "en": "To copy one specific commit onto the current branch.", "vi": "chép đúng một commit sang branch hiện tại"},
+    {"w": "reflog", "pos": "n", "ipa": "/ˈriːflɑːɡ/", "en": "A local log of every position HEAD has pointed to.", "vi": "nhật ký mọi vị trí HEAD từng trỏ tới"},
+    {"w": "HEAD", "pos": "n", "ipa": "/hed/", "en": "A pointer to the commit you are currently on.", "vi": "con trỏ tới commit bạn đang đứng"},
+    {"w": "bisect", "pos": "v", "ipa": "/baɪˈsekt/", "en": "To find a bad commit by repeatedly splitting the range in half.", "vi": "tìm commit lỗi bằng cách chia đôi liên tục"},
+    {"w": "binary search", "pos": "n", "ipa": "/ˈbaɪnəri sɜːrtʃ/", "en": "A search method that halves the remaining range at each step.", "vi": "tìm kiếm nhị phân"},
+    {"w": "Git LFS", "pos": "n", "ipa": "/ɡɪt el ef es/", "en": "An extension that stores large files outside the normal Git history.", "vi": "phần mở rộng lưu file lớn ngoài lịch sử Git"},
+    {"w": "culprit", "pos": "n", "ipa": "/ˈkʌlprɪt/", "en": "The person or thing responsible for a problem.", "vi": "thủ phạm"}
+  ],
+  "questions": [
+    {"q": "Why should you not rebase the shared main branch?", "o": ["Rebase only works on branches with fewer than ten commits.", "Rebase deletes all merge conflicts permanently.", "GitHub does not allow rebase at all.", "Rebase gives commits new hashes, so everyone else's history no longer matches."], "a": 3, "vi": "Rebase viết lại commit với hash mới; nếu người khác đã pull, lịch sử của họ sẽ lệch và gây rối. Các lựa chọn còn lại sai sự thật."},
+    {"q": "You accidentally ran git reset --hard and lost several commits. What should you try first?", "o": ["git reflog to find the old commit hash and create a branch there.", "git stash pop to bring the commits back.", "Delete the repository and clone it again.", "git bisect to search for the lost files."], "a": 0, "vi": "Reflog vẫn ghi lại vị trí HEAD cũ, nên bạn tìm hash và tạo branch để cứu. Stash chỉ chứa thay đổi đã stash, clone lại sẽ mất commit local."},
+    {"q": "About how many test steps does git bisect need for 1,000 commits?", "o": ["About 500", "About 100", "About 10", "Exactly 1,000"], "a": 2, "vi": "Bisect là tìm kiếm nhị phân, mỗi bước chia đôi; log2(1000) ≈ 10."},
+    {"q": "What does --force-with-lease add compared with --force?", "o": ["It squashes all commits automatically.", "It refuses to push if the remote has commits you have not seen.", "It uploads large files to Git LFS.", "It runs CI before pushing."], "a": 1, "vi": "--force-with-lease chỉ ghi đè nếu remote vẫn như lần bạn fetch, tránh xóa nhầm commit của người khác."}
+  ],
+  "interview": [
+    {"q": ["When do you use merge and when do you use rebase?", "Khi nào bạn dùng merge và khi nào dùng rebase?"],
+     "a": ["I rebase my own feature branch onto main before opening or updating a PR, because it gives a clean, linear history and makes review easier. I also use interactive rebase to squash \"wip\" commits into a few meaningful ones. I never rebase shared branches like main, because that rewrites hashes other people depend on, so for those I merge. After a rebase I always push with --force-with-lease, which protects teammates' work if someone pushed in the meantime.", "Tôi rebase feature branch của mình lên main trước khi mở hoặc cập nhật PR, vì nó cho lịch sử gọn, tuyến tính và dễ review hơn. Tôi cũng dùng interactive rebase để gộp các commit \"wip\" thành vài commit có nghĩa. Tôi không bao giờ rebase branch chung như main, vì nó viết lại hash mà người khác đang dựa vào, nên với những branch đó tôi merge. Sau khi rebase tôi luôn push bằng --force-with-lease, để bảo vệ code của đồng nghiệp nếu có ai vừa push lên."]},
+    {"q": ["Our model's accuracy dropped sometime last month. How would you find the cause?", "Accuracy của model giảm vào khoảng tháng trước. Bạn sẽ tìm nguyên nhân thế nào?"],
+     "a": ["First, I would pick a known good commit from before the drop and confirm that the current commit is bad with a fixed eval set and fixed random seed. Then I would write a small script that runs a quick eval and exits with an error when accuracy falls below the threshold. With git bisect run, Git binary-searches the history, so even 500 commits need only about nine runs. If the culprit commit is a data or config change rather than code, I would also check the dataset version, because Git only sees what is tracked in the repository.", "Đầu tiên, tôi chọn một commit tốt đã biết từ trước khi giảm và xác nhận commit hiện tại là lỗi, dùng bộ eval cố định và random seed cố định. Sau đó tôi viết một script nhỏ chạy eval nhanh và trả lỗi khi accuracy thấp hơn ngưỡng. Với git bisect run, Git tìm kiếm nhị phân trong lịch sử, nên dù 500 commit cũng chỉ cần khoảng chín lần chạy. Nếu thủ phạm là thay đổi data hay config chứ không phải code, tôi cũng kiểm tra phiên bản dataset, vì Git chỉ thấy những gì được theo dõi trong repository."]}
+  ]
+}
+]

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "t28",
+    "track": "agent",
+    "level": 3,
+    "title": "LangGraph: agents as state graphs",
+    "title_vi": "LangGraph: agent dưới dạng đồ thị trạng thái",
+    "tldr": [
+      "LangGraph models an agent as a graph: a shared state, nodes that update it, and edges — including conditional edges and cycles — that decide what runs next; a checkpointer saves the state after every step, which gives you memory, crash recovery and human-in-the-loop approval.",
+      "LangGraph mô hình hoá agent thành một đồ thị: một state dùng chung, các node cập nhật state đó, và các edge — kể cả edge có điều kiện và vòng lặp — quyết định bước tiếp theo; checkpointer lưu state sau mỗi bước, nhờ đó bạn có memory, khôi phục khi crash và cho con người duyệt giữa chừng."
+    ],
+    "sections": [
+      {
+        "h": ["When the while-loop is not enough", "Khi vòng while không còn đủ"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["A basic agent is a while-loop: call the model, run the tools it asks for, and repeat until it stops.", "Một agent cơ bản là một vòng while: gọi model, chạy các tool nó yêu cầu, rồi lặp lại cho đến khi nó dừng."],
+            ["This works in a demo, but real products ask harder questions.", "Cách này chạy được trong demo, nhưng sản phẩm thật đặt ra những câu hỏi khó hơn."],
+            ["What if a refund above 200 dollars needs a manager's approval, and the manager answers two hours later?", "Nếu một khoản hoàn tiền trên 200 đô cần quản lý duyệt, và quản lý trả lời sau hai tiếng thì sao?"],
+            ["What if the server restarts in the middle of a 10-step task?", "Nếu server khởi động lại giữa chừng một nhiệm vụ 10 bước thì sao?"],
+            ["What if you want a research agent and a writing agent to work together?", "Nếu bạn muốn một agent nghiên cứu và một agent viết bài làm việc cùng nhau thì sao?"],
+            ["LangGraph, a library from the LangChain team, answers these questions by describing the agent as an explicit graph instead of a hidden loop.", "LangGraph, một thư viện của đội LangChain, trả lời các câu hỏi này bằng cách mô tả agent thành một đồ thị tường minh thay vì một vòng lặp ẩn."]
+          ]},
+          {"t": "note", "s": [
+            ["Analogy: think of a metro map.", "Ví von: hãy nghĩ tới bản đồ tàu điện."],
+            ["Stations are nodes, tracks are edges, and the passenger's ticket and bag are the state that travels with them.", "Các ga là node, đường ray là edge, còn vé và hành lý của hành khách là state đi theo họ."],
+            ["Some stations are junctions where the train picks a line, and a circle line lets the train come back to the same station.", "Một số ga là ga chuyển tuyến nơi tàu chọn hướng đi, và tuyến vòng cho phép tàu quay lại cùng một ga."]
+          ]}
+        ]
+      },
+      {
+        "h": ["State, nodes and edges", "State, node và edge"],
+        "blocks": [
+          {"t": "list", "s": [
+            ["The state is a typed dictionary, usually a TypedDict, that every node can read.", "State là một dictionary có kiểu, thường là TypedDict, mà mọi node đều đọc được."],
+            ["A node is a plain Python function that receives the state and returns only the fields it wants to update.", "Node là một hàm Python bình thường, nhận state và chỉ trả về những field nó muốn cập nhật."],
+            ["A reducer decides how an update is merged; for example, add_messages appends new messages instead of overwriting the list.", "Reducer quyết định cách gộp một bản cập nhật; ví dụ, add_messages nối thêm message mới thay vì ghi đè cả danh sách."],
+            ["A normal edge always goes from one node to the next, and START and END mark the entry and exit of the graph.", "Edge thường luôn đi từ node này sang node kế tiếp, còn START và END đánh dấu điểm vào và điểm ra của đồ thị."],
+            ["A conditional edge calls a routing function that reads the state and returns the name of the next node.", "Edge có điều kiện gọi một hàm định tuyến, hàm này đọc state và trả về tên node tiếp theo."]
+          ]},
+          {"t": "code", "lang": "python", "code": "from typing import Annotated, TypedDict\nfrom langgraph.graph import StateGraph, START, END\nfrom langgraph.graph.message import add_messages\nfrom langgraph.prebuilt import ToolNode\n\nclass State(TypedDict):\n    messages: Annotated[list, add_messages]  # reducer: append\n    steps: int\n\ndef agent(state: State):\n    reply = llm_with_tools.invoke(state[\"messages\"])\n    return {\"messages\": [reply], \"steps\": state[\"steps\"] + 1}\n\ndef route(state: State):\n    last = state[\"messages\"][-1]\n    if last.tool_calls and state[\"steps\"] < 8:\n        return \"tools\"\n    return END",
+           "cap": ["The state, one agent node and a routing function that sends the flow to the tools or to the end.", "State, một node agent và một hàm định tuyến đưa luồng xử lý tới tool hoặc tới điểm kết thúc."]}
+        ]
+      },
+      {
+        "h": ["Cycles and checkpointing", "Vòng lặp và checkpointing"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["The classic ReAct agent is a graph with a cycle: agent goes to tools, and tools go back to agent.", "Agent ReAct kinh điển là một đồ thị có vòng: agent đi tới tools, và tools quay lại agent."],
+            ["Unlike a simple chain, which is a straight line, a graph can loop, branch and retry.", "Khác với một chain đơn giản vốn là đường thẳng, đồ thị có thể lặp, rẽ nhánh và thử lại."],
+            ["To stop endless loops, LangGraph has a recursion limit of 25 steps by default, and our route function adds its own budget of 8.", "Để chặn vòng lặp vô tận, LangGraph có recursion limit mặc định là 25 bước, và hàm route của ta thêm một ngân sách riêng là 8."],
+            ["When you compile the graph, you can pass a checkpointer.", "Khi compile đồ thị, bạn có thể truyền vào một checkpointer."],
+            ["The checkpointer saves a snapshot of the state after every step, keyed by a thread_id.", "Checkpointer lưu một snapshot của state sau mỗi bước, theo khoá là thread_id."],
+            ["The next call with the same thread_id continues the same conversation, which is how LangGraph gives an agent short-term memory.", "Lần gọi tiếp theo với cùng thread_id sẽ tiếp tục đúng cuộc hội thoại đó, và đó là cách LangGraph cho agent memory ngắn hạn."]
+          ]},
+          {"t": "code", "lang": "python", "code": "from langgraph.checkpoint.memory import MemorySaver\n\ng = StateGraph(State)\ng.add_node(\"agent\", agent)\ng.add_node(\"tools\", ToolNode(tools))\ng.add_edge(START, \"agent\")\ng.add_conditional_edges(\"agent\", route, [\"tools\", END])\ng.add_edge(\"tools\", \"agent\")              # the cycle\napp = g.compile(checkpointer=MemorySaver())\n\ncfg = {\"configurable\": {\"thread_id\": \"customer-42\"}}\napp.invoke({\"messages\": [(\"user\", \"Where is order 8812?\")], \"steps\": 0}, cfg)",
+           "cap": ["Wiring the graph: a conditional edge after the agent, a cycle back from the tools, and a checkpointer keyed by thread_id.", "Nối đồ thị: một edge có điều kiện sau agent, một vòng quay lại từ tools, và checkpointer theo thread_id."]},
+          {"t": "p", "s": [
+            ["MemorySaver keeps snapshots in RAM, so it is only for tests.", "MemorySaver giữ snapshot trong RAM, nên chỉ dùng cho test."],
+            ["In production you use a database-backed checkpointer, for example the Postgres one, so state survives a restart or a deploy.", "Trên production, bạn dùng checkpointer có database phía sau, ví dụ bản Postgres, để state còn nguyên sau khi restart hay deploy."],
+            ["Let us do some quick math.", "Hãy tính nhanh một chút."],
+            ["If each snapshot is about 20 KB and a task takes 10 steps, one run writes around 200 KB.", "Nếu mỗi snapshot khoảng 20 KB và một nhiệm vụ mất 10 bước, mỗi lần chạy ghi khoảng 200 KB."],
+            ["With 50,000 runs per day, that is roughly 10 GB per day, so plan a cleanup job for old threads.", "Với 50.000 lần chạy mỗi ngày, con số đó vào khoảng 10 GB mỗi ngày, nên hãy lên kế hoạch một job dọn dẹp các thread cũ."],
+            ["Snapshots also give you time travel: you can load the state from step 4, edit it and replay the run to debug a bad decision.", "Snapshot còn cho bạn \"du hành thời gian\": bạn có thể nạp state ở bước 4, sửa nó và chạy lại để debug một quyết định sai."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Human-in-the-loop", "Con người tham gia vào vòng lặp"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Some actions are too risky to run without a person, such as sending money, deleting data or emailing a customer.", "Một số hành động quá rủi ro để chạy mà không có con người, như chuyển tiền, xoá dữ liệu hay gửi email cho khách."],
+            ["A design where a person reviews or approves a step is called human-in-the-loop.", "Thiết kế cho phép con người xem xét hoặc duyệt một bước được gọi là human-in-the-loop."],
+            ["Checkpointing makes pausing cheap.", "Checkpointing khiến việc tạm dừng trở nên rẻ."],
+            ["Inside a node, you call interrupt with some data, such as the refund amount.", "Bên trong một node, bạn gọi interrupt kèm một ít dữ liệu, như số tiền hoàn."],
+            ["The graph saves its state and returns control to your application, which can show an Approve button to a manager.", "Đồ thị lưu state và trả quyền điều khiển về ứng dụng của bạn, ứng dụng có thể hiện nút Approve cho quản lý."],
+            ["Hours later, you resume the same thread with the manager's decision, and the node continues from where it stopped.", "Vài giờ sau, bạn resume đúng thread đó với quyết định của quản lý, và node chạy tiếp từ chỗ đã dừng."],
+            ["No process needs to stay alive while waiting, because everything is stored in the checkpointer.", "Không có process nào phải chạy chờ trong lúc đợi, vì mọi thứ đã nằm trong checkpointer."]
+          ]},
+          {"t": "code", "lang": "python", "code": "from langgraph.types import interrupt, Command\n\ndef refund(state: State):\n    if state[\"amount\"] > 200:\n        decision = interrupt({\"order\": state[\"order_id\"], \"amount\": state[\"amount\"]})\n        if decision != \"approve\":\n            return {\"status\": \"rejected\"}\n    issue_refund(state[\"order_id\"], state[\"amount\"])\n    return {\"status\": \"refunded\"}\n\n# later, when the manager clicks Approve:\napp.invoke(Command(resume=\"approve\"), cfg)",
+           "cap": ["The node pauses for refunds above 200 dollars and resumes with the human decision on the same thread.", "Node tạm dừng với khoản hoàn trên 200 đô và chạy tiếp với quyết định của con người trên cùng thread."]},
+          {"t": "note", "s": [
+            ["Warning: when the graph resumes, the interrupted node runs again from its first line.", "Cảnh báo: khi đồ thị resume, node bị interrupt sẽ chạy lại từ dòng đầu tiên."],
+            ["Keep side effects, such as charging a card, after the interrupt call, or make them idempotent.", "Hãy đặt các side effect, như trừ tiền thẻ, sau lời gọi interrupt, hoặc làm cho chúng idempotent."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Multi-agent: the supervisor pattern", "Multi-agent: pattern supervisor"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["When one prompt has to handle 30 tools, the model starts to choose the wrong ones.", "Khi một prompt phải xử lý 30 tool, model bắt đầu chọn nhầm."],
+            ["A common fix is to split the work into specialist agents, each with a short prompt and 3 to 5 tools.", "Cách khắc phục phổ biến là chia việc cho các agent chuyên biệt, mỗi agent có prompt ngắn và 3 đến 5 tool."],
+            ["A supervisor node reads the state and routes the task to the right specialist, such as a researcher, a coder or a writer.", "Một node supervisor đọc state và chuyển nhiệm vụ cho đúng chuyên gia, như researcher, coder hay writer."],
+            ["Each specialist is often a subgraph, and it returns its result to the supervisor, which decides whether to call another agent or finish.", "Mỗi chuyên gia thường là một subgraph, trả kết quả về cho supervisor, và supervisor quyết định gọi agent khác hay kết thúc."],
+            ["This is just conditional edges plus a cycle, so you already know how it works.", "Đây chỉ là edge có điều kiện cộng một vòng lặp, nên bạn đã biết cách nó hoạt động."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Pitfalls and wrap-up", "Lỗi thường gặp và tổng kết"],
+        "blocks": [
+          {"t": "list", "s": [
+            ["Putting large objects, like full PDFs, in the state makes every checkpoint heavy; store a file ID instead.", "Đưa object lớn, như cả file PDF, vào state khiến mỗi checkpoint rất nặng; hãy lưu file ID thay vào đó."],
+            ["Reusing one thread_id for different users leaks one person's history into another person's answers.", "Dùng chung một thread_id cho nhiều người dùng sẽ làm lộ lịch sử của người này vào câu trả lời cho người khác."],
+            ["Building multi-agent systems too early adds latency and cost; start with one agent and split only when evals show it struggles.", "Xây multi-agent quá sớm làm tăng latency và chi phí; hãy bắt đầu với một agent và chỉ tách khi eval cho thấy nó gặp khó."],
+            ["Without a step budget, a confused agent can loop until it hits the recursion limit and burns tokens on every turn.", "Không có ngân sách bước, một agent bị rối có thể lặp đến khi chạm recursion limit và đốt token ở mỗi vòng."]
+          ]},
+          {"t": "p", "s": [
+            ["LangGraph turns a hidden agent loop into a graph you can draw, test and debug.", "LangGraph biến vòng lặp agent ẩn thành một đồ thị bạn có thể vẽ, test và debug."],
+            ["State, nodes and edges describe the logic, while the checkpointer adds memory, recovery and human approval.", "State, node và edge mô tả logic, còn checkpointer thêm memory, khả năng khôi phục và bước duyệt của con người."],
+            ["That explicit control is exactly what production agents need.", "Sự kiểm soát tường minh đó chính là thứ mà agent trên production cần."]
+          ]}
+        ]
+      }
+    ],
+    "takeaways": [
+      ["LangGraph describes an agent as a state, nodes that update it, and edges that choose the next node.", "LangGraph mô tả agent bằng một state, các node cập nhật state, và các edge chọn node tiếp theo."],
+      ["Conditional edges and cycles express routing and the ReAct tool loop; add a step budget to stop endless loops.", "Edge có điều kiện và vòng lặp thể hiện việc định tuyến và vòng lặp tool ReAct; hãy thêm ngân sách bước để chặn lặp vô tận."],
+      ["A checkpointer saves state per thread_id, which gives memory, crash recovery and pause-and-resume.", "Checkpointer lưu state theo thread_id, cho bạn memory, khôi phục sau crash và khả năng tạm dừng rồi chạy tiếp."],
+      ["interrupt plus Command(resume=...) implements human approval for risky actions.", "interrupt cùng Command(resume=...) hiện thực việc con người duyệt các hành động rủi ro."],
+      ["Use a supervisor with specialist agents only when one agent clearly cannot cope.", "Chỉ dùng supervisor với các agent chuyên biệt khi một agent rõ ràng không xử lý nổi."]
+    ],
+    "terms": [
+      {"w": "state", "pos": "n", "ipa": "/steɪt/", "en": "The shared data that flows through the graph and is updated by nodes.", "vi": "dữ liệu dùng chung đi qua đồ thị và được các node cập nhật"},
+      {"w": "node", "pos": "n", "ipa": "/noʊd/", "en": "A step in the graph, written as a function that reads the state and returns updates.", "vi": "một bước trong đồ thị, là hàm đọc state và trả về cập nhật"},
+      {"w": "edge", "pos": "n", "ipa": "/edʒ/", "en": "A connection that says which node runs after another.", "vi": "kết nối cho biết node nào chạy sau node nào"},
+      {"w": "conditional edge", "pos": "n", "ipa": "/kənˈdɪʃənəl edʒ/", "en": "An edge whose target is chosen at run time by a routing function.", "vi": "edge có đích được chọn lúc chạy bởi một hàm định tuyến"},
+      {"w": "reducer", "pos": "n", "ipa": "/rɪˈduːsər/", "en": "A function that defines how an update is merged into a state field.", "vi": "hàm quy định cách gộp bản cập nhật vào một field của state"},
+      {"w": "cycle", "pos": "n", "ipa": "/ˈsaɪkəl/", "en": "A path in a graph that returns to a node it has already visited.", "vi": "đường đi trong đồ thị quay lại một node đã đi qua"},
+      {"w": "checkpointer", "pos": "n", "ipa": "/ˈtʃekpɔɪntər/", "en": "A component that saves a snapshot of the graph state after each step.", "vi": "thành phần lưu snapshot state của đồ thị sau mỗi bước"},
+      {"w": "thread_id", "pos": "n", "ipa": "/θred aɪ diː/", "en": "The key that identifies one conversation or run in the checkpointer.", "vi": "khoá định danh một cuộc hội thoại hoặc một lần chạy trong checkpointer"},
+      {"w": "recursion limit", "pos": "n", "ipa": "/rɪˈkɜːrʒən ˈlɪmɪt/", "en": "The maximum number of steps a graph may run before it stops with an error.", "vi": "số bước tối đa đồ thị được chạy trước khi dừng với lỗi"},
+      {"w": "human-in-the-loop", "f": "Human-in-the-loop", "pos": "n", "ipa": "/ˈhjuːmən ɪn ðə luːp/", "en": "A design where a person reviews or approves a step before the system continues.", "vi": "thiết kế cho con người xem xét hoặc duyệt một bước trước khi hệ thống chạy tiếp"},
+      {"w": "supervisor", "pos": "n", "ipa": "/ˈsuːpərvaɪzər/", "en": "A node or agent that routes tasks to specialist agents and decides when to finish.", "vi": "node/agent phân việc cho các agent chuyên biệt và quyết định khi nào kết thúc"},
+      {"w": "idempotent", "pos": "adj", "ipa": "/ˌaɪdəmˈpoʊtənt/", "en": "Safe to run more than once with the same result.", "vi": "chạy nhiều lần vẫn cho cùng kết quả, không gây tác dụng phụ lặp"},
+      {"w": "subgraph", "pos": "n", "ipa": "/ˈsʌbɡræf/", "en": "A complete graph used as a single node inside a bigger graph.", "vi": "một đồ thị hoàn chỉnh được dùng như một node trong đồ thị lớn hơn"}
+    ],
+    "questions": [
+      {"q": "What gives a LangGraph agent memory across two separate invoke calls?", "o": ["A larger context window in the model.", "The add_messages reducer alone, without any checkpointer.", "A checkpointer that saves state, plus the same thread_id in the config.", "Setting a higher recursion limit."], "a": 2, "vi": "Checkpointer lưu snapshot state theo thread_id; gọi lại với cùng thread_id là tiếp tục hội thoại cũ. Reducer chỉ gộp cập nhật trong một lần chạy, không lưu giữa các lần gọi."},
+      {"q": "Why is it important to place a payment call after interrupt() inside a node?", "o": ["Because when the graph resumes, the node runs again from the beginning, so code before interrupt would run twice.", "Because interrupt deletes all code above it.", "Because payment APIs cannot run inside LangGraph.", "Because the checkpointer does not save numbers."], "a": 0, "vi": "Khi resume, node bị interrupt chạy lại từ đầu; side effect đặt trước interrupt sẽ bị thực hiện hai lần. Vì vậy đặt nó sau interrupt hoặc làm idempotent."},
+      {"q": "Which graph feature lets a ReAct agent call tools several times before answering?", "o": ["The START node.", "A cycle from the tools node back to the agent node.", "A TypedDict with many fields.", "MemorySaver."], "a": 1, "vi": "Edge từ tools quay về agent tạo thành vòng lặp, cho phép model gọi tool nhiều lần; conditional edge quyết định khi nào thoát ra END."},
+      {"q": "A single agent with 30 tools often picks the wrong tool. What does the supervisor pattern change?", "o": ["It removes the need for tool descriptions.", "It makes the model larger.", "It runs all 30 tools in parallel every time.", "It routes work to specialist agents that each have a short prompt and only a few tools."], "a": 3, "vi": "Supervisor chia việc cho các agent chuyên biệt với ít tool hơn, giúp model chọn đúng hơn — đổi lại thêm latency và chi phí, nên chỉ dùng khi cần."}
+    ],
+    "interview": [
+      {"q": ["Why would you use LangGraph instead of a simple agent loop?", "Vì sao bạn dùng LangGraph thay vì một vòng lặp agent đơn giản?"],
+       "a": ["For a quick prototype, a simple loop is fine. But in production I usually need three things the loop does not give me: persistence, control flow I can see, and pauses for human approval. With LangGraph the state is saved after every step with a checkpointer, so a crash or a deploy does not lose a ten-step task, and I can resume a thread hours later after a manager approves. The graph is also explicit, so I can test each node on its own and draw the flow for the team.", "Với prototype nhanh, một vòng lặp đơn giản là đủ. Nhưng trên production tôi thường cần ba thứ mà vòng lặp không có: lưu trữ bền vững, luồng điều khiển nhìn thấy được, và khả năng dừng chờ con người duyệt. Với LangGraph, state được lưu sau mỗi bước bằng checkpointer, nên crash hay deploy không làm mất một nhiệm vụ mười bước, và tôi có thể resume thread vài giờ sau khi quản lý duyệt. Đồ thị cũng tường minh, nên tôi test được từng node riêng và vẽ được luồng cho cả team."]},
+      {"q": ["When would you move from one agent to a multi-agent design?", "Khi nào bạn chuyển từ một agent sang thiết kế multi-agent?"],
+       "a": ["I start with one agent, because every extra agent adds model calls, latency and new failure points. I only split when evals show a clear problem, for example the agent picks the wrong tool once it has more than about fifteen tools, or one prompt mixes very different skills. Then I use a supervisor that routes to two or three specialists, each with a short prompt and a small tool set. I measure again after the change, because multi-agent is not automatically better.", "Tôi bắt đầu với một agent, vì mỗi agent thêm vào là thêm lời gọi model, latency và điểm lỗi mới. Tôi chỉ tách khi eval cho thấy vấn đề rõ ràng, ví dụ agent chọn sai tool khi có hơn khoảng mười lăm tool, hoặc một prompt trộn nhiều kỹ năng quá khác nhau. Lúc đó tôi dùng một supervisor định tuyến tới hai, ba agent chuyên biệt, mỗi agent có prompt ngắn và ít tool. Tôi đo lại sau khi thay đổi, vì multi-agent không tự động tốt hơn."]}
+    ]
+  }
+]

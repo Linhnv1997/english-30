@@ -1,0 +1,448 @@
+[
+ {
+  "id": "t37",
+  "track": "python",
+  "level": 1,
+  "title": "Python project tooling: from script to real project",
+  "title_vi": "Công cụ cho dự án Python: từ script thành dự án thật",
+  "tldr": [
+   "A professional Python project uses an isolated virtual environment, a pyproject.toml managed by a tool like uv, tests with pytest, automatic linting with ruff and pre-commit, and logging instead of print.",
+   "Một dự án Python chuyên nghiệp dùng virtual environment riêng, một file pyproject.toml được quản lý bằng công cụ như uv, test bằng pytest, lint tự động bằng ruff và pre-commit, và logging thay cho print."
+  ],
+  "sections": [
+   {
+    "h": [
+     "\"It works on my machine\"",
+     "\"Máy em chạy được mà\""
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "You share your RAG demo with a teammate, and it fails on their laptop with ImportError.",
+        "Bạn chia sẻ bản demo RAG cho đồng nghiệp, và nó lỗi ImportError trên laptop của họ."
+       ],
+       [
+        "After an hour, you discover they have transformers 4.38 while you have 4.46, and nobody wrote the versions down.",
+        "Sau một tiếng, bạn phát hiện họ dùng transformers 4.38 còn bạn dùng 4.46, và không ai ghi lại phiên bản."
+       ],
+       [
+        "This is the most common problem in Python projects, and good tooling solves it almost completely.",
+        "Đây là vấn đề phổ biến nhất trong các dự án Python, và công cụ tốt giải quyết nó gần như hoàn toàn."
+       ],
+       [
+        "In this article, we turn a loose collection of scripts into a project that any teammate or CI server can run in two minutes.",
+        "Trong bài này, ta biến một mớ script rời rạc thành một dự án mà bất kỳ đồng nghiệp hay server CI nào cũng chạy được trong hai phút."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Virtual environments and package managers",
+     "Virtual environment và trình quản lý package"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A virtual environment is a folder, usually called .venv, that holds its own Python interpreter and its own installed packages.",
+        "Virtual environment là một thư mục, thường tên .venv, chứa trình thông dịch Python và các package riêng."
+       ],
+       [
+        "Each project gets its own environment, so project A can use PyTorch 2.1 while project B uses PyTorch 2.5.",
+        "Mỗi dự án có một môi trường riêng, nên dự án A có thể dùng PyTorch 2.1 trong khi dự án B dùng PyTorch 2.5."
+       ],
+       [
+        "The classic way is python -m venv .venv followed by pip install, but pip alone does not lock exact versions for you.",
+        "Cách cổ điển là python -m venv .venv rồi pip install, nhưng chỉ dùng pip thì không tự khóa phiên bản chính xác cho bạn."
+       ],
+       [
+        "Poetry was the popular answer for years, and today many teams choose uv, a very fast package manager written in Rust.",
+        "Poetry từng là lựa chọn phổ biến trong nhiều năm, và ngày nay nhiều team chọn uv, một package manager rất nhanh viết bằng Rust."
+       ],
+       [
+        "uv creates the environment, installs packages often 10 to 100 times faster than pip, and writes a lock file called uv.lock.",
+        "uv tạo môi trường, cài package thường nhanh hơn pip từ 10 đến 100 lần, và ghi ra một lock file tên là uv.lock."
+       ],
+       [
+        "A lock file records the exact version of every package, including dependencies of dependencies, so every machine installs the same thing.",
+        "Lock file ghi lại phiên bản chính xác của mọi package, kể cả dependency của dependency, nên máy nào cũng cài giống hệt nhau."
+       ],
+       [
+        "If your company still uses requirements.txt, uv can read it too with uv pip install -r requirements.txt, so you can switch step by step.",
+        "Nếu công ty bạn vẫn dùng requirements.txt, uv cũng đọc được bằng uv pip install -r requirements.txt, nên bạn có thể chuyển đổi từng bước."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: pyproject.toml is your shopping list, and the lock file is the receipt.",
+        "Ví von: pyproject.toml là danh sách đi chợ, còn lock file là hóa đơn."
+       ],
+       [
+        "The list says \"milk\"; the receipt says \"1 litre of brand X milk, 32,000 dong\", so anyone can buy exactly the same thing again.",
+        "Danh sách ghi \"sữa\"; hóa đơn ghi \"1 lít sữa hãng X, 32.000 đồng\", nên ai cũng có thể mua lại đúng thứ đó."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "pyproject.toml and project layout",
+     "pyproject.toml và cấu trúc dự án"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "The file pyproject.toml is the standard place for project metadata, dependencies and tool settings.",
+        "File pyproject.toml là nơi chuẩn để chứa metadata của dự án, dependency và cấu hình công cụ."
+       ],
+       [
+        "It replaces older files such as setup.py, requirements.txt and setup.cfg in most new projects.",
+        "Nó thay thế các file cũ như setup.py, requirements.txt và setup.cfg trong phần lớn dự án mới."
+       ],
+       [
+        "A common layout puts your code in src/your_package and your tests in a separate tests folder.",
+        "Một cấu trúc phổ biến đặt code trong src/your_package và test trong một thư mục tests riêng."
+       ],
+       [
+        "The src layout forces you to install the package before testing it, which catches import mistakes early.",
+        "Cấu trúc src buộc bạn cài package trước khi test, giúp phát hiện sớm lỗi import."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "toml",
+      "code": "[project]\nname = \"doc-ai\"\nversion = \"0.1.0\"\nrequires-python = \">=3.11\"\ndependencies = [\"fastapi>=0.115\", \"pydantic>=2.7\", \"openai>=1.40\"]\n\n[dependency-groups]\ndev = [\"pytest>=8\", \"ruff>=0.6\", \"mypy>=1.11\", \"pre-commit>=3.8\"]\n\n[tool.ruff]\nline-length = 100\n\n[tool.ruff.lint]\nselect = [\"E\", \"F\", \"I\", \"B\", \"UP\"]  # errors, pyflakes, imports, bugbear, pyupgrade\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]",
+      "cap": [
+       "One pyproject.toml holds runtime dependencies, dev tools and their settings; uv add and uv sync keep it and uv.lock in sync.",
+       "Một file pyproject.toml chứa dependency lúc chạy, công cụ dev và cấu hình của chúng; uv add và uv sync giữ nó và uv.lock đồng bộ."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Tests with pytest",
+     "Viết test với pytest"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "pytest is the standard test runner in Python: you write functions that start with test_ and use plain assert statements.",
+        "pytest là test runner chuẩn trong Python: bạn viết các hàm bắt đầu bằng test_ và dùng câu lệnh assert bình thường."
+       ],
+       [
+        "A fixture is a function that prepares something a test needs, such as a sample image or a fake LLM client.",
+        "Fixture là một hàm chuẩn bị thứ mà test cần, như một ảnh mẫu hay một LLM client giả."
+       ],
+       [
+        "Tests ask for fixtures by name in their arguments, and pytest creates them automatically.",
+        "Test xin fixture bằng tên trong tham số, và pytest tự động tạo chúng."
+       ],
+       [
+        "For AI code, never call the real LLM API in unit tests, because it is slow, costs money and gives different answers each time.",
+        "Với code AI, đừng bao giờ gọi API LLM thật trong unit test, vì nó chậm, tốn tiền và mỗi lần trả lời một khác."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "import pytest\nfrom doc_ai.extract import extract_invoice\n\nclass FakeLLM:\n    def complete(self, prompt: str) -> str:\n        return '{\"total\": 125.5, \"currency\": \"USD\"}'\n\n@pytest.fixture\ndef llm() -> FakeLLM:\n    return FakeLLM()\n\ndef test_extract_invoice_parses_total(llm: FakeLLM) -> None:\n    result = extract_invoice(\"Invoice ... Total: $125.50\", client=llm)\n    assert result.total == 125.5\n    assert result.currency == \"USD\"",
+      "cap": [
+       "A fixture injects a fake LLM, so the test checks our parsing logic in milliseconds without network calls.",
+       "Một fixture đưa vào LLM giả, nên test kiểm tra logic parse của ta trong vài mili giây mà không gọi mạng."
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Run pytest -x to stop at the first failure, or pytest -k invoice to run only the tests whose names contain invoice.",
+        "Chạy pytest -x để dừng ở lỗi đầu tiên, hoặc pytest -k invoice để chỉ chạy các test có tên chứa invoice."
+       ],
+       [
+        "A healthy project keeps its unit tests under one minute, so developers actually run them before every push.",
+        "Một dự án khỏe mạnh giữ unit test chạy dưới một phút, để developer thực sự chạy chúng trước mỗi lần push."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "ruff, pre-commit and logging",
+     "ruff, pre-commit và logging"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "ruff is a linter and formatter written in Rust that replaces flake8, isort and black, and it checks a large codebase in well under a second.",
+        "ruff là linter và formatter viết bằng Rust, thay thế flake8, isort và black, và kiểm tra một codebase lớn trong chưa tới một giây."
+       ],
+       [
+        "pre-commit runs tools like ruff automatically before every git commit, so badly formatted code never reaches the repository.",
+        "pre-commit tự động chạy các công cụ như ruff trước mỗi lần git commit, nên code format sai không bao giờ lọt vào repository."
+       ],
+       [
+        "The logging module replaces print: each message has a level such as DEBUG, INFO, WARNING or ERROR, plus a timestamp and module name.",
+        "Module logging thay thế print: mỗi thông điệp có một level như DEBUG, INFO, WARNING hay ERROR, cùng timestamp và tên module."
+       ],
+       [
+        "In production, you can turn DEBUG messages off with one setting, and log collectors like CloudWatch or Grafana Loki can search your logs.",
+        "Trên production, bạn có thể tắt thông điệp DEBUG chỉ bằng một cấu hình, và các hệ thống thu log như CloudWatch hay Grafana Loki có thể tìm kiếm log của bạn."
+       ],
+       [
+        "Create one logger per module with logging.getLogger(__name__), and configure handlers only once in your entry point.",
+        "Tạo một logger cho mỗi module bằng logging.getLogger(__name__), và chỉ cấu hình handler một lần ở điểm khởi chạy."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Pitfalls",
+     "Những lỗi hay gặp"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Do not commit the .venv folder to Git; add it to .gitignore and commit pyproject.toml and the lock file instead.",
+        "Đừng commit thư mục .venv lên Git; hãy thêm nó vào .gitignore và commit pyproject.toml cùng lock file."
+       ],
+       [
+        "Do not install packages into the system Python with sudo pip, because it can break tools your operating system depends on.",
+        "Đừng cài package vào Python hệ thống bằng sudo pip, vì có thể làm hỏng công cụ mà hệ điều hành phụ thuộc vào."
+       ],
+       [
+        "Never log API keys or full user documents, because logs are often kept for months and read by many people.",
+        "Không bao giờ log API key hay toàn bộ tài liệu của người dùng, vì log thường được giữ nhiều tháng và nhiều người đọc."
+       ],
+       [
+        "PyTorch wheels depend on your CUDA version, so pin the right index URL in your config instead of hoping the default works.",
+        "Bản wheel của PyTorch phụ thuộc phiên bản CUDA, nên hãy ghi rõ index URL đúng trong cấu hình thay vì hy vọng mặc định sẽ chạy."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "With this setup, a new teammate runs git clone, uv sync and pytest, and everything works in about two minutes.",
+        "Với thiết lập này, đồng nghiệp mới chỉ cần chạy git clone, uv sync và pytest, và mọi thứ hoạt động trong khoảng hai phút."
+       ],
+       [
+        "Your CI pipeline runs the same three commands, plus ruff check and mypy, on every pull request.",
+        "Pipeline CI chạy đúng ba lệnh đó, cộng thêm ruff check và mypy, trên mỗi pull request."
+       ],
+       [
+        "None of this is glamorous, but it is what separates a demo from a project a team can trust.",
+        "Không có gì hào nhoáng ở đây, nhưng đó chính là điều phân biệt một bản demo với một dự án mà cả team tin tưởng được."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Use one virtual environment per project and a lock file so every machine installs identical versions.",
+    "Dùng một virtual environment cho mỗi dự án và một lock file để máy nào cũng cài đúng phiên bản giống nhau."
+   ],
+   [
+    "Keep dependencies and tool settings in pyproject.toml; uv is a fast, modern way to manage them.",
+    "Giữ dependency và cấu hình công cụ trong pyproject.toml; uv là cách hiện đại và nhanh để quản lý chúng."
+   ],
+   [
+    "Test with pytest and fixtures, and replace real LLM calls with fakes in unit tests.",
+    "Test bằng pytest và fixture, và thay lời gọi LLM thật bằng bản giả trong unit test."
+   ],
+   [
+    "Let ruff and pre-commit enforce style automatically, and use logging instead of print.",
+    "Để ruff và pre-commit tự động giữ chuẩn code, và dùng logging thay cho print."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "virtual environment",
+    "pos": "n",
+    "ipa": "/ˈvɜːrtʃuəl ɪnˈvaɪrənmənt/",
+    "en": "An isolated folder with its own Python interpreter and packages for one project.",
+    "vi": "thư mục tách biệt có Python và package riêng cho một dự án"
+   },
+   {
+    "w": "package manager",
+    "pos": "n",
+    "ipa": "/ˈpækɪdʒ ˈmænɪdʒər/",
+    "en": "A tool that installs, upgrades and removes libraries for a project.",
+    "vi": "công cụ cài, nâng cấp và gỡ thư viện cho dự án"
+   },
+   {
+    "w": "dependency",
+    "f": "dependencies",
+    "pos": "n",
+    "ipa": "/dɪˈpendənsi/",
+    "en": "A library that your code needs in order to run.",
+    "vi": "thư viện mà code của bạn cần để chạy"
+   },
+   {
+    "w": "lock file",
+    "pos": "n",
+    "ipa": "/lɒk faɪl/",
+    "en": "A file that records the exact version of every installed package.",
+    "vi": "file ghi lại phiên bản chính xác của mọi package đã cài"
+   },
+   {
+    "w": "metadata",
+    "pos": "n",
+    "ipa": "/ˈmetədeɪtə/",
+    "en": "Information about the project, such as its name, version and Python requirement.",
+    "vi": "thông tin về dự án như tên, phiên bản, yêu cầu Python"
+   },
+   {
+    "w": "test runner",
+    "pos": "n",
+    "ipa": "/test ˈrʌnər/",
+    "en": "A tool that finds tests, runs them and reports which ones pass or fail.",
+    "vi": "công cụ tìm, chạy test và báo test nào đạt hay lỗi"
+   },
+   {
+    "w": "fixture",
+    "pos": "n",
+    "ipa": "/ˈfɪkstʃər/",
+    "en": "In pytest, a function that prepares data or objects that tests need.",
+    "vi": "trong pytest, hàm chuẩn bị dữ liệu hoặc object mà test cần"
+   },
+   {
+    "w": "unit test",
+    "pos": "n",
+    "ipa": "/ˈjuːnɪt test/",
+    "en": "A small, fast test that checks one function or class in isolation.",
+    "vi": "test nhỏ, nhanh kiểm tra riêng một hàm hoặc class",
+    "f": "unit tests"
+   },
+   {
+    "w": "linter",
+    "pos": "n",
+    "ipa": "/ˈlɪntər/",
+    "en": "A tool that finds likely bugs and style problems without running the code.",
+    "vi": "công cụ tìm lỗi tiềm ẩn và lỗi style mà không cần chạy code"
+   },
+   {
+    "w": "formatter",
+    "pos": "n",
+    "ipa": "/ˈfɔːrmætər/",
+    "en": "A tool that rewrites code into a consistent style automatically.",
+    "vi": "công cụ tự động định dạng lại code theo một style thống nhất"
+   },
+   {
+    "w": "logger",
+    "pos": "n",
+    "ipa": "/ˈlɒɡər/",
+    "en": "An object that records messages with levels, timestamps and source names.",
+    "vi": "object ghi lại thông điệp kèm level, thời gian và nguồn"
+   },
+   {
+    "w": "entry point",
+    "pos": "n",
+    "ipa": "/ˈentri pɔɪnt/",
+    "en": "The place where a program starts running, such as main.py.",
+    "vi": "nơi chương trình bắt đầu chạy, như main.py"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why is a lock file such as uv.lock important?",
+    "o": [
+     "It makes every machine install exactly the same package versions.",
+     "It encrypts your API keys.",
+     "It makes Python run faster.",
+     "It stops other people from editing the code."
+    ],
+    "a": 0,
+    "vi": "Lock file ghi phiên bản chính xác của mọi package (kể cả dependency gián tiếp), tránh lỗi \"máy em chạy được\"."
+   },
+   {
+    "q": "Why should unit tests use a fake LLM client instead of the real API?",
+    "o": [
+     "The real API does not support Python.",
+     "pytest cannot make network calls.",
+     "Fixtures only work with fake objects.",
+     "Real calls are slow, cost money and return different answers, so tests become flaky."
+    ],
+    "a": 3,
+    "vi": "Unit test cần nhanh, rẻ và cho kết quả ổn định; API thật thì chậm, tốn tiền và không xác định."
+   },
+   {
+    "q": "What is the main advantage of logging over print in a production service?",
+    "o": [
+     "Logging prints in color.",
+     "print does not work inside functions.",
+     "Log messages have levels, timestamps and sources, and can be filtered or collected centrally.",
+     "Logging makes the code shorter."
+    ],
+    "a": 2,
+    "vi": "logging có level, timestamp, tên module, có thể bật/tắt theo level và gửi về hệ thống thu log tập trung."
+   },
+   {
+    "q": "What does pre-commit do?",
+    "o": [
+     "It deploys the code to production.",
+     "It runs checks such as ruff automatically before each commit.",
+     "It creates the virtual environment.",
+     "It writes tests for you."
+    ],
+    "a": 1,
+    "vi": "pre-commit chạy các hook (ruff, format...) trước mỗi lần commit, chặn code sai chuẩn trước khi vào repository."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "How do you set up a new Python project for a team?",
+     "Bạn thiết lập một dự án Python mới cho team như thế nào?"
+    ],
+    "a": [
+     "I start with uv init and a src layout, and I put all dependencies and tool settings in pyproject.toml, with the uv.lock file committed. Next, I add dev tools: pytest for tests, ruff for linting and formatting, and mypy for type checks, all wired into pre-commit. Then I create a CI workflow that runs uv sync, ruff check, mypy and pytest on every pull request. I also set up logging early, with one logger per module, so we never need to replace print statements later. The goal is that a new teammate can clone the repo and run the tests in a couple of minutes.",
+     "Tôi bắt đầu bằng uv init và cấu trúc src, và đặt mọi dependency cùng cấu hình công cụ trong pyproject.toml, có commit file uv.lock. Tiếp theo, tôi thêm công cụ dev: pytest để test, ruff để lint và format, mypy để kiểm tra type, tất cả gắn vào pre-commit. Sau đó tôi tạo một workflow CI chạy uv sync, ruff check, mypy và pytest trên mỗi pull request. Tôi cũng thiết lập logging từ sớm, mỗi module một logger, để sau này không phải thay các lệnh print. Mục tiêu là đồng nghiệp mới có thể clone repo và chạy test trong vài phút."
+    ]
+   },
+   {
+    "q": [
+     "How do you test code that calls an LLM?",
+     "Bạn test code có gọi LLM như thế nào?"
+    ],
+    "a": [
+     "I split it into layers. For unit tests, I inject the LLM client as a dependency and replace it with a fake or a pytest fixture that returns fixed responses, so I can test prompt building, parsing and error handling quickly and for free. I also add tests for bad outputs, like invalid JSON or a timeout, because those are where real bugs hide. Separately, I keep a small evaluation set of real examples that runs against the real model, for example nightly or before a release, and tracks quality metrics. That way the fast tests protect the code, and the eval protects the behaviour.",
+     "Tôi chia thành nhiều lớp. Với unit test, tôi truyền LLM client vào dưới dạng dependency và thay nó bằng bản giả hoặc một fixture pytest trả về response cố định, để test việc tạo prompt, parse và xử lý lỗi một cách nhanh và miễn phí. Tôi cũng thêm test cho output xấu, như JSON không hợp lệ hay timeout, vì đó là chỗ bug thật hay ẩn nấp. Riêng biệt, tôi giữ một tập evaluation nhỏ gồm ví dụ thật chạy với model thật, chẳng hạn hằng đêm hoặc trước khi release, để theo dõi các chỉ số chất lượng. Như vậy test nhanh bảo vệ code, còn eval bảo vệ hành vi."
+    ]
+   }
+  ]
+ }
+]

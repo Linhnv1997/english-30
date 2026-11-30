@@ -1,0 +1,172 @@
+[
+{
+  "id": "t31",
+  "track": "vibe",
+  "level": 1,
+  "title": "Vibe coding: building software by talking to an AI",
+  "title_vi": "Vibe coding: làm phần mềm bằng cách trò chuyện với AI",
+  "tldr": [
+    "Vibe coding means describing what you want to an AI assistant and accepting its code with little manual reading; it is fantastic for prototypes, but real products still need small steps, tests, review and an engineer who understands the code.",
+    "Vibe coding là mô tả điều bạn muốn cho một AI assistant và chấp nhận code nó viết mà gần như không đọc kỹ; nó tuyệt vời cho prototype, nhưng sản phẩm thật vẫn cần làm từng bước nhỏ, có test, có review và có một kỹ sư thực sự hiểu code."
+  ],
+  "sections": [
+    {
+      "h": ["A working app in one evening", "Một app chạy được chỉ trong một buổi tối"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Imagine your manager asks for a small internal tool that turns CSV reports into charts.", "Hãy tưởng tượng manager nhờ bạn làm một tool nội bộ nhỏ để biến các file báo cáo CSV thành biểu đồ."],
+          ["A few years ago, that was two or three days of work.", "Vài năm trước, việc đó tốn hai, ba ngày làm việc."],
+          ["Today you open an AI coding assistant, type a few sentences, and have a working web page before dinner.", "Ngày nay bạn mở một AI coding assistant, gõ vài câu, và có một trang web chạy được trước giờ ăn tối."],
+          ["You did not write most of the code, and you did not read much of it either.", "Bạn không tự viết phần lớn code, và cũng không đọc kỹ phần lớn nó."],
+          ["This style of work has a name: vibe coding.", "Cách làm việc này có một cái tên: vibe coding."]
+        ]},
+        {"t": "p", "s": [
+          ["The term was popularised by Andrej Karpathy in early 2025.", "Thuật ngữ này được Andrej Karpathy phổ biến vào đầu năm 2025."],
+          ["He described a way of building software where you \"fully give in to the vibes\", describe what you want, and accept the AI's changes without studying them line by line.", "Ông mô tả một cách làm phần mềm mà bạn \"hoàn toàn thả mình theo cảm hứng\", mô tả điều mình muốn, và chấp nhận các thay đổi của AI mà không soi từng dòng."],
+          ["If something breaks, you paste the error message back into the chat and ask the AI to fix it.", "Nếu có gì hỏng, bạn dán thông báo lỗi trở lại vào khung chat và nhờ AI sửa."],
+          ["In this article, we look at how the loop works, how to get better results, and where the real risks are.", "Trong bài này, chúng ta xem vòng lặp đó hoạt động thế nào, làm sao để có kết quả tốt hơn, và rủi ro thật sự nằm ở đâu."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The vibe coding loop", "Vòng lặp vibe coding"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Almost every session follows the same four-step loop.", "Hầu như mọi phiên làm việc đều theo cùng một vòng lặp bốn bước."]
+        ]},
+        {"t": "list", "s": [
+          ["Describe: you explain the feature or the bug in plain language.", "Describe: bạn giải thích tính năng hoặc bug bằng ngôn ngữ thường."],
+          ["Generate: the assistant writes or edits code, often across several files.", "Generate: assistant viết hoặc sửa code, thường trên nhiều file."],
+          ["Run: you start the app or the tests and see what happens.", "Run: bạn chạy app hoặc chạy test và xem kết quả."],
+          ["Review: you check the result and decide to accept it, ask for changes, or roll back.", "Review: bạn kiểm tra kết quả và quyết định chấp nhận, yêu cầu sửa, hay quay lại bản cũ."]
+        ]},
+        {"t": "p", "s": [
+          ["Modern tools such as Claude Code, Cursor and GitHub Copilot can read your project, run commands and edit files themselves.", "Các tool hiện đại như Claude Code, Cursor và GitHub Copilot có thể tự đọc project, chạy lệnh và sửa file."],
+          ["This makes each turn of the loop very fast, often less than a minute.", "Điều này khiến mỗi vòng lặp diễn ra rất nhanh, thường chưa đến một phút."],
+          ["In pure vibe coding, the review step is almost empty: you only check whether the app looks right.", "Trong vibe coding thuần tuý, bước review gần như bị bỏ trống: bạn chỉ xem app trông có đúng không."],
+          ["In AI-assisted engineering, the review step is where you spend most of your attention.", "Còn trong AI-assisted engineering, bước review mới là nơi bạn dồn phần lớn sự chú ý."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: vibe coding is like ordering food in a language you do not speak by pointing at pictures.", "Ví von: vibe coding giống như gọi món ở một nước mà bạn không biết tiếng, chỉ bằng cách chỉ vào hình."],
+          ["You usually get something tasty, but you cannot be sure what is inside — which is fine for lunch, and dangerous if you have a food allergy.", "Thường bạn sẽ được món ngon, nhưng không chắc bên trong có gì — ăn trưa thì không sao, nhưng nguy hiểm nếu bạn bị dị ứng thực phẩm."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Prompts that produce good code", "Prompt giúp AI viết code tốt"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The quality of the code depends heavily on the quality of your request.", "Chất lượng code phụ thuộc rất nhiều vào chất lượng yêu cầu của bạn."],
+          ["\"Make a login page\" leaves hundreds of decisions to the model, and it will guess many of them wrong.", "\"Làm trang đăng nhập\" để lại hàng trăm quyết định cho model, và nó sẽ đoán sai khá nhiều."],
+          ["A good coding prompt is short but specific about the context, the goal, the constraints and how to verify the result.", "Một prompt viết code tốt thì ngắn nhưng cụ thể về context, mục tiêu, ràng buộc và cách kiểm chứng kết quả."]
+        ]},
+        {"t": "code", "lang": "text", "code": "Context: FastAPI app, Python 3.12, SQLAlchemy models in app/models.py.\nGoal: add GET /reports/{id}/summary that returns row count,\n      min/max date and the top 5 categories as JSON.\nConstraints:\n- Reuse get_db() from app/deps.py, no new dependencies.\n- Return 404 if the report does not exist.\n- Keep the function under 40 lines.\nVerify: add pytest tests in tests/test_reports.py and run them.\nDo not change any other endpoint.",
+         "cap": ["A specific coding prompt: context, goal, constraints and a clear way to check the work.", "Một prompt viết code cụ thể: có context, mục tiêu, ràng buộc và cách kiểm tra kết quả rõ ràng."]},
+        {"t": "p", "s": [
+          ["Notice the last line: telling the AI what not to touch prevents surprise changes in unrelated files.", "Chú ý dòng cuối: nói cho AI biết chỗ nào không được đụng vào giúp tránh những thay đổi bất ngờ ở các file không liên quan."],
+          ["Asking it to write and run tests gives the model a way to check its own work.", "Yêu cầu nó viết và chạy test cho model một cách để tự kiểm tra công việc của mình."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Small steps and tests keep you safe", "Làm từng bước nhỏ và có test để an toàn"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The biggest beginner mistake is asking for a whole application in one prompt.", "Lỗi lớn nhất của người mới là yêu cầu cả một ứng dụng chỉ trong một prompt."],
+          ["The AI may produce 2,000 lines that almost work, and nobody understands why the remaining 5% fails.", "AI có thể sinh ra 2.000 dòng code gần như chạy được, và không ai hiểu vì sao 5% còn lại bị lỗi."],
+          ["Instead, break the work into steps that each produce a change you can review in a few minutes, for example under 200 lines.", "Thay vào đó, hãy chia công việc thành các bước mà mỗi bước tạo ra một thay đổi bạn có thể review trong vài phút, ví dụ dưới 200 dòng."],
+          ["Commit to Git after every step that works, so you can always roll back to a known good state.", "Commit lên Git sau mỗi bước chạy đúng, để bạn luôn có thể quay về một trạng thái ổn định."]
+        ]},
+        {"t": "p", "s": [
+          ["Tests are your safety net when you did not write the code yourself.", "Test là tấm lưới an toàn khi bạn không tự tay viết code."],
+          ["A simple rule works well: no new feature is accepted until its tests pass.", "Một quy tắc đơn giản rất hiệu quả: không chấp nhận tính năng mới nào cho đến khi test của nó pass."],
+          ["Be careful, though, because an AI sometimes \"fixes\" a failing test by weakening the test instead of fixing the bug.", "Tuy nhiên hãy cẩn thận, vì AI đôi khi \"sửa\" một test bị fail bằng cách nới lỏng test thay vì sửa bug."],
+          ["Always look at the diff of your test files, even if you skip parts of the rest.", "Luôn xem diff của các file test, kể cả khi bạn bỏ qua một phần của những chỗ còn lại."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The hidden risks", "Những rủi ro ẩn giấu"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Code that runs is not the same as code that is correct, secure and maintainable.", "Code chạy được không có nghĩa là code đúng, an toàn và dễ bảo trì."],
+          ["Here are the risks that teams meet most often.", "Đây là những rủi ro mà các team hay gặp nhất."]
+        ]},
+        {"t": "list", "s": [
+          ["Security holes: generated code may build SQL queries from raw user input, skip authentication checks, or hard-code API keys.", "Lỗ hổng bảo mật: code được sinh ra có thể ghép câu SQL từ input thô của user, bỏ qua kiểm tra xác thực, hoặc hard-code API key."],
+          ["Hidden bugs: edge cases such as empty files, time zones or very large inputs are often handled wrongly.", "Bug ẩn: các edge case như file rỗng, múi giờ hay input rất lớn thường bị xử lý sai."],
+          ["Made-up packages: a model can suggest a library that does not exist, and attackers sometimes publish malware under such names.", "Package bịa ra: model có thể gợi ý một thư viện không tồn tại, và kẻ tấn công đôi khi đăng malware dưới chính những cái tên đó."],
+          ["Licence issues: copied code or new dependencies may come with licences your company does not allow.", "Vấn đề licence: code sao chép hoặc dependency mới có thể đi kèm licence mà công ty bạn không cho phép."],
+          ["Technical debt: duplicated logic and inconsistent patterns grow quickly when nobody reads the code.", "Technical debt: logic trùng lặp và pattern không nhất quán tăng rất nhanh khi không ai đọc code."]
+        ]},
+        {"t": "p", "s": [
+          ["Simple tools catch many of these problems automatically.", "Các tool đơn giản có thể bắt tự động nhiều vấn đề trong số này."],
+          ["Run a linter such as ruff, a secret scanner, and a dependency check in CI on every pull request.", "Hãy chạy linter như ruff, một secret scanner và một bước kiểm tra dependency trong CI cho mỗi pull request."]
+        ]}
+      ]
+    },
+    {
+      "h": ["When to stop vibing and start engineering", "Khi nào nên ngừng vibe và bắt đầu làm kỹ thuật thật sự"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Vibe coding is a great choice for throwaway prototypes, demos, personal scripts and learning a new library.", "Vibe coding là lựa chọn tuyệt vời cho prototype dùng xong bỏ, demo, script cá nhân và học một thư viện mới."],
+          ["In these cases, speed matters more than perfect code, and the cost of a bug is small.", "Trong những trường hợp này, tốc độ quan trọng hơn code hoàn hảo, và cái giá của một bug là nhỏ."],
+          ["Switch to careful engineering when the code will handle real user data, money, or authentication.", "Hãy chuyển sang làm kỹ thuật cẩn thận khi code sẽ xử lý dữ liệu người dùng thật, tiền, hoặc xác thực."],
+          ["Switch also when other people will maintain it, or when you can no longer explain how a part of the system works.", "Cũng nên chuyển khi người khác sẽ bảo trì nó, hoặc khi bạn không còn giải thích được một phần của hệ thống hoạt động ra sao."],
+          ["That last signal is the most important one: if you cannot explain it, you cannot debug it at 2 a.m. during an outage.", "Dấu hiệu cuối là quan trọng nhất: nếu bạn không giải thích được nó, bạn sẽ không debug được nó lúc 2 giờ sáng khi hệ thống sập."]
+        ]},
+        {"t": "p", "s": [
+          ["In practice, strong engineers mix both styles.", "Trên thực tế, các kỹ sư giỏi kết hợp cả hai cách."],
+          ["They let the AI write the first draft quickly, then read the diff, add tests and refactor before merging.", "Họ để AI viết bản nháp đầu thật nhanh, rồi đọc diff, thêm test và refactor trước khi merge."],
+          ["The AI is a very fast pair programmer, but you are still the owner of the code.", "AI là một pair programmer cực nhanh, nhưng bạn vẫn là người chịu trách nhiệm về code."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Vibe coding means describing what you want and accepting AI-generated code with little manual reading.", "Vibe coding là mô tả điều bạn muốn và chấp nhận code do AI sinh ra mà gần như không đọc kỹ."],
+    ["Good coding prompts state the context, goal, constraints and how to verify the result.", "Prompt viết code tốt nêu rõ context, mục tiêu, ràng buộc và cách kiểm chứng kết quả."],
+    ["Work in small, reviewable steps, commit often, and treat tests as your safety net.", "Làm theo từng bước nhỏ dễ review, commit thường xuyên, và coi test là lưới an toàn."],
+    ["Watch for security holes, hidden bugs, made-up packages, licence problems and technical debt.", "Cảnh giác với lỗ hổng bảo mật, bug ẩn, package bịa ra, vấn đề licence và technical debt."],
+    ["Vibe for prototypes; engineer carefully when code touches real users, money or other people's work.", "Vibe cho prototype; làm kỹ thuật cẩn thận khi code đụng đến người dùng thật, tiền, hoặc công việc của người khác."]
+  ],
+  "terms": [
+    {"w": "vibe coding", "pos": "n", "ipa": "/vaɪb ˈkoʊdɪŋ/", "en": "Building software by describing what you want to an AI and accepting its code with little manual review.", "vi": "làm phần mềm bằng cách mô tả cho AI và chấp nhận code mà gần như không review"},
+    {"w": "prototype", "f": "prototypes", "pos": "n", "ipa": "/ˈproʊtətaɪp/", "en": "An early, rough version of a product built to test an idea quickly.", "vi": "bản mẫu thử nghiệm, làm nhanh để kiểm chứng ý tưởng"},
+    {"w": "diff", "pos": "n", "ipa": "/dɪf/", "en": "A view that shows exactly which lines were added, removed or changed.", "vi": "phần thể hiện các dòng code được thêm, xoá hoặc sửa"},
+    {"w": "constraint", "f": "constraints", "pos": "n", "ipa": "/kənˈstreɪnt/", "en": "A rule or limit that the solution must respect.", "vi": "ràng buộc, giới hạn mà lời giải phải tuân theo"},
+    {"w": "roll back", "pos": "v", "ipa": "/roʊl bæk/", "en": "To return code or a system to an earlier working version.", "vi": "quay lại phiên bản cũ đang chạy ổn"},
+    {"w": "edge case", "f": "edge cases", "pos": "n", "ipa": "/edʒ keɪs/", "en": "An unusual input or situation at the limits of what a program expects.", "vi": "trường hợp biên, tình huống hiếm hoặc ở giới hạn"},
+    {"w": "technical debt", "pos": "n", "ipa": "/ˈteknɪkəl det/", "en": "The future cost of quick or messy code that must be cleaned up later.", "vi": "nợ kỹ thuật — cái giá phải trả sau này cho code làm vội, làm ẩu"},
+    {"w": "linter", "pos": "n", "ipa": "/ˈlɪntər/", "en": "A tool that automatically checks code for errors and style problems.", "vi": "công cụ tự động kiểm tra lỗi và style của code"},
+    {"w": "dependency", "pos": "n", "ipa": "/dɪˈpendənsi/", "en": "An external library or package that your code needs to run.", "vi": "thư viện/package bên ngoài mà code của bạn cần để chạy"},
+    {"w": "pair programmer", "pos": "n", "ipa": "/peər ˈproʊɡræmər/", "en": "A partner who writes and reviews code together with you in real time.", "vi": "người cùng code và review với bạn theo thời gian thực"},
+    {"w": "refactor", "pos": "v", "ipa": "/riːˈfæktər/", "en": "To restructure code to make it cleaner without changing what it does.", "vi": "sắp xếp lại code cho gọn gàng mà không đổi hành vi"},
+    {"w": "commit", "pos": "v", "ipa": "/kəˈmɪt/", "en": "To save a snapshot of your changes in Git history.", "vi": "lưu một bản chụp các thay đổi vào lịch sử Git"}
+  ],
+  "questions": [
+    {"q": "What makes \"pure\" vibe coding different from AI-assisted engineering?",
+     "o": ["Pure vibe coding uses a different AI model.", "In pure vibe coding the review step is almost skipped; you mainly check whether the app looks right.", "AI-assisted engineering never lets the AI edit files.", "Pure vibe coding only works for backend code."],
+     "a": 1,
+     "vi": "Khác biệt nằm ở bước review: vibe coding thuần tuý gần như bỏ qua việc đọc code, còn AI-assisted engineering dồn sự chú ý vào review. Model hay loại code không phải điểm khác biệt."},
+    {"q": "Why should you ask for changes under about 200 lines at a time?",
+     "o": ["Because AI tools cannot write more than 200 lines.", "Because Git cannot commit larger changes.", "Because small changes are easy to review, test and roll back if something goes wrong.", "Because shorter code always runs faster."],
+     "a": 2,
+     "vi": "Thay đổi nhỏ thì review nhanh, dễ tìm lỗi và dễ quay lại bản cũ. Các lựa chọn khác sai: AI và Git đều không có giới hạn như vậy, code ngắn cũng không chắc chạy nhanh hơn."},
+    {"q": "An AI assistant makes a failing test pass. What should you check first?",
+     "o": ["The diff of the test file, because the AI may have weakened the test instead of fixing the bug.", "Nothing, because a passing test proves the code is correct.", "Whether the AI used Python 3.12.", "How many tokens the AI used."],
+     "a": 0,
+     "vi": "AI đôi khi \"sửa\" test bằng cách nới lỏng assert thay vì sửa bug, nên phải xem diff của file test. Test pass không tự động chứng minh code đúng."},
+    {"q": "Which situation is the strongest signal to stop vibing and engineer carefully?",
+     "o": ["You are building a demo for tomorrow's meeting.", "You are learning a new charting library.", "You are writing a personal script to rename photos.", "The code will handle real payments and you cannot explain how part of it works."],
+     "a": 3,
+     "vi": "Khi code đụng đến tiền thật và bạn không giải thích được nó, rủi ro rất cao và bạn sẽ không debug được khi có sự cố. Ba trường hợp còn lại là việc nhỏ, rất hợp với vibe coding."}
+  ],
+  "interview": [
+    {"q": ["How do you use AI coding assistants in your daily work?", "Bạn dùng AI coding assistant trong công việc hằng ngày như thế nào?"],
+     "a": ["I use them a lot, but I treat them as a fast pair programmer, not as the owner of the code. First, I give a specific prompt with the context, the goal, the constraints and how to verify the result, usually including tests. Then I work in small steps, review every diff, and commit after each step that passes. For prototypes I move very fast and review lightly, but for production code I read everything, especially tests, authentication and anything that touches user data. In my experience this gives me maybe two or three times the speed without losing quality.", "Tôi dùng chúng rất nhiều, nhưng tôi coi chúng là một pair programmer làm rất nhanh, chứ không phải người chịu trách nhiệm về code. Đầu tiên, tôi đưa một prompt cụ thể gồm context, mục tiêu, ràng buộc và cách kiểm chứng kết quả, thường có kèm test. Sau đó tôi làm từng bước nhỏ, review mọi diff, và commit sau mỗi bước pass. Với prototype tôi làm rất nhanh và review nhẹ, nhưng với code production tôi đọc hết, đặc biệt là test, phần xác thực và bất cứ thứ gì đụng đến dữ liệu người dùng. Theo kinh nghiệm của tôi, cách này giúp tôi nhanh hơn khoảng hai đến ba lần mà không giảm chất lượng."]},
+    {"q": ["What are the main risks of AI-generated code, and how do you control them?", "Rủi ro chính của code do AI sinh ra là gì, và bạn kiểm soát chúng thế nào?"],
+     "a": ["The main risks are security holes, subtle bugs in edge cases, made-up or unsafe dependencies, licence problems, and growing technical debt. I control them in layers. Automatically, CI runs tests, a linter, a secret scanner and a dependency check on every pull request. Manually, a human reviews every change, with extra care for input validation, authentication and new packages. Finally, I keep changes small, so a bad change is easy to spot and easy to roll back.", "Rủi ro chính là lỗ hổng bảo mật, bug khó thấy ở các edge case, dependency bịa ra hoặc không an toàn, vấn đề licence, và technical debt ngày càng tăng. Tôi kiểm soát chúng theo nhiều lớp. Tự động thì CI chạy test, linter, secret scanner và kiểm tra dependency cho mọi pull request. Thủ công thì luôn có người review từng thay đổi, đặc biệt cẩn thận với phần validate input, xác thực và package mới. Cuối cùng, tôi giữ các thay đổi nhỏ, để thay đổi xấu dễ bị phát hiện và dễ quay lại."]}
+  ]
+}
+]

@@ -701,15 +701,21 @@ function bindRead(on){
 
 /* ---------- AI engineer knowledge: Medium-style technical articles, every sentence translated, key terms, quiz + interview Q&A ---------- */
 let TKD = null, tkLoading = false, tktr = "all", tkcur = null, tkbi = false, tkOpen = new Set(), tkans = {}, tksub = false, tkSpeak = null;
-const TTRACK = {basics:["Nền tảng ML & Deep Learning","Machine learning foundations"], nlp:["NLP & LLM","Language models"], cv:["Computer Vision & VLM","Vision models"],
-  apply:["Xây ứng dụng LLM","Building LLM apps"], train:["Fine-tune & đánh giá","Fine-tuning & evaluation"], optimize:["Tối ưu model","Optimization"],
-  deploy:["Deploy & MLOps","Serving models"], infra:["Hạ tầng: Docker, K8s, CI/CD, Kafka","Infrastructure"]};
+// Track order = learning path; the article list and "Đọc tiếp" follow it.
+const TTRACK = {basics:["Nền tảng ML & Deep Learning","Machine learning foundations"], python:["Python nâng cao","Advanced Python"],
+  nlp:["NLP & LLM","Language models"], cv:["Computer Vision & VLM","Vision models"],
+  apply:["Xây ứng dụng LLM","Building LLM apps"], agent:["AI Agent: LangChain, LangGraph, MCP","Agent frameworks"],
+  vibe:["Code cùng AI: vibe coding, Claude Code, Skills","AI-assisted coding"],
+  train:["Fine-tune & đánh giá","Fine-tuning & evaluation"], optimize:["Tối ưu model","Optimization"],
+  deploy:["Deploy & MLOps","Serving models"], infra:["Hạ tầng: Docker, K8s, CI/CD, Kafka","Infrastructure"],
+  aws:["AWS cloud","Amazon Web Services"], github:["Git & GitHub","Version control"]};
+const TORDER = Object.keys(TTRACK);
 const tkrec = id => get("tk:" + id) || {};
 const tkMin = x => Math.max(3, Math.round(x.words / 170));
 function loadTK(){
   if (TKD || tkLoading) return; tkLoading = true;
   const s = document.createElement("script"); s.src = "tech.js";
-  s.onload = () => { TKD = window.TK; render(); };
+  s.onload = () => { TKD = window.TK.filter(x => TTRACK[x.track]).sort((a, b) => TORDER.indexOf(a.track) - TORDER.indexOf(b.track) || (a.id < b.id ? -1 : 1)); render(); };
   s.onerror = () => { tkLoading = false; const el = $("#tkload"); if (el) el.textContent = "Chưa tải được bài viết. Kiểm tra mạng rồi mở lại tab."; };
   document.head.appendChild(s);
 }

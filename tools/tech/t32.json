@@ -1,0 +1,158 @@
+[
+{
+  "id": "t32",
+  "track": "vibe",
+  "level": 2,
+  "title": "Claude Code for engineers: from chat to a real workflow",
+  "title_vi": "Claude Code cho kỹ sư: từ chat đến một quy trình làm việc thật sự",
+  "tldr": [
+    "Claude Code is Anthropic's agentic coding tool that reads your repo, runs commands and edits files; you get the most from it with a good CLAUDE.md, plan mode for big changes, subagents, hooks, MCP servers and careful permission rules.",
+    "Claude Code là công cụ lập trình dạng agent của Anthropic, có thể đọc repo, chạy lệnh và sửa file; bạn tận dụng nó tốt nhất khi có một file CLAUDE.md tốt, dùng plan mode cho thay đổi lớn, cùng với subagent, hook, MCP server và các luật permission cẩn thận."
+  ],
+  "sections": [
+    {
+      "h": ["More than autocomplete", "Không chỉ là autocomplete"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Many engineers start with AI as a smarter autocomplete that suggests the next few lines.", "Nhiều kỹ sư bắt đầu với AI như một kiểu autocomplete thông minh hơn, gợi ý vài dòng tiếp theo."],
+          ["Claude Code works at a different level.", "Claude Code hoạt động ở một cấp độ khác."],
+          ["It is an agentic coding tool from Anthropic: you give it a task, and it explores the repository, runs commands, edits files and checks the result in a loop.", "Nó là một công cụ lập trình dạng agent của Anthropic: bạn giao một task, và nó tự khám phá repository, chạy lệnh, sửa file và kiểm tra kết quả theo vòng lặp."],
+          ["You can use it in the terminal as a CLI, inside IDEs such as VS Code and JetBrains, in a desktop app, or on the web.", "Bạn có thể dùng nó trong terminal dưới dạng CLI, trong các IDE như VS Code và JetBrains, trong desktop app, hoặc trên web."],
+          ["Because it can act, not only suggest, the way you set it up matters a lot.", "Vì nó có thể hành động, chứ không chỉ gợi ý, nên cách bạn cấu hình nó rất quan trọng."],
+          ["This article walks through the main features and a daily workflow that works well in a team.", "Bài này đi qua các tính năng chính và một quy trình hằng ngày hoạt động tốt trong team."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: Claude Code is like a strong contractor joining your project.", "Ví von: Claude Code giống như một kỹ sư thuê ngoài giỏi vừa tham gia dự án của bạn."],
+          ["CLAUDE.md is the onboarding document, plan mode is the design review, hooks are the team's automatic checks, and permissions are the keys you decide to hand over.", "CLAUDE.md là tài liệu onboarding, plan mode là buổi review thiết kế, hook là các bước kiểm tra tự động của team, còn permission là những chìa khoá bạn quyết định giao cho họ."]
+        ]}
+      ]
+    },
+    {
+      "h": ["CLAUDE.md: the project memory", "CLAUDE.md: bộ nhớ của project"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Every new session starts with an empty context window, so the model knows nothing about your conventions.", "Mỗi phiên mới bắt đầu với context window trống, nên model không biết gì về các quy ước của bạn."],
+          ["A CLAUDE.md file solves this problem: it holds project instructions and is loaded into context automatically at the start of each session.", "File CLAUDE.md giải quyết vấn đề này: nó chứa hướng dẫn của project và được tự động nạp vào context khi mỗi phiên bắt đầu."],
+          ["The /init command scans your repo and creates a first version for you.", "Lệnh /init quét repo của bạn và tạo sẵn một phiên bản đầu tiên."],
+          ["You usually commit the project file to Git so the whole team shares it, and you can keep personal preferences in ~/.claude/CLAUDE.md.", "Thường bạn commit file của project lên Git để cả team dùng chung, còn sở thích cá nhân thì để trong ~/.claude/CLAUDE.md."]
+        ]},
+        {"t": "code", "lang": "markdown", "code": "# Project: invoice-ai\n\n## Commands\n- Install: `uv sync`\n- Test: `uv run pytest -q`\n- Lint: `uv run ruff check . --fix`\n\n## Conventions\n- Python 3.12, type hints everywhere, Pydantic for API schemas.\n- New endpoints go in `app/api/`, business logic in `app/services/`.\n- Never call the LLM directly; use `app/llm/client.py`.\n\n## Rules\n- Run tests before saying a task is done.\n- Do not edit files in `migrations/` by hand.",
+         "cap": ["A short CLAUDE.md with commands, conventions and rules the agent must follow.", "Một file CLAUDE.md ngắn gồm các lệnh, quy ước và luật mà agent phải tuân theo."]},
+        {"t": "p", "s": [
+          ["Keep it short and concrete, because every line costs tokens in every session.", "Hãy giữ nó ngắn và cụ thể, vì mỗi dòng đều tốn token trong mọi phiên làm việc."],
+          ["When Claude makes the same mistake twice, add one clear rule instead of repeating yourself in the chat.", "Khi Claude mắc cùng một lỗi hai lần, hãy thêm một luật rõ ràng thay vì nhắc lại trong chat."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Plan mode, slash commands and subagents", "Plan mode, slash command và subagent"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["For any change bigger than a small fix, start in plan mode.", "Với bất kỳ thay đổi nào lớn hơn một bản sửa nhỏ, hãy bắt đầu bằng plan mode."],
+          ["In plan mode, Claude reads the code and proposes a step-by-step plan, but it does not edit files yet.", "Ở plan mode, Claude đọc code và đề xuất một kế hoạch từng bước, nhưng chưa sửa file nào."],
+          ["You review the plan, correct wrong assumptions, and only then let it implement.", "Bạn review kế hoạch, sửa những giả định sai, và chỉ sau đó mới cho nó triển khai."],
+          ["Fixing a wrong plan takes one minute, while fixing 500 lines of wrong code can take an hour.", "Sửa một kế hoạch sai mất một phút, còn sửa 500 dòng code sai có thể mất cả tiếng."]
+        ]},
+        {"t": "p", "s": [
+          ["Slash commands control the session.", "Slash command dùng để điều khiển phiên làm việc."],
+          ["/clear starts a fresh conversation, which is useful when you switch to an unrelated task.", "/clear bắt đầu một cuộc hội thoại mới, hữu ích khi bạn chuyển sang một task không liên quan."],
+          ["/compact summarises the conversation so far to free space in the context window during a long task.", "/compact tóm tắt cuộc hội thoại đến hiện tại để giải phóng chỗ trong context window khi làm task dài."],
+          ["Teams can also save frequent prompts as custom commands, such as a command that prepares a pull request description.", "Team cũng có thể lưu các prompt hay dùng thành custom command, chẳng hạn một lệnh soạn mô tả pull request."]
+        ]},
+        {"t": "p", "s": [
+          ["Subagents are helpers that run in their own separate context window.", "Subagent là các trợ lý chạy trong context window riêng của chúng."],
+          ["The main agent can send one to search a large codebase or review a diff, and only the short result comes back.", "Agent chính có thể cử một subagent đi tìm kiếm trong codebase lớn hoặc review một diff, và chỉ kết quả ngắn gọn được gửi về."],
+          ["This keeps the main conversation clean and focused, which usually means better answers.", "Điều này giữ cho cuộc hội thoại chính gọn gàng và tập trung, thường đồng nghĩa với câu trả lời tốt hơn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Hooks, MCP servers and permissions", "Hook, MCP server và permission"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Instructions in CLAUDE.md are guidance: the model usually follows them, but not with a 100% guarantee.", "Hướng dẫn trong CLAUDE.md chỉ là định hướng: model thường làm theo, nhưng không đảm bảo 100%."],
+          ["When something must always happen, use a hook instead.", "Khi một việc bắt buộc phải luôn xảy ra, hãy dùng hook."],
+          ["Hooks are shell commands configured in settings.json that run at fixed points, for example PreToolUse before a tool runs and PostToolUse after it finishes.", "Hook là các lệnh shell được cấu hình trong settings.json, chạy ở những thời điểm cố định, ví dụ PreToolUse trước khi một tool chạy và PostToolUse sau khi nó chạy xong."],
+          ["Permission rules in the same file decide which actions are allowed without asking and which are denied completely.", "Các luật permission trong cùng file quyết định hành động nào được phép mà không cần hỏi và hành động nào bị chặn hoàn toàn."]
+        ]},
+        {"t": "code", "lang": "json", "code": "{\n  \"permissions\": {\n    \"allow\": [\"Bash(uv run pytest:*)\", \"Bash(git diff:*)\"],\n    \"deny\": [\"Read(./.env)\", \"Bash(git push:*)\"]\n  },\n  \"hooks\": {\n    \"PostToolUse\": [{\n      \"matcher\": \"Edit|Write\",\n      \"hooks\": [{\"type\": \"command\", \"command\": \"uv run ruff format .\"}]\n    }]\n  }\n}",
+         "cap": ["A .claude/settings.json that allows tests, blocks secrets and pushes, and formats code after every edit.", "Một file .claude/settings.json cho phép chạy test, chặn đọc secret và push, và format code sau mỗi lần sửa."]},
+        {"t": "p", "s": [
+          ["MCP servers connect Claude Code to external tools through the Model Context Protocol.", "MCP server kết nối Claude Code với các tool bên ngoài thông qua Model Context Protocol."],
+          ["With them, the agent can read a Jira ticket, query a staging database, or check error logs without you copying and pasting.", "Nhờ chúng, agent có thể đọc ticket Jira, query database staging, hoặc xem log lỗi mà bạn không phải copy-paste."],
+          ["Add only servers you trust, and give them read-only access when that is enough.", "Chỉ thêm những server bạn tin tưởng, và chỉ cấp quyền read-only khi như vậy là đủ."]
+        ]}
+      ]
+    },
+    {
+      "h": ["A daily workflow that works", "Một quy trình hằng ngày hiệu quả"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Start each new task with /clear so old context does not confuse the model.", "Bắt đầu mỗi task mới bằng /clear để context cũ không làm model bị rối."],
+          ["Describe the goal and point to the relevant files, then ask for a plan in plan mode.", "Mô tả mục tiêu và chỉ ra các file liên quan, rồi yêu cầu một kế hoạch ở plan mode."],
+          ["Approve or edit the plan, and let Claude implement it in small steps with tests.", "Duyệt hoặc chỉnh kế hoạch, rồi để Claude triển khai theo từng bước nhỏ kèm test."],
+          ["Read the final diff yourself before you commit or open a pull request.", "Tự đọc diff cuối cùng trước khi commit hoặc mở pull request."],
+          ["Update CLAUDE.md when you discover a rule the agent should remember next time.", "Cập nhật CLAUDE.md khi bạn phát hiện một luật mà agent nên nhớ cho lần sau."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Common pitfalls", "Những lỗi thường gặp"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The first pitfall is a huge CLAUDE.md, which wastes tokens and buries the important rules.", "Lỗi đầu tiên là CLAUDE.md quá dài, vừa tốn token vừa làm chìm mất những luật quan trọng."],
+          ["The second is one very long session for many tasks, where the context fills with noise and quality drops.", "Lỗi thứ hai là dùng một phiên rất dài cho nhiều task, khiến context đầy nhiễu và chất lượng giảm."],
+          ["The third is allowing every command to avoid permission prompts, which removes your main safety layer.", "Lỗi thứ ba là cho phép mọi lệnh để khỏi bị hỏi permission, điều này xoá bỏ lớp an toàn chính của bạn."],
+          ["The fourth is trusting the final message \"all tests pass\" without running the tests or reading the diff yourself.", "Lỗi thứ tư là tin vào câu kết \"tất cả test đã pass\" mà không tự chạy test hay đọc diff."],
+          ["Used well, Claude Code feels less like a chatbot and more like a disciplined teammate who follows your team's rules.", "Khi dùng đúng cách, Claude Code bớt giống một chatbot và giống hơn một đồng đội kỷ luật, làm theo luật của team bạn."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Claude Code is an agentic tool that reads code, runs commands and edits files, in the terminal, IDEs, desktop and web.", "Claude Code là công cụ dạng agent có thể đọc code, chạy lệnh và sửa file, trong terminal, IDE, desktop và web."],
+    ["CLAUDE.md is loaded automatically, so keep it short, concrete and committed to Git.", "CLAUDE.md được nạp tự động, nên hãy giữ nó ngắn, cụ thể và commit lên Git."],
+    ["Use plan mode for bigger changes, /clear and /compact to manage context, and subagents for side tasks.", "Dùng plan mode cho thay đổi lớn, /clear và /compact để quản lý context, và subagent cho các task phụ."],
+    ["Hooks enforce what must always happen; permission rules decide what the agent may do.", "Hook đảm bảo những việc bắt buộc luôn xảy ra; luật permission quyết định agent được làm gì."],
+    ["MCP servers connect external tools, but add only the ones you trust.", "MCP server kết nối tool bên ngoài, nhưng chỉ thêm những server bạn tin tưởng."]
+  ],
+  "terms": [
+    {"w": "agentic", "pos": "adj", "ipa": "/eɪˈdʒentɪk/", "en": "Able to take actions on its own in a loop to reach a goal, not only answer questions.", "vi": "có khả năng tự hành động theo vòng lặp để đạt mục tiêu, không chỉ trả lời"},
+    {"w": "CLAUDE.md", "pos": "n", "ipa": "/klɔːd dɒt em diː/", "en": "A Markdown file with project instructions that Claude Code loads into context automatically.", "vi": "file Markdown chứa hướng dẫn project, được Claude Code tự động nạp vào context"},
+    {"w": "context window", "pos": "n", "ipa": "/ˈkɒntekst ˈwɪndoʊ/", "en": "The maximum amount of text, in tokens, that a model can see at one time.", "vi": "lượng văn bản tối đa (tính bằng token) mà model nhìn thấy cùng lúc"},
+    {"w": "plan mode", "pos": "n", "ipa": "/plæn moʊd/", "en": "A mode where Claude proposes a plan and does not edit files until you approve.", "vi": "chế độ Claude đề xuất kế hoạch và chưa sửa file cho đến khi bạn duyệt"},
+    {"w": "slash command", "f": "slash commands", "pos": "n", "ipa": "/slæʃ kəˈmɑːnd/", "en": "A short command starting with \"/\" that controls the session, such as /clear.", "vi": "lệnh ngắn bắt đầu bằng \"/\" để điều khiển phiên làm việc, như /clear"},
+    {"w": "subagent", "f": "subagents", "pos": "n", "ipa": "/ˈsʌbeɪdʒənt/", "en": "A helper agent that works in its own separate context window and returns a short result.", "vi": "agent phụ làm việc trong context window riêng và trả về kết quả ngắn"},
+    {"w": "hook", "pos": "n", "ipa": "/hʊk/", "en": "A command that runs automatically at a fixed point, such as after a file edit.", "vi": "lệnh tự động chạy tại một thời điểm cố định, ví dụ sau khi sửa file"},
+    {"w": "permission", "pos": "n", "ipa": "/pərˈmɪʃən/", "en": "A rule that allows or denies a specific action by the agent.", "vi": "luật cho phép hoặc cấm một hành động cụ thể của agent"},
+    {"w": "MCP server", "f": "MCP servers", "pos": "n", "ipa": "/em siː piː ˈsɜːrvər/", "en": "A program that exposes external tools or data to an AI app through the Model Context Protocol.", "vi": "chương trình cung cấp tool hoặc dữ liệu bên ngoài cho app AI qua Model Context Protocol"},
+    {"w": "convention", "f": "conventions", "pos": "n", "ipa": "/kənˈvenʃən/", "en": "An agreed way of doing things in a codebase, such as naming or folder structure.", "vi": "quy ước chung trong codebase, như cách đặt tên hay cấu trúc thư mục"},
+    {"w": "assumption", "f": "assumptions", "pos": "n", "ipa": "/əˈsʌmpʃən/", "en": "Something taken as true without being checked.", "vi": "giả định, điều được coi là đúng mà chưa kiểm chứng"},
+    {"w": "read-only", "pos": "adj", "ipa": "/riːd ˈoʊnli/", "en": "Allowed to read data but not to change it.", "vi": "chỉ được đọc, không được sửa"}
+  ],
+  "questions": [
+    {"q": "Your team wants code to be formatted after every edit, with no exceptions. What is the best tool?",
+     "o": ["A line in CLAUDE.md saying \"always format code\".", "A PostToolUse hook in settings.json that runs the formatter.", "Running /compact after each task.", "A subagent that reviews formatting at the end of the day."],
+     "a": 1,
+     "vi": "CLAUDE.md chỉ là hướng dẫn, model có thể quên; hook là lệnh do hệ thống tự chạy nên luôn xảy ra. /compact và subagent không giải quyết yêu cầu \"luôn luôn\"."},
+    {"q": "Why is plan mode useful before a large change?",
+     "o": ["It makes the model generate code faster.", "It disables all permission rules.", "It removes CLAUDE.md from the context.", "You can fix wrong assumptions in a plan before any code is written, which is much cheaper."],
+     "a": 3,
+     "vi": "Plan mode cho bạn review kế hoạch trước khi sửa file; sửa kế hoạch sai rẻ hơn nhiều so với sửa hàng trăm dòng code sai. Nó không tăng tốc hay tắt permission."},
+    {"q": "What is the main benefit of a subagent?",
+     "o": ["It works in a separate context window, so only a short result returns and the main conversation stays focused.", "It is a cheaper model that never makes mistakes.", "It can bypass permission rules.", "It replaces the need for tests."],
+     "a": 0,
+     "vi": "Subagent có context window riêng; công việc dài như tìm kiếm không làm đầy context chính, chỉ kết quả ngắn được gửi về. Nó không vượt qua permission và không thay thế test."},
+    {"q": "Why should CLAUDE.md be kept short?",
+     "o": ["Because Git cannot store large Markdown files.", "Because /init deletes long files.", "Because it is loaded into every session, so each line costs tokens and too much text buries the important rules.", "Because Claude Code only reads the first ten lines."],
+     "a": 2,
+     "vi": "CLAUDE.md được nạp tự động vào mọi phiên, nên file dài vừa tốn token vừa làm luật quan trọng bị chìm. Các lựa chọn còn lại là sai sự thật."}
+  ],
+  "interview": [
+    {"q": ["How would you set up Claude Code for a team repository?", "Bạn sẽ thiết lập Claude Code cho repository của cả team như thế nào?"],
+     "a": ["First, I would run /init and then trim the CLAUDE.md to the essentials: build and test commands, folder conventions and a few hard rules. I would commit it, together with a shared .claude/settings.json. In that file, I would allow safe commands like running tests and deny risky ones like reading .env files or pushing to Git. Then I would add hooks for things that must always happen, such as formatting after edits. Finally, I would connect only the MCP servers the team really needs, with read-only access where possible.", "Đầu tiên, tôi sẽ chạy /init rồi rút gọn CLAUDE.md lại chỉ còn những thứ thiết yếu: lệnh build và test, quy ước thư mục và vài luật bắt buộc. Tôi sẽ commit nó cùng với một file .claude/settings.json dùng chung. Trong file đó, tôi cho phép các lệnh an toàn như chạy test và chặn các lệnh rủi ro như đọc file .env hay push lên Git. Sau đó tôi thêm hook cho những việc bắt buộc luôn xảy ra, như format code sau khi sửa. Cuối cùng, tôi chỉ kết nối những MCP server mà team thật sự cần, với quyền read-only khi có thể."]},
+    {"q": ["What is the difference between putting a rule in CLAUDE.md and using a hook?", "Đặt một luật trong CLAUDE.md khác gì so với dùng hook?"],
+     "a": ["CLAUDE.md is context for the model, so it is guidance: Claude usually follows it, but it can forget or misjudge, especially in a long session. A hook is a command that the tool itself runs at a fixed event, like after every file edit, so it happens every time. I use CLAUDE.md for conventions and judgement, like where new code should live. I use hooks for deterministic checks, like formatting, linting, or blocking edits to protected files. The trade-off is that hooks add a little latency, so I keep them fast.", "CLAUDE.md là context cho model, nên nó chỉ là định hướng: Claude thường làm theo, nhưng có thể quên hoặc đánh giá sai, nhất là trong phiên dài. Hook là lệnh do chính tool chạy khi xảy ra một sự kiện cố định, như sau mỗi lần sửa file, nên nó luôn xảy ra. Tôi dùng CLAUDE.md cho quy ước và những việc cần phán đoán, như code mới nên đặt ở đâu. Tôi dùng hook cho các bước kiểm tra cố định, như format, lint, hay chặn sửa các file được bảo vệ. Đánh đổi là hook làm tăng latency một chút, nên tôi giữ chúng chạy nhanh."]}
+  ]
+}
+]

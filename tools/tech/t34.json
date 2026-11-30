@@ -1,0 +1,153 @@
+[
+ {
+  "id": "t34",
+  "track": "python",
+  "level": 2,
+  "title": "Pythonic code that scales: types, dataclasses and Pydantic",
+  "title_vi": "Code Python \"chuẩn\" để scale: type hint, dataclass và Pydantic",
+  "tldr": [
+   "Type hints, dataclasses, Pydantic models and enums turn a fragile AI script into code that a team can read, check with mypy and safely change.",
+   "Type hint, dataclass, model Pydantic và enum biến một script AI mong manh thành code mà cả team đọc được, kiểm tra được bằng mypy và sửa an toàn."
+  ],
+  "sections": [
+   {
+    "h": ["The 3 a.m. KeyError", "Lỗi KeyError lúc 3 giờ sáng"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["Your LLM pipeline has run fine for two weeks.", "Pipeline LLM của bạn đã chạy ổn suốt hai tuần."],
+      ["Then, at 3 a.m., it crashes with KeyError: 'temprature', because someone misspelled a key in a config dictionary.", "Rồi lúc 3 giờ sáng, nó crash với lỗi KeyError: 'temprature', vì ai đó gõ sai một key trong dictionary cấu hình."],
+      ["Nothing warned you, because a plain dict accepts any key and any value.", "Không có gì cảnh báo bạn cả, vì một dict thông thường chấp nhận mọi key và mọi giá trị."],
+      ["Python is easy to start with, but this flexibility becomes a problem when the code grows to 20,000 lines and five people edit it.", "Python rất dễ bắt đầu, nhưng sự linh hoạt này trở thành vấn đề khi code lên tới 20.000 dòng và có năm người cùng sửa."],
+      ["In this article, we look at the tools that make Python code safe to scale: type hints, dataclasses, Pydantic, enums, and a few Pythonic habits.", "Trong bài này, ta xem các công cụ giúp code Python scale an toàn: type hint, dataclass, Pydantic, enum và vài thói quen viết code kiểu Python."]
+     ]}
+    ]
+   },
+   {
+    "h": ["Type hints and mypy", "Type hint và mypy"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["A type hint is a label that says what type a variable, argument or return value should have.", "Type hint là một nhãn cho biết biến, tham số hay giá trị trả về nên có kiểu gì."],
+      ["For example, def embed(texts: list[str]) -> list[list[float]] tells every reader exactly what goes in and what comes out.", "Ví dụ, def embed(texts: list[str]) -> list[list[float]] cho mọi người đọc biết chính xác đầu vào và đầu ra là gì."],
+      ["Python itself ignores these hints at runtime, so they do not slow your code down.", "Bản thân Python bỏ qua các hint này lúc chạy, nên chúng không làm code chậm đi."],
+      ["Their value comes from tools: your editor uses them for autocomplete, and a static type checker such as mypy reads them before the code runs.", "Giá trị của chúng đến từ công cụ: editor dùng chúng để autocomplete, còn một static type checker như mypy đọc chúng trước khi code chạy."],
+      ["If you pass a string where a list is expected, mypy reports the bug in your terminal or CI, not in production.", "Nếu bạn truyền một string vào chỗ cần list, mypy báo lỗi ngay trong terminal hoặc CI, chứ không phải trên production."],
+      ["Modern Python lets you write list[str], dict[str, int] and str | None directly, without importing List or Optional from typing.", "Python hiện đại cho phép viết thẳng list[str], dict[str, int] và str | None, không cần import List hay Optional từ typing."]
+     ]},
+     {"t": "note", "s": [
+      ["Analogy: type hints are like labels on cables in a server room.", "Ví von: type hint giống như nhãn dán trên dây cáp trong phòng server."],
+      ["The cables work without labels, but when you need to change something at night, labels save you from pulling the wrong one.", "Không có nhãn thì cáp vẫn chạy, nhưng khi cần thay đổi gì đó lúc nửa đêm, nhãn giúp bạn không rút nhầm dây."]
+     ]}
+    ]
+   },
+   {
+    "h": ["Dataclasses and enums", "Dataclass và enum"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["A dataclass is a class that Python fills in for you: the @dataclass decorator writes __init__, __repr__ and __eq__ from the fields you declare.", "Dataclass là một class mà Python tự viết hộ bạn: decorator @dataclass sinh ra __init__, __repr__ và __eq__ từ các field bạn khai báo."],
+      ["It is perfect for internal data, such as one detection result with a label, a score and a bounding box.", "Nó rất hợp cho dữ liệu nội bộ, ví dụ một kết quả detection gồm label, score và bounding box."],
+      ["Adding frozen=True makes instances immutable, and slots=True reduces memory, which matters when you hold a million objects.", "Thêm frozen=True khiến instance không sửa được, còn slots=True giảm bộ nhớ, điều quan trọng khi bạn giữ một triệu object."],
+      ["An enum is a fixed set of named values, such as the roles system, user and assistant in a chat message.", "Enum là một tập giá trị có tên cố định, như các role system, user và assistant trong một tin nhắn chat."],
+      ["With an enum, a typo like Role.ASISTANT fails immediately instead of silently sending a wrong string to the API.", "Với enum, lỗi gõ như Role.ASISTANT sẽ báo lỗi ngay thay vì âm thầm gửi một string sai tới API."],
+      ["Since Python 3.11, StrEnum makes each member behave like a normal string, so it serialises to JSON cleanly.", "Từ Python 3.11, StrEnum khiến mỗi thành viên hoạt động như một string bình thường, nên serialise ra JSON gọn gàng."]
+     ]}
+    ]
+   },
+   {
+    "h": ["Pydantic: validation at the boundary", "Pydantic: kiểm tra dữ liệu ở ranh giới"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["Dataclasses trust their input, but data from the outside world should never be trusted.", "Dataclass tin vào dữ liệu đầu vào, nhưng dữ liệu từ thế giới bên ngoài thì không bao giờ nên tin."],
+      ["Pydantic models look similar to dataclasses, but they validate and convert data at runtime.", "Model Pydantic trông giống dataclass, nhưng chúng kiểm tra và chuyển đổi dữ liệu lúc runtime."],
+      ["If a request says \"temperature\": \"0.7\" as a string, Pydantic converts it to the float 0.7; if it says 5.0, a constraint can reject it with a clear error.", "Nếu request gửi \"temperature\": \"0.7\" dạng string, Pydantic đổi nó thành số float 0.7; nếu gửi 5.0, một ràng buộc có thể từ chối với thông báo lỗi rõ ràng."],
+      ["This is why FastAPI uses Pydantic for every request body, and why LLM libraries use it to parse structured JSON output.", "Đó là lý do FastAPI dùng Pydantic cho mọi request body, và các thư viện LLM dùng nó để parse output JSON có cấu trúc."],
+      ["Pydantic v2 has a core written in Rust, so validating thousands of objects per second is cheap.", "Pydantic v2 có phần lõi viết bằng Rust, nên kiểm tra hàng nghìn object mỗi giây vẫn rẻ."]
+     ]},
+     {"t": "code", "lang": "python", "code": "from enum import StrEnum\nfrom pydantic import BaseModel, Field, ValidationError\n\nclass Role(StrEnum):\n    SYSTEM = \"system\"\n    USER = \"user\"\n    ASSISTANT = \"assistant\"\n\nclass Message(BaseModel):\n    role: Role\n    content: str = Field(min_length=1)\n\nclass ChatRequest(BaseModel):\n    model: str = \"gpt-4o-mini\"\n    messages: list[Message] = Field(min_length=1)\n    temperature: float = Field(default=0.7, ge=0.0, le=2.0)\n    max_tokens: int | None = Field(default=None, gt=0)\n\ntry:\n    ChatRequest(messages=[{\"role\": \"user\", \"content\": \"Hi\"}], temperature=5)\nexcept ValidationError as e:\n    print(e.errors()[0][\"msg\"])  # Input should be less than or equal to 2",
+      "cap": ["A Pydantic model validates an LLM chat request, so an out-of-range temperature fails before any money is spent on the API.", "Một model Pydantic kiểm tra request chat gửi LLM, nên temperature vượt giới hạn bị chặn trước khi tốn tiền gọi API."]}
+    ]
+   },
+   {
+    "h": ["Small Pythonic habits", "Những thói quen Pythonic nhỏ"],
+    "blocks": [
+     {"t": "list", "s": [
+      ["Use f-strings for formatting, such as f\"{latency_ms:.1f} ms\", because they are fast and easy to read.", "Dùng f-string để format, như f\"{latency_ms:.1f} ms\", vì nó nhanh và dễ đọc."],
+      ["Use f\"{value=}\" while debugging; it prints both the name and the value of the variable.", "Dùng f\"{value=}\" khi debug; nó in ra cả tên lẫn giá trị của biến."],
+      ["Use a list comprehension like [t.strip() for t in texts if t] for short transforms instead of a four-line loop.", "Dùng list comprehension như [t.strip() for t in texts if t] cho các phép biến đổi ngắn thay vì vòng lặp bốn dòng."],
+      ["Stop using a comprehension when it needs two loops and three conditions; a normal loop is clearer then.", "Hãy thôi dùng comprehension khi nó cần hai vòng lặp và ba điều kiện; lúc đó vòng lặp thường rõ ràng hơn."],
+      ["Use a dict comprehension such as {d.label: d.score for d in detections} to build lookup tables in one line.", "Dùng dict comprehension như {d.label: d.score for d in detections} để tạo bảng tra cứu trong một dòng."]
+     ]}
+    ]
+   },
+   {
+    "h": ["Pitfalls and how teams use this", "Những lỗi hay gặp và cách các team áp dụng"],
+    "blocks": [
+     {"t": "list", "s": [
+      ["Type hints are not checked at runtime, so a wrong hint without mypy gives you false confidence.", "Type hint không được kiểm tra lúc runtime, nên hint sai mà không chạy mypy chỉ cho bạn cảm giác an toàn giả."],
+      ["Never use a mutable default like items: list = [] in a dataclass; use field(default_factory=list) instead.", "Đừng bao giờ dùng giá trị mặc định có thể thay đổi như items: list = [] trong dataclass; hãy dùng field(default_factory=list)."],
+      ["Do not validate the same object with Pydantic in every inner function; validate once at the boundary, then pass typed objects inside.", "Đừng kiểm tra cùng một object bằng Pydantic ở mọi hàm bên trong; hãy kiểm tra một lần ở ranh giới, rồi truyền object có kiểu vào bên trong."],
+      ["Avoid Any everywhere, because it switches off type checking for that value.", "Tránh dùng Any khắp nơi, vì nó tắt việc kiểm tra kiểu cho giá trị đó."]
+     ]},
+     {"t": "p", "s": [
+      ["A common rule in AI teams is simple: Pydantic for anything that crosses a boundary, dataclasses for internal data, and enums for fixed choices.", "Một quy tắc phổ biến trong các team AI rất đơn giản: Pydantic cho mọi thứ đi qua ranh giới, dataclass cho dữ liệu nội bộ, và enum cho các lựa chọn cố định."],
+      ["Boundaries include HTTP requests, config files, LLM JSON outputs and rows loaded from a dataset.", "Ranh giới gồm HTTP request, file cấu hình, output JSON của LLM và các dòng load từ dataset."],
+      ["Teams also run mypy in CI, often starting with a few modules and making the rules stricter over time.", "Các team cũng chạy mypy trong CI, thường bắt đầu với vài module rồi siết quy tắc dần theo thời gian."]
+     ]}
+    ]
+   },
+   {
+    "h": ["Wrap-up", "Tổng kết"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["None of these tools make your model more accurate, but they make your system much harder to break.", "Không công cụ nào trong số này làm model chính xác hơn, nhưng chúng khiến hệ thống của bạn khó hỏng hơn nhiều."],
+      ["The misspelled 'temprature' key from our 3 a.m. story would be caught by Pydantic at startup, or by mypy before the merge.", "Key 'temprature' gõ sai trong câu chuyện 3 giờ sáng sẽ bị Pydantic bắt ngay lúc khởi động, hoặc bị mypy bắt trước khi merge."],
+      ["That is what Pythonic code that scales really means: clear for humans, and checkable by machines.", "Đó chính là ý nghĩa thật của code Pythonic có thể scale: rõ ràng với con người, và máy kiểm tra được."]
+     ]}
+    ]
+   }
+  ],
+  "takeaways": [
+   ["Type hints document intent, and mypy turns them into bug reports before the code runs.", "Type hint ghi lại ý định, và mypy biến chúng thành báo lỗi trước khi code chạy."],
+   ["Use dataclasses for trusted internal data and Pydantic models to validate untrusted input at runtime.", "Dùng dataclass cho dữ liệu nội bộ đáng tin và model Pydantic để kiểm tra dữ liệu không đáng tin lúc runtime."],
+   ["Enums such as StrEnum replace magic strings and catch typos early.", "Enum như StrEnum thay thế các magic string và bắt lỗi gõ sớm."],
+   ["f-strings and comprehensions make code shorter, but only while they stay readable.", "f-string và comprehension giúp code ngắn hơn, nhưng chỉ khi chúng vẫn dễ đọc."]
+  ],
+  "terms": [
+   {"w": "type hint", "f": "type hints", "pos": "n", "ipa": "/taɪp hɪnt/", "en": "An annotation that states the expected type of a variable, argument or return value.", "vi": "chú thích kiểu dữ liệu mong đợi của biến, tham số hoặc giá trị trả về"},
+   {"w": "static type checker", "pos": "n", "ipa": "/ˈstætɪk taɪp ˈtʃekər/", "en": "A tool that reads code without running it and reports type errors.", "vi": "công cụ đọc code mà không chạy để tìm lỗi sai kiểu"},
+   {"w": "runtime", "pos": "n", "ipa": "/ˈrʌntaɪm/", "en": "The time when the program is actually running.", "vi": "thời điểm chương trình thực sự đang chạy"},
+   {"w": "dataclass", "pos": "n", "ipa": "/ˈdeɪtəklæs/", "en": "A class whose __init__, __repr__ and __eq__ are generated from its declared fields.", "vi": "class được Python tự sinh __init__, __repr__, __eq__ từ các field khai báo"},
+   {"w": "decorator", "pos": "n", "ipa": "/ˈdekəreɪtər/", "en": "A function that wraps or modifies another function or class, written with @.", "vi": "hàm bọc hoặc thay đổi một hàm/class khác, viết bằng ký hiệu @"},
+   {"w": "immutable", "pos": "adj", "ipa": "/ɪˈmjuːtəbəl/", "en": "Not able to be changed after it is created.", "vi": "không thể thay đổi sau khi tạo"},
+   {"w": "enum", "pos": "n", "ipa": "/ˈiːnʌm/", "en": "A type with a fixed set of named values.", "vi": "kiểu dữ liệu có tập giá trị có tên cố định"},
+   {"w": "validate", "pos": "v", "ipa": "/ˈvælɪdeɪt/", "en": "To check that data has the right shape, types and ranges.", "vi": "kiểm tra dữ liệu có đúng cấu trúc, kiểu và giới hạn không"},
+   {"w": "constraint", "pos": "n", "ipa": "/kənˈstreɪnt/", "en": "A rule that limits allowed values, such as a minimum or maximum.", "vi": "ràng buộc giới hạn giá trị cho phép, như min hoặc max"},
+   {"w": "boundary", "pos": "n", "ipa": "/ˈbaʊndəri/", "en": "The point where data enters or leaves your code, such as an API or a file.", "vi": "ranh giới nơi dữ liệu đi vào hoặc ra khỏi code, như API hay file"},
+   {"w": "list comprehension", "pos": "n", "ipa": "/lɪst ˌkɒmprɪˈhenʃən/", "en": "A short expression that builds a list from a loop and an optional condition.", "vi": "cú pháp ngắn tạo list từ vòng lặp và điều kiện tùy chọn"},
+   {"w": "serialise", "f": "serialises", "pos": "v", "ipa": "/ˈsɪəriəlaɪz/", "en": "To convert an object into a format like JSON so it can be stored or sent.", "vi": "chuyển object sang định dạng như JSON để lưu hoặc gửi đi"}
+  ],
+  "questions": [
+   {"q": "What happens at runtime if you call a function annotated with texts: list[str] but pass a single string?",
+    "o": ["Python raises a TypeError immediately because of the hint.", "Python converts the string to a list automatically.", "The program refuses to start.", "Python ignores the hint; only a tool like mypy would catch the mistake."],
+    "a": 3,
+    "vi": "Type hint không được kiểm tra lúc runtime; chỉ static type checker như mypy (hoặc Pydantic nếu dùng) mới phát hiện lỗi."},
+   {"q": "Why does the article recommend Pydantic rather than a dataclass for an incoming API request?",
+    "o": ["Pydantic validates and converts untrusted data at runtime.", "Pydantic objects use less memory than dataclasses.", "Dataclasses cannot have type hints.", "FastAPI cannot read JSON without Pydantic."],
+    "a": 0,
+    "vi": "Dữ liệu từ bên ngoài không đáng tin; Pydantic kiểm tra và chuyển đổi nó lúc runtime, còn dataclass thì tin mọi thứ được truyền vào."},
+   {"q": "What is the benefit of using an enum for message roles instead of plain strings?",
+    "o": ["It makes API calls faster.", "A typo in a role name fails early instead of sending a wrong value.", "It allows any role the user types.", "It removes the need for JSON."],
+    "a": 1,
+    "vi": "Enum giới hạn các giá trị hợp lệ, nên gõ sai tên role sẽ báo lỗi ngay thay vì âm thầm gửi string sai tới API."},
+   {"q": "Which dataclass field definition avoids the shared mutable default bug?",
+    "o": ["items: list = []", "items: list = None", "items: list[str] = field(default_factory=list)", "items = list"],
+    "a": 2,
+    "vi": "default_factory tạo một list mới cho mỗi instance; dùng [] trực tiếp thì bị dataclass từ chối vì mọi instance sẽ chia sẻ cùng một list."}
+  ],
+  "interview": [
+   {"q": ["When do you use a dataclass and when do you use a Pydantic model?", "Khi nào bạn dùng dataclass và khi nào dùng model Pydantic?"],
+    "a": ["My rule is to validate at the boundary and trust the data inside. Anything that comes from outside, like an HTTP request, a config file or JSON output from an LLM, goes through a Pydantic model, because I need runtime validation and clear error messages. Once the data is clean, I often pass it around as dataclasses, which are lighter and have no extra dependency. For example, in a detection service the request is a Pydantic model, but each bounding box result is a frozen dataclass with slots. That keeps the validation cost in one place and the core logic simple.", "Nguyên tắc của tôi là kiểm tra dữ liệu ở ranh giới và tin dữ liệu bên trong. Mọi thứ đến từ bên ngoài, như HTTP request, file cấu hình hay output JSON từ LLM, đều đi qua một model Pydantic, vì tôi cần kiểm tra lúc runtime và thông báo lỗi rõ ràng. Khi dữ liệu đã sạch, tôi thường truyền nó dưới dạng dataclass, vốn nhẹ hơn và không cần thêm dependency. Ví dụ, trong một service detection, request là model Pydantic, còn mỗi kết quả bounding box là một dataclass frozen có slots. Cách này giữ chi phí kiểm tra ở một chỗ và logic lõi đơn giản."]},
+   {"q": ["How would you introduce type checking into a large untyped Python codebase?", "Bạn sẽ đưa type checking vào một codebase Python lớn chưa có type như thế nào?"],
+    "a": ["I would do it gradually instead of in one big pull request. First, I add mypy to CI with a relaxed config, so it only checks files that already have hints. Then I type the most important boundaries first, such as the model client and the API schemas, because bugs there are the most expensive. After that, I turn on stricter options module by module, for example disallowing untyped functions in new code. This way the team gets value in the first week without blocking feature work.", "Tôi sẽ làm dần dần thay vì trong một pull request lớn. Đầu tiên, tôi thêm mypy vào CI với cấu hình nới lỏng, để nó chỉ kiểm tra các file đã có hint. Sau đó tôi thêm type cho các ranh giới quan trọng nhất trước, như client gọi model và schema của API, vì bug ở đó tốn kém nhất. Tiếp theo, tôi bật các tùy chọn chặt hơn theo từng module, ví dụ cấm hàm không có type trong code mới. Cách này giúp team thấy giá trị ngay tuần đầu mà không chặn việc làm tính năng."]}
+  ]
+ }
+]

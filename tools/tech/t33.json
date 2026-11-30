@@ -1,0 +1,158 @@
+[
+{
+  "id": "t33",
+  "track": "vibe",
+  "level": 2,
+  "title": "Agent Skills: teaching an AI agent your team's know-how",
+  "title_vi": "Agent Skills: dạy AI agent kinh nghiệm riêng của team bạn",
+  "tldr": [
+    "A skill is a folder with a SKILL.md file whose name and description are always visible to the agent, while the full instructions, scripts and reference files load only when a task needs them — so you can install many skills cheaply.",
+    "Skill là một thư mục chứa file SKILL.md, trong đó name và description luôn hiển thị cho agent, còn hướng dẫn đầy đủ, script và file tham khảo chỉ được nạp khi task cần — nhờ vậy bạn có thể cài nhiều skill mà tốn rất ít."
+  ],
+  "sections": [
+    {
+      "h": ["The problem: repeating yourself", "Vấn đề: cứ phải nhắc đi nhắc lại"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Every team has procedures that live in people's heads.", "Team nào cũng có những quy trình chỉ nằm trong đầu mọi người."],
+          ["How do we write a release note?", "Viết release note thế nào?"],
+          ["Which checks must pass before a deploy?", "Những bước kiểm tra nào phải pass trước khi deploy?"],
+          ["How should a code review comment look?", "Một comment code review nên trông ra sao?"],
+          ["When you work with an AI agent, you end up pasting the same long instructions into the chat again and again.", "Khi làm việc với AI agent, bạn cứ phải dán đi dán lại cùng một đoạn hướng dẫn dài vào chat."],
+          ["You could put everything into a project file such as CLAUDE.md, but then every session pays for thousands of tokens it rarely uses.", "Bạn có thể nhét hết vào một file project như CLAUDE.md, nhưng khi đó mọi phiên làm việc đều phải trả cho hàng nghìn token mà hiếm khi dùng đến."],
+          ["Agent Skills, introduced by Anthropic, are a cleaner answer to this problem.", "Agent Skills, do Anthropic giới thiệu, là một lời giải gọn gàng hơn cho vấn đề này."]
+        ]}
+      ]
+    },
+    {
+      "h": ["What a skill is", "Skill là gì"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A skill is simply a folder.", "Một skill đơn giản chỉ là một thư mục."],
+          ["Inside it there is a SKILL.md file, which starts with YAML frontmatter containing two key fields: name and description.", "Bên trong có một file SKILL.md, mở đầu bằng YAML frontmatter chứa hai field chính: name và description."],
+          ["The body of the file holds the instructions in normal Markdown.", "Phần thân của file chứa hướng dẫn viết bằng Markdown bình thường."],
+          ["The folder may also include scripts, templates and reference documents that the instructions point to.", "Thư mục cũng có thể chứa script, template và tài liệu tham khảo mà phần hướng dẫn trỏ tới."],
+          ["In Claude Code, project skills live in .claude/skills/<name>/SKILL.md, and personal skills live in ~/.claude/skills/.", "Trong Claude Code, skill của project nằm ở .claude/skills/<name>/SKILL.md, còn skill cá nhân nằm ở ~/.claude/skills/."],
+          ["The same format also works in the Claude apps and through the API.", "Cùng định dạng này cũng dùng được trong các app Claude và qua API."]
+        ]},
+        {"t": "code", "lang": "text", "code": ".claude/skills/release-notes/\n├── SKILL.md              # frontmatter + instructions\n├── template.md           # output format to copy\n├── reference/style.md    # long style guide, read only if needed\n└── scripts/\n    └── collect_prs.py    # lists merged PRs since the last tag",
+         "cap": ["The structure of one skill folder: instructions, a template, a reference file and a helper script.", "Cấu trúc một thư mục skill: hướng dẫn, template, file tham khảo và script hỗ trợ."]}
+      ]
+    },
+    {
+      "h": ["Progressive disclosure: why skills are cheap", "Progressive disclosure: vì sao skill rất rẻ"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The key design idea is progressive disclosure, which means showing information in layers, only when it is needed.", "Ý tưởng thiết kế cốt lõi là progressive disclosure, nghĩa là đưa thông tin theo từng lớp, chỉ khi cần."],
+          ["At the start, the agent sees only the name and description of each installed skill.", "Lúc đầu, agent chỉ thấy name và description của từng skill đã cài."],
+          ["That is often fewer than 100 tokens per skill, so 30 skills cost roughly the same as one long paragraph.", "Mỗi skill thường tốn chưa đến 100 token, nên 30 skill chỉ tốn khoảng bằng một đoạn văn dài."],
+          ["When your request matches a description, the agent loads the full SKILL.md body.", "Khi yêu cầu của bạn khớp với một description, agent mới nạp toàn bộ phần thân SKILL.md."],
+          ["If the instructions mention a reference file or a script, the agent reads or runs it only at that point.", "Nếu hướng dẫn nhắc đến một file tham khảo hay script, agent chỉ đọc hoặc chạy nó vào lúc đó."],
+          ["A script can do a precise job, such as parsing a file, without its source code ever entering the context.", "Một script có thể làm một việc chính xác, như parse một file, mà mã nguồn của nó không cần đưa vào context."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: skills are like a cookbook on a kitchen shelf.", "Ví von: skill giống như những cuốn sách nấu ăn trên kệ bếp."],
+          ["The chef reads the titles on the spines, and only opens the book for pho when someone orders pho.", "Đầu bếp chỉ đọc tên trên gáy sách, và chỉ mở cuốn về phở khi có khách gọi phở."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Writing a good skill", "Viết một skill tốt"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Here is a realistic skill that helps the agent write release notes the way your team likes.", "Đây là một skill thực tế giúp agent viết release note theo đúng cách team bạn muốn."]
+        ]},
+        {"t": "code", "lang": "markdown", "code": "---\nname: release-notes\ndescription: Write release notes for a new version of this service.\n  Use when the user asks for release notes, a changelog or\n  a summary of what changed since the last release.\n---\n\n# Release notes\n\n1. Run `python scripts/collect_prs.py` to list merged PRs since the last tag.\n2. Group the PRs into Features, Fixes and Internal. Skip Internal\n   in the final text unless the user asks for it.\n3. Write one line per change in plain English, starting with a verb.\n4. Fill in `template.md` and keep the version header exactly as shown.\n5. For tone and wording rules, read `reference/style.md`.\n\nNever invent a change that is not in the PR list.",
+         "cap": ["A SKILL.md with a clear description, numbered steps, a helper script and a pointer to a longer reference file.", "Một file SKILL.md có description rõ ràng, các bước đánh số, script hỗ trợ và chỗ trỏ tới file tham khảo dài hơn."]},
+        {"t": "list", "s": [
+          ["Write the description for matching: say what the skill does and when to use it, with words users actually type.", "Viết description để agent dễ so khớp: nói skill làm gì và khi nào dùng, bằng chính những từ người dùng hay gõ."],
+          ["Keep SKILL.md focused, and move long details into reference files that load only when needed.", "Giữ SKILL.md tập trung, và chuyển chi tiết dài sang các file tham khảo chỉ được nạp khi cần."],
+          ["Use scripts for steps that must be exact, because code is more reliable than a model following text.", "Dùng script cho những bước cần chính xác, vì code đáng tin hơn việc model làm theo văn bản."],
+          ["Give one clear procedure and a few hard rules instead of vague advice.", "Đưa ra một quy trình rõ ràng và vài luật bắt buộc thay vì lời khuyên chung chung."],
+          ["Test the skill with real requests and check that it triggers when it should, and not when it should not.", "Test skill bằng các yêu cầu thật và kiểm tra rằng nó được kích hoạt đúng lúc, và không bị kích hoạt sai lúc."]
+        ]},
+        {"t": "p", "s": [
+          ["Other common examples are a code review skill with your team's checklist, a deploy skill that runs smoke tests first, and a docs skill that applies your company's document template.", "Một số ví dụ phổ biến khác là skill code review với checklist của team, skill deploy chạy smoke test trước, và skill viết tài liệu áp dụng template tài liệu của công ty."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Skills vs prompts vs MCP", "Skill khác gì prompt và MCP"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["These three ideas are often confused, but they solve different problems.", "Ba khái niệm này hay bị nhầm lẫn, nhưng chúng giải quyết những vấn đề khác nhau."]
+        ]},
+        {"t": "list", "s": [
+          ["A prompt is a one-time instruction for the current task, and it is gone when the conversation ends.", "Prompt là hướng dẫn dùng một lần cho task hiện tại, và biến mất khi cuộc hội thoại kết thúc."],
+          ["A project file like CLAUDE.md is always loaded, so it suits short rules that apply to almost every task.", "File project như CLAUDE.md luôn được nạp, nên hợp với các luật ngắn áp dụng cho hầu hết mọi task."],
+          ["A skill packages reusable know-how for a specific kind of task and loads it on demand.", "Skill đóng gói kinh nghiệm tái sử dụng cho một loại task cụ thể và nạp nó khi cần."],
+          ["An MCP server gives the agent access to external systems, such as a database, Jira or Slack.", "MCP server cho agent quyền truy cập vào các hệ thống bên ngoài, như database, Jira hay Slack."]
+        ]},
+        {"t": "p", "s": [
+          ["In short, MCP gives the agent new abilities, while a skill teaches it how to use its abilities well.", "Nói ngắn gọn, MCP cho agent thêm khả năng mới, còn skill dạy nó cách dùng các khả năng đó cho tốt."],
+          ["They work well together: a skill can explain how your team uses the tools from an MCP server.", "Chúng kết hợp rất tốt: một skill có thể giải thích team bạn dùng các tool từ một MCP server như thế nào."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Pitfalls and wrap-up", "Lỗi thường gặp và tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The most common pitfall is a vague description like \"helps with documents\", which makes the skill trigger at the wrong time or never.", "Lỗi phổ biến nhất là description mơ hồ kiểu \"giúp làm tài liệu\", khiến skill bị kích hoạt sai lúc hoặc không bao giờ được dùng."],
+          ["Another is a giant SKILL.md that repeats what the model already knows.", "Một lỗi khác là SKILL.md khổng lồ, lặp lại những điều model vốn đã biết."],
+          ["Security also matters, because a skill can contain scripts that the agent will run.", "Bảo mật cũng rất quan trọng, vì skill có thể chứa script mà agent sẽ chạy."],
+          ["Install skills only from sources you trust, and review them like any other code.", "Chỉ cài skill từ nguồn bạn tin tưởng, và review chúng như mọi đoạn code khác."],
+          ["Finally, keep project skills in Git, so changes go through pull requests and the whole team gets the same behaviour.", "Cuối cùng, hãy để skill của project trong Git, để mọi thay đổi đi qua pull request và cả team có cùng một cách hoạt động."],
+          ["When a skill gives a bad result, fix the skill itself instead of correcting the agent in every chat.", "Khi một skill cho kết quả tệ, hãy sửa chính skill đó thay vì sửa agent trong từng cuộc chat."],
+          ["Done well, skills turn your team's experience into small, versioned folders that any agent can pick up exactly when it needs them.", "Khi làm tốt, skill biến kinh nghiệm của team thành những thư mục nhỏ, có version, mà bất kỳ agent nào cũng có thể dùng đúng lúc cần."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["A skill is a folder with SKILL.md, whose YAML frontmatter has a name and a description, plus optional scripts and reference files.", "Skill là một thư mục có SKILL.md, với YAML frontmatter gồm name và description, kèm script và file tham khảo tuỳ chọn."],
+    ["Progressive disclosure loads only the name and description up front, so many skills can be installed cheaply.", "Progressive disclosure chỉ nạp name và description lúc đầu, nên có thể cài nhiều skill với chi phí thấp."],
+    ["The description decides when a skill triggers, so write it with clear \"what\" and \"when\" wording.", "Description quyết định khi nào skill được kích hoạt, nên hãy viết rõ \"làm gì\" và \"khi nào dùng\"."],
+    ["Prompts are one-time, CLAUDE.md is always on, skills load on demand, and MCP adds external tools.", "Prompt dùng một lần, CLAUDE.md luôn bật, skill nạp khi cần, còn MCP thêm tool bên ngoài."],
+    ["Treat skills as code: review them, version them, and install only from trusted sources.", "Hãy coi skill như code: review, quản lý version, và chỉ cài từ nguồn tin cậy."]
+  ],
+  "terms": [
+    {"w": "skill", "pos": "n", "ipa": "/skɪl/", "en": "A folder with a SKILL.md file and optional resources that teaches an agent how to do a specific kind of task.", "vi": "thư mục chứa SKILL.md và tài nguyên kèm theo, dạy agent cách làm một loại task cụ thể"},
+    {"w": "frontmatter", "pos": "n", "ipa": "/ˈfrʌntmætər/", "en": "A block of metadata, usually YAML, at the top of a Markdown file between two \"---\" lines.", "vi": "khối metadata (thường là YAML) ở đầu file Markdown, nằm giữa hai dòng \"---\""},
+    {"w": "YAML", "pos": "n", "ipa": "/ˈjæməl/", "en": "A simple, human-readable format for configuration data using key: value pairs.", "vi": "định dạng cấu hình dễ đọc, dùng các cặp key: value"},
+    {"w": "progressive disclosure", "pos": "n", "ipa": "/prəˈɡresɪv dɪsˈkloʊʒər/", "en": "Showing information in layers, loading details only when they are needed.", "vi": "đưa thông tin theo từng lớp, chỉ nạp chi tiết khi cần"},
+    {"w": "trigger", "pos": "v", "ipa": "/ˈtrɪɡər/", "en": "To cause something to start, such as a skill being loaded for a matching task.", "vi": "kích hoạt, làm một thứ bắt đầu chạy"},
+    {"w": "reference file", "f": "reference files", "pos": "n", "ipa": "/ˈrefərəns faɪl/", "en": "An extra document in a skill folder that the agent reads only when the instructions need it.", "vi": "tài liệu phụ trong thư mục skill, agent chỉ đọc khi hướng dẫn cần"},
+    {"w": "template", "pos": "n", "ipa": "/ˈtemplət/", "en": "A ready-made file with a fixed structure that you fill in.", "vi": "file mẫu có cấu trúc sẵn để điền nội dung vào"},
+    {"w": "on demand", "pos": "phr", "ipa": "/ɒn dɪˈmɑːnd/", "en": "Only when it is requested or needed, not in advance.", "vi": "chỉ khi được yêu cầu hoặc cần đến, không nạp trước"},
+    {"w": "procedure", "f": "procedures", "pos": "n", "ipa": "/prəˈsiːdʒər/", "en": "A fixed series of steps for doing a task.", "vi": "quy trình gồm các bước cố định để làm một việc"},
+    {"w": "know-how", "pos": "n", "ipa": "/ˈnoʊ haʊ/", "en": "Practical knowledge of how to do something well.", "vi": "kinh nghiệm thực tế, bí quyết làm việc"},
+    {"w": "smoke test", "f": "smoke tests", "pos": "n", "ipa": "/smoʊk test/", "en": "A quick basic test to check that the main functions work after a change.", "vi": "bài test nhanh, cơ bản để xem chức năng chính còn chạy sau khi thay đổi"},
+    {"w": "versioned", "pos": "adj", "ipa": "/ˈvɜːrʒənd/", "en": "Tracked in version control, so every change is recorded and can be reverted.", "vi": "được quản lý version, mọi thay đổi đều được lưu và có thể hoàn tác"}
+  ],
+  "questions": [
+    {"q": "Why can you install many skills without filling the context window?",
+     "o": ["Skills are compressed into a single token.", "Skills only work on short tasks.", "Only the name and description are loaded up front; the full instructions load when a task matches.", "The agent deletes old skills automatically."],
+     "a": 2,
+     "vi": "Đây là progressive disclosure: chỉ name và description (thường < 100 token) được nạp sẵn, phần thân và file kèm theo chỉ nạp khi cần. Các lựa chọn còn lại không đúng."},
+    {"q": "A skill never triggers, even for matching requests. What is the most likely cause?",
+     "o": ["The description is vague and does not say what the skill does or when to use it.", "The skill folder has a scripts directory.", "The SKILL.md body uses numbered steps.", "The skill includes a template file."],
+     "a": 0,
+     "vi": "Agent quyết định dùng skill dựa vào description, nên description mơ hồ khiến nó không khớp với yêu cầu. Script, bước đánh số và template đều là thực hành tốt."},
+    {"q": "Your team needs the agent to read tickets from Jira. What should you add?",
+     "o": ["A longer CLAUDE.md.", "A skill with Jira screenshots.", "A one-time prompt that says \"read Jira\".", "An MCP server for Jira, possibly plus a skill explaining how the team uses it."],
+     "a": 3,
+     "vi": "Truy cập hệ thống bên ngoài là việc của MCP server — nó cho agent khả năng mới. Skill có thể bổ sung cách dùng, nhưng bản thân skill hay prompt không tạo được kết nối tới Jira."},
+    {"q": "Why should a step like \"list merged PRs since the last tag\" be a script instead of text instructions?",
+     "o": ["Because text instructions are not allowed in SKILL.md.", "Because exact, repeatable steps are more reliable as code, and the script's source does not need to enter the context.", "Because scripts make the description shorter.", "Because the API cannot read Markdown."],
+     "a": 1,
+     "vi": "Code cho kết quả chính xác và lặp lại được, còn model làm theo văn bản có thể sai; thêm nữa agent chỉ cần chạy script, không cần nạp mã nguồn vào context."}
+  ],
+  "interview": [
+    {"q": ["When would you use a skill instead of putting instructions in CLAUDE.md or a system prompt?", "Khi nào bạn dùng skill thay vì đặt hướng dẫn trong CLAUDE.md hoặc system prompt?"],
+     "a": ["I decide based on how often the instructions are needed. Short rules that apply to almost every task, like the test command or folder conventions, belong in CLAUDE.md because they are always loaded. Longer procedures for a specific kind of task, like writing release notes or preparing a deploy, are better as skills. Thanks to progressive disclosure, they cost almost nothing until the task actually matches. A skill can also bundle scripts and templates, which makes the procedure more reliable than plain text.", "Tôi quyết định dựa trên tần suất cần đến hướng dẫn. Các luật ngắn áp dụng cho gần như mọi task, như lệnh chạy test hay quy ước thư mục, nên để trong CLAUDE.md vì chúng luôn được nạp. Các quy trình dài hơn cho một loại task cụ thể, như viết release note hay chuẩn bị deploy, thì nên làm thành skill. Nhờ progressive disclosure, chúng gần như không tốn gì cho đến khi task thật sự khớp. Skill còn có thể đóng gói script và template, giúp quy trình đáng tin hơn so với văn bản thuần."]},
+    {"q": ["How would you design and test a code review skill for your team?", "Bạn sẽ thiết kế và test một skill code review cho team như thế nào?"],
+     "a": ["First, I would write a precise description, such as \"Review a diff or pull request against our team checklist; use when asked to review code\". In the body, I would keep a short procedure: read the diff, check the checklist items, and report findings grouped by severity. The long checklist and examples of good comments would go into reference files, and a script could collect the diff automatically. To test it, I would run it on several real pull requests, including ones with known bugs, and check both the findings and whether it triggers correctly. Then I would version it in the repo, so the team can improve it through normal code review.", "Đầu tiên, tôi viết một description thật cụ thể, ví dụ \"Review diff hoặc pull request theo checklist của team; dùng khi được yêu cầu review code\". Trong phần thân, tôi giữ một quy trình ngắn: đọc diff, kiểm tra các mục trong checklist, và báo cáo các phát hiện theo mức độ nghiêm trọng. Checklist dài và ví dụ comment tốt sẽ đưa vào file tham khảo, và một script có thể tự động lấy diff. Để test, tôi chạy nó trên vài pull request thật, kể cả những cái có bug đã biết, và kiểm tra cả kết quả review lẫn việc nó có được kích hoạt đúng không. Sau đó tôi quản lý version nó trong repo, để team có thể cải thiện nó qua quy trình code review bình thường."]}
+  ]
+}
+]

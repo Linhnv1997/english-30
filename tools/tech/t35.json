@@ -1,0 +1,160 @@
+[
+ {
+  "id": "t35",
+  "track": "python",
+  "level": 3,
+  "title": "Concurrency in Python: threads, processes and asyncio",
+  "title_vi": "Xử lý đồng thời trong Python: thread, process và asyncio",
+  "tldr": [
+   "Use asyncio or threads when your code waits on the network, such as LLM API calls, and use processes when it burns CPU, such as image preprocessing, because the GIL lets only one thread run Python code at a time.",
+   "Dùng asyncio hoặc thread khi code của bạn chờ mạng, như gọi API LLM, và dùng process khi code ngốn CPU, như tiền xử lý ảnh, vì GIL chỉ cho một thread chạy code Python tại một thời điểm."
+  ],
+  "sections": [
+   {
+    "h": ["1,000 prompts, 33 minutes", "1.000 prompt, 33 phút"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["You need to classify 1,000 support tickets with an LLM API, and each call takes about 2 seconds.", "Bạn cần phân loại 1.000 ticket hỗ trợ bằng API LLM, và mỗi lần gọi mất khoảng 2 giây."],
+      ["A simple for loop sends one request, waits, then sends the next one, so the job takes about 2,000 seconds, or 33 minutes.", "Một vòng for đơn giản gửi một request, chờ, rồi gửi request tiếp theo, nên job mất khoảng 2.000 giây, tức 33 phút."],
+      ["During almost all of that time, your CPU does nothing; it is just waiting for the network.", "Trong gần như toàn bộ thời gian đó, CPU không làm gì; nó chỉ đang chờ mạng."],
+      ["If you send 20 requests at the same time, the same job finishes in under 2 minutes.", "Nếu bạn gửi 20 request cùng lúc, cùng job đó xong trong chưa tới 2 phút."],
+      ["This is concurrency: making progress on many tasks during the same period of time.", "Đây là concurrency: xử lý tiến triển nhiều tác vụ trong cùng một khoảng thời gian."],
+      ["Python gives you three main tools for it, and choosing the wrong one can make your code slower, not faster.", "Python cho bạn ba công cụ chính cho việc này, và chọn sai có thể khiến code chậm hơn chứ không nhanh hơn."]
+     ]}
+    ]
+   },
+   {
+    "h": ["I/O-bound vs CPU-bound, and the GIL", "I/O-bound và CPU-bound, và GIL"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["First, ask what your code spends its time on.", "Trước tiên, hãy hỏi code của bạn tốn thời gian vào việc gì."],
+      ["A task is I/O-bound when it mostly waits for something outside the CPU, such as an HTTP response, a database or a file on S3.", "Một tác vụ là I/O-bound khi nó chủ yếu chờ thứ gì đó ngoài CPU, như HTTP response, database hay file trên S3."],
+      ["A task is CPU-bound when it mostly computes, such as resizing images, parsing PDFs or tokenizing text in pure Python.", "Một tác vụ là CPU-bound khi nó chủ yếu tính toán, như resize ảnh, parse PDF hay tokenize văn bản bằng Python thuần."],
+      ["The difference matters because of the Global Interpreter Lock, or GIL, in the standard CPython interpreter.", "Sự khác biệt này quan trọng vì Global Interpreter Lock, hay GIL, trong trình thông dịch CPython chuẩn."],
+      ["The GIL is a lock that allows only one thread at a time to execute Python bytecode.", "GIL là một cái khóa chỉ cho phép một thread tại một thời điểm thực thi bytecode Python."],
+      ["A thread releases the GIL while it waits for I/O, so threads work well for network calls.", "Một thread nhả GIL ra khi nó chờ I/O, nên thread hoạt động tốt cho các lời gọi mạng."],
+      ["However, eight threads doing pure Python math still use only about one CPU core.", "Tuy nhiên, tám thread làm toán bằng Python thuần vẫn chỉ dùng khoảng một nhân CPU."],
+      ["Libraries like NumPy, PyTorch and Pillow release the GIL inside their C code, which is why heavy tensor work can still run in parallel.", "Các thư viện như NumPy, PyTorch và Pillow nhả GIL bên trong code C của chúng, nên phần tính toán tensor nặng vẫn có thể chạy song song."]
+     ]},
+     {"t": "note", "s": [
+      ["Analogy: the GIL is a kitchen with one stove and many cooks.", "Ví von: GIL giống một căn bếp chỉ có một cái bếp lửa và nhiều đầu bếp."],
+      ["While one cook waits for water to boil or for a delivery, another can use the stove, so waiting tasks overlap nicely.", "Khi một đầu bếp chờ nước sôi hay chờ giao hàng, người khác có thể dùng bếp, nên các tác vụ chờ đợi xen kẽ rất tốt."],
+      ["But if every cook needs to fry something, they just queue for the stove, and you need more kitchens, which means more processes.", "Nhưng nếu ai cũng cần chiên, họ chỉ xếp hàng chờ bếp, và bạn cần thêm bếp, tức là thêm process."]
+     ]}
+    ]
+   },
+   {
+    "h": ["Three tools and when each fits", "Ba công cụ và khi nào dùng cái nào"],
+    "blocks": [
+     {"t": "list", "s": [
+      ["Threads share memory inside one process, are easy to add to existing blocking code, and fit I/O-bound work with tens of parallel calls.", "Thread chia sẻ bộ nhớ trong một process, dễ thêm vào code blocking có sẵn, và hợp với việc I/O-bound có vài chục lời gọi song song."],
+      ["Processes each have their own interpreter and their own GIL, so they use all CPU cores, but starting them and passing data between them costs time and memory.", "Mỗi process có trình thông dịch và GIL riêng, nên chúng dùng được mọi nhân CPU, nhưng khởi động và truyền dữ liệu giữa chúng tốn thời gian và bộ nhớ."],
+      ["Asyncio runs many tasks on a single thread, switching between them whenever one awaits I/O, so it can handle thousands of open connections cheaply.", "Asyncio chạy nhiều task trên một thread duy nhất, chuyển qua lại mỗi khi một task await I/O, nên nó xử lý hàng nghìn kết nối mở với chi phí thấp."]
+     ]},
+     {"t": "p", "s": [
+      ["The module concurrent.futures gives threads and processes the same simple interface: ThreadPoolExecutor and ProcessPoolExecutor.", "Module concurrent.futures cho thread và process cùng một giao diện đơn giản: ThreadPoolExecutor và ProcessPoolExecutor."],
+      ["You submit functions to a pool of workers, and you get back futures, which are placeholders for results that arrive later.", "Bạn gửi hàm vào một pool worker, và nhận lại các future, tức là chỗ giữ cho kết quả sẽ có sau."],
+      ["Because the interface is the same, switching from threads to processes is often a one-line change.", "Vì giao diện giống nhau, chuyển từ thread sang process thường chỉ cần sửa một dòng."]
+     ]},
+     {"t": "code", "lang": "python", "code": "from concurrent.futures import ProcessPoolExecutor\nfrom pathlib import Path\nfrom PIL import Image\n\ndef preprocess(path: Path) -> tuple[str, tuple[int, int]]:\n    img = Image.open(path).convert(\"RGB\").resize((224, 224))\n    img.save(Path(\"out\") / path.name)  # CPU-heavy decode + resize + encode\n    return path.name, img.size\n\nif __name__ == \"__main__\":  # required for process pools on macOS/Windows\n    Path(\"out\").mkdir(exist_ok=True)\n    paths = sorted(Path(\"raw\").glob(\"*.jpg\"))\n    with ProcessPoolExecutor(max_workers=8) as pool:\n        for name, size in pool.map(preprocess, paths, chunksize=32):\n            print(name, size)",
+      "cap": ["A process pool resizes images on 8 CPU cores; chunksize=32 sends paths in groups to reduce communication overhead.", "Một process pool resize ảnh trên 8 nhân CPU; chunksize=32 gửi đường dẫn theo nhóm để giảm chi phí giao tiếp."]}
+    ]
+   },
+   {
+    "h": ["Asyncio for LLM API calls", "Asyncio cho việc gọi API LLM"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["A function defined with async def is a coroutine: calling it creates an object that runs only when the event loop schedules it.", "Hàm định nghĩa bằng async def là một coroutine: gọi nó chỉ tạo ra một object, và object đó chỉ chạy khi event loop lên lịch cho nó."],
+      ["The keyword await means: pause here until the result is ready, and let other tasks run in the meantime.", "Từ khóa await nghĩa là: dừng ở đây cho tới khi có kết quả, và cho các task khác chạy trong lúc chờ."],
+      ["asyncio.gather starts many coroutines together and returns their results in the same order as the inputs.", "asyncio.gather khởi chạy nhiều coroutine cùng lúc và trả kết quả theo đúng thứ tự đầu vào."],
+      ["In real systems, you must limit concurrency, because sending 1,000 requests at once will hit the provider's rate limit and return many HTTP 429 errors.", "Trong hệ thống thật, bạn phải giới hạn số request đồng thời, vì gửi 1.000 request một lúc sẽ chạm rate limit của nhà cung cấp và nhận về nhiều lỗi HTTP 429."],
+      ["An asyncio.Semaphore is the usual tool: it lets only N tasks enter a block at the same time.", "asyncio.Semaphore là công cụ thường dùng: nó chỉ cho N task vào một khối code cùng lúc."]
+     ]},
+     {"t": "code", "lang": "python", "code": "import asyncio\nfrom openai import AsyncOpenAI\n\nclient = AsyncOpenAI()\nsem = asyncio.Semaphore(20)  # at most 20 requests in flight\n\nasync def classify(ticket: str) -> str:\n    async with sem:\n        resp = await client.chat.completions.create(\n            model=\"gpt-4o-mini\",\n            messages=[{\"role\": \"user\", \"content\": f\"Label this ticket: {ticket}\"}],\n        )\n        return resp.choices[0].message.content or \"\"\n\nasync def main(tickets: list[str]) -> list[str | BaseException]:\n    return await asyncio.gather(*(classify(t) for t in tickets), return_exceptions=True)\n\nlabels = asyncio.run(main([\"Refund not received\", \"App crashes on login\"]))",
+      "cap": ["Twenty concurrent LLM calls share one thread; return_exceptions=True keeps one failed call from cancelling the whole batch.", "Hai mươi lời gọi LLM đồng thời dùng chung một thread; return_exceptions=True giúp một lời gọi lỗi không làm hỏng cả batch."]}
+    ]
+   },
+   {
+    "h": ["Common pitfalls", "Những lỗi hay gặp"],
+    "blocks": [
+     {"t": "list", "s": [
+      ["Calling a blocking function such as requests.get or time.sleep inside async code freezes the whole event loop, so every other task stops too.", "Gọi hàm blocking như requests.get hay time.sleep bên trong code async sẽ đóng băng cả event loop, nên mọi task khác cũng dừng."],
+      ["If you must call blocking code from async code, wrap it with await asyncio.to_thread(func, arg).", "Nếu bắt buộc phải gọi code blocking từ code async, hãy bọc nó bằng await asyncio.to_thread(func, arg)."],
+      ["Forgetting await gives you a coroutine object instead of a result, and Python only warns that it was never awaited.", "Quên await khiến bạn nhận về object coroutine thay vì kết quả, và Python chỉ cảnh báo rằng nó chưa bao giờ được await."],
+      ["Using processes for tiny tasks can be slower than a loop, because each argument and result must be pickled and copied between processes.", "Dùng process cho các tác vụ rất nhỏ có thể chậm hơn vòng lặp thường, vì mọi tham số và kết quả đều phải pickle và copy giữa các process."],
+      ["Threads that modify the same list or counter can still cause race conditions, so protect shared state with a lock or a queue.", "Các thread cùng sửa một list hay biến đếm vẫn có thể gây race condition, nên hãy bảo vệ trạng thái dùng chung bằng lock hoặc queue."],
+      ["Do not start many processes that each load a 2 GB model; eight workers would need about 16 GB of RAM just for weights.", "Đừng khởi động nhiều process mà mỗi cái load một model 2 GB; tám worker sẽ cần khoảng 16 GB RAM chỉ cho trọng số."]
+     ]}
+    ]
+   },
+   {
+    "h": ["A note on free-threaded Python", "Đôi lời về Python free-threaded"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["Python 3.13 introduced an optional free-threaded build, described in PEP 703, that can run without the GIL.", "Python 3.13 giới thiệu một bản build free-threaded tùy chọn, mô tả trong PEP 703, có thể chạy không cần GIL."],
+      ["In that build, threads can run pure Python code on several cores at once.", "Trong bản build đó, các thread có thể chạy code Python thuần trên nhiều nhân cùng lúc."],
+      ["It is promising for CPU-bound work, but it is a separate build, single-thread code can be a little slower, and some C extensions are not ready yet.", "Nó rất hứa hẹn cho việc CPU-bound, nhưng đó là một bản build riêng, code đơn luồng có thể chậm hơn một chút, và một số C extension chưa sẵn sàng."],
+      ["For production today, most teams still follow the classic rules in this article.", "Với production hiện nay, phần lớn các team vẫn theo các quy tắc kinh điển trong bài này."]
+     ]}
+    ]
+   },
+   {
+    "h": ["Wrap-up: a decision rule", "Tổng kết: một quy tắc chọn lựa"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["If your code waits on the network and you already use async libraries, choose asyncio with a semaphore.", "Nếu code của bạn chờ mạng và bạn đã dùng thư viện async, hãy chọn asyncio cùng semaphore."],
+      ["If it waits on the network but uses blocking libraries, a ThreadPoolExecutor with 10 to 50 workers is the quickest win.", "Nếu nó chờ mạng nhưng dùng thư viện blocking, ThreadPoolExecutor với 10 đến 50 worker là cách nhanh nhất để cải thiện."],
+      ["If it burns CPU in Python code, use a ProcessPoolExecutor with about one worker per core.", "Nếu nó ngốn CPU trong code Python, hãy dùng ProcessPoolExecutor với khoảng một worker cho mỗi nhân."],
+      ["Measure before and after, because the right tool depends on where the time really goes.", "Hãy đo trước và sau, vì công cụ đúng phụ thuộc vào việc thời gian thực sự bị tiêu tốn ở đâu."]
+     ]}
+    ]
+   }
+  ],
+  "takeaways": [
+   ["The GIL lets only one thread run Python bytecode at a time, but threads release it while waiting for I/O.", "GIL chỉ cho một thread chạy bytecode Python tại một thời điểm, nhưng thread nhả GIL khi chờ I/O."],
+   ["Use asyncio or threads for I/O-bound work like LLM API calls, and processes for CPU-bound work like image preprocessing.", "Dùng asyncio hoặc thread cho việc I/O-bound như gọi API LLM, và process cho việc CPU-bound như tiền xử lý ảnh."],
+   ["Always limit concurrency with a semaphore or pool size to respect rate limits and memory.", "Luôn giới hạn mức đồng thời bằng semaphore hoặc kích thước pool để tôn trọng rate limit và bộ nhớ."],
+   ["Never call blocking functions inside async code; use asyncio.to_thread instead.", "Không bao giờ gọi hàm blocking bên trong code async; hãy dùng asyncio.to_thread."],
+   ["Free-threaded Python 3.13+ removes the GIL as an option, but it is still maturing.", "Python free-threaded 3.13+ cho phép bỏ GIL như một tùy chọn, nhưng vẫn đang hoàn thiện."]
+  ],
+  "terms": [
+   {"w": "concurrency", "pos": "n", "ipa": "/kənˈkʌrənsi/", "en": "Making progress on several tasks during the same period of time.", "vi": "xử lý tiến triển nhiều tác vụ trong cùng một khoảng thời gian"},
+   {"w": "I/O-bound", "pos": "adj", "ipa": "/ˌaɪ ˈoʊ baʊnd/", "en": "Limited mainly by waiting for input/output such as network or disk.", "vi": "bị giới hạn chủ yếu bởi việc chờ nhập/xuất như mạng hoặc ổ đĩa"},
+   {"w": "CPU-bound", "pos": "adj", "ipa": "/ˌsiː piː ˈjuː baʊnd/", "en": "Limited mainly by how fast the CPU can compute.", "vi": "bị giới hạn chủ yếu bởi tốc độ tính toán của CPU"},
+   {"w": "GIL", "pos": "n", "ipa": "/ɡɪl/", "en": "Global Interpreter Lock: a lock in CPython that lets one thread run Python bytecode at a time.", "vi": "khóa trong CPython chỉ cho một thread chạy bytecode Python mỗi lúc"},
+   {"w": "thread", "f": "threads", "pos": "n", "ipa": "/θred/", "en": "A unit of execution inside a process that shares the process's memory.", "vi": "luồng thực thi bên trong một process, dùng chung bộ nhớ của process"},
+   {"w": "process", "f": "processes", "pos": "n", "ipa": "/ˈprɑːses/", "en": "A running program with its own memory and interpreter.", "vi": "một chương trình đang chạy với bộ nhớ và trình thông dịch riêng"},
+   {"w": "coroutine", "pos": "n", "ipa": "/ˈkoʊruːtiːn/", "en": "A function defined with async def that can pause at await and resume later.", "vi": "hàm async def có thể tạm dừng ở await và chạy tiếp sau"},
+   {"w": "event loop", "pos": "n", "ipa": "/ɪˈvent luːp/", "en": "The scheduler in asyncio that decides which task runs next.", "vi": "bộ lập lịch của asyncio quyết định task nào chạy tiếp"},
+   {"w": "future", "f": "futures", "pos": "n", "ipa": "/ˈfjuːtʃər/", "en": "An object that represents a result that will be available later.", "vi": "object đại diện cho kết quả sẽ có trong tương lai"},
+   {"w": "semaphore", "pos": "n", "ipa": "/ˈseməfɔːr/", "en": "A counter that limits how many tasks can use a resource at the same time.", "vi": "bộ đếm giới hạn số task dùng một tài nguyên cùng lúc"},
+   {"w": "rate limit", "pos": "n", "ipa": "/reɪt ˈlɪmɪt/", "en": "The maximum number of requests or tokens an API allows in a time window.", "vi": "giới hạn số request hoặc token mà API cho phép trong một khoảng thời gian"},
+   {"w": "race condition", "f": "race conditions", "pos": "n", "ipa": "/reɪs kənˈdɪʃən/", "en": "A bug where the result depends on the unpredictable timing of threads.", "vi": "lỗi mà kết quả phụ thuộc vào thứ tự chạy khó đoán của các thread"},
+   {"w": "pickle", "f": "pickled", "pos": "v", "ipa": "/ˈpɪkəl/", "en": "To serialise a Python object into bytes so it can be sent to another process.", "vi": "chuyển object Python thành bytes để gửi sang process khác"}
+  ],
+  "questions": [
+   {"q": "You resize 50,000 images with pure Python code using 8 threads, but it is barely faster than one thread. Why?",
+    "o": ["Threads cannot read files.", "Images must be resized on a GPU.", "The GIL lets only one thread execute Python bytecode at a time, so CPU work does not run in parallel.", "ThreadPoolExecutor only supports 1 worker."],
+    "a": 2,
+    "vi": "Tác vụ CPU-bound bằng Python thuần bị GIL giới hạn ở một nhân; cần ProcessPoolExecutor để dùng nhiều nhân."},
+   {"q": "Inside an async function, you call time.sleep(5). What happens to other tasks?",
+    "o": ["The whole event loop is blocked, so all other tasks also stop for 5 seconds.", "Only that task pauses; others continue.", "Python converts it to asyncio.sleep automatically.", "The function raises a SyntaxError."],
+    "a": 0,
+    "vi": "time.sleep là hàm blocking; nó chặn thread duy nhất của event loop, nên mọi task đều dừng. Phải dùng await asyncio.sleep hoặc asyncio.to_thread."},
+   {"q": "Why does the example use asyncio.Semaphore(20) when calling the LLM API?",
+    "o": ["To make each request faster.", "To limit how many requests are in flight and avoid rate-limit errors.", "To run requests on 20 CPU cores.", "To retry failed requests 20 times."],
+    "a": 1,
+    "vi": "Semaphore giới hạn số request đồng thời, giúp không vượt rate limit (lỗi 429) của nhà cung cấp."},
+   {"q": "When can a ProcessPoolExecutor be slower than a plain loop?",
+    "o": ["When the work is CPU-bound.", "When the machine has many cores.", "When the code uses type hints.", "When each task is tiny, so pickling and copying data costs more than the work itself."],
+    "a": 3,
+    "vi": "Process phải pickle và copy tham số/kết quả; với tác vụ rất nhỏ, chi phí này lớn hơn lợi ích chạy song song."}
+  ],
+  "interview": [
+   {"q": ["We need to call an LLM API for 100,000 documents as fast as possible. How would you design it in Python?", "Chúng tôi cần gọi API LLM cho 100.000 tài liệu càng nhanh càng tốt. Bạn sẽ thiết kế bằng Python thế nào?"],
+    "a": ["This is I/O-bound work, so I would use asyncio with the provider's async client rather than processes. First, I check the rate limits, for example requests and tokens per minute, and set a semaphore so we stay below them. Then I stream the documents from disk in batches, use asyncio.gather or a task group with return_exceptions, and add retries with exponential backoff for 429 and 5xx errors. I also write results to disk as they finish, so a crash at document 60,000 does not lose everything. Finally, if the provider offers a batch API with a discount, I compare it, because for offline jobs it can halve the cost.", "Đây là việc I/O-bound, nên tôi sẽ dùng asyncio với async client của nhà cung cấp thay vì process. Đầu tiên, tôi kiểm tra rate limit, ví dụ số request và token mỗi phút, rồi đặt semaphore để luôn ở dưới mức đó. Sau đó tôi đọc tài liệu từ ổ đĩa theo từng batch, dùng asyncio.gather hoặc task group với return_exceptions, và thêm retry với exponential backoff cho lỗi 429 và 5xx. Tôi cũng ghi kết quả ra đĩa ngay khi xong, để nếu crash ở tài liệu thứ 60.000 thì không mất hết. Cuối cùng, nếu nhà cung cấp có batch API giảm giá, tôi sẽ so sánh, vì với job offline nó có thể giảm một nửa chi phí."]},
+   {"q": ["Explain the GIL and how it affects your choice between threads and processes.", "Hãy giải thích GIL và nó ảnh hưởng thế nào tới việc chọn thread hay process."],
+    "a": ["The GIL is a lock in CPython that allows only one thread to run Python bytecode at a time. Threads release it when they wait for I/O, so for API calls or database queries, threads or asyncio give a big speed-up. For CPU-bound pure Python work, threads do not help, so I use a process pool, with about one worker per core, and accept the cost of pickling data. One exception is libraries like NumPy or PyTorch, which release the GIL in C code, so threads can still help there. I also keep an eye on free-threaded Python 3.13, but I would test library support before using it in production.", "GIL là một khóa trong CPython chỉ cho một thread chạy bytecode Python tại một thời điểm. Thread nhả khóa khi chờ I/O, nên với lời gọi API hay truy vấn database, thread hoặc asyncio giúp tăng tốc rất nhiều. Với việc CPU-bound bằng Python thuần, thread không giúp được, nên tôi dùng process pool, khoảng một worker cho mỗi nhân, và chấp nhận chi phí pickle dữ liệu. Ngoại lệ là các thư viện như NumPy hay PyTorch nhả GIL trong code C, nên thread vẫn có thể giúp ở đó. Tôi cũng theo dõi Python free-threaded 3.13, nhưng sẽ kiểm tra mức hỗ trợ của thư viện trước khi dùng trên production."]}
+  ]
+ }
+]

@@ -1,0 +1,114 @@
+[
+{
+  "id": "t40",
+  "track": "aws",
+  "level": 1,
+  "title": "AWS fundamentals for AI engineers",
+  "title_vi": "Kiến thức nền tảng AWS cho AI engineer",
+  "tldr": ["AWS rents you computers, storage and networks by the hour; to use it safely you need to understand regions, IAM permissions, EC2, S3, VPC basics and how to keep your bill under control.", "AWS cho bạn thuê máy tính, lưu trữ và mạng theo giờ; để dùng an toàn bạn cần hiểu region, quyền IAM, EC2, S3, VPC cơ bản và cách kiểm soát hóa đơn."],
+  "sections": [
+    {"h": ["The surprise bill", "Hóa đơn bất ngờ"], "blocks": [
+      {"t": "p", "s": [
+        ["A junior engineer starts a GPU instance on Friday to test a fine-tuning script.", "Một kỹ sư junior bật một GPU instance vào thứ Sáu để thử script fine-tune."],
+        ["He forgets to stop it, and on Monday the team sees a bill for more than two hundred hours of GPU time.", "Anh ấy quên tắt nó, và đến thứ Hai cả team thấy hóa đơn hơn hai trăm giờ GPU."],
+        ["Another engineer pushes an access key to a public GitHub repository, and within minutes bots use it to mine cryptocurrency.", "Một kỹ sư khác push access key lên một repository GitHub công khai, và chỉ vài phút sau bot đã dùng nó để đào tiền ảo."],
+        ["Amazon Web Services (AWS) is powerful, but it assumes you know the basic rules.", "Amazon Web Services (AWS) rất mạnh, nhưng nó mặc định bạn đã biết các quy tắc cơ bản."],
+        ["This article covers the handful of concepts every AI engineer should know before touching a production account.", "Bài này trình bày vài khái niệm mà mọi AI engineer nên biết trước khi đụng vào một tài khoản production."]
+      ]}
+    ]},
+    {"h": ["Regions and availability zones", "Region và availability zone"], "blocks": [
+      {"t": "p", "s": [
+        ["AWS runs its data centers in regions, which are separate geographic areas such as us-east-1 (North Virginia) or ap-southeast-1 (Singapore).", "AWS vận hành data center trong các region, là những khu vực địa lý tách biệt như us-east-1 (Bắc Virginia) hay ap-southeast-1 (Singapore)."],
+        ["Each region contains several availability zones (AZs), which are one or more data centers with their own power and network.", "Mỗi region có nhiều availability zone (AZ), là một hoặc nhiều data center có nguồn điện và mạng riêng."],
+        ["If one AZ fails, the others keep running, so serious services spread their servers across at least two AZs.", "Nếu một AZ gặp sự cố, các AZ khác vẫn chạy, nên các service nghiêm túc luôn trải server ra ít nhất hai AZ."],
+        ["Choosing a region affects latency, price, data laws and which services exist, because new GPU types and Bedrock models often appear in us-east-1 or us-west-2 first.", "Việc chọn region ảnh hưởng đến latency, giá, luật dữ liệu và những service có sẵn, vì loại GPU mới và model Bedrock thường xuất hiện ở us-east-1 hoặc us-west-2 trước."]
+      ]},
+      {"t": "note", "s": [
+        ["Analogy: a region is a city, an availability zone is a separate building in that city, and an EC2 instance is a rented office inside one building.", "Ví von: region là một thành phố, availability zone là một tòa nhà riêng trong thành phố đó, còn EC2 instance là một văn phòng thuê trong một tòa nhà."],
+        ["If one building loses power, your company still works from the other building.", "Nếu một tòa nhà mất điện, công ty bạn vẫn làm việc ở tòa nhà còn lại."]
+      ]}
+    ]},
+    {"h": ["IAM: who can do what", "IAM: ai được làm gì"], "blocks": [
+      {"t": "p", "s": [
+        ["Identity and Access Management (IAM) controls every permission in your account.", "Identity and Access Management (IAM) kiểm soát mọi quyền trong tài khoản của bạn."],
+        ["An IAM user is a person or program with long-term credentials, such as a password or an access key.", "IAM user là một người hoặc chương trình có thông tin đăng nhập lâu dài, như mật khẩu hoặc access key."],
+        ["An IAM role is an identity without permanent keys, which a service or person assumes to receive short-term credentials.", "IAM role là một danh tính không có key cố định, được một service hoặc người assume để nhận thông tin đăng nhập ngắn hạn."],
+        ["A policy is a JSON document that lists allowed or denied actions on specific resources.", "Policy là một tài liệu JSON liệt kê các hành động được phép hoặc bị cấm trên những tài nguyên cụ thể."],
+        ["The key principle is least privilege: give each identity only the permissions it really needs.", "Nguyên tắc quan trọng là least privilege: chỉ cấp cho mỗi danh tính đúng những quyền nó thật sự cần."],
+        ["For example, an inference server should get a role that can only read one S3 bucket, not AdministratorAccess.", "Ví dụ, một server inference chỉ nên có role đọc được một S3 bucket, chứ không phải AdministratorAccess."],
+        ["Never use the root user for daily work, and turn on multi-factor authentication (MFA) for it.", "Đừng bao giờ dùng root user cho công việc hằng ngày, và hãy bật xác thực đa yếu tố (MFA) cho nó."]
+      ]},
+      {"t": "code", "lang": "json", "code": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Action\": [\"s3:GetObject\", \"s3:ListBucket\"],\n    \"Resource\": [\n      \"arn:aws:s3:::acme-ml-models\",\n      \"arn:aws:s3:::acme-ml-models/*\"\n    ]\n  }]\n}", "cap": ["A least-privilege policy that lets a model server read only one bucket of model files.", "Một policy least privilege chỉ cho server model đọc đúng một bucket chứa file model."]}
+    ]},
+    {"h": ["EC2, S3 and VPC", "EC2, S3 và VPC"], "blocks": [
+      {"t": "p", "s": [
+        ["EC2 (Elastic Compute Cloud) gives you virtual machines called instances, from tiny t3.micro machines to large GPU instances.", "EC2 (Elastic Compute Cloud) cho bạn máy ảo gọi là instance, từ máy t3.micro nhỏ xíu đến instance GPU lớn."],
+        ["You pay for running time, so a stopped instance costs nothing for compute, although its disk (EBS volume) is still billed.", "Bạn trả tiền theo thời gian chạy, nên instance đã stop không tốn tiền compute, dù ổ đĩa (EBS volume) của nó vẫn bị tính phí."],
+        ["S3 (Simple Storage Service) stores files, called objects, inside buckets, and it is the default place for datasets, model weights and logs.", "S3 (Simple Storage Service) lưu file, gọi là object, bên trong bucket, và là nơi mặc định để chứa dataset, model weight và log."],
+        ["S3 is designed for eleven nines of durability, which means you will practically never lose an object.", "S3 được thiết kế với độ bền mười một số chín, nghĩa là trên thực tế bạn gần như không bao giờ mất object."],
+        ["S3 also has storage classes, so you can keep hot training data in S3 Standard and move old checkpoints to cheaper classes such as S3 Glacier.", "S3 còn có các storage class, nên bạn có thể giữ data training dùng thường xuyên ở S3 Standard và chuyển checkpoint cũ sang class rẻ hơn như S3 Glacier."],
+        ["For example, a fine-tuning project with 2 TB of old checkpoints can cut its storage bill several times by archiving everything older than 30 days.", "Ví dụ, một dự án fine-tune có 2 TB checkpoint cũ có thể giảm hóa đơn lưu trữ nhiều lần bằng cách lưu trữ mọi thứ cũ hơn 30 ngày."],
+        ["A VPC (Virtual Private Cloud) is your private network inside AWS, divided into public subnets that can reach the internet and private subnets that cannot.", "VPC (Virtual Private Cloud) là mạng riêng của bạn trong AWS, chia thành public subnet có thể ra internet và private subnet thì không."],
+        ["Security groups act as firewalls for each instance, so a model API might allow port 443 from a load balancer and nothing else.", "Security group đóng vai trò firewall cho từng instance, nên một model API có thể chỉ cho phép port 443 từ load balancer và chặn mọi thứ khác."]
+      ]},
+      {"t": "code", "lang": "bash", "code": "# Configure credentials once (prefer SSO in companies)\naws configure sso\n\n# Upload a dataset and list it\naws s3 cp data/train.jsonl s3://acme-ml-data/v1/train.jsonl\naws s3 ls s3://acme-ml-data/v1/ --human-readable\n\n# See which instances are running in Singapore\naws ec2 describe-instances --region ap-southeast-1 \\\n  --filters Name=instance-state-name,Values=running \\\n  --query \"Reservations[].Instances[].[InstanceId,InstanceType]\"\n\n# Stop the forgotten GPU box\naws ec2 stop-instances --instance-ids i-0abc123def4567890", "cap": ["Everyday AWS CLI commands: upload data to S3, find running instances and stop one.", "Các lệnh AWS CLI hằng ngày: upload data lên S3, tìm instance đang chạy và stop một instance."]}
+    ]},
+    {"h": ["Shared responsibility and billing", "Trách nhiệm chung và chi phí"], "blocks": [
+      {"t": "p", "s": [
+        ["AWS uses a shared responsibility model: AWS secures the cloud itself, and you secure what you put in the cloud.", "AWS dùng mô hình shared responsibility: AWS bảo vệ bản thân hạ tầng cloud, còn bạn bảo vệ những gì bạn đưa lên cloud."],
+        ["AWS protects the buildings, hardware and hypervisors, while you are responsible for IAM settings, open ports, OS patches and encryption choices.", "AWS bảo vệ tòa nhà, phần cứng và hypervisor, còn bạn chịu trách nhiệm cấu hình IAM, port đang mở, bản vá hệ điều hành và lựa chọn mã hóa."],
+        ["A public S3 bucket full of customer documents is your mistake, not Amazon's.", "Một S3 bucket công khai chứa đầy tài liệu khách hàng là lỗi của bạn, không phải của Amazon."],
+        ["The AWS Free Tier lets new accounts try many services at small scale, but GPU instances are not included.", "AWS Free Tier cho tài khoản mới dùng thử nhiều service ở quy mô nhỏ, nhưng GPU instance không nằm trong đó."],
+        ["On day one, create an AWS Budget with an email alert, for example at 50% and 90% of a monthly limit of 100 dollars.", "Ngay ngày đầu, hãy tạo một AWS Budget có cảnh báo qua email, ví dụ ở mức 50% và 90% của giới hạn 100 đô mỗi tháng."],
+        ["Tag every resource with an owner and a project, so Cost Explorer can show who spends what.", "Gắn tag cho mọi tài nguyên với owner và project, để Cost Explorer cho thấy ai tiêu bao nhiêu."]
+      ]}
+    ]},
+    {"h": ["Common pitfalls", "Những lỗi thường gặp"], "blocks": [
+      {"t": "list", "s": [
+        ["Hard-coding access keys in code instead of using IAM roles or SSO.", "Ghi cứng access key trong code thay vì dùng IAM role hoặc SSO."],
+        ["Leaving GPU instances, unattached EBS volumes or old snapshots running after experiments.", "Để quên GPU instance, EBS volume không gắn vào đâu hoặc snapshot cũ sau khi thử nghiệm."],
+        ["Opening port 22 or a database to 0.0.0.0/0, which means the whole internet.", "Mở port 22 hoặc database cho 0.0.0.0/0, nghĩa là cho cả internet."],
+        ["Creating resources in the wrong region and then not finding them in the console.", "Tạo tài nguyên nhầm region rồi không tìm thấy chúng trong console."],
+        ["Moving huge datasets across regions or out to the internet without checking data transfer costs.", "Chuyển dataset khổng lồ giữa các region hoặc ra internet mà không kiểm tra chi phí truyền dữ liệu."]
+      ]},
+      {"t": "p", "s": [
+        ["Master these basics first, and the more advanced services, like Lambda, SageMaker and Bedrock, will feel much less scary.", "Hãy nắm vững những điều cơ bản này trước, rồi các service nâng cao như Lambda, SageMaker và Bedrock sẽ bớt đáng sợ hơn nhiều."]
+      ]}
+    ]}
+  ],
+  "takeaways": [
+    ["Regions are separate geographic areas; spread important services across at least two availability zones.", "Region là các khu vực địa lý tách biệt; hãy trải service quan trọng qua ít nhất hai availability zone."],
+    ["Use IAM roles with least-privilege policies instead of long-term access keys.", "Dùng IAM role với policy least privilege thay vì access key lâu dài."],
+    ["EC2 gives compute, S3 stores datasets and models, and a VPC with security groups controls the network.", "EC2 cung cấp compute, S3 lưu dataset và model, còn VPC cùng security group kiểm soát mạng."],
+    ["Under shared responsibility, your configuration and data security are your job.", "Theo shared responsibility, cấu hình và bảo mật dữ liệu là việc của bạn."],
+    ["Set budgets, alerts and tags on day one, and stop idle GPU instances.", "Đặt budget, cảnh báo và tag ngay ngày đầu, và tắt GPU instance đang rảnh."]
+  ],
+  "terms": [
+    {"w": "region", "f": "regions", "pos": "n", "ipa": "/ˈriːdʒən/", "en": "A separate geographic area where AWS runs data centers.", "vi": "khu vực địa lý có data center của AWS"},
+    {"w": "availability zone", "f": "availability zones", "pos": "n", "ipa": "/əˌveɪləˈbɪləti zoʊn/", "en": "One or more isolated data centers inside a region.", "vi": "cụm data center độc lập trong một region"},
+    {"w": "IAM", "pos": "n", "ipa": "/ˌaɪ eɪ ˈem/", "en": "The AWS service that controls identities and permissions.", "vi": "service quản lý danh tính và quyền trên AWS"},
+    {"w": "role", "pos": "n", "ipa": "/roʊl/", "en": "An identity that gives short-term credentials to whoever assumes it.", "vi": "danh tính cấp quyền tạm thời cho ai assume nó"},
+    {"w": "policy", "pos": "n", "ipa": "/ˈpɑːləsi/", "en": "A JSON document that allows or denies actions on resources.", "vi": "tài liệu JSON cho phép hoặc cấm hành động"},
+    {"w": "least privilege", "pos": "n", "ipa": "/liːst ˈprɪvəlɪdʒ/", "en": "Giving an identity only the permissions it truly needs.", "vi": "chỉ cấp quyền tối thiểu cần thiết"},
+    {"w": "instance", "f": "instances", "pos": "n", "ipa": "/ˈɪnstəns/", "en": "A virtual machine running on EC2.", "vi": "máy ảo chạy trên EC2"},
+    {"w": "bucket", "f": "buckets", "pos": "n", "ipa": "/ˈbʌkɪt/", "en": "A top-level container for objects in S3.", "vi": "thùng chứa object trong S3"},
+    {"w": "durability", "pos": "n", "ipa": "/ˌdʊrəˈbɪləti/", "en": "The chance that stored data is not lost over time.", "vi": "độ bền, khả năng dữ liệu không bị mất"},
+    {"w": "subnet", "f": "subnets", "pos": "n", "ipa": "/ˈsʌbnet/", "en": "A smaller range of IP addresses inside a VPC.", "vi": "dải IP nhỏ bên trong VPC"},
+    {"w": "security group", "f": "security groups", "pos": "n", "ipa": "/sɪˈkjʊrəti ɡruːp/", "en": "A virtual firewall that controls traffic to an instance.", "vi": "firewall ảo kiểm soát traffic vào instance"},
+    {"w": "shared responsibility", "pos": "n", "ipa": "/ʃerd rɪˌspɑːnsəˈbɪləti/", "en": "The split of security duties between AWS and the customer.", "vi": "phân chia trách nhiệm bảo mật giữa AWS và khách hàng"},
+    {"w": "budget", "pos": "n", "ipa": "/ˈbʌdʒɪt/", "en": "A spending limit in AWS Budgets that can send alerts.", "vi": "ngân sách có thể gửi cảnh báo chi tiêu"}
+  ],
+  "questions": [
+    {"q": "Why should a production model API run in at least two availability zones?", "o": ["Because AWS charges less for two zones.", "Because one zone cannot run GPU instances.", "So the service keeps running if one zone has an outage.", "Because IAM roles only work across zones."], "a": 2, "vi": "AZ là các data center độc lập; chạy ở nhiều AZ giúp service sống sót khi một AZ gặp sự cố."},
+    {"q": "What is the best way to give an EC2 inference server access to model files in S3?", "o": ["Attach an IAM role whose policy allows reading only that bucket.", "Copy the root user's access key into the server.", "Make the bucket public so the server can download files.", "Give the server AdministratorAccess to avoid permission errors."], "a": 0, "vi": "IAM role cấp credentials tạm thời và policy giới hạn đúng bucket là least privilege. Các lựa chọn khác lộ key hoặc cấp quá nhiều quyền."},
+    {"q": "Under the shared responsibility model, who is responsible for a public S3 bucket that leaks customer data?", "o": ["AWS, because it owns the hardware.", "Nobody, because S3 is managed.", "The internet provider.", "The customer, because bucket settings are their configuration."], "a": 3, "vi": "AWS bảo vệ hạ tầng; cấu hình như quyền truy cập bucket là trách nhiệm của khách hàng."},
+    {"q": "You stop a GPU instance after training. What are you still paying for?", "o": ["The full GPU hourly price.", "The attached EBS storage volume.", "Nothing at all.", "Only the IAM role."], "a": 1, "vi": "Instance đã stop không tính compute nhưng EBS volume vẫn tốn tiền lưu trữ; IAM thì miễn phí."}
+  ],
+  "interview": [
+    {"q": ["How do you manage credentials and permissions on AWS?", "Bạn quản lý thông tin đăng nhập và quyền trên AWS như thế nào?"],
+     "a": ["My rule is no long-term keys wherever possible. Engineers log in through IAM Identity Center with SSO and MFA, and workloads like EC2, Lambda or ECS tasks use IAM roles, so credentials are short-lived and rotated automatically. Each role follows least privilege, for example our inference service can only read one S3 prefix and call one Bedrock model. For CI, I use GitHub Actions with OIDC to assume a role instead of storing keys as secrets.", "Quy tắc của tôi là tránh key lâu dài bất cứ khi nào có thể. Kỹ sư đăng nhập qua IAM Identity Center với SSO và MFA, còn workload như EC2, Lambda hay ECS task dùng IAM role, nên credentials ngắn hạn và tự động xoay vòng. Mỗi role theo least privilege, ví dụ service inference của chúng tôi chỉ đọc được một prefix S3 và gọi một model Bedrock. Với CI, tôi dùng GitHub Actions với OIDC để assume role thay vì lưu key trong secret."]},
+    {"q": ["How would you keep AWS costs under control for an ML team?", "Bạn sẽ kiểm soát chi phí AWS cho một team ML thế nào?"],
+     "a": ["First, visibility: every resource gets owner and project tags, and AWS Budgets sends alerts at 50% and 90% of the monthly plan. Second, I target the biggest line, which is usually GPU compute, by stopping idle instances automatically and using Spot Instances for training jobs that can checkpoint and resume. Third, I clean up storage with S3 lifecycle rules that move old checkpoints to cheaper storage classes. Finally, we review Cost Explorer every week, because small leaks become big bills over a month.", "Thứ nhất là nhìn thấy được: mọi tài nguyên có tag owner và project, và AWS Budgets gửi cảnh báo ở 50% và 90% kế hoạch tháng. Thứ hai, tôi nhắm vào khoản lớn nhất, thường là GPU compute, bằng cách tự động tắt instance rảnh và dùng Spot Instance cho job training có thể checkpoint và chạy tiếp. Thứ ba, tôi dọn storage bằng S3 lifecycle rule để chuyển checkpoint cũ sang storage class rẻ hơn. Cuối cùng, chúng tôi xem Cost Explorer mỗi tuần, vì rò rỉ nhỏ sẽ thành hóa đơn lớn sau một tháng."]}
+  ]
+}
+]

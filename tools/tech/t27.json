@@ -1,0 +1,148 @@
+[
+  {
+    "id": "t27",
+    "track": "agent",
+    "level": 2,
+    "title": "LangChain: building blocks for LLM apps",
+    "title_vi": "LangChain: những khối lắp ghép cho ứng dụng LLM",
+    "tldr": [
+      "LangChain gives you standard pieces — chat models, prompt templates, output parsers, retrievers and tools — that you connect with the pipe operator of LCEL; it saves time when you need to swap providers or reuse RAG parts, but for a single simple call plain SDK code is often clearer.",
+      "LangChain cung cấp các mảnh chuẩn — chat model, prompt template, output parser, retriever và tool — mà bạn nối lại bằng toán tử pipe của LCEL; nó tiết kiệm thời gian khi cần đổi provider hoặc tái sử dụng các phần của RAG, nhưng với một lời gọi đơn giản thì code SDK thuần thường rõ ràng hơn."
+    ],
+    "sections": [
+      {
+        "h": ["The glue code problem", "Bài toán code \"keo dán\""],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Your first LLM feature is easy: you build a prompt string, call the API and print the answer.", "Tính năng LLM đầu tiên của bạn rất dễ: bạn ghép một chuỗi prompt, gọi API và in câu trả lời ra."],
+            ["Then the product grows.", "Rồi sản phẩm lớn dần."],
+            ["You need to fill templates with user data, parse JSON from the reply, search documents for RAG, and maybe switch from one provider to another.", "Bạn cần điền dữ liệu người dùng vào template, parse JSON từ câu trả lời, tìm tài liệu cho RAG, và có thể phải đổi từ provider này sang provider khác."],
+            ["Soon half of your code is glue that connects these steps.", "Chẳng mấy chốc, một nửa code của bạn là \"keo dán\" để nối các bước này với nhau."],
+            ["LangChain is an open-source framework that standardises this glue.", "LangChain là một framework mã nguồn mở giúp chuẩn hoá phần keo dán này."],
+            ["It is available in Python and JavaScript, and its core package is called langchain-core.", "Nó có bản Python và JavaScript, và package lõi của nó tên là langchain-core."]
+          ]},
+          {"t": "note", "s": [
+            ["Analogy: LangChain is like a box of LEGO bricks with standard connectors.", "Ví von: LangChain giống một hộp LEGO có các khớp nối chuẩn."],
+            ["Each brick does one job, and because every brick has the same shape of connector, you can snap them together in many orders.", "Mỗi viên gạch làm một việc, và vì viên nào cũng có khớp nối cùng kiểu, bạn có thể ghép chúng theo nhiều thứ tự khác nhau."]
+          ]}
+        ]
+      },
+      {
+        "h": ["The main building blocks", "Các khối lắp ghép chính"],
+        "blocks": [
+          {"t": "list", "s": [
+            ["A chat model wraps a provider such as OpenAI, Anthropic or a local Ollama model behind one common interface.", "Chat model bọc một provider như OpenAI, Anthropic hay một model Ollama chạy local sau cùng một interface chung."],
+            ["A prompt template is a reusable prompt with placeholders, for example {question} and {context}, that you fill at run time.", "Prompt template là một prompt dùng lại được, có các chỗ trống như {question} và {context} để điền lúc chạy."],
+            ["An output parser turns the raw model text into something your code can use, such as a string, a JSON dict or a Pydantic object.", "Output parser biến text thô của model thành thứ code của bạn dùng được, như string, dict JSON hay object Pydantic."],
+            ["A retriever takes a query and returns relevant documents, usually from a vector store like FAISS, pgvector or Qdrant.", "Retriever nhận một câu truy vấn và trả về các tài liệu liên quan, thường từ một vector store như FAISS, pgvector hay Qdrant."],
+            ["A tool is a Python function with a name, a description and typed arguments that a model can ask to call.", "Tool là một hàm Python có tên, mô tả và tham số có kiểu, mà model có thể yêu cầu gọi."]
+          ]},
+          {"t": "p", "s": [
+            ["All these pieces implement the same Runnable interface.", "Tất cả các mảnh này đều implement cùng một interface tên là Runnable."],
+            ["That means each one has the same methods: invoke for one input, batch for many inputs, and stream for token-by-token output.", "Nghĩa là mỗi mảnh đều có cùng các method: invoke cho một input, batch cho nhiều input, và stream cho output trả về từng token."],
+            ["This shared interface is the real value of the framework.", "Interface chung này mới là giá trị thật sự của framework."]
+          ]}
+        ]
+      },
+      {
+        "h": ["LCEL: chains with a pipe", "LCEL: nối chain bằng dấu pipe"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["The LangChain Expression Language, or LCEL, lets you connect Runnables with the | operator, just like a Unix pipe.", "LangChain Expression Language, hay LCEL, cho phép nối các Runnable bằng toán tử |, giống hệt pipe trong Unix."],
+            ["The output of the left side becomes the input of the right side.", "Output của vế trái trở thành input của vế phải."],
+            ["The result, called a chain, is itself a Runnable, so you can invoke it, batch it or put it inside a bigger chain.", "Kết quả, gọi là chain, bản thân nó cũng là một Runnable, nên bạn có thể invoke, batch hoặc lồng nó vào một chain lớn hơn."]
+          ]},
+          {"t": "code", "lang": "python", "code": "from langchain_core.prompts import ChatPromptTemplate\nfrom langchain_core.output_parsers import StrOutputParser\nfrom langchain_openai import ChatOpenAI\n\nprompt = ChatPromptTemplate.from_messages([\n    (\"system\", \"You summarise support tickets in {lang}. Max 2 sentences.\"),\n    (\"human\", \"{ticket}\"),\n])\nllm = ChatOpenAI(model=\"gpt-4o-mini\", temperature=0)\nchain = prompt | llm | StrOutputParser()\n\nprint(chain.invoke({\"lang\": \"English\", \"ticket\": \"App crashes on login...\"}))\n# Run 50 tickets in parallel with the same chain\nsummaries = chain.batch(tickets, config={\"max_concurrency\": 10})",
+           "cap": ["A three-step LCEL chain: the prompt fills the template, the model replies, and the parser returns a plain string.", "Một chain LCEL ba bước: prompt điền template, model trả lời, và parser trả về một string thuần."]},
+          {"t": "p", "s": [
+            ["Notice the batch call at the end.", "Hãy để ý lời gọi batch ở cuối."],
+            ["With 50 tickets and a limit of 10 concurrent requests, LangChain sends them in parallel, so the job takes about 5 rounds of model latency instead of 50.", "Với 50 ticket và giới hạn 10 request đồng thời, LangChain gửi chúng song song, nên công việc mất khoảng 5 lượt latency của model thay vì 50."],
+            ["To switch to Claude, you change only one line and use ChatAnthropic instead of ChatOpenAI.", "Để chuyển sang Claude, bạn chỉ đổi một dòng và dùng ChatAnthropic thay cho ChatOpenAI."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Retrievers and tools in a chain", "Retriever và tool trong chain"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["A typical RAG chain first sends the question to a retriever, which returns, say, the top 4 chunks.", "Một chain RAG điển hình trước tiên gửi câu hỏi tới retriever, và retriever trả về, ví dụ, 4 chunk liên quan nhất."],
+            ["The chunks go into the {context} slot of the prompt, and the question goes into {question}.", "Các chunk được đưa vào chỗ {context} của prompt, còn câu hỏi được đưa vào {question}."],
+            ["Because a retriever is a Runnable too, you can replace FAISS with Qdrant without touching the rest of the chain.", "Vì retriever cũng là một Runnable, bạn có thể thay FAISS bằng Qdrant mà không phải sửa phần còn lại của chain."],
+            ["For tools, you decorate a function with @tool, and the docstring becomes the description the model reads.", "Với tool, bạn gắn decorator @tool lên một hàm, và docstring trở thành mô tả mà model đọc."],
+            ["Then llm.bind_tools([get_order]) returns a model that can request that tool.", "Sau đó llm.bind_tools([get_order]) trả về một model có thể yêu cầu gọi tool đó."],
+            ["For loops where the model calls tools many times, the LangChain team now recommends LangGraph, which we cover in the next article.", "Với các vòng lặp mà model gọi tool nhiều lần, đội LangChain hiện khuyên dùng LangGraph, sẽ được nói ở bài tiếp theo."]
+          ]}
+        ]
+      },
+      {
+        "h": ["When LangChain helps and when it does not", "Khi nào LangChain có ích và khi nào không"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["LangChain is useful when you have many steps, several providers, or a RAG pipeline with standard parts.", "LangChain hữu ích khi bạn có nhiều bước, nhiều provider, hoặc một pipeline RAG gồm các phần tiêu chuẩn."],
+            ["It also gives you streaming, batching and tracing in LangSmith almost for free.", "Nó cũng cho bạn streaming, batching và tracing trên LangSmith gần như miễn phí."],
+            ["However, the abstraction has a cost.", "Tuy nhiên, lớp trừu tượng này có cái giá của nó."]
+          ]},
+          {"t": "list", "s": [
+            ["Stack traces become deep, so a simple bug may hide behind ten layers of framework code.", "Stack trace trở nên rất sâu, nên một bug đơn giản có thể nằm khuất sau mười lớp code của framework."],
+            ["New provider features, such as a new caching option, may reach the official SDK weeks before the LangChain wrapper.", "Các tính năng mới của provider, như một tuỳ chọn caching mới, có thể có trong SDK chính thức vài tuần trước khi wrapper của LangChain hỗ trợ."],
+            ["The API has changed often, so old tutorials that use LLMChain or initialize_agent no longer match current code.", "API đã thay đổi nhiều lần, nên các tutorial cũ dùng LLMChain hay initialize_agent không còn khớp với code hiện tại."],
+            ["Pinning versions in requirements is essential, because langchain, langchain-core and provider packages must stay compatible.", "Việc pin phiên bản trong requirements là bắt buộc, vì langchain, langchain-core và các package provider phải tương thích với nhau."],
+            ["Default settings can hide important details, such as how many retries happen or how much text a retriever adds to each prompt.", "Các thiết lập mặc định có thể che giấu chi tiết quan trọng, như số lần retry hay lượng text mà retriever thêm vào mỗi prompt."]
+          ]},
+          {"t": "p", "s": [
+            ["Many teams take a middle path.", "Nhiều team chọn con đường ở giữa."],
+            ["They use LangChain for document loaders, text splitters and vector store integrations, but call the model through the official SDK.", "Họ dùng LangChain cho document loader, text splitter và tích hợp vector store, nhưng gọi model qua SDK chính thức."],
+            ["Others keep their business logic in plain functions and wrap only the edges, so leaving the framework later is cheap.", "Số khác giữ business logic trong các hàm thuần và chỉ bọc phần rìa, nên sau này bỏ framework cũng không tốn kém."]
+          ]},
+          {"t": "note", "s": [
+            ["Rule of thumb: if your feature is one prompt and one model call, write 15 lines with the official SDK.", "Quy tắc kinh nghiệm: nếu tính năng của bạn chỉ là một prompt và một lời gọi model, hãy viết 15 dòng với SDK chính thức."],
+            ["Reach for LangChain when you feel you are rebuilding its parts by hand.", "Hãy dùng đến LangChain khi bạn thấy mình đang tự viết lại các thành phần của nó bằng tay."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Wrap-up", "Tổng kết"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["LangChain is not magic; it is a set of standard interfaces around prompts, models, parsers, retrievers and tools.", "LangChain không phải phép màu; nó là một bộ interface chuẩn xoay quanh prompt, model, parser, retriever và tool."],
+            ["Learn the Runnable idea and the pipe operator, and most LangChain code becomes easy to read.", "Hãy nắm ý tưởng Runnable và toán tử pipe, và phần lớn code LangChain sẽ trở nên dễ đọc."],
+            ["Then choose it on purpose, not by default.", "Sau đó hãy chọn dùng nó một cách có chủ đích, chứ không phải theo mặc định."]
+          ]}
+        ]
+      }
+    ],
+    "takeaways": [
+      ["LangChain standardises chat models, prompt templates, output parsers, retrievers and tools behind one Runnable interface.", "LangChain chuẩn hoá chat model, prompt template, output parser, retriever và tool sau một interface Runnable chung."],
+      ["LCEL connects Runnables with the | operator, and every chain supports invoke, batch and stream.", "LCEL nối các Runnable bằng toán tử |, và mọi chain đều hỗ trợ invoke, batch và stream."],
+      ["Swapping providers or vector stores usually means changing one line.", "Đổi provider hay vector store thường chỉ cần sửa một dòng."],
+      ["For one simple call, the official SDK is often clearer; for tool loops, use LangGraph.", "Với một lời gọi đơn giản, SDK chính thức thường rõ ràng hơn; với vòng lặp tool, hãy dùng LangGraph."],
+      ["Pin package versions, because the LangChain API changes quickly.", "Hãy pin phiên bản package, vì API của LangChain thay đổi nhanh."]
+    ],
+    "terms": [
+      {"w": "framework", "pos": "n", "ipa": "/ˈfreɪmwɜːrk/", "en": "A library that gives a standard structure and reusable parts for building applications.", "vi": "bộ thư viện cung cấp cấu trúc chuẩn và các thành phần tái sử dụng"},
+      {"w": "prompt template", "pos": "n", "ipa": "/prɒmpt ˈtempleɪt/", "en": "A reusable prompt with named placeholders that are filled at run time.", "vi": "prompt dùng lại được, có chỗ trống điền giá trị lúc chạy"},
+      {"w": "output parser", "pos": "n", "ipa": "/ˈaʊtpʊt ˈpɑːrsər/", "en": "A component that converts raw model text into a structured value.", "vi": "thành phần chuyển text thô của model thành dữ liệu có cấu trúc"},
+      {"w": "retriever", "pos": "n", "ipa": "/rɪˈtriːvər/", "en": "A component that takes a query and returns relevant documents.", "vi": "thành phần nhận câu truy vấn và trả về tài liệu liên quan"},
+      {"w": "Runnable", "pos": "n", "ipa": "/ˈrʌnəbəl/", "en": "LangChain's common interface with invoke, batch and stream methods.", "vi": "interface chung của LangChain với các method invoke, batch, stream"},
+      {"w": "LCEL", "pos": "n", "ipa": "/ˌel siː iː ˈel/", "en": "LangChain Expression Language, which composes components with the | operator.", "vi": "ngôn ngữ biểu thức của LangChain, ghép các thành phần bằng toán tử |"},
+      {"w": "chain", "pos": "n", "ipa": "/tʃeɪn/", "en": "A sequence of connected components where each output feeds the next input.", "vi": "chuỗi các thành phần nối nhau, output bước trước là input bước sau"},
+      {"w": "abstraction", "pos": "n", "ipa": "/æbˈstrækʃən/", "en": "A layer that hides details behind a simpler interface.", "vi": "lớp trừu tượng che giấu chi tiết sau một interface đơn giản hơn"},
+      {"w": "docstring", "pos": "n", "ipa": "/ˈdɒkstrɪŋ/", "en": "The text string at the top of a Python function that documents it.", "vi": "chuỗi mô tả đặt ở đầu một hàm Python"},
+      {"w": "stack trace", "f": "stack traces", "pos": "n", "ipa": "/stæk treɪs/", "en": "The list of function calls printed when an error happens.", "vi": "danh sách các lời gọi hàm được in ra khi xảy ra lỗi"},
+      {"w": "pin", "f": "Pinning", "pos": "v", "ipa": "/pɪn/", "en": "To fix a dependency to an exact version.", "vi": "cố định một thư viện ở một phiên bản chính xác"},
+      {"w": "concurrent", "pos": "adj", "ipa": "/kənˈkʌrənt/", "en": "Running at the same time as other tasks.", "vi": "chạy đồng thời"}
+    ],
+    "questions": [
+      {"q": "Why can you call invoke, batch and stream on a prompt, a model and a whole chain alike?", "o": ["Because LangChain converts everything into plain Python strings.", "Because they all implement the same Runnable interface.", "Because LCEL only works with OpenAI models.", "Because the output parser adds these methods at the end of the chain."], "a": 1, "vi": "Mọi thành phần đều implement interface Runnable, nên có chung invoke/batch/stream; chain ghép từ Runnable cũng là Runnable. Các lựa chọn khác sai vì LCEL không phụ thuộc provider và parser không \"thêm\" method."},
+      {"q": "In `prompt | llm | StrOutputParser()`, what does the parser receive?", "o": ["The raw user input dictionary.", "The filled prompt template.", "The list of retrieved documents.", "The chat model's message, which it turns into a plain string."], "a": 3, "vi": "Trong LCEL, output của vế trái là input của vế phải: parser nhận message của model và trả về string."},
+      {"q": "A teammate builds a feature that sends one fixed prompt to one model. What is the most reasonable advice?", "o": ["Use the official SDK directly; LangChain adds layers without much benefit here.", "Always use LangChain, because raw SDK calls are not production-ready.", "Use LangGraph with a supervisor agent.", "Write a custom output parser before anything else."], "a": 0, "vi": "Với một lời gọi đơn giản, SDK chính thức gọn và dễ debug hơn; abstraction chỉ đáng khi có nhiều bước, nhiều provider hoặc RAG."},
+      {"q": "Why is pinning versions especially important in a LangChain project?", "o": ["Because pinned versions make the model more accurate.", "Because LangChain refuses to run without a lock file.", "Because langchain, langchain-core and provider packages change quickly and must stay compatible.", "Because the free tier only supports old versions."], "a": 2, "vi": "API LangChain thay đổi nhanh và chia thành nhiều package; không pin phiên bản thì một bản cập nhật có thể làm vỡ code."}
+    ],
+    "interview": [
+      {"q": ["Would you use LangChain for a new LLM project? Why or why not?", "Bạn có dùng LangChain cho một dự án LLM mới không? Vì sao?"],
+       "a": ["It depends on the shape of the project. If it is a single prompt with one provider, I would use the official SDK, because it is simpler to debug and gets new features first. If we have a RAG pipeline, several providers or many chained steps, LangChain saves time, since every piece is a Runnable and I get batching, streaming and LangSmith tracing almost for free. In both cases I would keep the business logic in plain functions, so we are not locked into the framework, and I would pin package versions.", "Còn tùy vào hình dạng dự án. Nếu chỉ là một prompt với một provider, tôi sẽ dùng SDK chính thức, vì dễ debug hơn và có tính năng mới sớm hơn. Nếu có pipeline RAG, nhiều provider hoặc nhiều bước nối nhau, LangChain giúp tiết kiệm thời gian, vì mọi mảnh đều là Runnable và tôi có batching, streaming và tracing LangSmith gần như miễn phí. Trong cả hai trường hợp, tôi giữ business logic trong các hàm thuần để không bị khoá chặt vào framework, và tôi pin phiên bản package."]},
+      {"q": ["Explain LCEL to a junior engineer.", "Hãy giải thích LCEL cho một kỹ sư junior."],
+       "a": ["LCEL is the way LangChain connects components with the pipe operator, like a Unix pipe. For example, prompt | llm | parser means: fill the template, send it to the model, then parse the reply into a string or JSON. Each component is a Runnable, so the whole chain is also a Runnable with invoke, batch and stream. The nice part is that you can swap one piece, for example the model or the retriever, without changing the rest.", "LCEL là cách LangChain nối các thành phần bằng toán tử pipe, giống pipe trong Unix. Ví dụ, prompt | llm | parser nghĩa là: điền template, gửi cho model, rồi parse câu trả lời thành string hoặc JSON. Mỗi thành phần là một Runnable, nên cả chain cũng là Runnable với invoke, batch và stream. Điểm hay là bạn có thể thay một mảnh, ví dụ model hay retriever, mà không đổi phần còn lại."]}
+    ]
+  }
+]
