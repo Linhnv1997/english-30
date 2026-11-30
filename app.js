@@ -14,9 +14,10 @@ const ICON = {
   pron:'<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   prog:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   read:'<path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>',
+  tech:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
   listen:'<path d="M6 8.5a6 6 0 0 1 12 0c0 3.5-3.5 4.5-3.5 7.5a3 3 0 0 1-5.5 1.6"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0"/>'
 };
-const TABS = [["today","Hôm nay"],["cards","Thẻ từ"],["listen","Luyện nghe"],["read","Luyện đọc"],["dict","Nghe chép"],["pron","Phát âm"],["prog","Tiến độ"]];
+const TABS = [["today","Hôm nay"],["cards","Thẻ từ"],["listen","Luyện nghe"],["read","Luyện đọc"],["tech","Học AI"],["dict","Nghe chép"],["pron","Phát âm"],["prog","Tiến độ"]];
 
 /* ---------- state: every record carries a timestamp t, merged per key (newest wins) ---------- */
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
@@ -299,6 +300,7 @@ function vProg(){
     <table class="t"><tr><th>Nguồn</th><th>Đã biết</th><th>Tổng</th></tr>${Object.entries(src).map(([k, v]) => `<tr><td>${k}</td><td>${v[0]}</td><td>${v[1]}</td></tr>`).join("")}</table>
   </div>
   ${vSummary()}
+  ${tkSummary()}
   ${vSync()}
   <div class="card"><h3>Dùng offline</h3>
     <p class="mute">Tải sẵn toàn bộ audio (khoảng 25 MB) để học khi không có mạng.</p>
@@ -308,6 +310,14 @@ function vProg(){
     <div class="row"><button class="btn sm" id="export">Xuất file sao lưu</button><label class="btn sm" for="importf">Nhập file sao lưu</label><input type="file" id="importf" accept="application/json" hidden></div>
     <div class="row"><span class="mute">Số thẻ mới mỗi ngày</span><div class="seg grow" role="group" aria-label="Số thẻ mới">${[10, 13, 20, 30].map(v => `<button data-np="${v}" aria-pressed="${(cfg.newPerDay || 13) === v}">${v}</button>`).join("")}</div></div>
   </div>`;
+}
+function tkSummary(){
+  let read = 0, q = 0, pts = 0; for (const k in S.items) if (k.startsWith("tk:")){ const r = S.items[k]; if (r.read) read++; if (r.best != null){ q++; pts += r.best; } }
+  const tot = window.TK ? window.TK.length : 26;
+  return `<div class="card"><h3>Kiến thức AI Engineer</h3>
+    <div class="stats"><div class="stat"><b>${read}</b><span>/${tot} bài đã đọc</span></div><div class="stat"><b>${q}</b><span>bài đã làm quiz</span></div><div class="stat"><b>${q ? Math.round(pts / q / 4 * 100) + "%" : "–"}</b><span>đúng ở quiz</span></div></div>
+    <div class="bar" aria-label="Tiến độ đọc bài kỹ thuật"><i style="width:${(read / tot * 100).toFixed(1)}%"></i></div>
+    <button class="btn sm" data-go="tech">Mở tab Học AI</button></div>`;
 }
 function vSync(){
   if (cfg.token) return `<div class="card"><h3>Đồng bộ máy tính ↔ điện thoại</h3>
@@ -689,7 +699,132 @@ function bindRead(on){
   const rt = $("#rretry"); if (rt) rt.onclick = () => { rans = {}; rsub = false; render(); scrollTo(0, 0); };
 }
 
-const VIEWS = {today:vToday, cards:vCards, listen:vListen, read:vRead, dict:vDict, pron:vPron, prog:vProg};
+/* ---------- AI engineer knowledge: Medium-style technical articles, every sentence translated, key terms, quiz + interview Q&A ---------- */
+let TKD = null, tkLoading = false, tktr = "all", tkcur = null, tkbi = false, tkOpen = new Set(), tkans = {}, tksub = false, tkSpeak = null;
+const TTRACK = {basics:["Nền tảng ML & Deep Learning","Machine learning foundations"], nlp:["NLP & LLM","Language models"], cv:["Computer Vision & VLM","Vision models"],
+  apply:["Xây ứng dụng LLM","Building LLM apps"], train:["Fine-tune & đánh giá","Fine-tuning & evaluation"], optimize:["Tối ưu model","Optimization"],
+  deploy:["Deploy & MLOps","Serving models"], infra:["Hạ tầng: Docker, K8s, CI/CD, Kafka","Infrastructure"]};
+const tkrec = id => get("tk:" + id) || {};
+const tkMin = x => Math.max(3, Math.round(x.words / 170));
+function loadTK(){
+  if (TKD || tkLoading) return; tkLoading = true;
+  const s = document.createElement("script"); s.src = "tech.js";
+  s.onload = () => { TKD = window.TK; render(); };
+  s.onerror = () => { tkLoading = false; const el = $("#tkload"); if (el) el.textContent = "Chưa tải được bài viết. Kiểm tra mạng rồi mở lại tab."; };
+  document.head.appendChild(s);
+}
+function say(text, btn){                  // browser text-to-speech; a second tap on the same button stops it
+  if (!("speechSynthesis" in window)) return;
+  const was = tkSpeak; speechSynthesis.cancel(); document.querySelectorAll(".play.on[data-say],.play.on[data-tsay]").forEach(b => b.classList.remove("on"));
+  tkSpeak = null; if (btn && was === btn) return;
+  player.pause();
+  const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.95;
+  const v = speechSynthesis.getVoices().find(v => /^en[-_]US/.test(v.lang)); if (v) u.voice = v;
+  if (btn){ btn.classList.add("on"); tkSpeak = btn; u.onend = u.onerror = () => { btn.classList.remove("on"); if (tkSpeak === btn) tkSpeak = null; }; }
+  speechSynthesis.speak(u);
+}
+function vTech(){
+  if (!TKD){ loadTK(); return `<div class="card"><p class="mute" id="tkload">Đang tải bài viết…</p></div>`; }
+  if (tkcur) return vArticle(TKD.find(x => x.id === tkcur));
+  const read = TKD.filter(x => tkrec(x.id).read).length, qd = TKD.filter(x => tkrec(x.id).best != null);
+  const pts = qd.reduce((a, x) => a + tkrec(x.id).best, 0);
+  const tracks = Object.keys(TTRACK).filter(t => TKD.some(x => x.track === t));
+  const next = TKD.find(x => !tkrec(x.id).read);
+  return `<div class="card">
+    <h2>Kiến thức AI Engineer</h2>
+    <p class="mute">Đọc bài kỹ thuật bằng tiếng Anh, sắp theo lộ trình từ nền tảng tới deploy. Chạm vào câu để xem nghĩa, chạm vào thuật ngữ tô màu để xem giải thích. Cuối bài có câu hỏi kiểm tra và câu hỏi phỏng vấn mẫu.</p>
+    <div class="stats"><div class="stat"><b>${read}</b><span>/${TKD.length} bài đã đọc</span></div><div class="stat"><b>${qd.length ? Math.round(pts / qd.length / 4 * 100) + "%" : "–"}</b><span>đúng ở quiz</span></div><div class="stat"><b>${TKD.reduce((a, x) => a + x.terms.length, 0)}</b><span>thuật ngữ</span></div></div>
+    <div class="bar" aria-label="Tiến độ đọc"><i style="width:${(read / TKD.length * 100).toFixed(1)}%"></i></div>
+    <div class="row"><select id="tktr" class="btn sm grow" aria-label="Chủ đề"><option value="all">Toàn bộ lộ trình</option>${tracks.map(t => `<option value="${t}" ${tktr === t ? "selected" : ""}>${TTRACK[t][0]}</option>`).join("")}</select>
+    ${next ? `<button class="btn sm pri" data-tk="${next.id}">Đọc tiếp: bài ${TKD.indexOf(next) + 1}</button>` : ""}</div>
+  </div>
+  ${tracks.filter(t => tktr === "all" || tktr === t).map(t => `<div class="card"><h3>${TTRACK[t][0]}</h3><div class="wl">${TKD.filter(x => x.track === t).map(x => { const r = tkrec(x.id);
+    return `<button class="li" data-tk="${x.id}"><span class="num">${TKD.indexOf(x) + 1}</span>
+    <span class="t"><b>${esc(x.title)}</b><small>${esc(x.title_vi)} · ${tkMin(x)} phút · <span class="tag ${LLVC[x.level]}">${LLV[x.level]}</span></small></span>
+    <span class="sc ${r.best != null ? (r.best === 4 ? "k" : r.best >= 3 ? "l" : "n") : r.read ? "k" : ""}">${r.best != null ? r.best + "/4" : r.read ? "✓" : ""}</span></button>`; }).join("")}</div></div>`).join("")}`;
+}
+function tkMark(html, x, seen){            // highlight the first use of each glossary term in the article
+  const forms = x.terms.map((v, i) => [v.f, i]).filter(f => !seen.has(f[1])).sort((a, b) => b[0].length - a[0].length);
+  if (!forms.length) return html;
+  const re = new RegExp("(?<![A-Za-z&])(" + forms.map(f => esc(f[0]).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![A-Za-z])", "gi");
+  return html.replace(re, m => { const f = forms.find(f => esc(f[0]).toLowerCase() === m.toLowerCase());
+    if (!f || seen.has(f[1])) return m; seen.add(f[1]); return `<button class="vw" data-tw="${f[1]}">${m}</button>`; });
+}
+function vArticle(x){
+  const r = tkrec(x.id), all = x.questions.every((_, i) => tkans[i] != null), idx = TKD.indexOf(x), nx = TKD[idx + 1];
+  const got = tksub ? x.questions.filter((q, i) => tkans[i] === q.a).length : 0;
+  const seen = new Set(); let si = 0;
+  const sent = ([en, vi]) => { const k = si++, open = tkbi || tkOpen.has(k);
+    return `<span class="rs ${open ? "open" : ""}" data-ts="${k}">${tkMark(esc(en), x, seen)}</span>${open ? `<span class="rvi">${esc(vi)}</span>` : ""} `; };
+  const block = b => b.t === "p" ? `<p>${b.s.map(sent).join("")}</p>`
+    : b.t === "list" ? `<ul>${b.s.map(s => `<li>${sent(s)}</li>`).join("")}</ul>`
+    : b.t === "note" ? `<aside class="tnote">${b.s.map(sent).join("")}</aside>`
+    : `<figure class="tcode"><span class="tlang">${esc(b.lang)}</span><pre><code>${esc(b.code)}</code></pre>${b.cap ? `<figcaption>${esc(b.cap[0])}${tkbi ? `<br>${esc(b.cap[1])}` : ""}</figcaption>` : ""}</figure>`;
+  const body = x.sections.map((s, k) => `<section><div class="th"><h3>${esc(s.h[0])}${tkbi ? `<small>${esc(s.h[1])}</small>` : ""}</h3><button class="play" data-tsay="${k}" aria-label="Nghe đoạn này">${PLAY}</button></div>${s.blocks.map(block).join("")}</section>`).join("");
+  const qs = x.questions.map((q, i) => `<div class="lq"><p><b>${i + 1}.</b> ${esc(q.q)}</p>
+    <div class="opts">${q.o.map((o, j) => { const cls = tksub ? (j === q.a ? "ok" : j === tkans[i] ? "no" : "") : tkans[i] === j ? "sel" : "";
+      return `<button class="opt ${cls}" data-tq="${i}" data-to="${j}" ${tksub ? "disabled" : ""} aria-pressed="${tkans[i] === j}"><b>${"ABCD"[j]}</b> ${esc(o)}</button>`; }).join("")}</div>
+    ${tksub ? `<p class="expl">${tkans[i] === q.a ? "✓" : "✗"} ${esc(q.vi)}</p>` : ""}</div>`).join("");
+  return `<div class="card">
+    <div class="row"><button class="btn sm" id="tkback">‹ Danh sách</button><span class="tag ${LLVC[x.level]}">${LLV[x.level]}</span><span class="mute">Bài ${idx + 1} · ${TTRACK[x.track][0]} · ${tkMin(x)} phút</span></div>
+    <h2 class="ttitle">${esc(x.title)}</h2><p class="mute">${esc(x.title_vi)}${r.best != null ? ` · quiz tốt nhất ${r.best}/4` : ""}</p>
+    <div class="tldr"><b>TL;DR</b> ${esc(x.tldr[0])}${tkbi ? `<span class="rvi">${esc(x.tldr[1])}</span>` : ""}</div>
+    <div class="seg" role="group" aria-label="Cách đọc"><button data-tkbi="0" aria-pressed="${!tkbi}">Tiếng Anh</button><button data-tkbi="1" aria-pressed="${tkbi}">Song ngữ</button></div>
+  </div>
+  <article class="card tdoc">${body}<p class="mute">Chạm vào câu để xem nghĩa tiếng Việt, chạm vào thuật ngữ tô màu để xem giải thích, ▶ để nghe đoạn đó.</p></article>
+  <div class="card"><h3>Ghi nhớ</h3><ul class="tkey">${x.takeaways.map(t => `<li>${esc(t[0])}<span class="rvi">${esc(t[1])}</span></li>`).join("")}</ul></div>
+  <div class="card"><h3>Thuật ngữ</h3><div class="wl">${x.terms.map((v, i) => `<div class="wi"><button class="play" data-say="${esc(v.w)}" aria-label="Nghe ${esc(v.w)}">${PLAY}</button>
+    <span class="t"><b>${esc(v.w)}</b> <span class="mute">${esc(v.pos || "")} ${esc(v.ipa || "")}</span><small>${esc(v.en)}</small><small><b>${esc(v.vi)}</b></small></span></div>`).join("")}</div></div>
+  <div class="card"><h3>Kiểm tra hiểu bài</h3>${qs}
+    ${tksub ? `<div class="row"><span class="score">${got}/4</span><span class="mute grow">${got === 4 ? "Chính xác hết." : "Đọc lại phần liên quan, bật Song ngữ nếu cần."}</span></div>
+      <button class="btn" id="tkretry">Làm lại</button>`
+    : `<button class="btn pri" id="tksubmit" ${all ? "" : "disabled"}>${all ? "Nộp bài" : "Chọn đủ 4 câu để nộp"}</button>`}
+  </div>
+  <div class="card"><h3>Câu hỏi phỏng vấn</h3><p class="mute">Tự trả lời bằng tiếng Anh trước (nói thành tiếng), rồi mở câu trả lời mẫu, nghe và nói theo.</p>
+    ${x.interview.map((q, i) => `<details class="tiv"><summary><b>${esc(q.q[0])}</b><span class="rvi">${esc(q.q[1])}</span></summary>
+      <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><button class="play" data-tiv="${i}" aria-label="Nghe câu trả lời">${PLAY}</button><p class="grow">${esc(q.a[0])}</p></div><span class="rvi">${esc(q.a[1])}</span></details>`).join("")}
+  </div>
+  <div class="row"><button class="btn ${r.read ? "" : "pri"} grow" id="tkread">${r.read ? "✓ Đã đọc · bấm để bỏ" : "Đánh dấu đã đọc"}</button>${nx ? `<button class="btn grow" data-tk="${nx.id}">Bài tiếp ›</button>` : ""}</div>
+  <div class="rpop" id="rpop" hidden></div>`;
+}
+function bindTech(on){
+  const sel = $("#tktr"); if (sel) sel.onchange = () => { tktr = sel.value; render(); };
+  on("[data-tk]", b => b.onclick = () => { tkcur = b.dataset.tk; tkans = {}; tksub = false; tkOpen = new Set(); if ("speechSynthesis" in window) speechSynthesis.cancel(); render(); scrollTo(0, 0); });
+  const bk = $("#tkback"); if (bk) bk.onclick = () => { tkcur = null; if ("speechSynthesis" in window) speechSynthesis.cancel(); render(); scrollTo(0, 0); };
+  if (!tkcur || !TKD || tab !== "tech") return;
+  const x = TKD.find(y => y.id === tkcur), keep = fn => { const y = scrollY; fn(); render(); scrollTo(0, y); };
+  on("[data-tkbi]", b => b.onclick = () => keep(() => { tkbi = b.dataset.tkbi === "1"; tkOpen = new Set(); }));
+  on("[data-ts]", s => s.onclick = e => { if (e.target.closest(".vw") || tkbi) return; const k = +s.dataset.ts; keep(() => tkOpen.has(k) ? tkOpen.delete(k) : tkOpen.add(k)); });
+  on("[data-say]", b => b.onclick = () => say(b.dataset.say, b));
+  on("[data-tsay]", b => b.onclick = () => { const s = x.sections[+b.dataset.tsay];
+    say([s.h[0] + "."].concat(s.blocks.filter(k => k.t !== "code").flatMap(k => k.s.map(p => p[0]))).join(" "), b); });
+  on("[data-tiv]", b => b.onclick = () => say(x.interview[+b.dataset.tiv].a[0], b));
+  const pop = $("#rpop");
+  if (pop) pop.onclick = e => e.stopPropagation();
+  on("[data-tw]", w => w.onclick = e => {
+    e.stopPropagation();
+    const v = x.terms[+w.dataset.tw];
+    pop.innerHTML = `<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><button class="play" data-say="${esc(v.w)}" aria-label="Nghe">${PLAY}</button><span class="t grow"><b>${esc(v.w)}</b> <span class="mute">${esc(v.pos || "")} ${esc(v.ipa || "")}</span><br>${esc(v.en)}<br><b>${esc(v.vi)}</b></span><button class="btn sm" id="rpx" aria-label="Đóng">✕</button></div>`;
+    pop.hidden = false;
+    const pb = pop.querySelector(".play"); pb.onclick = () => say(v.w, pb); say(v.w);
+    $("#rpx").onclick = () => pop.hidden = true;
+  });
+  on("[data-to]", b => b.onclick = () => {
+    tkans[+b.dataset.tq] = +b.dataset.to;
+    on(`[data-tq="${b.dataset.tq}"]`, y => { y.classList.toggle("sel", y === b); y.setAttribute("aria-pressed", y === b); });
+    const s = $("#tksubmit"), all = x.questions.every((_, i) => tkans[i] != null);
+    if (s){ s.disabled = !all; s.textContent = all ? "Nộp bài" : "Chọn đủ 4 câu để nộp"; }
+  });
+  const sb = $("#tksubmit"); if (sb) sb.onclick = () => keep(() => {
+    const got = x.questions.filter((q, i) => tkans[i] === q.a).length, r = tkrec(x.id);
+    put("tk:" + x.id, Object.assign({}, r, {best: Math.max(got, r.best == null ? -1 : r.best), last: got, n: (r.n || 0) + 1, read: true}));
+    tksub = true;
+  });
+  const rt = $("#tkretry"); if (rt) rt.onclick = () => keep(() => { tkans = {}; tksub = false; });
+  const rd = $("#tkread"); if (rd) rd.onclick = () => keep(() => { const r = tkrec(x.id); put("tk:" + x.id, Object.assign({}, r, {read: !r.read})); });
+}
+
+const VIEWS = {today:vToday, cards:vCards, listen:vListen, read:vRead, tech:vTech, dict:vDict, pron:vPron, prog:vProg};
 function render(){
   const d = day();
   $("#dTitle").textContent = "Ngày " + cur();
@@ -716,6 +851,7 @@ function bind(){
   bindV3(on);
   bindListen(on);
   bindRead(on);
+  bindTech(on);
   on("[data-tab]", b => b.onclick = () => go(b.dataset.tab));
   on("[data-go]", b => b.onclick = () => go(b.dataset.go));
   const dn = $("#done"); if (dn) dn.onclick = () => { const st = get("d:" + cur()) || {}; put("d:" + cur(), Object.assign({}, st, {done: !st.done})); render(); };
@@ -770,7 +906,7 @@ function bind(){
     K.pron.forEach((_, i) => urls.push(`audio/pron/pron${pad(i + 1)}.mp3`));
     for (const p of [3, 4]) for (let i = 1; i <= 30; i++) urls.push(`audio/l/p${p}-${pad(i)}.mp3`);
     of.disabled = true; let n = 0, fail = 0;
-    await Promise.all(["vocab3000.js", "listening.js", "reading.js"].map(u => fetch(u).catch(() => {})));   // the service worker keeps a copy
+    await Promise.all(["vocab3000.js", "listening.js", "reading.js", "tech.js"].map(u => fetch(u).catch(() => {})));   // the service worker keeps a copy
     const c = await caches.open("en30-audio");
     const work = urls.slice();
     await Promise.all(Array.from({length: 6}, async () => { while (work.length){ const u = work.shift();

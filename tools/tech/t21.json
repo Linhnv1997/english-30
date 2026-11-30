@@ -1,0 +1,151 @@
+[
+{
+  "id": "t21",
+  "track": "deploy",
+  "level": 2,
+  "title": "MLOps: keeping models healthy after launch",
+  "title_vi": "MLOps: giữ cho model khỏe mạnh sau khi ra mắt",
+  "tldr": ["MLOps is the set of tools and habits that track experiments, version models, watch them in production and retrain them when the world changes.", "MLOps là tập hợp công cụ và thói quen giúp theo dõi thí nghiệm, quản lý phiên bản model, giám sát model trên production và train lại khi thế giới thay đổi."],
+  "sections": [
+    {
+      "h": ["The model that slowly got worse", "Cái model cứ tệ dần đi"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Imagine you ship a product-classification model with 94% accuracy.", "Hãy tưởng tượng bạn ship một model phân loại sản phẩm với accuracy 94%."],
+          ["Three months later, customers complain that half the new items land in the wrong category.", "Ba tháng sau, khách hàng phàn nàn rằng một nửa sản phẩm mới bị xếp sai danh mục."],
+          ["Nobody changed the code, so what happened?", "Không ai sửa code cả, vậy chuyện gì đã xảy ra?"],
+          ["The shop started selling new product types, and the model had never seen them.", "Cửa hàng bắt đầu bán loại sản phẩm mới, và model chưa từng thấy chúng."],
+          ["Nobody noticed, because nobody was watching the model after launch.", "Không ai để ý, vì chẳng ai theo dõi model sau khi launch."]
+        ]},
+        {"t": "p", "s": [
+          ["MLOps (machine learning operations) is the practice that prevents this kind of silent failure.", "MLOps (machine learning operations) là cách làm giúp tránh kiểu lỗi âm thầm này."],
+          ["It borrows ideas from DevOps, such as versioning, automation and monitoring, and applies them to data and models.", "Nó mượn ý tưởng từ DevOps như versioning, tự động hóa và monitoring, rồi áp dụng cho data và model."],
+          ["The key difference is that an ML system can break even when the code is perfect, because the data changes.", "Điểm khác biệt chính là hệ thống ML có thể hỏng ngay cả khi code hoàn hảo, vì data thay đổi."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Experiment tracking and the model registry", "Theo dõi thí nghiệm và model registry"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["During development you may train fifty versions of a model with different learning rates, datasets and features.", "Trong lúc phát triển, bạn có thể train năm mươi phiên bản model với learning rate, dataset và feature khác nhau."],
+          ["Experiment tracking means recording, for every run, the parameters, the metrics, the code version and the output files.", "Experiment tracking nghĩa là ghi lại, cho mỗi lần chạy, các tham số, metric, phiên bản code và file đầu ra."],
+          ["The two most popular tools are MLflow, which is open source, and Weights & Biases (W&B), which is a hosted service.", "Hai công cụ phổ biến nhất là MLflow (mã nguồn mở) và Weights & Biases (W&B, dịch vụ hosted)."],
+          ["Both give you a dashboard where you can sort runs by validation loss and compare curves side by side.", "Cả hai đều có dashboard để bạn sắp xếp các run theo validation loss và so sánh các đường cong cạnh nhau."]
+        ]},
+        {"t": "p", "s": [
+          ["Once you pick a winner, you push it to a model registry.", "Khi đã chọn được model tốt nhất, bạn đẩy nó lên model registry."],
+          ["A registry is a central catalog of models with version numbers and stages or aliases, such as 'staging' and 'production'.", "Registry là danh mục trung tâm chứa các model kèm số phiên bản và stage hoặc alias như 'staging' và 'production'."],
+          ["Your serving code then loads 'the production version' instead of a random file path on someone's laptop.", "Code serving khi đó sẽ load 'phiên bản production' thay vì một đường dẫn file ngẫu nhiên trên laptop của ai đó."],
+          ["Rolling back becomes a one-line change: point the alias back to version 6.", "Rollback trở thành thay đổi một dòng: trỏ alias về lại version 6."]
+        ]},
+        {"t": "code", "lang": "python", "code": "import mlflow\nfrom sklearn.linear_model import LogisticRegression\n\nmlflow.set_experiment(\"product-classifier\")\n\nwith mlflow.start_run():\n    params = {\"C\": 0.5, \"max_iter\": 500}\n    mlflow.log_params(params)\n    model = LogisticRegression(**params).fit(X_train, y_train)\n    acc = model.score(X_val, y_val)\n    mlflow.log_metric(\"val_accuracy\", acc)\n    # Save the model and register a new version in one step\n    mlflow.sklearn.log_model(model, \"model\",\n        registered_model_name=\"product-classifier\")",
+         "cap": ["MLflow logs parameters and metrics for one run and registers the trained model as a new version.", "MLflow ghi tham số và metric của một run rồi đăng ký model đã train thành một version mới."]},
+        {"t": "note", "s": [
+          ["Analogy: experiment tracking is a lab notebook, and the model registry is the pharmacy shelf.", "Ví von: experiment tracking là cuốn sổ thí nghiệm, còn model registry là kệ thuốc ở nhà thuốc."],
+          ["Scientists try many recipes in the notebook, but only tested, labelled bottles go on the shelf for patients.", "Nhà khoa học thử nhiều công thức trong sổ, nhưng chỉ những lọ đã kiểm định và dán nhãn mới được đưa lên kệ cho bệnh nhân."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Monitoring: data drift and concept drift", "Monitoring: data drift và concept drift"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Normal software monitoring checks latency, error rate and CPU usage.", "Monitoring phần mềm thông thường kiểm tra latency, tỉ lệ lỗi và mức dùng CPU."],
+          ["You still need all of that, but an ML service also needs to watch its inputs and outputs.", "Bạn vẫn cần tất cả những thứ đó, nhưng service ML còn cần theo dõi input và output của nó."],
+          ["There are two main ways a model goes stale.", "Có hai cách chính khiến model bị lỗi thời."]
+        ]},
+        {"t": "list", "s": [
+          ["Data drift means the distribution of inputs changes, for example average image brightness drops because a client switched cameras.", "Data drift là khi phân phối của input thay đổi, ví dụ độ sáng trung bình của ảnh giảm vì khách hàng đổi camera."],
+          ["Concept drift means the relationship between input and correct answer changes, for example a word that used to be neutral becomes spam-like.", "Concept drift là khi mối quan hệ giữa input và đáp án đúng thay đổi, ví dụ một từ trước đây trung tính giờ lại mang tính spam."],
+          ["Prediction drift is a useful early signal: if the model suddenly predicts 'other' for 30% of items instead of 5%, something is wrong.", "Prediction drift là tín hiệu sớm hữu ích: nếu model đột nhiên dự đoán 'other' cho 30% sản phẩm thay vì 5%, chắc chắn có vấn đề."]
+        ]},
+        {"t": "p", "s": [
+          ["A common drift metric is the Population Stability Index (PSI), which compares a feature's histogram today with its histogram at training time.", "Một metric drift phổ biến là Population Stability Index (PSI), so sánh histogram của một feature hôm nay với histogram lúc train."],
+          ["As a rule of thumb, a PSI below 0.1 is stable, while a PSI above 0.25 deserves an alert.", "Theo kinh nghiệm, PSI dưới 0.1 là ổn định, còn PSI trên 0.25 thì nên bật cảnh báo."],
+          ["Tools like Evidently, plus Prometheus and Grafana dashboards, make these checks easy to automate.", "Các công cụ như Evidently, cùng dashboard Prometheus và Grafana, giúp tự động hóa các kiểm tra này dễ dàng."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Retraining without chaos", "Train lại mà không loạn"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["When drift appears, the fix is usually retraining on fresh, labelled data.", "Khi drift xuất hiện, cách sửa thường là train lại trên data mới đã được gán nhãn."],
+          ["Some teams retrain on a schedule, such as every Sunday night, and others retrain only when a drift alert fires.", "Một số team train lại theo lịch, ví dụ mỗi tối Chủ nhật, số khác chỉ train lại khi cảnh báo drift bật lên."],
+          ["Either way, the new model should pass the same automatic evaluation before it replaces the old one.", "Dù cách nào, model mới cũng phải qua cùng bộ đánh giá tự động trước khi thay thế model cũ."],
+          ["A safe gate looks like this: the candidate must beat production on a fixed test set and must not get worse on any important customer segment.", "Một cổng kiểm tra an toàn trông như sau: model ứng viên phải vượt model production trên test set cố định và không được tệ hơn ở bất kỳ nhóm khách hàng quan trọng nào."]
+        ]},
+        {"t": "p", "s": [
+          ["To make retraining reproducible, version your data as well as your code.", "Để việc train lại có thể tái lập, hãy versioning cả data lẫn code."],
+          ["DVC or a simple dated folder in object storage, like s3://data/train/2026-11-01, is enough for many teams.", "DVC hoặc đơn giản là một thư mục có ngày trên object storage, như s3://data/train/2026-11-01, là đủ với nhiều team."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Logging LLM traces", "Ghi log trace cho LLM"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["LLM applications add a new problem, because there is no single accuracy number to watch.", "Ứng dụng LLM thêm một vấn đề mới, vì không có một con số accuracy duy nhất để theo dõi."],
+          ["Instead, you log a trace for each request.", "Thay vào đó, bạn ghi lại một trace cho mỗi request."],
+          ["A trace records every step: the prompt template version, retrieved documents, tool calls, the final answer, token counts, latency and cost.", "Một trace ghi lại mọi bước: phiên bản prompt template, tài liệu được truy xuất, các lần gọi tool, câu trả lời cuối, số token, latency và chi phí."],
+          ["Tools such as Langfuse, LangSmith, Arize Phoenix and MLflow Tracing store and display these traces.", "Các công cụ như Langfuse, LangSmith, Arize Phoenix và MLflow Tracing lưu trữ và hiển thị các trace này."]
+        ]},
+        {"t": "p", "s": [
+          ["With traces, a bug report like 'the bot gave a wrong refund policy' becomes debuggable in minutes.", "Có trace, một báo lỗi như 'bot đưa sai chính sách hoàn tiền' có thể debug trong vài phút."],
+          ["You open the trace and see that retrieval returned an outdated document from 2024.", "Bạn mở trace và thấy bước retrieval trả về một tài liệu cũ từ năm 2024."],
+          ["You can also sample 1-2% of traces each day and score them with human reviewers or an LLM judge.", "Bạn cũng có thể lấy mẫu 1-2% trace mỗi ngày và chấm điểm bằng người review hoặc LLM judge."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Common pitfalls", "Những lỗi thường gặp"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Training-serving skew: preprocessing in production differs slightly from preprocessing in the notebook, so accuracy drops for no visible reason.", "Training-serving skew: bước tiền xử lý trên production hơi khác trong notebook, nên accuracy giảm mà không rõ lý do."],
+          ["Logging only system metrics, so the dashboard is green while predictions are garbage.", "Chỉ log metric hệ thống, nên dashboard vẫn xanh trong khi dự đoán thì toàn rác."],
+          ["Logging personal data in traces without masking it, which can break privacy rules such as GDPR.", "Ghi dữ liệu cá nhân vào trace mà không che đi, có thể vi phạm quy định riêng tư như GDPR."],
+          ["Building a huge platform on day one, when a tracking server and a weekly drift report would be enough.", "Xây một platform khổng lồ ngay từ ngày đầu, trong khi chỉ cần một tracking server và báo cáo drift hằng tuần là đủ."]
+        ]},
+        {"t": "p", "s": [
+          ["Start small: track experiments, register models, monitor inputs and outputs, and log traces.", "Hãy bắt đầu nhỏ: theo dõi thí nghiệm, đăng ký model, giám sát input và output, và ghi trace."],
+          ["These four habits turn a fragile demo into a system you can trust for years.", "Bốn thói quen này biến một bản demo mong manh thành một hệ thống bạn có thể tin cậy trong nhiều năm."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["ML systems can fail silently because data changes, even when the code does not.", "Hệ thống ML có thể hỏng âm thầm vì data thay đổi, kể cả khi code không đổi."],
+    ["MLflow or W&B track experiments; a model registry gives versioned, easy-to-roll-back production models.", "MLflow hoặc W&B theo dõi thí nghiệm; model registry cho model production có version, dễ rollback."],
+    ["Monitor data drift, concept drift and prediction distribution, not only latency and errors.", "Giám sát data drift, concept drift và phân phối dự đoán, không chỉ latency và lỗi."],
+    ["Retrain with versioned data and an automatic evaluation gate.", "Train lại với data có version và một cổng đánh giá tự động."],
+    ["For LLM apps, log full traces so you can debug and evaluate real requests.", "Với ứng dụng LLM, hãy ghi trace đầy đủ để debug và đánh giá request thật."]
+  ],
+  "terms": [
+    {"w": "MLOps", "pos": "n", "ipa": "/ˌem ˈel ɒps/", "en": "Practices and tools for reliably training, deploying, monitoring and updating ML models.", "vi": "quy trình và công cụ để vận hành model ML ổn định"},
+    {"w": "experiment tracking", "pos": "n", "ipa": "/ɪkˈsperɪmənt ˈtrækɪŋ/", "en": "Recording parameters, metrics, code and outputs of every training run.", "vi": "ghi lại tham số, metric, code của mỗi lần train"},
+    {"w": "model registry", "pos": "n", "ipa": "/ˈmɒdl ˈredʒɪstri/", "en": "A central store of model versions with labels such as staging or production.", "vi": "kho trung tâm quản lý phiên bản model"},
+    {"w": "data drift", "pos": "n", "ipa": "/ˈdeɪtə drɪft/", "en": "A change in the distribution of input data compared with training data.", "vi": "phân phối input thay đổi so với lúc train"},
+    {"w": "concept drift", "pos": "n", "ipa": "/ˈkɒnsept drɪft/", "en": "A change in the relationship between inputs and the correct output.", "vi": "quan hệ giữa input và đáp án đúng thay đổi"},
+    {"w": "retrain", "f": "retraining", "pos": "v", "ipa": "/ˌriːˈtreɪn/", "en": "To train a model again, usually on newer data.", "vi": "train lại model, thường với data mới"},
+    {"w": "trace", "pos": "n", "ipa": "/treɪs/", "en": "A record of all steps, inputs and outputs of one request through a system.", "vi": "bản ghi toàn bộ các bước của một request"},
+    {"w": "rollback", "f": "rolling back", "pos": "n", "ipa": "/ˈrəʊlbæk/", "en": "Returning to a previous working version.", "vi": "quay về phiên bản cũ đang chạy tốt"},
+    {"w": "training-serving skew", "pos": "n", "ipa": "/ˈtreɪnɪŋ ˈsɜːvɪŋ skjuː/", "en": "A mismatch between how data is processed in training and in production.", "vi": "sai khác xử lý data giữa lúc train và lúc chạy thật"},
+    {"w": "reproducible", "pos": "adj", "ipa": "/ˌriːprəˈdjuːsəbl/", "en": "Able to be repeated with the same result.", "vi": "có thể chạy lại cho cùng kết quả"},
+    {"w": "PSI", "pos": "n", "ipa": "/ˌpiː es ˈaɪ/", "en": "Population Stability Index, a score that measures how much a distribution has shifted.", "vi": "chỉ số đo mức thay đổi phân phối"},
+    {"w": "evaluation gate", "f": "gate", "pos": "n", "ipa": "/ɪˌvæljuˈeɪʃn ɡeɪt/", "en": "An automatic check a new model must pass before it is promoted.", "vi": "bước kiểm tra tự động trước khi lên production"}
+  ],
+  "questions": [
+    {"q": "Why can an ML system fail even when nobody changes the code?", "o": ["Because Python libraries update themselves", "Because the real-world data it receives changes over time", "Because GPUs lose accuracy as they age", "Because the model registry deletes old versions"], "a": 1, "vi": "Đúng là B: data thực tế thay đổi (drift) nên model cũ không còn khớp. Các đáp án khác không phải nguyên nhân thực tế."},
+    {"q": "A spam filter starts missing spam because scammers now use words that used to be normal. What is this?", "o": ["Data drift caused by a new camera", "Training-serving skew", "Latency regression", "Concept drift"], "a": 3, "vi": "Đúng là D: quan hệ giữa input và nhãn đúng đã thay đổi, đó là concept drift. Data drift chỉ nói về phân phối input."},
+    {"q": "What is the main benefit of loading the model through a registry alias like 'production'?", "o": ["You can promote or roll back a version without changing serving code", "The model becomes smaller", "Training runs faster", "It removes the need for monitoring"], "a": 0, "vi": "Đúng là A: serving code luôn load alias, nên promote hay rollback chỉ cần đổi alias. Registry không làm model nhỏ hơn hay thay thế monitoring."},
+    {"q": "Users report a wrong answer from a RAG chatbot. What makes this fastest to debug?", "o": ["A higher temperature", "A bigger GPU", "A full trace showing the prompt, retrieved documents and output", "Retraining the embedding model immediately"], "a": 2, "vi": "Đúng là C: trace cho thấy từng bước, ví dụ tài liệu được retrieve bị cũ. Các đáp án khác không giúp tìm nguyên nhân."}
+  ],
+  "interview": [
+    {"q": ["How would you detect that a model in production is getting worse?", "Bạn sẽ phát hiện model trên production đang tệ đi như thế nào?"],
+     "a": ["First, I would monitor input features for data drift, using a metric like PSI against the training distribution. Second, I would track the prediction distribution, because a sudden shift is often the earliest signal. When ground-truth labels arrive later, for example from user feedback, I would compute real accuracy on a rolling window. Finally, I would set alert thresholds and connect them to a retraining pipeline with an evaluation gate, so we never promote a model that is worse than production.", "Đầu tiên, tôi sẽ giám sát các feature đầu vào để phát hiện data drift, dùng metric như PSI so với phân phối lúc train. Thứ hai, tôi theo dõi phân phối dự đoán, vì thay đổi đột ngột thường là tín hiệu sớm nhất. Khi có nhãn thật về sau, ví dụ từ phản hồi người dùng, tôi tính accuracy thật trên cửa sổ trượt. Cuối cùng, tôi đặt ngưỡng cảnh báo và nối chúng với pipeline train lại có cổng đánh giá, để không bao giờ promote model tệ hơn bản production."]},
+    {"q": ["What would you log for an LLM feature in production?", "Bạn sẽ log những gì cho một tính năng LLM trên production?"],
+     "a": ["I would log a full trace per request: the prompt template version, model name, retrieved chunks, tool calls and the final output. I would also log token counts, latency and cost, so we can spot expensive or slow requests. User feedback, like thumbs up or down, goes into the same trace. Personal data must be masked before storage. Then we sample a small percentage of traces daily for human or LLM-judge review, which gives us a quality trend over time.", "Tôi sẽ log trace đầy đủ cho mỗi request: phiên bản prompt template, tên model, các chunk được retrieve, các lần gọi tool và output cuối. Tôi cũng log số token, latency và chi phí để phát hiện request tốn kém hoặc chậm. Phản hồi người dùng như like hay dislike cũng nằm trong cùng trace. Dữ liệu cá nhân phải được che trước khi lưu. Sau đó, mỗi ngày chúng tôi lấy mẫu một phần nhỏ trace để người hoặc LLM judge đánh giá, từ đó có xu hướng chất lượng theo thời gian."]}
+  ]
+}
+]

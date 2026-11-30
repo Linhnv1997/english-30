@@ -1,0 +1,146 @@
+[
+{
+  "id": "t09",
+  "track": "cv",
+  "level": 2,
+  "title": "Modern vision models: YOLO, Vision Transformers and how to measure them",
+  "title_vi": "Model thị giác hiện đại: YOLO, Vision Transformer và cách đo lường chúng",
+  "tldr": ["YOLO detects objects in one fast pass, Vision Transformers treat image patches like tokens, and IoU, mAP and data augmentation decide whether your model is really good.", "YOLO phát hiện vật thể trong một lượt chạy nhanh, Vision Transformer coi các mảnh ảnh như token, còn IoU, mAP và data augmentation quyết định model của bạn có thực sự tốt hay không."],
+  "sections": [
+    {
+      "h": ["From the lab to a live camera", "Từ phòng lab đến camera thực tế"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A warehouse wants to count boxes on a conveyor belt from a 30 FPS camera.", "Một nhà kho muốn đếm thùng hàng trên băng chuyền từ một camera 30 FPS."],
+          ["That gives your model about 33 milliseconds per frame, including pre-processing and post-processing.", "Như vậy model của bạn có khoảng 33 mili giây cho mỗi frame, kể cả bước tiền xử lý và hậu xử lý."],
+          ["Older two-stage detectors like Faster R-CNN first propose regions and then classify each one, which is accurate but often too slow for this.", "Các detector hai giai đoạn cũ như Faster R-CNN đầu tiên đề xuất các vùng rồi phân loại từng vùng, chính xác nhưng thường quá chậm cho bài toán này."],
+          ["This article covers the two model families you will meet most often today, YOLO and the Vision Transformer.", "Bài viết này nói về hai họ model bạn sẽ gặp nhiều nhất hiện nay, YOLO và Vision Transformer."],
+          ["It also explains the metrics and the data tricks that decide if a model is ready for production.", "Bài cũng giải thích các metric và mẹo dữ liệu quyết định model đã sẵn sàng cho production hay chưa."]
+        ]}
+      ]
+    },
+    {
+      "h": ["YOLO: you only look once", "YOLO: chỉ nhìn một lần"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["YOLO is a one-stage detector, which means it predicts all boxes and classes in a single forward pass.", "YOLO là detector một giai đoạn, nghĩa là nó dự đoán mọi bounding box và lớp chỉ trong một lượt forward."],
+          ["A CNN backbone extracts features, a neck mixes features from different scales, and a head outputs boxes, class scores and confidence.", "Backbone CNN trích xuất đặc trưng, phần neck trộn đặc trưng từ nhiều tỉ lệ khác nhau, và phần head xuất ra box, điểm lớp và độ tin cậy."],
+          ["The model usually predicts many overlapping boxes for the same object.", "Model thường dự đoán nhiều box chồng lên nhau cho cùng một vật thể."],
+          ["Non-maximum suppression (NMS) keeps the box with the highest score and removes others that overlap it too much.", "Non-maximum suppression (NMS) giữ lại box có điểm cao nhất và loại bỏ các box khác chồng lên nó quá nhiều."],
+          ["Recent versions from Ultralytics, such as YOLOv8 and YOLO11, come in sizes from nano to extra-large.", "Các phiên bản gần đây của Ultralytics như YOLOv8 và YOLO11 có nhiều kích cỡ từ nano đến extra-large."],
+          ["The nano model has about 3 million parameters and can run in a few milliseconds per image on a modern GPU.", "Bản nano có khoảng 3 triệu tham số và có thể chạy vài mili giây mỗi ảnh trên GPU hiện đại."]
+        ]},
+        {"t": "code", "lang": "python", "code": "from ultralytics import YOLO\n\n# Start from COCO-pretrained weights, fine-tune on our boxes\nmodel = YOLO(\"yolov8n.pt\")\nmodel.train(data=\"boxes.yaml\", epochs=50, imgsz=640, batch=16)\n\nmetrics = model.val()\nprint(metrics.box.map50, metrics.box.map)  # mAP@0.5 and mAP@0.5:0.95\n\nresults = model.predict(\"belt_frame.jpg\", conf=0.4, iou=0.5)\nprint(len(results[0].boxes), \"boxes found\")\n\nmodel.export(format=\"onnx\")  # for ONNX Runtime or TensorRT",
+         "cap": ["Fine-tuning, evaluating and exporting a YOLO detector with the Ultralytics library.", "Fine-tune, đánh giá và export một detector YOLO bằng thư viện Ultralytics."]}
+      ]
+    },
+    {
+      "h": ["Vision Transformer: images as sequences of patches", "Vision Transformer: ảnh như chuỗi các mảnh"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The Vision Transformer (ViT), introduced by Google in 2020, applies the standard Transformer to images.", "Vision Transformer (ViT), được Google giới thiệu năm 2020, áp dụng Transformer chuẩn cho ảnh."],
+          ["It cuts the image into fixed-size patches, flattens each patch into a vector and treats it like a token.", "Nó cắt ảnh thành các patch có kích thước cố định, làm phẳng mỗi patch thành một vector và coi nó như một token."],
+          ["A 224 x 224 image split into 16 x 16 patches gives 14 x 14, or 196 patch tokens.", "Một ảnh 224 x 224 chia thành patch 16 x 16 cho ra 14 x 14, tức 196 token patch."],
+          ["Position embeddings tell the model where each patch came from, and self-attention lets every patch look at every other patch.", "Position embedding cho model biết mỗi patch đến từ đâu, và self-attention cho phép mỗi patch nhìn mọi patch khác."],
+          ["Because of this global view, ViT can connect distant parts of an image from the first layer, while a CNN builds that view slowly.", "Nhờ góc nhìn toàn cục này, ViT có thể liên kết các phần xa nhau của ảnh ngay từ layer đầu, còn CNN phải xây dựng góc nhìn đó từ từ."],
+          ["However, ViT has fewer built-in assumptions about images, so it needs much more pre-training data to beat a CNN.", "Tuy nhiên, ViT có ít giả định sẵn về ảnh hơn, nên nó cần nhiều dữ liệu pre-train hơn hẳn mới vượt được CNN."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: a CNN reads an image like a person scanning it with a flashlight, step by step.", "Ví von: CNN đọc ảnh giống như một người soi ảnh bằng đèn pin, từng bước một."],
+          ["A ViT cuts the photo into a puzzle of tiles and lets every tile talk to every other tile at once.", "ViT cắt bức ảnh thành các mảnh ghép và cho mọi mảnh trò chuyện với mọi mảnh khác cùng lúc."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Measuring detection: IoU and mAP", "Đo lường detection: IoU và mAP"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Accuracy is not enough for detection, because a box can be the right class but in the wrong place.", "Accuracy không đủ cho detection, vì một box có thể đúng lớp nhưng sai vị trí."],
+          ["IoU (Intersection over Union) measures how well a predicted box matches the ground-truth box.", "IoU (Intersection over Union) đo mức độ box dự đoán khớp với box thực tế."],
+          ["It is the area where the two boxes overlap divided by the total area they cover together.", "Nó là diện tích phần hai box chồng nhau chia cho tổng diện tích mà cả hai cùng phủ."],
+          ["For example, if the overlap is 60 square units and the union is 100, the IoU is 0.6.", "Ví dụ, nếu phần chồng nhau là 60 đơn vị diện tích và phần hợp là 100, IoU bằng 0.6."],
+          ["A prediction usually counts as correct when its IoU is at least 0.5.", "Một dự đoán thường được tính là đúng khi IoU ít nhất là 0.5."],
+          ["Average precision (AP) summarises the precision-recall curve for one class, and mAP is the mean of AP across all classes.", "Average precision (AP) tóm tắt đường precision-recall cho một lớp, và mAP là trung bình AP trên tất cả các lớp."],
+          ["mAP@0.5 uses one IoU threshold, while mAP@0.5:0.95, the main COCO metric, averages ten thresholds and rewards very precise boxes.", "mAP@0.5 dùng một ngưỡng IoU, còn mAP@0.5:0.95, metric chính của COCO, lấy trung bình mười ngưỡng và thưởng cho các box rất chính xác."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Data augmentation: more data for free", "Data augmentation: thêm dữ liệu miễn phí"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Data augmentation creates new training samples by changing existing images in realistic ways.", "Data augmentation tạo mẫu train mới bằng cách biến đổi ảnh có sẵn theo cách thực tế."],
+          ["It helps the model generalise to lighting, angles and sizes it has not seen.", "Nó giúp model tổng quát hóa cho ánh sáng, góc chụp và kích thước chưa từng thấy."]
+        ]},
+        {"t": "list", "s": [
+          ["Geometric changes include flips, rotations, random crops and scaling.", "Biến đổi hình học gồm lật, xoay, cắt ngẫu nhiên và co giãn."],
+          ["Colour changes include brightness, contrast, blur and noise.", "Biến đổi màu gồm độ sáng, độ tương phản, làm mờ và thêm nhiễu."],
+          ["Mosaic, which is popular in YOLO training, combines four images into one so the model sees many small objects in varied contexts.", "Mosaic, rất phổ biến khi train YOLO, ghép bốn ảnh thành một để model thấy nhiều vật thể nhỏ trong các bối cảnh khác nhau."],
+          ["For detection and segmentation, the boxes and masks must be transformed together with the image.", "Với detection và segmentation, box và mask phải được biến đổi cùng với ảnh."],
+          ["Apply augmentation only to the training set, and keep the validation set as close to real camera images as possible.", "Chỉ áp dụng augmentation cho tập train, và giữ tập validation càng giống ảnh camera thực tế càng tốt."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Common pitfalls", "Những lỗi thường gặp"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Using augmentations that break meaning, such as flipping images of text or traffic signs with arrows.", "Dùng augmentation làm sai ý nghĩa, như lật ảnh có chữ hoặc biển báo có mũi tên."],
+          ["Comparing mAP numbers from different IoU thresholds or different datasets.", "So sánh các con số mAP từ những ngưỡng IoU khác nhau hoặc tập dữ liệu khác nhau."],
+          ["Reporting model speed without NMS and pre-processing, which can double the real latency.", "Báo cáo tốc độ model mà không tính NMS và tiền xử lý, có thể khiến latency thực tế gấp đôi."],
+          ["Choosing a large ViT for a small dataset when a fine-tuned CNN or a small YOLO would be cheaper and just as accurate.", "Chọn ViT lớn cho tập dữ liệu nhỏ trong khi một CNN đã fine-tune hoặc YOLO nhỏ sẽ rẻ hơn mà chính xác tương đương."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["YOLO is the default choice for real-time detection, and ViT-style backbones dominate when you have large pre-trained models and enough compute.", "YOLO là lựa chọn mặc định cho detection thời gian thực, còn backbone kiểu ViT chiếm ưu thế khi bạn có model pre-train lớn và đủ tài nguyên tính toán."],
+          ["Whatever you choose, measure it with IoU and mAP on data that looks like production, and use augmentation to cover the cases you cannot collect.", "Dù chọn gì, hãy đo bằng IoU và mAP trên dữ liệu giống production, và dùng augmentation để bao phủ các trường hợp bạn không thu thập được."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["YOLO is a one-stage detector that predicts all boxes in one pass, then uses NMS to remove duplicates.", "YOLO là detector một giai đoạn, dự đoán mọi box trong một lượt rồi dùng NMS loại bỏ box trùng."],
+    ["ViT splits an image into patches, treats them as tokens and needs large-scale pre-training to shine.", "ViT chia ảnh thành patch, coi chúng như token và cần pre-train quy mô lớn mới phát huy hết sức mạnh."],
+    ["IoU measures box overlap, and mAP averages precision across classes and IoU thresholds.", "IoU đo độ chồng lấp của box, còn mAP lấy trung bình precision trên các lớp và ngưỡng IoU."],
+    ["Data augmentation improves generalisation, but every change must keep labels valid.", "Data augmentation cải thiện khả năng tổng quát hóa, nhưng mọi biến đổi phải giữ nhãn hợp lệ."]
+  ],
+  "terms": [
+    {"w": "YOLO", "pos": "n", "ipa": "/ˈjoʊloʊ/", "en": "You Only Look Once, a family of fast one-stage object detectors.", "vi": "họ model phát hiện vật thể một giai đoạn, chạy nhanh"},
+    {"w": "one-stage detector", "pos": "n", "ipa": "/ˌwʌn steɪdʒ dɪˈtektər/", "en": "A detector that predicts boxes and classes in a single forward pass.", "vi": "detector dự đoán box và lớp trong một lượt forward duy nhất"},
+    {"w": "backbone", "pos": "n", "ipa": "/ˈbækboʊn/", "en": "The main feature-extraction network inside a larger model.", "vi": "mạng trích xuất đặc trưng chính bên trong một model lớn hơn"},
+    {"w": "non-maximum suppression", "pos": "n", "ipa": "/ˌnɑːn ˈmæksɪməm səˈpreʃən/", "en": "A step that keeps the best box and removes overlapping duplicates.", "vi": "bước giữ box tốt nhất và loại bỏ các box trùng lặp chồng lên"},
+    {"w": "Vision Transformer", "pos": "n", "ipa": "/ˈvɪʒən trænsˈfɔːrmər/", "en": "A Transformer that processes an image as a sequence of patch tokens.", "vi": "Transformer xử lý ảnh như một chuỗi token patch"},
+    {"w": "patch", "f": "patches", "pos": "n", "ipa": "/pætʃ/", "en": "A small square piece of an image, such as 16 x 16 pixels.", "vi": "một mảnh ảnh vuông nhỏ, ví dụ 16 x 16 pixel"},
+    {"w": "IoU", "pos": "n", "ipa": "/ˌaɪ oʊ ˈjuː/", "en": "Intersection over Union: overlap area divided by combined area of two boxes.", "vi": "diện tích giao chia cho diện tích hợp của hai box"},
+    {"w": "ground truth", "f": "ground-truth", "pos": "n", "ipa": "/ɡraʊnd truːθ/", "en": "The correct label or box created by a human annotator.", "vi": "nhãn hoặc box đúng do người gán nhãn tạo ra"},
+    {"w": "mAP", "pos": "n", "ipa": "/ˌem eɪ ˈpiː/", "en": "Mean average precision, the standard accuracy metric for object detection.", "vi": "trung bình average precision, metric chuẩn cho object detection"},
+    {"w": "threshold", "pos": "n", "ipa": "/ˈθreʃhoʊld/", "en": "A cut-off value used to decide yes or no.", "vi": "ngưỡng dùng để quyết định đúng hay sai"},
+    {"w": "data augmentation", "pos": "n", "ipa": "/ˈdeɪtə ˌɔːɡmenˈteɪʃən/", "en": "Creating new training samples by transforming existing ones.", "vi": "tạo thêm mẫu train bằng cách biến đổi mẫu có sẵn"},
+    {"w": "generalise", "pos": "v", "ipa": "/ˈdʒenrəlaɪz/", "en": "To perform well on new data the model has not seen.", "vi": "hoạt động tốt trên dữ liệu mới chưa từng thấy"}
+  ],
+  "questions": [
+    {"q": "Why is YOLO usually faster than a two-stage detector like Faster R-CNN?",
+     "o": ["It uses a larger backbone.", "It skips non-maximum suppression completely.", "It only works on black-and-white images.", "It predicts all boxes and classes in a single forward pass."], "a": 3,
+     "vi": "YOLO là detector một giai đoạn: không có bước đề xuất vùng riêng, nên nhanh hơn. YOLO vẫn dùng NMS."},
+    {"q": "A predicted box overlaps a true box by 30 units, and their union is 120 units. With a 0.5 threshold, what happens?",
+     "o": ["It counts as correct because the class is right.", "It counts as a miss, because IoU is 0.25.", "It counts as correct because IoU is 4.0.", "IoU cannot be computed for this box."], "a": 1,
+     "vi": "IoU = 30 / 120 = 0.25, thấp hơn ngưỡng 0.5, nên dự đoán bị tính là sai dù đúng lớp."},
+    {"q": "Why does a ViT usually need more pre-training data than a CNN?",
+     "o": ["It has fewer built-in assumptions about local image structure, so it must learn them from data.", "It cannot use GPUs.", "It processes one pixel at a time.", "It has no attention layers."], "a": 0,
+     "vi": "CNN có sẵn giả định về tính cục bộ và chia sẻ trọng số; ViT phải tự học các điều đó nên cần nhiều dữ liệu hơn."},
+    {"q": "You train a model to read speed-limit signs and add horizontal flips. What is the risk?",
+     "o": ["Training becomes much slower.", "mAP can no longer be computed.", "Flipped digits and arrows create unrealistic samples with wrong meaning.", "The model will need a larger GPU."], "a": 2,
+     "vi": "Augmentation phải giữ nhãn hợp lệ; lật ngang làm chữ số và mũi tên bị ngược, tạo dữ liệu sai thực tế."}
+  ],
+  "interview": [
+    {"q": ["How would you choose between YOLO and a ViT-based model for a new vision project?", "Bạn sẽ chọn giữa YOLO và model dựa trên ViT cho một dự án thị giác mới như thế nào?"],
+     "a": ["I would start from the constraints: latency budget, hardware and how much labelled data we have. If we need real-time detection on a camera stream or an edge device, I would pick a small YOLO model, because it is fast, easy to fine-tune and easy to export to ONNX or TensorRT. If accuracy matters more than speed, or the task needs strong global context, I would try a ViT-based model fine-tuned from large pre-trained weights. In both cases, I would benchmark on our own validation set with mAP and end-to-end latency, not just numbers from the paper.", "Em sẽ bắt đầu từ các ràng buộc: ngân sách latency, phần cứng và lượng dữ liệu có nhãn. Nếu cần detection thời gian thực trên luồng camera hoặc thiết bị edge, em chọn YOLO cỡ nhỏ, vì nó nhanh, dễ fine-tune và dễ export sang ONNX hoặc TensorRT. Nếu độ chính xác quan trọng hơn tốc độ, hoặc bài toán cần ngữ cảnh toàn cục mạnh, em sẽ thử model dựa trên ViT fine-tune từ trọng số pre-train lớn. Trong cả hai trường hợp, em sẽ benchmark trên tập validation của chính mình bằng mAP và latency end-to-end, chứ không chỉ dựa vào số liệu trong paper."]},
+    {"q": ["What is the difference between mAP@0.5 and mAP@0.5:0.95?", "mAP@0.5 và mAP@0.5:0.95 khác nhau thế nào?"],
+     "a": ["Both are mean average precision, but they use different IoU thresholds to decide if a box is correct. mAP@0.5 accepts any box with IoU of at least 0.5, so it mostly measures whether the model finds the object. mAP@0.5:0.95 averages over ten thresholds from 0.5 to 0.95, so it also rewards very tight boxes. For counting boxes on a belt, mAP@0.5 might be enough, but for robotic picking, where position matters, I would watch the stricter metric.", "Cả hai đều là mean average precision, nhưng dùng ngưỡng IoU khác nhau để quyết định một box là đúng. mAP@0.5 chấp nhận mọi box có IoU từ 0.5 trở lên, nên chủ yếu đo việc model có tìm thấy vật thể hay không. mAP@0.5:0.95 lấy trung bình trên mười ngưỡng từ 0.5 đến 0.95, nên còn thưởng cho các box rất khít. Với việc đếm thùng trên băng chuyền, mAP@0.5 có thể là đủ, nhưng với robot gắp hàng, nơi vị trí quan trọng, em sẽ theo dõi metric chặt hơn."]}
+  ]
+}
+]

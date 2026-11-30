@@ -1,0 +1,153 @@
+[
+{
+  "id": "t16",
+  "track": "train",
+  "level": 2,
+  "title": "Evaluating AI models: from F1 to LLM-as-a-judge",
+  "title_vi": "Đánh giá model AI: từ F1 đến LLM-as-a-judge",
+  "tldr": ["A model is only as good as the way you measure it, so pick metrics that match the real task, combine offline tests with online A/B tests, and never trust a single number.", "Model chỉ tốt bằng cách bạn đo nó, nên hãy chọn metric khớp với bài toán thật, kết hợp test offline với A/B test online, và đừng bao giờ tin vào một con số duy nhất."],
+  "sections": [
+    {
+      "h": ["The 99% accuracy trap", "Cái bẫy accuracy 99%"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Your fraud model reaches 99% accuracy, and the team is ready to celebrate.", "Model phát hiện gian lận của bạn đạt accuracy 99%, và cả team đã sẵn sàng ăn mừng."],
+          ["Then someone checks the data and finds that only 1% of transactions are fraud.", "Rồi có người kiểm tra data và thấy chỉ 1% giao dịch là gian lận."],
+          ["A model that always says not fraud would also get 99%, and it would catch zero criminals.", "Một model lúc nào cũng trả lời không gian lận cũng đạt 99%, và nó không bắt được kẻ gian nào cả."],
+          ["This is why evaluation is a core skill for an AI engineer, not an afterthought.", "Đây là lý do evaluation (đánh giá) là kỹ năng cốt lõi của AI engineer, chứ không phải việc làm cho có ở cuối."],
+          ["In this article, we cover classic metrics, text metrics, benchmarks, LLM-as-a-judge, and how to test models with real users.", "Trong bài này, ta sẽ đi qua các metric cổ điển, metric cho văn bản, benchmark, LLM-as-a-judge, và cách test model với người dùng thật."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Precision, recall and F1", "Precision, recall và F1"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["For classification, we start from four counts: true positives, false positives, true negatives and false negatives.", "Với bài toán phân loại, ta bắt đầu từ bốn con số: true positive, false positive, true negative và false negative."],
+          ["Accuracy is simply the share of all predictions that are correct.", "Accuracy đơn giản là tỉ lệ dự đoán đúng trên tổng số dự đoán."],
+          ["Precision answers a different question: when the model says yes, how often is it right?", "Precision trả lời một câu hỏi khác: khi model nói có, nó đúng bao nhiêu lần?"],
+          ["Recall asks: out of all the real positive cases, how many did the model find?", "Recall hỏi: trong tất cả các trường hợp dương tính thật, model tìm ra được bao nhiêu?"],
+          ["F1 is the harmonic mean of precision and recall, so it is high only when both are high.", "F1 là trung bình điều hòa của precision và recall, nên nó chỉ cao khi cả hai đều cao."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: precision is a fisherman who only keeps real fish in the net, while recall is a fisherman who catches every fish in the lake.", "Ví von: precision giống người đánh cá chỉ giữ lại cá thật trong lưới, còn recall giống người đánh cá bắt được hết cá trong hồ."],
+          ["A huge net gives high recall but also catches lots of rubbish, and a tiny net gives clean results but misses most fish.", "Lưới thật to thì recall cao nhưng vớt cả đống rác, còn lưới nhỏ xíu thì sạch nhưng bỏ sót gần hết cá."]
+        ]},
+        {"t": "p", "s": [
+          ["Here is a concrete example with 1,000 transactions, of which 10 are fraud.", "Đây là ví dụ cụ thể với 1.000 giao dịch, trong đó có 10 giao dịch gian lận."],
+          ["The model flags 20 transactions, and 8 of them are really fraud.", "Model đánh dấu 20 giao dịch, và 8 trong số đó đúng là gian lận."],
+          ["Precision is 8 / 20 = 0.40, recall is 8 / 10 = 0.80, and F1 is about 0.53.", "Precision là 8 / 20 = 0,40, recall là 8 / 10 = 0,80, và F1 khoảng 0,53."],
+          ["Accuracy is (8 + 978) / 1,000 = 98.6%, which hides the 12 false alarms and the 2 missed cases.", "Accuracy là (8 + 978) / 1.000 = 98,6%, con số này che mất 12 lần báo động sai và 2 ca bị bỏ sót."]
+        ]},
+        {"t": "code", "lang": "python", "code": "from sklearn.metrics import precision_score, recall_score, f1_score, classification_report\n\ny_true = [0, 0, 1, 1, 0, 1, 0, 0, 1, 0]\ny_pred = [0, 1, 1, 0, 0, 1, 0, 0, 1, 0]\n\nprint(\"precision:\", precision_score(y_true, y_pred))  # 0.75\nprint(\"recall:   \", recall_score(y_true, y_pred))     # 0.75\nprint(\"f1:       \", f1_score(y_true, y_pred))         # 0.75\n\n# Per-class report is more honest than one number\nprint(classification_report(y_true, y_pred, target_names=[\"ok\", \"fraud\"]))",
+         "cap": ["scikit-learn computes precision, recall and F1 in a few lines, and the per-class report shows where the model fails.", "scikit-learn tính precision, recall và F1 chỉ với vài dòng, và báo cáo theo từng class cho thấy model sai ở đâu."]}
+      ]
+    },
+    {
+      "h": ["Text metrics and their limits", "Metric cho văn bản và giới hạn của chúng"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["For generated text, older metrics compare the output with a reference answer written by a human.", "Với văn bản do model sinh ra, các metric cũ so sánh output với một câu trả lời mẫu do người viết."],
+          ["BLEU counts overlapping n-grams and was designed for machine translation.", "BLEU đếm các n-gram trùng nhau và được thiết kế cho dịch máy."],
+          ["ROUGE measures how much of the reference appears in the output and is popular for summarisation.", "ROUGE đo xem bao nhiêu phần của câu mẫu xuất hiện trong output và hay dùng cho tóm tắt văn bản."],
+          ["The problem is that both metrics reward matching words, not matching meaning.", "Vấn đề là cả hai metric đều thưởng cho việc trùng từ, chứ không phải trùng ý nghĩa."],
+          ["The answer the payment failed and the answer the transaction did not go through mean the same thing but share almost no words.", "Câu the payment failed và câu the transaction did not go through có cùng nghĩa nhưng gần như không có từ nào chung."],
+          ["So use BLEU and ROUGE as cheap signals for narrow tasks, never as the final judge of a chatbot.", "Vì vậy hãy dùng BLEU và ROUGE như tín hiệu rẻ cho các task hẹp, đừng bao giờ dùng làm thước đo cuối cùng cho chatbot."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Benchmarks and LLM-as-a-judge", "Benchmark và LLM-as-a-judge"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Public benchmarks such as MMLU, GSM8K and HumanEval give a quick way to compare general model ability.", "Các benchmark công khai như MMLU, GSM8K và HumanEval giúp so sánh nhanh năng lực chung của các model."],
+          ["However, many benchmark questions have leaked into training data, so high scores can mean memorisation, not skill.", "Tuy nhiên, nhiều câu hỏi benchmark đã lọt vào training data, nên điểm cao có thể là do học thuộc chứ không phải năng lực thật."],
+          ["A public benchmark also says little about your own task, like answering questions about Vietnamese invoices.", "Benchmark công khai cũng ít nói lên điều gì về task riêng của bạn, ví dụ như trả lời câu hỏi về hóa đơn tiếng Việt."],
+          ["That is why strong teams build their own eval set of 100 to 500 real examples with expected answers.", "Đó là lý do các team giỏi tự xây eval set riêng gồm 100 đến 500 ví dụ thật kèm câu trả lời mong đợi."]
+        ]},
+        {"t": "p", "s": [
+          ["For open-ended answers, a popular method is LLM-as-a-judge, where a strong model grades the output of another model.", "Với câu trả lời mở, một phương pháp phổ biến là LLM-as-a-judge, tức là dùng một model mạnh để chấm điểm output của model khác."],
+          ["You give the judge a clear rubric, for example a score from 1 to 5 for correctness and one for tone.", "Bạn đưa cho model chấm một rubric rõ ràng, ví dụ điểm từ 1 đến 5 cho độ chính xác và một điểm cho giọng văn."],
+          ["Judges have known biases: they prefer longer answers, the first option in a pair, and text written by their own model family.", "Model chấm có những thiên lệch đã biết: chúng thích câu trả lời dài hơn, lựa chọn đứng đầu trong một cặp, và văn bản do chính họ model của chúng viết."],
+          ["To reduce bias, swap the order of answers, ask for a short reason before the score, and check the judge against about 50 human labels.", "Để giảm thiên lệch, hãy đảo thứ tự câu trả lời, yêu cầu lý do ngắn trước khi cho điểm, và đối chiếu model chấm với khoảng 50 nhãn do người gán."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Offline vs online evaluation", "Đánh giá offline và online"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Offline evaluation runs on a fixed dataset before release, so it is fast, cheap and repeatable.", "Đánh giá offline chạy trên một dataset cố định trước khi release, nên nhanh, rẻ và lặp lại được."],
+          ["Online evaluation measures what happens with real users after you deploy.", "Đánh giá online đo những gì xảy ra với người dùng thật sau khi bạn deploy."],
+          ["The standard online tool is an A/B test, where you send, for example, 10% of traffic to the new model and 90% to the old one.", "Công cụ online tiêu chuẩn là A/B test, trong đó bạn gửi, ví dụ, 10% traffic sang model mới và 90% sang model cũ."],
+          ["You then compare business metrics such as click rate, resolved tickets or thumbs-up rate.", "Sau đó bạn so sánh các metric kinh doanh như tỉ lệ click, số ticket được giải quyết hay tỉ lệ thích."],
+          ["Run the test long enough to reach statistical significance, often one or two weeks, instead of stopping on a lucky day.", "Hãy chạy test đủ lâu để đạt ý nghĩa thống kê, thường là một hai tuần, thay vì dừng lại vào một ngày may mắn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Common pitfalls", "Những lỗi thường gặp"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Data leakage: the same or near-duplicate examples appear in both the training set and the test set.", "Data leakage: các ví dụ giống hoặc gần giống nhau xuất hiện ở cả tập train lẫn tập test."],
+          ["Tuning on the test set: if you check the test score after every change, it slowly becomes a validation set.", "Tune trên tập test: nếu bạn xem điểm test sau mỗi lần sửa, nó dần biến thành tập validation."],
+          ["One average score: always slice results by language, document type or customer to find weak groups.", "Chỉ có một điểm trung bình: luôn chia kết quả theo ngôn ngữ, loại tài liệu hay khách hàng để tìm nhóm yếu."],
+          ["No regression tests: a new prompt can fix ten cases and quietly break twenty others.", "Không có regression test: một prompt mới có thể sửa được mười case nhưng lặng lẽ làm hỏng hai mươi case khác."],
+          ["Ignoring cost and latency: a model that is 2% better but three times slower may be the wrong choice.", "Bỏ qua chi phí và latency: một model tốt hơn 2% nhưng chậm gấp ba có thể là lựa chọn sai."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Good evaluation starts with the question: what does success mean for this product?", "Đánh giá tốt bắt đầu từ câu hỏi: thành công nghĩa là gì với sản phẩm này?"],
+          ["Pick metrics that match that answer, build a small but honest eval set, and run it on every change like unit tests.", "Hãy chọn metric khớp với câu trả lời đó, xây một eval set nhỏ nhưng trung thực, và chạy nó cho mỗi thay đổi giống như unit test."],
+          ["Then confirm the result with real users, because the final judge is always the user.", "Sau đó xác nhận kết quả với người dùng thật, vì giám khảo cuối cùng luôn là người dùng."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Accuracy is misleading on imbalanced data, so look at precision, recall and F1 per class.", "Accuracy dễ gây hiểu nhầm khi data mất cân bằng, nên hãy xem precision, recall và F1 theo từng class."],
+    ["BLEU and ROUGE measure word overlap, not meaning, so they are weak for open-ended LLM output.", "BLEU và ROUGE đo độ trùng từ chứ không đo ý nghĩa, nên chúng yếu với output mở của LLM."],
+    ["Build your own eval set from real examples, because public benchmarks may be contaminated and off-task.", "Hãy tự xây eval set từ ví dụ thật, vì benchmark công khai có thể bị nhiễm và không đúng task."],
+    ["LLM-as-a-judge scales well but has biases, so calibrate it against human labels.", "LLM-as-a-judge mở rộng tốt nhưng có thiên lệch, nên hãy hiệu chỉnh nó với nhãn do người gán."],
+    ["Offline eval protects you before release, and A/B tests tell you what really works for users.", "Eval offline bảo vệ bạn trước khi release, còn A/B test cho biết điều gì thật sự hiệu quả với người dùng."]
+  ],
+  "terms": [
+    {"w": "accuracy", "pos": "n", "ipa": "/ˈækjərəsi/", "en": "The share of all predictions that are correct.", "vi": "tỉ lệ dự đoán đúng trên tổng số dự đoán"},
+    {"w": "precision", "pos": "n", "ipa": "/prɪˈsɪʒən/", "en": "Of all items the model labels positive, the share that are really positive.", "vi": "trong các mẫu model báo dương tính, tỉ lệ đúng là dương tính"},
+    {"w": "recall", "pos": "n", "ipa": "/ˈriːkɔːl/", "en": "Of all real positive items, the share the model finds.", "vi": "trong các mẫu dương tính thật, tỉ lệ model tìm ra được"},
+    {"w": "F1", "pos": "n", "ipa": "/ˌef ˈwʌn/", "en": "The harmonic mean of precision and recall.", "vi": "trung bình điều hòa của precision và recall"},
+    {"w": "false positive", "f": "false positives", "pos": "n", "ipa": "/fɔːls ˈpɒzətɪv/", "en": "A case the model marks as positive that is actually negative.", "vi": "trường hợp model báo dương tính nhưng thực ra là âm tính (báo động giả)"},
+    {"w": "benchmark", "pos": "n", "ipa": "/ˈbentʃmɑːrk/", "en": "A standard test set used to compare different models.", "vi": "bộ test chuẩn dùng để so sánh các model"},
+    {"w": "rubric", "pos": "n", "ipa": "/ˈruːbrɪk/", "en": "A set of clear rules and scores used to grade an answer.", "vi": "bộ tiêu chí chấm điểm rõ ràng"},
+    {"w": "bias", "f": "biases", "pos": "n", "ipa": "/ˈbaɪəs/", "en": "A systematic preference that makes judgements unfair.", "vi": "thiên lệch có hệ thống làm việc đánh giá không công bằng"},
+    {"w": "A/B test", "pos": "n", "ipa": "/ˌeɪ ˈbiː test/", "en": "An experiment that splits users into groups to compare two versions.", "vi": "thí nghiệm chia người dùng thành nhóm để so sánh hai phiên bản"},
+    {"w": "statistical significance", "pos": "n", "ipa": "/stəˈtɪstɪkəl sɪɡˈnɪfɪkəns/", "en": "Evidence that a measured difference is unlikely to be random chance.", "vi": "bằng chứng cho thấy khác biệt đo được không phải do ngẫu nhiên"},
+    {"w": "data leakage", "pos": "n", "ipa": "/ˈdeɪtə ˈliːkɪdʒ/", "en": "When information from the test set gets into training and inflates scores.", "vi": "khi thông tin từ tập test lọt vào quá trình train làm điểm bị đội lên"},
+    {"w": "regression test", "f": "regression tests", "pos": "n", "ipa": "/rɪˈɡreʃən test/", "en": "A test that checks a change has not broken things that worked before.", "vi": "test kiểm tra thay đổi mới không làm hỏng những gì đã chạy đúng"}
+  ],
+  "questions": [
+    {"q": "A dataset has 1% positive cases. Why is 99% accuracy not enough to trust the model?",
+     "o": ["Because accuracy is always lower than F1", "Because a model that always predicts negative also gets 99%", "Because accuracy only works for text data", "Because 99% means the model is overfitting"], "a": 1,
+     "vi": "Khi data mất cân bằng, model đoán toàn âm tính vẫn đạt 99% nhưng recall bằng 0. Accuracy không luôn thấp hơn F1, và không liên quan tới loại data hay overfitting."},
+    {"q": "Why are BLEU and ROUGE weak for judging chatbot answers?",
+     "o": ["They are too slow to compute", "They need a GPU", "They reward shared words, so a correct answer with different wording scores low", "They only work in English"], "a": 2,
+     "vi": "BLEU/ROUGE đo độ trùng n-gram với câu mẫu, nên câu đúng ý nhưng khác từ bị điểm thấp. Chúng tính rất nhanh, không cần GPU."},
+    {"q": "Which step best reduces bias when using LLM-as-a-judge to compare two answers?",
+     "o": ["Swap the answer order and compare the judge with human labels", "Always put the longer answer first", "Use a smaller judge model", "Remove the rubric so the judge is free"], "a": 0,
+     "vi": "Đảo thứ tự giảm position bias, còn đối chiếu với nhãn người cho biết model chấm có đáng tin không. Bỏ rubric hay dùng model nhỏ làm kết quả kém hơn."},
+    {"q": "What does an online A/B test tell you that offline evaluation cannot?",
+     "o": ["The exact F1 score on the test set", "Whether the training data has duplicates", "How many parameters the model has", "How the new model affects real user behaviour and business metrics"], "a": 3,
+     "vi": "A/B test đo phản ứng của người dùng thật (click, ticket giải quyết...). F1 và trùng lặp data là việc của eval offline."}
+  ],
+  "interview": [
+    {"q": ["How would you evaluate a RAG chatbot before releasing it?", "Bạn sẽ đánh giá một chatbot RAG trước khi release như thế nào?"],
+     "a": ["First, I would build an eval set of around 200 real user questions with expected answers and the source documents. Then I would measure retrieval separately, for example recall at 5, so I know whether the right chunk was found. For the generated answers, I would use LLM-as-a-judge with a clear rubric for correctness and faithfulness, and I would calibrate it against about 50 human labels. Finally, I would run this suite in CI on every prompt or model change, and after release I would confirm with an A/B test on user feedback.", "Đầu tiên, tôi sẽ xây eval set khoảng 200 câu hỏi thật của người dùng kèm câu trả lời mong đợi và tài liệu nguồn. Sau đó tôi đo phần retrieval riêng, ví dụ recall at 5, để biết chunk đúng có được tìm thấy không. Với câu trả lời sinh ra, tôi dùng LLM-as-a-judge với rubric rõ ràng cho độ chính xác và độ trung thành với nguồn, và hiệu chỉnh nó với khoảng 50 nhãn do người gán. Cuối cùng, tôi chạy bộ test này trong CI mỗi khi đổi prompt hay model, và sau khi release thì xác nhận bằng A/B test dựa trên feedback của người dùng."]},
+    {"q": ["Your offline metrics improved, but users are not happier. What do you do?", "Metric offline tăng nhưng người dùng không hài lòng hơn. Bạn làm gì?"],
+     "a": ["I would first check whether the eval set still represents real traffic, because user questions often drift over time. Then I would slice online results by segment to see if one group got worse while the average improved. I would also review a sample of real conversations by hand, since metrics can miss problems like tone or latency. Based on what I find, I would add the failing cases to the eval set so offline and online results line up better.", "Trước tiên tôi kiểm tra eval set còn đại diện cho traffic thật không, vì câu hỏi của người dùng thường thay đổi theo thời gian. Sau đó tôi chia kết quả online theo từng nhóm để xem có nhóm nào tệ đi trong khi trung bình lại tăng không. Tôi cũng đọc tay một mẫu hội thoại thật, vì metric có thể bỏ sót vấn đề như giọng văn hay latency. Dựa trên những gì tìm được, tôi bổ sung các case lỗi vào eval set để kết quả offline và online khớp nhau hơn."]}
+  ]
+}
+]

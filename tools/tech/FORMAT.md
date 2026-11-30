@@ -1,0 +1,117 @@
+# AI Engineer knowledge articles (tab "Kỹ thuật AI")
+
+Medium-style technical articles for a Vietnamese engineer preparing for / working in an **AI Engineer** role in English.
+Two goals at once: (1) practise reading technical English, (2) learn the knowledge the job needs, explained simply,
+with analogies and concrete examples. Every English sentence carries a natural Vietnamese translation (shown on tap).
+
+One JSON array of articles per file (`tools/tech/<name>.json`). Validate with:
+
+    python3 tools/tech/check.py tools/tech/<name>.json
+
+With no arguments the checker validates every `*.json` here and writes `tech.js` for the app.
+
+## Article object
+
+```jsonc
+{
+  "id": "t07",                       // t + two digits, fixed by the article plan (see PLAN below)
+  "track": "nlp",                    // basics | nlp | cv | apply | train | optimize | deploy | infra
+  "level": 2,                        // 1 = Dễ (intro), 2 = Trung bình, 3 = Khó (deeper / more math or systems)
+  "title": "Tokenizers: how LLMs read text",
+  "title_vi": "Tokenizer: LLM đọc chữ như thế nào",
+  "tldr": ["One or two English sentences summarising the article.", "Bản dịch tiếng Việt."],
+  "sections": [                      // 4-7 sections, Medium style: hook intro, concepts, example, pitfalls, wrap-up
+    {
+      "h": ["Why not just use words?", "Sao không dùng luôn từ?"],
+      "blocks": [
+        {"t": "p", "s": [["English sentence.", "Câu tiếng Việt."], ["Next sentence.", "Câu tiếp."]]},   // paragraph
+        {"t": "list", "s": [["Item one, a full short sentence.", "Ý một."], ["Item two.", "Ý hai."]]}, // bullet list
+        {"t": "note", "s": [["Analogy: a tokenizer is like ...", "Ví von: tokenizer giống như ..."]]},   // highlighted tip / analogy / warning box
+        {"t": "code", "lang": "python", "code": "from transformers import AutoTokenizer\n...", // runnable-looking, <= 18 lines, comments in English
+         "cap": ["What the code shows, one sentence.", "Đoạn code cho thấy gì."]}
+      ]
+    }
+  ],
+  "takeaways": [["Key point 1.", "Ý chính 1."], ["...", "..."]],     // 3-5 bullet points
+  "terms": [                         // 8-14 key technical terms used in the text (glossary, highlighted in the article)
+    {"w": "token", "f": "tokens", "pos": "n", "ipa": "/ˈtoʊkən/",
+     "en": "A small piece of text (word, sub-word or character) that a model reads as one unit.",
+     "vi": "đơn vị văn bản nhỏ nhất mà model xử lý"}
+                                     // w = headword; f = exact form as it appears in some sentence (case-insensitive), default = w.
+                                     // Pick terms that appear in p/list/note sentences (not only in code).
+  ],
+  "questions": [                     // exactly 4 multiple-choice comprehension/knowledge questions about THIS article
+    {"q": "Why do LLM APIs charge per token instead of per word?",
+     "o": ["...", "...", "...", "..."], "a": 2,       // a = index 0-3; spread answers across A-D within the file
+     "vi": "Giải thích ngắn bằng tiếng Việt vì sao đúng / vì sao các lựa chọn khác sai."}
+  ],
+  "interview": [                     // exactly 2 realistic AI-Engineer interview questions with a model answer (3-5 sentences)
+    {"q": ["How would you reduce the cost of an LLM feature?", "Bạn sẽ giảm chi phí ... thế nào?"],
+     "a": ["A strong spoken-style answer in English ...", "Bản dịch tiếng Việt ..."]}
+  ]
+}
+```
+
+## Writing rules
+
+- Length: 650-1100 English words in sections (p/list/note sentences; code not counted). Level 3 may go to 1300.
+- Style: like a good Medium / engineering blog post. Start with a hook or real problem ("Your model works in a notebook,
+  but ..."). Explain the idea in plain words, then an **analogy** (note block), then a **concrete example** with numbers
+  (e.g. "a 7B model in FP16 needs about 14 GB just for weights"), then a code/config/command snippet, then common
+  pitfalls and how it is used in real AI systems. End with a short wrap-up.
+- English level B1-B2: clear, mostly short sentences (aim for ≤ 25 words), active voice, define jargon the first time.
+  It must still sound natural and professional — this is reading practice for real engineering docs.
+- Technical accuracy matters: correct numbers, correct tool names (PyTorch, Hugging Face Transformers, vLLM, TensorRT,
+  ONNX Runtime, Triton, FastAPI, Docker, Kubernetes, GitHub Actions, Kafka...). Prefer well-established facts; no hype.
+- Each sentence entry is ONE sentence (or a short heading-like phrase). A `list` item is one sentence.
+- Vietnamese: natural, the way Vietnamese engineers actually talk — keep common tech terms in English
+  (model, token, deploy, GPU, batch, fine-tune, container, pipeline, latency...) and explain them when first used.
+  Not word-by-word. Use proper diacritics.
+- Code: real, plausible, short. Plain ASCII diagrams are allowed with "lang": "text".
+- Questions test understanding (why/how/what-happens-if), not trivia; the vi explanation names the key idea.
+- Interview answers: how a confident candidate would speak — structured (first..., then..., trade-off...), concrete.
+- JSON must be valid: escape `"` inside strings as `\"`, newlines in code as `\n`. No trailing commas, no comments.
+
+## PLAN (id · track · level · topic)
+
+basics — Nền tảng ML & Deep Learning
+- t01 · basics · 1 · How machine learning works: data, model, loss, gradient descent, train/val/test, overfitting
+- t02 · basics · 1 · Neural networks & deep learning: neurons, layers, activation, backpropagation, epochs/batches, why GPUs
+- t03 · basics · 2 · Training deep models in practice with PyTorch: training loop, optimizers (SGD/Adam), learning rate, regularisation, mixed precision, checkpoints
+
+nlp — NLP & LLM
+- t04 · nlp · 1 · NLP basics: turning text into numbers — classic NLP tasks, bag-of-words, word embeddings, semantic similarity
+- t05 · nlp · 2 · Tokenizers: BPE/WordPiece/SentencePiece, vocab size, special tokens, why Vietnamese uses more tokens, cost & context
+- t06 · nlp · 2 · The Transformer & attention: Q/K/V, self-attention, multi-head, positional encoding, encoder vs decoder (BERT vs GPT)
+- t07 · nlp · 2 · How LLMs work: pre-training (next-token prediction), instruction tuning & RLHF/DPO, context window, sampling (temperature, top-p), hallucination
+
+cv — Computer Vision & VLM
+- t08 · cv · 1 · Computer vision tasks & CNNs: images as tensors, convolution, classification / detection / segmentation, transfer learning
+- t09 · cv · 2 · Modern vision models: YOLO for real-time detection, Vision Transformer (ViT), metrics (IoU, mAP), data augmentation
+- t10 · cv · 2 · Vision-Language Models (VLM): CLIP, vision encoder + projector + LLM (LLaVA, Qwen-VL), image tokens, use cases (OCR, VQA, document AI)
+
+apply — Building LLM applications
+- t11 · apply · 1 · Prompt engineering: system prompts, few-shot, chain-of-thought, structured output (JSON), prompt injection
+- t12 · apply · 2 · Embeddings, vector databases & RAG: chunking, embedding, vector search (FAISS, pgvector, Qdrant), retrieval + generation, reranking
+- t13 · apply · 2 · AI agents & tool calling: function calling, ReAct loop, memory, MCP-style tool servers, guardrails, when NOT to use agents
+
+train — Fine-tuning & evaluation
+- t14 · train · 2 · Fine-tuning LLMs: when to fine-tune vs prompt vs RAG, SFT, dataset format, LoRA & QLoRA, Hugging Face PEFT/TRL example
+- t15 · train · 3 · Fine-tuning VLMs and vision models: image-text datasets, freezing the vision encoder, LoRA on the LLM part, GPU memory, common mistakes
+- t16 · train · 2 · Evaluating AI models: accuracy/precision/recall/F1, BLEU/ROUGE limits, benchmarks, LLM-as-a-judge, offline vs online eval, A/B tests
+
+optimize — Optimization
+- t17 · optimize · 2 · Quantization: FP32/FP16/BF16/INT8/INT4, memory math, PTQ vs QAT, GPTQ/AWQ/GGUF/bitsandbytes, accuracy trade-off
+- t18 · optimize · 3 · Fast LLM inference: prefill vs decode, KV cache, continuous batching, PagedAttention (vLLM), speculative decoding, ONNX & TensorRT, latency metrics (TTFT, tokens/s)
+
+deploy — Deployment & MLOps
+- t19 · deploy · 1 · Deploying an AI model as an API: FastAPI service, model loading, batching, health checks, latency vs throughput, CPU vs GPU
+- t20 · deploy · 3 · Deploying LLMs and VLMs in production: vLLM / TGI / Triton, OpenAI-compatible API, GPU sizing, image preprocessing, autoscaling, cost
+- t21 · deploy · 2 · MLOps: experiment tracking (MLflow/W&B), model registry, monitoring, data & concept drift, retraining, logging LLM traces
+
+infra — Infrastructure
+- t22 · infra · 1 · Docker for AI engineers: image vs container, Dockerfile, layers & caching, CUDA base images, NVIDIA Container Toolkit, docker compose
+- t23 · infra · 2 · Kubernetes for ML workloads: pods, deployments, services, GPU scheduling, autoscaling (HPA), Helm, when K8s is overkill
+- t24 · infra · 1 · CI/CD: continuous integration vs delivery vs deployment, GitHub Actions pipeline, tests for ML code, building & pushing images, blue-green / canary
+- t25 · infra · 2 · Apache Kafka: topics, partitions, producers/consumers, consumer groups, offsets, use in AI systems (streaming inference, event logs, feature pipelines)
+- t26 · infra · 3 · System design for an AI product: end-to-end architecture of a document-AI / chatbot service — API gateway, queue, workers, model servers, vector DB, caching, observability

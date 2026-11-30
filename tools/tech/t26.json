@@ -1,0 +1,155 @@
+[
+{
+  "id": "t26",
+  "track": "infra",
+  "level": 3,
+  "title": "System design for an AI product",
+  "title_vi": "Thiết kế hệ thống cho một sản phẩm AI",
+  "tldr": ["A production AI service is much more than a model: it needs a gateway, queues, workers, model servers, a vector database, caching and observability, each chosen to balance latency, cost and reliability.", "Một service AI trên production không chỉ là model: nó cần gateway, hàng đợi, worker, model server, vector database, cache và observability, mỗi thứ được chọn để cân bằng latency, chi phí và độ tin cậy."],
+  "sections": [
+    {
+      "h": ["The interview question everyone gets", "Câu hỏi phỏng vấn ai cũng gặp"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["'Design a system that lets companies upload documents and chat with them.'", "'Hãy thiết kế một hệ thống cho phép công ty upload tài liệu và chat với chúng.'"],
+          ["This is one of the most common AI Engineer system design questions, and it is also a real product many teams build.", "Đây là một trong những câu hỏi system design phổ biến nhất cho AI Engineer, và cũng là sản phẩm thật mà nhiều team đang xây."],
+          ["A demo needs one Python script and an LLM API key.", "Một bản demo chỉ cần một script Python và một API key của LLM."],
+          ["A product for 500 companies, 2 million pages and 50 chat requests per second needs a real architecture.", "Một sản phẩm cho 500 công ty, 2 triệu trang tài liệu và 50 request chat mỗi giây thì cần kiến trúc thực sự."],
+          ["In this article we design it step by step, the way you would explain it on a whiteboard.", "Trong bài này chúng ta thiết kế nó từng bước, giống như cách bạn giải thích trên bảng trắng."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: think of the system as a restaurant.", "Ví von: hãy nghĩ hệ thống như một nhà hàng."],
+          ["The gateway is the host at the door, the queue is the order rail, the workers are cooks, the model servers are expensive ovens, and the cache is the tray of popular dishes kept ready.", "Gateway là người đón khách ở cửa, hàng đợi là thanh kẹp order, worker là đầu bếp, model server là những chiếc lò đắt tiền, còn cache là khay các món phổ biến làm sẵn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Step 1: requirements and numbers", "Bước 1: yêu cầu và con số"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Start by separating the two flows, because they have very different needs.", "Hãy bắt đầu bằng việc tách hai luồng, vì chúng có nhu cầu rất khác nhau."],
+          ["The ingestion flow handles uploaded documents, and it can be slow, because users accept waiting a few minutes for a 300-page PDF.", "Luồng ingestion xử lý tài liệu được upload, và có thể chậm, vì người dùng chấp nhận chờ vài phút cho một file PDF 300 trang."],
+          ["The query flow answers chat messages, and it must feel fast, for example a time to first token under 1.5 seconds at p95.", "Luồng query trả lời tin nhắn chat, và phải có cảm giác nhanh, ví dụ time to first token dưới 1,5 giây ở p95."]
+        ]},
+        {"t": "p", "s": [
+          ["Now estimate the scale with simple maths.", "Giờ hãy ước lượng quy mô bằng phép tính đơn giản."],
+          ["Two million pages at about 2 chunks per page gives 4 million chunks.", "Hai triệu trang, khoảng 2 chunk mỗi trang, cho ra 4 triệu chunk."],
+          ["With 1024-dimension float32 embeddings, each vector takes 4 KB, so the vectors need about 16 GB before index overhead.", "Với embedding 1024 chiều kiểu float32, mỗi vector chiếm 4 KB, nên các vector cần khoảng 16 GB chưa tính phần index."],
+          ["At 50 requests per second with about 3,000 input tokens each, the LLM must process 150,000 prompt tokens per second, which tells you this is the most expensive part.", "Với 50 request mỗi giây, mỗi request khoảng 3.000 token đầu vào, LLM phải xử lý 150.000 token prompt mỗi giây, cho thấy đây là phần đắt nhất."],
+          ["Interviewers love these back-of-the-envelope numbers, because they show you understand where the cost and bottlenecks are.", "Người phỏng vấn rất thích những phép ước lượng nhanh này, vì chúng cho thấy bạn hiểu chi phí và nút thắt nằm ở đâu."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Step 2: the ingestion pipeline", "Bước 2: pipeline ingestion"],
+      "blocks": [
+        {"t": "code", "lang": "text", "code": "Client -> API Gateway -> Upload API -> Object storage (S3)\n                              |\n                              v\n                     Queue (Kafka / SQS)\n                              |\n              +---------------+---------------+\n              v               v               v\n         Parse/OCR      Chunk + embed    Metadata DB\n         workers (GPU)   workers (GPU)    (Postgres)\n                              |\n                              v\n                      Vector DB (Qdrant)",
+         "cap": ["The asynchronous ingestion path: files go to storage, events go to a queue, and GPU workers fill the vector database.", "Luồng ingestion bất đồng bộ: file vào storage, sự kiện vào hàng đợi, và worker GPU nạp dữ liệu vào vector database."]},
+        {"t": "p", "s": [
+          ["The upload API stores the raw file in object storage and returns a job ID immediately.", "Upload API lưu file gốc vào object storage và trả về job ID ngay lập tức."],
+          ["It then publishes an event to a queue, which makes the work asynchronous and decouples the user from slow processing.","Sau đó nó publish một sự kiện vào hàng đợi, giúp công việc chạy bất đồng bộ và tách người dùng khỏi phần xử lý chậm."],
+          ["Parsing workers extract text, tables and layout, using a VLM or OCR model for scanned pages.", "Worker parse trích xuất text, bảng và bố cục, dùng VLM hoặc model OCR cho các trang scan."],
+          ["Embedding workers split the text into chunks of about 500 tokens with some overlap, embed them in batches of 64 on a GPU, and write them to the vector database with metadata such as tenant ID and page number.", "Worker embedding chia text thành các chunk khoảng 500 token có phần chồng lấn, embed theo batch 64 trên GPU, rồi ghi vào vector database kèm metadata như tenant ID và số trang."],
+          ["The job status lives in Postgres, so the frontend can show progress like 'page 120 of 300'.", "Trạng thái job nằm trong Postgres, để frontend có thể hiển thị tiến độ như 'trang 120 trên 300'."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Step 3: the query path", "Bước 3: luồng query"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["When a user asks a question, the API gateway first checks authentication and rate limits for that tenant.", "Khi người dùng đặt câu hỏi, API gateway trước tiên kiểm tra xác thực và giới hạn tần suất cho tenant đó."],
+          ["The chat service then embeds the question, which takes about 20 ms on a small embedding model.", "Sau đó chat service embed câu hỏi, mất khoảng 20 ms với một model embedding nhỏ."],
+          ["It searches the vector database for the top 50 chunks, always filtered by tenant ID so one company never sees another company's data.", "Nó tìm 50 chunk phù hợp nhất trong vector database, luôn lọc theo tenant ID để công ty này không bao giờ thấy dữ liệu của công ty khác."],
+          ["A reranker model narrows them to the best 5, and the service builds a prompt with those chunks and the chat history.", "Một model reranker thu hẹp xuống 5 chunk tốt nhất, và service xây prompt với các chunk đó cùng lịch sử chat."],
+          ["Finally, it calls the model server and streams tokens back to the browser with server-sent events.", "Cuối cùng, nó gọi model server và stream token về trình duyệt bằng server-sent events."]
+        ]},
+        {"t": "p", "s": [
+          ["The model servers are usually vLLM or TGI on GPU nodes, exposing an OpenAI-compatible API.", "Model server thường là vLLM hoặc TGI trên node GPU, cung cấp API tương thích OpenAI."],
+          ["Putting them behind an internal LLM gateway lets you switch between a self-hosted model and a hosted API, add retries and track cost per tenant.", "Đặt chúng sau một LLM gateway nội bộ cho phép bạn chuyển đổi giữa model self-host và API hosted, thêm retry và theo dõi chi phí theo tenant."],
+          ["A typical latency budget looks like this: 30 ms gateway, 20 ms embedding, 40 ms vector search, 80 ms reranking and 600 ms prefill before the first token.", "Một ngân sách latency điển hình trông như sau: 30 ms gateway, 20 ms embedding, 40 ms vector search, 80 ms rerank và 600 ms prefill trước token đầu tiên."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Step 4: caching and cost control", "Bước 4: cache và kiểm soát chi phí"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["An exact-match cache in Redis returns stored answers for repeated questions, such as 'What is the leave policy?', in a few milliseconds.", "Cache khớp chính xác trong Redis trả về câu trả lời đã lưu cho câu hỏi lặp lại, như 'Chính sách nghỉ phép là gì?', trong vài mili giây."],
+          ["A semantic cache matches questions with very similar embeddings, but its threshold must be strict, or users will get answers to slightly different questions.", "Semantic cache khớp các câu hỏi có embedding rất giống nhau, nhưng ngưỡng phải chặt, nếu không người dùng sẽ nhận câu trả lời cho câu hỏi hơi khác."],
+          ["Prefix caching in vLLM reuses the KV cache for the shared system prompt, which cuts prefill time for every request.", "Prefix caching trong vLLM dùng lại KV cache cho system prompt chung, giúp giảm thời gian prefill cho mọi request."],
+          ["Model routing sends easy questions to a small, cheap model and only hard ones to the large model.", "Model routing gửi câu hỏi dễ tới model nhỏ, rẻ và chỉ gửi câu khó tới model lớn."]
+        ]},
+        {"t": "p", "s": [
+          ["Cache entries must include the tenant ID and the document version in their key.", "Key của cache phải bao gồm tenant ID và phiên bản tài liệu."],
+          ["Otherwise, a user may receive an answer based on a policy document that was replaced yesterday.", "Nếu không, người dùng có thể nhận câu trả lời dựa trên tài liệu chính sách đã bị thay thế từ hôm qua."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Step 5: reliability and observability", "Bước 5: độ tin cậy và observability"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["GPUs are the scarcest resource, so protect them.", "GPU là tài nguyên khan hiếm nhất, nên hãy bảo vệ chúng."],
+          ["Autoscale the model servers on queue depth or requests in flight, and let the gateway reject excess traffic with HTTP 429 instead of letting latency explode for everyone.", "Autoscale model server theo độ sâu hàng đợi hoặc số request đang xử lý, và để gateway từ chối traffic dư thừa bằng HTTP 429 thay vì để latency bùng nổ cho tất cả mọi người."],
+          ["Add timeouts and a fallback, such as a hosted API, when the self-hosted cluster is overloaded.", "Thêm timeout và phương án dự phòng, ví dụ API hosted, khi cluster self-host bị quá tải."],
+          ["Ingestion workers retry failed jobs a few times and then move them to a dead-letter queue for a human to inspect.", "Worker ingestion thử lại job lỗi vài lần rồi chuyển chúng vào dead-letter queue để người kiểm tra."]
+        ]},
+        {"t": "p", "s": [
+          ["Observability means you can answer 'why was this request slow or wrong?' from the data you collect.", "Observability nghĩa là bạn có thể trả lời 'vì sao request này chậm hoặc sai?' từ dữ liệu thu thập được."],
+          ["Collect three kinds of signals: metrics in Prometheus and Grafana, logs, and distributed traces with OpenTelemetry across every service.", "Thu thập ba loại tín hiệu: metric trong Prometheus và Grafana, log, và distributed trace với OpenTelemetry xuyên suốt mọi service."],
+          ["For the LLM part, also log retrieved chunk IDs, prompt version, token counts and user feedback, so quality problems become visible, not just outages.", "Với phần LLM, hãy log thêm ID chunk được retrieve, phiên bản prompt, số token và phản hồi người dùng, để vấn đề chất lượng cũng hiện ra chứ không chỉ sự cố sập hệ thống."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Pitfalls and wrap-up", "Lỗi thường gặp và tổng kết"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Doing ingestion synchronously inside the HTTP request causes timeouts on big files.", "Xử lý ingestion đồng bộ trong HTTP request sẽ gây timeout với file lớn."],
+          ["Forgetting tenant filters in vector search is a serious data leak, not a small bug.", "Quên lọc theo tenant khi vector search là rò rỉ dữ liệu nghiêm trọng, không phải bug nhỏ."],
+          ["Designing for a billion users on day one adds cost and complexity that a first version does not need.", "Thiết kế cho một tỷ người dùng ngay từ ngày đầu sẽ thêm chi phí và độ phức tạp mà phiên bản đầu tiên không cần."]
+        ]},
+        {"t": "p", "s": [
+          ["A good design answer moves from requirements to numbers, then to components, and then to trade-offs.", "Một câu trả lời thiết kế tốt đi từ yêu cầu đến con số, rồi đến các thành phần, rồi đến các đánh đổi."],
+          ["The model is only one box on the diagram, and most of the engineering work happens in the boxes around it.", "Model chỉ là một ô trong sơ đồ, và phần lớn công việc kỹ thuật nằm ở những ô xung quanh nó."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Split the design into a slow, asynchronous ingestion flow and a fast, streaming query flow.", "Tách thiết kế thành luồng ingestion chậm, bất đồng bộ và luồng query nhanh, có streaming."],
+    ["Use back-of-the-envelope numbers for storage, tokens and latency to find the real bottleneck, usually LLM compute.", "Dùng ước lượng nhanh cho storage, token và latency để tìm nút thắt thật, thường là phần tính toán LLM."],
+    ["Queues, workers, an LLM gateway, a vector DB with tenant filters and multi-level caching form the core architecture.", "Hàng đợi, worker, LLM gateway, vector DB có lọc tenant và cache nhiều tầng tạo thành kiến trúc lõi."],
+    ["Protect GPUs with autoscaling, rate limits and fallbacks, and make quality visible through tracing.", "Bảo vệ GPU bằng autoscale, rate limit và phương án dự phòng, và làm chất lượng hiện rõ qua tracing."]
+  ],
+  "terms": [
+    {"w": "API gateway", "pos": "n", "ipa": "/ˌeɪ piː ˈaɪ ˈɡeɪtweɪ/", "en": "The entry point that handles authentication, rate limits and routing for all requests.", "vi": "cổng vào xử lý xác thực, giới hạn và định tuyến request"},
+    {"w": "ingestion", "pos": "n", "ipa": "/ɪnˈdʒestʃən/", "en": "The process of taking in raw data and preparing it for use, such as parsing and indexing documents.", "vi": "quá trình nạp và chuẩn bị dữ liệu"},
+    {"w": "asynchronous", "pos": "adj", "ipa": "/eɪˈsɪŋkrənəs/", "en": "Done in the background, so the caller does not wait for the result.", "vi": "bất đồng bộ, chạy nền không bắt người gọi chờ"},
+    {"w": "tenant", "pos": "n", "ipa": "/ˈtenənt/", "en": "One customer organisation whose data must be isolated from others in a shared system.", "vi": "một khách hàng (tổ chức) trong hệ thống dùng chung"},
+    {"w": "reranker", "pos": "n", "ipa": "/riːˈræŋkə(r)/", "en": "A model that reorders retrieved results by how relevant they are to the query.", "vi": "model sắp xếp lại kết quả theo độ liên quan"},
+    {"w": "latency budget", "pos": "n", "ipa": "/ˈleɪtənsi ˈbʌdʒɪt/", "en": "The total allowed response time split across the steps of a request.", "vi": "tổng thời gian phản hồi cho phép, chia cho từng bước"},
+    {"w": "semantic cache", "pos": "n", "ipa": "/sɪˈmæntɪk kæʃ/", "en": "A cache that returns stored answers for questions with similar meaning.", "vi": "cache theo ý nghĩa câu hỏi"},
+    {"w": "model routing", "pos": "n", "ipa": "/ˈmɒdl ˈruːtɪŋ/", "en": "Sending each request to a model chosen by difficulty or cost.", "vi": "chọn model phù hợp cho từng request"},
+    {"w": "dead-letter queue", "pos": "n", "ipa": "/ded ˈletə kjuː/", "en": "A separate queue for messages that failed processing after several retries.", "vi": "hàng đợi chứa message xử lý lỗi"},
+    {"w": "observability", "pos": "n", "ipa": "/əbˌzɜːvəˈbɪləti/", "en": "The ability to understand a system's internal state from its metrics, logs and traces.", "vi": "khả năng hiểu trạng thái hệ thống qua metric, log, trace"},
+    {"w": "bottleneck", "f": "bottlenecks", "pos": "n", "ipa": "/ˈbɒtlnek/", "en": "The slowest or most limited part of a system that limits overall performance.", "vi": "nút thắt cổ chai"},
+    {"w": "back-of-the-envelope", "pos": "adj", "ipa": "/ˌbæk əv ði ˈenvələʊp/", "en": "A quick, rough calculation used to estimate scale.", "vi": "ước lượng nhanh, thô"},
+    {"w": "fallback", "pos": "n", "ipa": "/ˈfɔːlbæk/", "en": "A backup option used when the main one fails or is overloaded.", "vi": "phương án dự phòng"},
+    {"w": "rate limit", "f": "rate limits", "pos": "n", "ipa": "/reɪt ˈlɪmɪt/", "en": "A maximum number of requests a client may send in a time window.", "vi": "giới hạn số request trong một khoảng thời gian"}
+  ],
+  "questions": [
+    {"q": "Why is document ingestion designed as an asynchronous flow with a queue?", "o": ["Queues make embeddings more accurate", "Processing large files is slow, so users get a job ID while workers process in the background", "Vector databases only accept data from queues", "It removes the need for object storage"], "a": 1, "vi": "Đúng là B: xử lý file lớn chậm; hàng đợi tách người dùng khỏi phần xử lý, tránh timeout và cho phép scale worker."},
+    {"q": "What is the most serious risk if vector search is not filtered by tenant ID?", "o": ["Search becomes slightly slower", "The reranker stops working", "The cache hit rate drops", "One company may receive answers based on another company's documents"], "a": 3, "vi": "Đúng là D: thiếu lọc tenant là rò rỉ dữ liệu giữa các khách hàng, rủi ro nghiêm trọng nhất."},
+    {"q": "Why must cache keys include the document version?", "o": ["So users do not get answers based on documents that have since been replaced", "To make Redis use less memory", "Because the LLM requires it", "To speed up OCR"], "a": 0, "vi": "Đúng là A: nếu không có version, cache có thể trả câu trả lời dựa trên tài liệu cũ đã bị thay."},
+    {"q": "Under heavy load, why should the gateway return HTTP 429 to some requests?", "o": ["It makes the model more accurate", "It forces clients to use the semantic cache", "Rejecting excess traffic protects latency for accepted requests instead of slowing everyone down", "HTTP 429 triggers retraining"], "a": 2, "vi": "Đúng là C: load shedding bảo vệ GPU và giữ latency ổn định cho request đã nhận, thay vì mọi người cùng chậm."}
+  ],
+  "interview": [
+    {"q": ["Design a 'chat with your documents' service for many companies.", "Hãy thiết kế service 'chat với tài liệu' cho nhiều công ty."],
+     "a": ["I would start by clarifying scale and latency targets, then split the system into two flows. Ingestion is asynchronous: files go to object storage, an event goes to a queue, and GPU workers parse, chunk and embed the content into a vector database with tenant and version metadata. The query path goes through an API gateway, embeds the question, does a tenant-filtered vector search, reranks to the top five chunks and streams the answer from a vLLM model server. I would add Redis caching, prefix caching and model routing to control cost. Finally, I would autoscale GPUs on queue depth and use OpenTelemetry traces plus LLM-specific logging, so we can debug both latency and answer quality.", "Tôi sẽ bắt đầu bằng việc làm rõ quy mô và mục tiêu latency, sau đó tách hệ thống thành hai luồng. Ingestion là bất đồng bộ: file vào object storage, sự kiện vào hàng đợi, và worker GPU parse, chia chunk và embed nội dung vào vector database kèm metadata tenant và version. Luồng query đi qua API gateway, embed câu hỏi, vector search có lọc tenant, rerank lấy năm chunk tốt nhất và stream câu trả lời từ model server vLLM. Tôi thêm cache Redis, prefix caching và model routing để kiểm soát chi phí. Cuối cùng, tôi autoscale GPU theo độ sâu hàng đợi và dùng trace OpenTelemetry cùng log riêng cho LLM, để debug được cả latency lẫn chất lượng câu trả lời."]},
+    {"q": ["Your LLM bill doubled last month. How would you reduce it without hurting quality?", "Hóa đơn LLM tháng trước tăng gấp đôi. Bạn sẽ giảm nó thế nào mà không ảnh hưởng chất lượng?"],
+     "a": ["First, I would look at the traces to see where tokens go, per tenant, per feature and per prompt version. Often the prompt has grown, so I would trim the system prompt and send fewer, better chunks by improving reranking. Second, I would add caching: exact-match for repeated questions and prefix caching for the shared system prompt. Third, I would route simple questions to a smaller model and measure quality with an offline eval set before and after. Every change would go out as a canary, so we can confirm that cost drops while answer quality stays the same.", "Đầu tiên, tôi xem trace để biết token đi đâu, theo tenant, theo tính năng và theo phiên bản prompt. Thường thì prompt đã phình to, nên tôi cắt gọn system prompt và gửi ít chunk hơn nhưng tốt hơn nhờ cải thiện rerank. Thứ hai, tôi thêm cache: khớp chính xác cho câu hỏi lặp lại và prefix caching cho system prompt chung. Thứ ba, tôi route câu hỏi đơn giản sang model nhỏ hơn và đo chất lượng bằng bộ eval offline trước và sau. Mọi thay đổi đều được release dạng canary, để xác nhận chi phí giảm trong khi chất lượng câu trả lời giữ nguyên."]}
+  ]
+}
+]

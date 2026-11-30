@@ -1,0 +1,164 @@
+[
+{
+  "id": "t06",
+  "track": "nlp",
+  "level": 2,
+  "title": "The Transformer and attention, explained without the scary math",
+  "title_vi": "Transformer và attention, giải thích không cần toán đáng sợ",
+  "tldr": ["The Transformer lets every token look at every other token through attention, and this simple idea powers BERT, GPT and almost every modern LLM.", "Transformer cho phép mỗi token nhìn vào mọi token khác thông qua attention, và ý tưởng đơn giản này là nền tảng của BERT, GPT và gần như mọi LLM hiện đại."],
+  "sections": [
+    {
+      "h": ["The sentence that broke old models", "Câu văn làm khó các model cũ"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Read this sentence: \"The animal didn't cross the street because it was too tired.\"", "Hãy đọc câu này: \"The animal didn't cross the street because it was too tired.\""],
+          ["You know instantly that \"it\" means the animal, not the street.", "Bạn biết ngay \"it\" là con vật, không phải con đường."],
+          ["Before 2017, most NLP models were recurrent neural networks (RNNs), which read text one word at a time, from left to right.", "Trước năm 2017, phần lớn model NLP là mạng nơ-ron hồi quy (RNN), đọc văn bản từng từ một, từ trái sang phải."],
+          ["By the time an RNN reached \"it\", the memory of \"animal\" was already weak.", "Khi RNN đọc tới \"it\", ký ức về \"animal\" đã mờ đi khá nhiều."],
+          ["RNNs were also slow to train, because step 10 must wait for step 9 to finish.", "RNN cũng train chậm, vì bước thứ 10 phải đợi bước thứ 9 xong."],
+          ["The paper \"Attention Is All You Need\" (Vaswani et al., 2017) introduced the Transformer and solved both problems.", "Bài báo \"Attention Is All You Need\" (Vaswani và cộng sự, 2017) giới thiệu Transformer và giải quyết cả hai vấn đề."],
+          ["Every token can look directly at every other token, and all positions are processed in parallel on a GPU.", "Mỗi token có thể nhìn trực tiếp vào mọi token khác, và mọi vị trí được xử lý song song trên GPU."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Self-attention: queries, keys and values", "Self-attention: query, key và value"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The core idea is self-attention: each token decides how much it should \"pay attention\" to every other token in the same sentence.", "Ý tưởng cốt lõi là self-attention: mỗi token tự quyết định nên \"chú ý\" bao nhiêu tới từng token khác trong cùng câu."],
+          ["To do this, the model turns each token's embedding into three vectors using three learned weight matrices.", "Để làm vậy, model biến embedding của mỗi token thành ba vector bằng ba ma trận trọng số được học."],
+          ["The query (Q) says what this token is looking for.", "Query (Q) nói token này đang tìm kiếm điều gì."],
+          ["The key (K) says what this token offers to others.", "Key (K) nói token này có gì để cung cấp cho các token khác."],
+          ["The value (V) is the actual information the token passes on if someone attends to it.", "Value (V) là thông tin thực sự mà token truyền đi nếu có token khác chú ý tới nó."],
+          ["For each pair of tokens, the model computes a score as the dot product of one query and one key.", "Với mỗi cặp token, model tính một điểm số bằng tích vô hướng (dot product) giữa một query và một key."],
+          ["It divides the scores by the square root of the key size, then applies softmax so the weights add up to 1.", "Model chia điểm số cho căn bậc hai của kích thước key, rồi áp dụng softmax để các trọng số cộng lại bằng 1."],
+          ["Finally, the output for each token is a weighted sum of all the value vectors.", "Cuối cùng, output của mỗi token là tổng có trọng số của tất cả các vector value."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: attention works like searching a library.", "Ví von: attention hoạt động giống như tìm sách trong thư viện."],
+          ["Your question is the query, the label on each book is the key, and the content of the book is the value.", "Câu hỏi của bạn là query, nhãn trên mỗi cuốn sách là key, còn nội dung cuốn sách là value."],
+          ["You read more from the books whose labels match your question best.", "Bạn đọc nhiều hơn từ những cuốn có nhãn khớp nhất với câu hỏi của mình."]
+        ]},
+        {"t": "code", "lang": "python", "code": "import torch, torch.nn.functional as F\n\ndef attention(Q, K, V, mask=None):\n    # Q, K, V: (batch, seq_len, d_k)\n    d_k = Q.size(-1)\n    scores = Q @ K.transpose(-2, -1) / d_k ** 0.5   # (batch, seq, seq)\n    if mask is not None:\n        scores = scores.masked_fill(mask == 0, float(\"-inf\"))\n    weights = F.softmax(scores, dim=-1)             # each row sums to 1\n    return weights @ V                              # (batch, seq, d_k)\n\nx = torch.randn(1, 5, 64)                           # 5 tokens, 64 dims\nout = attention(x, x, x)\nprint(out.shape)  # torch.Size([1, 5, 64])",
+         "cap": ["Scaled dot-product attention in about ten lines of PyTorch.", "Scaled dot-product attention chỉ trong khoảng mười dòng PyTorch."]}
+      ]
+    },
+    {
+      "h": ["Multi-head attention and a concrete example", "Multi-head attention và một ví dụ cụ thể"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["One attention calculation can only focus on one kind of relationship at a time.", "Một phép tính attention chỉ có thể tập trung vào một kiểu quan hệ tại một thời điểm."],
+          ["Multi-head attention runs several attention \"heads\" in parallel, each with its own Q, K and V matrices.", "Multi-head attention chạy nhiều \"head\" attention song song, mỗi head có ma trận Q, K, V riêng."],
+          ["One head might learn grammar links, another might connect pronouns to nouns, and another might track nearby words.", "Một head có thể học quan hệ ngữ pháp, head khác nối đại từ với danh từ, head khác nữa theo dõi các từ đứng gần nhau."],
+          ["The outputs of all heads are joined together and projected back to the model size.", "Output của tất cả các head được ghép lại và chiếu về lại kích thước của model."]
+        ]},
+        {"t": "list", "s": [
+          ["BERT-base has a hidden size of 768 and 12 heads, so each head works with 64 dimensions.", "BERT-base có hidden size là 768 và 12 head, nên mỗi head làm việc với 64 chiều."],
+          ["It stacks 12 Transformer layers and has about 110 million parameters.", "Nó xếp chồng 12 layer Transformer và có khoảng 110 triệu tham số."],
+          ["For a 512-token input, each head builds a 512 x 512 score matrix, which is about 262,000 numbers.", "Với input 512 token, mỗi head tạo ra ma trận điểm 512 x 512, tức khoảng 262.000 con số."],
+          ["If you double the input length, this matrix becomes four times bigger, because attention cost grows with the square of the sequence length.", "Nếu tăng gấp đôi độ dài input, ma trận này lớn gấp bốn lần, vì chi phí attention tăng theo bình phương độ dài chuỗi."]
+        ]},
+        {"t": "p", "s": [
+          ["Each layer also has a small feed-forward network, residual connections and layer normalization, which keep training stable in deep stacks.", "Mỗi layer còn có một mạng feed-forward nhỏ, residual connection và layer normalization, giúp việc train ổn định khi xếp chồng nhiều layer."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Positional encoding: where is each word?", "Positional encoding: mỗi từ nằm ở đâu?"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Attention by itself has no sense of order.", "Bản thân attention không có khái niệm về thứ tự."],
+          ["For pure attention, \"dog bites man\" and \"man bites dog\" contain exactly the same set of tokens.", "Với attention thuần túy, \"dog bites man\" và \"man bites dog\" chứa đúng cùng một tập token."],
+          ["To fix this, the model adds positional encoding, which is information about each token's position.", "Để khắc phục, model thêm positional encoding, tức thông tin về vị trí của từng token."],
+          ["The original Transformer added fixed sine and cosine patterns to the embeddings.", "Transformer gốc cộng các mẫu sin và cos cố định vào embedding."],
+          ["BERT and GPT-2 learn one position vector for each slot, up to a maximum length such as 512 or 1024.", "BERT và GPT-2 học một vector vị trí cho mỗi vị trí, tới độ dài tối đa như 512 hoặc 1024."],
+          ["Most modern LLMs, such as Llama and Qwen, use rotary position embeddings (RoPE), which rotate Q and K vectors based on position.", "Phần lớn LLM hiện đại như Llama và Qwen dùng rotary position embedding (RoPE), xoay vector Q và K dựa trên vị trí."],
+          ["RoPE encodes the relative distance between tokens, and it is easier to stretch to longer contexts.", "RoPE mã hóa khoảng cách tương đối giữa các token, và dễ mở rộng cho context dài hơn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Encoder vs decoder: BERT vs GPT", "Encoder và decoder: BERT và GPT"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The original Transformer had two parts: an encoder that reads the input and a decoder that writes the output.", "Transformer gốc có hai phần: encoder đọc input và decoder viết output."],
+          ["Later models often keep only one part.", "Các model sau này thường chỉ giữ lại một phần."]
+        ]},
+        {"t": "list", "s": [
+          ["An encoder-only model like BERT lets every token see the whole sentence, both left and right.", "Model chỉ có encoder như BERT cho phép mỗi token nhìn cả câu, cả bên trái lẫn bên phải."],
+          ["BERT is great for understanding tasks such as classification, named entity recognition and embeddings for search.", "BERT rất tốt cho các tác vụ hiểu như phân loại, nhận diện thực thể và tạo embedding cho tìm kiếm."],
+          ["A decoder-only model like GPT uses a causal mask, so each token can only see the tokens before it.", "Model chỉ có decoder như GPT dùng causal mask, nên mỗi token chỉ nhìn thấy các token đứng trước nó."],
+          ["This makes GPT natural for generation, because it predicts the next token from the past only.", "Điều này khiến GPT phù hợp tự nhiên cho việc sinh văn bản, vì nó dự đoán token tiếp theo chỉ từ quá khứ."],
+          ["Encoder-decoder models like T5 and many translation systems use both parts and connect them with cross-attention.", "Model encoder-decoder như T5 và nhiều hệ thống dịch dùng cả hai phần và nối chúng bằng cross-attention."]
+        ]},
+        {"t": "note", "s": [
+          ["Rule of thumb: if you need a label or a vector, think encoder; if you need new text, think decoder.", "Quy tắc nhanh: nếu cần một nhãn hoặc một vector, hãy nghĩ tới encoder; nếu cần sinh văn bản mới, hãy nghĩ tới decoder."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Common pitfalls in real projects", "Những lỗi thường gặp trong dự án thực tế"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Do not assume a long context is free, because memory and latency grow quickly with sequence length.", "Đừng nghĩ context dài là miễn phí, vì bộ nhớ và latency tăng rất nhanh theo độ dài chuỗi."],
+          ["Do not feed more tokens than the model's maximum length, or the input will be cut or the model will behave badly.", "Đừng đưa vào nhiều token hơn độ dài tối đa của model, nếu không input sẽ bị cắt hoặc model hoạt động kém."],
+          ["Always pass the attention mask when you pad a batch, otherwise the model attends to padding tokens.", "Luôn truyền attention mask khi bạn pad một batch, nếu không model sẽ chú ý vào các token padding."],
+          ["Do not treat attention weights as a perfect explanation of why the model made a decision.", "Đừng coi trọng số attention là lời giải thích hoàn hảo cho lý do model đưa ra quyết định."],
+          ["Use optimized kernels such as FlashAttention or PyTorch's scaled_dot_product_attention instead of writing your own in production.", "Hãy dùng kernel tối ưu như FlashAttention hoặc scaled_dot_product_attention của PyTorch thay vì tự viết khi chạy production."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The Transformer replaced step-by-step reading with attention, where every token looks at every other token in parallel.", "Transformer thay việc đọc từng bước bằng attention, nơi mỗi token nhìn vào mọi token khác một cách song song."],
+          ["Queries, keys and values decide who listens to whom, multiple heads capture different patterns, and positional encoding keeps word order.", "Query, key và value quyết định ai lắng nghe ai, nhiều head nắm bắt các mẫu khác nhau, và positional encoding giữ thứ tự từ."],
+          ["Once you understand this block, BERT, GPT, ViT and even vision-language models will look very familiar.", "Khi đã hiểu khối này, BERT, GPT, ViT và cả các vision-language model sẽ trông rất quen thuộc."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Self-attention lets each token mix information from all other tokens using query, key and value vectors.", "Self-attention cho phép mỗi token trộn thông tin từ mọi token khác bằng vector query, key và value."],
+    ["Multi-head attention runs several attention patterns in parallel to capture different relationships.", "Multi-head attention chạy nhiều mẫu attention song song để nắm bắt các quan hệ khác nhau."],
+    ["Attention has no sense of order, so models add positional encoding such as RoPE.", "Attention không biết thứ tự, nên model thêm positional encoding như RoPE."],
+    ["Encoder-only models like BERT understand text; decoder-only models like GPT generate text.", "Model chỉ có encoder như BERT dùng để hiểu văn bản; model chỉ có decoder như GPT dùng để sinh văn bản."],
+    ["Attention cost grows with the square of sequence length, which makes long context expensive.", "Chi phí attention tăng theo bình phương độ dài chuỗi, khiến context dài trở nên đắt đỏ."]
+  ],
+  "terms": [
+    {"w": "Transformer", "pos": "n", "ipa": "/trænsˈfɔːrmər/", "en": "A neural network architecture built on attention instead of recurrence.", "vi": "kiến trúc mạng nơ-ron dựa trên attention thay vì xử lý tuần tự"},
+    {"w": "self-attention", "pos": "n", "ipa": "/ˌself əˈtenʃən/", "en": "A mechanism where each token weighs and mixes information from all tokens in the same sequence.", "vi": "cơ chế mỗi token cân nhắc và trộn thông tin từ mọi token trong cùng chuỗi"},
+    {"w": "query", "pos": "n", "ipa": "/ˈkwɪri/", "en": "The vector that describes what a token is looking for in attention.", "vi": "vector mô tả token đang tìm kiếm điều gì"},
+    {"w": "key", "pos": "n", "ipa": "/kiː/", "en": "The vector that describes what a token offers, compared with queries.", "vi": "vector mô tả token có gì để so khớp với query"},
+    {"w": "value", "pos": "n", "ipa": "/ˈvæljuː/", "en": "The vector of information a token passes on when other tokens attend to it.", "vi": "vector thông tin token truyền đi khi được chú ý"},
+    {"w": "softmax", "pos": "n", "ipa": "/ˈsɔftmæks/", "en": "A function that turns scores into positive weights that sum to 1.", "vi": "hàm biến điểm số thành trọng số dương có tổng bằng 1"},
+    {"w": "multi-head attention", "pos": "n", "ipa": "/ˈmʌlti hed əˈtenʃən/", "en": "Several attention operations run in parallel, each learning different patterns.", "vi": "nhiều phép attention chạy song song, mỗi cái học một kiểu quan hệ"},
+    {"w": "positional encoding", "pos": "n", "ipa": "/pəˈzɪʃənəl ɪnˈkoʊdɪŋ/", "en": "Extra information added to tokens so the model knows their order.", "vi": "thông tin thêm vào token để model biết thứ tự"},
+    {"w": "encoder", "pos": "n", "ipa": "/ɪnˈkoʊdər/", "en": "The part of a Transformer that reads the full input and builds representations.", "vi": "phần đọc toàn bộ input và tạo biểu diễn"},
+    {"w": "decoder", "pos": "n", "ipa": "/diːˈkoʊdər/", "en": "The part of a Transformer that generates output one token at a time.", "vi": "phần sinh output từng token một"},
+    {"w": "causal mask", "pos": "n", "ipa": "/ˈkɔːzəl mæsk/", "en": "A mask that hides future tokens so each token only sees the past.", "vi": "mask che các token tương lai để mỗi token chỉ thấy quá khứ"},
+    {"w": "parallel", "pos": "adv", "ipa": "/ˈpærəlel/", "en": "Done at the same time rather than one after another.", "vi": "song song, cùng lúc"}
+  ],
+  "questions": [
+    {"q": "Why does a Transformer train faster than an RNN on a GPU?",
+     "o": ["It has fewer parameters than any RNN.", "It processes all positions in parallel instead of one step at a time.", "It does not need any training data.", "It uses only integer math."], "a": 1,
+     "vi": "Transformer xử lý mọi vị trí song song, còn RNN phải đợi bước trước xong. Số tham số hay kiểu số học không phải lý do chính."},
+    {"q": "What happens to the attention score matrix if the input grows from 1,000 to 2,000 tokens?",
+     "o": ["It stays the same size.", "It becomes twice as big.", "It becomes half as big.", "It becomes about four times as big."], "a": 3,
+     "vi": "Ma trận điểm có kích thước seq x seq, nên khi độ dài gấp đôi thì số phần tử gấp bốn (chi phí bậc hai)."},
+    {"q": "Why do Transformers need positional encoding?",
+     "o": ["Attention alone treats the input as a set and ignores word order.", "It reduces the number of attention heads.", "It makes the vocabulary smaller.", "It replaces the softmax function."], "a": 0,
+     "vi": "Attention thuần không biết thứ tự, nên \"dog bites man\" và \"man bites dog\" giống nhau nếu không có positional encoding."},
+    {"q": "You need to build a chatbot that writes long answers. Which architecture fits best?",
+     "o": ["An encoder-only model like BERT.", "A model without attention.", "A decoder-only model like GPT with a causal mask.", "A bag-of-words classifier."], "a": 2,
+     "vi": "Sinh văn bản cần dự đoán token tiếp theo từ quá khứ, đúng với decoder-only có causal mask. BERT hợp cho hiểu văn bản, không phải sinh."}
+  ],
+  "interview": [
+    {"q": ["Can you explain self-attention to a non-ML engineer?", "Bạn có thể giải thích self-attention cho một kỹ sư không làm ML không?"],
+     "a": ["Sure, I would describe it as a smart lookup inside the sentence. Each token creates a query, which is what it wants to know, and every token also has a key and a value. The model compares the query with all keys, turns the scores into weights with softmax, and takes a weighted average of the values. So the word \"it\" can pull most of its meaning from \"animal\" instead of \"street\". The big practical benefit is that all tokens are processed in parallel, which is why Transformers train so well on GPUs.", "Dạ, em sẽ mô tả nó như một phép tra cứu thông minh bên trong câu. Mỗi token tạo một query, tức điều nó muốn biết, và mỗi token cũng có một key và một value. Model so query với tất cả key, biến điểm số thành trọng số bằng softmax, rồi lấy trung bình có trọng số của các value. Nhờ vậy từ \"it\" có thể lấy phần lớn ý nghĩa từ \"animal\" thay vì \"street\". Lợi ích thực tế lớn nhất là mọi token được xử lý song song, đó là lý do Transformer train rất tốt trên GPU."]},
+    {"q": ["When would you choose a BERT-style model over a GPT-style model?", "Khi nào bạn chọn model kiểu BERT thay vì kiểu GPT?"],
+     "a": ["I would choose a BERT-style encoder when the output is a label, a span or an embedding, not free text. For example, for intent classification or semantic search, a small encoder with 100 million parameters is fast, cheap and accurate after fine-tuning. It also sees context on both sides of each token, which helps understanding. A GPT-style decoder makes sense when I need generation or when I want zero-shot flexibility through prompts. The trade-off is mainly cost and latency versus flexibility.", "Em sẽ chọn encoder kiểu BERT khi output là một nhãn, một đoạn trích hoặc một embedding, chứ không phải văn bản tự do. Ví dụ với phân loại intent hay semantic search, một encoder nhỏ khoảng 100 triệu tham số chạy nhanh, rẻ và chính xác sau khi fine-tune. Nó cũng nhìn được ngữ cảnh ở cả hai phía của mỗi token, giúp hiểu tốt hơn. Decoder kiểu GPT hợp lý khi em cần sinh văn bản hoặc muốn sự linh hoạt zero-shot qua prompt. Đánh đổi chủ yếu là chi phí và latency so với tính linh hoạt."]}
+  ]
+}
+]

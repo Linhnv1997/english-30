@@ -1,0 +1,147 @@
+[
+{
+  "id": "t17",
+  "track": "optimize",
+  "level": 2,
+  "title": "Quantization: running big models on small GPUs",
+  "title_vi": "Quantization: chạy model lớn trên GPU nhỏ",
+  "tldr": ["Quantization stores model weights with fewer bits, for example INT4 instead of FP16, which cuts memory by up to 4x and often speeds up inference at a small cost in accuracy.", "Quantization lưu weight của model bằng ít bit hơn, ví dụ INT4 thay vì FP16, giúp giảm bộ nhớ tới 4 lần và thường tăng tốc inference với cái giá là giảm accuracy một chút."],
+  "sections": [
+    {
+      "h": ["The model that does not fit", "Model không vừa GPU"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["You want to run an open 13B model on a single RTX 4090 with 24 GB of memory.", "Bạn muốn chạy một model mở 13B trên một card RTX 4090 có 24 GB bộ nhớ."],
+          ["You load it, and PyTorch immediately crashes with an out-of-memory error.", "Bạn load nó, và PyTorch lập tức crash với lỗi out-of-memory (hết bộ nhớ)."],
+          ["The reason is simple math: 13 billion weights in FP16 take about 26 GB before you even process one token.", "Lý do là phép tính đơn giản: 13 tỉ weight ở dạng FP16 chiếm khoảng 26 GB trước cả khi bạn xử lý token đầu tiên."],
+          ["Quantization is the standard fix, and today almost every local or edge deployment of an LLM uses it.", "Quantization là cách giải quyết tiêu chuẩn, và ngày nay gần như mọi lần deploy LLM trên máy local hay thiết bị edge đều dùng nó."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Number formats in plain words", "Các định dạng số nói dễ hiểu"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Every weight in a neural network is a number, and the format decides how many bits each number uses.", "Mỗi weight trong mạng neural là một con số, và định dạng quyết định mỗi con số dùng bao nhiêu bit."],
+          ["More bits mean more precision, but also more memory and more data to move.", "Nhiều bit hơn nghĩa là chính xác hơn, nhưng cũng tốn bộ nhớ hơn và phải di chuyển nhiều dữ liệu hơn."]
+        ]},
+        {"t": "list", "s": [
+          ["FP32 uses 32 bits per value and is the classic default for training.", "FP32 dùng 32 bit cho mỗi giá trị và là mặc định kinh điển khi training."],
+          ["FP16 uses 16 bits, which halves memory, but its small range can cause overflow during training.", "FP16 dùng 16 bit, giảm một nửa bộ nhớ, nhưng khoảng giá trị hẹp có thể gây tràn số khi training."],
+          ["BF16 also uses 16 bits but keeps the same range as FP32, so it is the usual choice for modern LLMs.", "BF16 cũng dùng 16 bit nhưng giữ khoảng giá trị giống FP32, nên là lựa chọn quen thuộc cho các LLM hiện đại."],
+          ["INT8 stores whole numbers from -128 to 127, using 1 byte per weight.", "INT8 lưu số nguyên từ -128 đến 127, dùng 1 byte cho mỗi weight."],
+          ["INT4 uses only 16 possible values, so each weight takes half a byte.", "INT4 chỉ có 16 giá trị khả dĩ, nên mỗi weight chiếm nửa byte."]
+        ]},
+        {"t": "p", "s": [
+          ["To turn a float into an integer, we use a scale factor.", "Để biến số thực thành số nguyên, ta dùng một hệ số scale."],
+          ["For INT8, a common rule is scale = max absolute weight / 127, and then each weight becomes round(w / scale).", "Với INT8, một quy tắc phổ biến là scale = giá trị tuyệt đối lớn nhất / 127, rồi mỗi weight trở thành round(w / scale)."],
+          ["At inference time, the model multiplies back by the scale, so the values are close to the originals but not exact.", "Khi inference, model nhân ngược lại với scale, nên giá trị gần với bản gốc nhưng không chính xác tuyệt đối."],
+          ["Real methods use a separate scale for each small group of weights, often 64 or 128 values, to keep the error low.", "Các phương pháp thực tế dùng scale riêng cho từng nhóm nhỏ weight, thường là 64 hoặc 128 giá trị, để giữ sai số thấp."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: quantization is like saving a photo as a JPEG instead of a RAW file.", "Ví von: quantization giống như lưu ảnh dạng JPEG thay vì file RAW."],
+          ["The file becomes much smaller, and most people cannot see the difference, but if you compress too hard, artefacts appear.", "File nhỏ đi rất nhiều, và hầu hết mọi người không thấy khác biệt, nhưng nếu nén quá mạnh thì ảnh sẽ bị vỡ."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The memory math", "Phép tính bộ nhớ"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The rule of thumb is: memory for weights equals the number of parameters times the bytes per parameter.", "Quy tắc nhanh là: bộ nhớ cho weight bằng số tham số nhân với số byte của mỗi tham số."],
+          ["For a 7B model, that is about 28 GB in FP32, 14 GB in FP16, 7 GB in INT8 and 3.5 GB in INT4.", "Với model 7B, con số là khoảng 28 GB ở FP32, 14 GB ở FP16, 7 GB ở INT8 và 3,5 GB ở INT4."],
+          ["A 70B model in INT4 needs about 35 GB, so it can run on one 48 GB GPU instead of two 80 GB GPUs.", "Model 70B ở INT4 cần khoảng 35 GB, nên chạy được trên một GPU 48 GB thay vì hai GPU 80 GB."],
+          ["Remember to add extra memory for the KV cache and activations, often 10 to 30% more depending on context length.", "Nhớ cộng thêm bộ nhớ cho KV cache và activation, thường là thêm 10 đến 30% tùy độ dài context."],
+          ["Speed also improves, because LLM decoding is usually limited by memory bandwidth, and smaller weights move faster.", "Tốc độ cũng tăng, vì bước decode của LLM thường bị giới hạn bởi băng thông bộ nhớ, và weight nhỏ hơn thì di chuyển nhanh hơn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["PTQ vs QAT and popular tools", "PTQ và QAT cùng các công cụ phổ biến"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Post-training quantization, or PTQ, converts a model that is already trained, often in minutes or a few hours.", "Post-training quantization, hay PTQ, chuyển đổi một model đã train xong, thường chỉ mất vài phút đến vài giờ."],
+          ["Quantization-aware training, or QAT, simulates low precision during training so the model learns to handle the rounding error.", "Quantization-aware training, hay QAT, giả lập độ chính xác thấp ngay trong lúc training để model học cách chịu được sai số làm tròn."],
+          ["QAT usually gives better accuracy at very low bits, but it needs training data, GPUs and time.", "QAT thường cho accuracy tốt hơn ở số bit rất thấp, nhưng cần training data, GPU và thời gian."],
+          ["For LLMs, most teams use PTQ with one of these well-known tools.", "Với LLM, phần lớn các team dùng PTQ với một trong các công cụ nổi tiếng sau."]
+        ]},
+        {"t": "list", "s": [
+          ["bitsandbytes quantizes weights on the fly when you load a model in Hugging Face Transformers, and its 4-bit NF4 format powers QLoRA.", "bitsandbytes quantize weight ngay lúc bạn load model trong Hugging Face Transformers, và định dạng NF4 4-bit của nó là nền tảng của QLoRA."],
+          ["GPTQ uses a small calibration dataset and second-order information to choose weights that minimise the error layer by layer.", "GPTQ dùng một calibration dataset nhỏ và thông tin bậc hai để chọn weight sao cho sai số nhỏ nhất theo từng layer."],
+          ["AWQ looks at activations to find the roughly 1% of salient weights that matter most and protects them with scaling.", "AWQ nhìn vào activation để tìm khoảng 1% weight quan trọng nhất và bảo vệ chúng bằng cách scale."],
+          ["GGUF is the file format used by llama.cpp and Ollama, with variants such as Q4_K_M and Q8_0 for CPUs, laptops and Apple Silicon.", "GGUF là định dạng file dùng bởi llama.cpp và Ollama, với các biến thể như Q4_K_M và Q8_0 cho CPU, laptop và Apple Silicon."]
+        ]},
+        {"t": "code", "lang": "python", "code": "import torch\nfrom transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig\n\nmodel_id = \"Qwen/Qwen2.5-7B-Instruct\"\nbnb = BitsAndBytesConfig(\n    load_in_4bit=True,\n    bnb_4bit_quant_type=\"nf4\",            # 4-bit NormalFloat\n    bnb_4bit_compute_dtype=torch.bfloat16, # matmuls run in BF16\n)\n\ntok = AutoTokenizer.from_pretrained(model_id)\nmodel = AutoModelForCausalLM.from_pretrained(model_id, quantization_config=bnb, device_map=\"auto\")\nprint(f\"{model.get_memory_footprint() / 1e9:.1f} GB\")  # roughly 5 GB instead of about 15 GB",
+         "cap": ["Loading a 7B model in 4-bit with bitsandbytes takes one config object and cuts memory by about three times.", "Load model 7B ở 4-bit với bitsandbytes chỉ cần một object config và giảm bộ nhớ khoảng ba lần."]}
+      ]
+    },
+    {
+      "h": ["The accuracy trade-off and pitfalls", "Đánh đổi accuracy và những lỗi thường gặp"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["INT8 is almost lossless for most LLMs, and good 4-bit methods usually lose only one or two points on common benchmarks.", "INT8 gần như không mất mát với hầu hết LLM, và các phương pháp 4-bit tốt thường chỉ mất một hai điểm trên các benchmark phổ biến."],
+          ["Below 4 bits, quality often drops quickly, especially for small models.", "Dưới 4 bit, chất lượng thường giảm nhanh, nhất là với model nhỏ."],
+          ["A useful trade-off to remember is that a bigger model in 4-bit often beats a smaller model in FP16 at the same memory budget.", "Một sự đánh đổi đáng nhớ là model lớn hơn ở 4-bit thường tốt hơn model nhỏ hơn ở FP16 với cùng một lượng bộ nhớ."],
+          ["For example, a 13B model in 4-bit uses about 7 GB, similar to a 3B model in FP16, but it usually gives much better answers.", "Ví dụ, model 13B ở 4-bit dùng khoảng 7 GB, gần bằng model 3B ở FP16, nhưng thường trả lời tốt hơn nhiều."]
+        ]},
+        {"t": "list", "s": [
+          ["Do not trust a general benchmark alone; run your own eval set, because math, code and non-English text often suffer first.", "Đừng chỉ tin benchmark chung chung; hãy chạy eval set của bạn, vì toán, code và văn bản không phải tiếng Anh thường bị ảnh hưởng trước."],
+          ["Use calibration data that looks like your real traffic, for example Vietnamese documents if your users write in Vietnamese.", "Hãy dùng calibration data giống traffic thật, ví dụ tài liệu tiếng Việt nếu người dùng của bạn viết tiếng Việt."],
+          ["Check that your serving engine supports the format, since a GPTQ model will not run in llama.cpp without conversion.", "Kiểm tra serving engine có hỗ trợ định dạng đó không, vì model GPTQ sẽ không chạy trong llama.cpp nếu chưa chuyển đổi."],
+          ["Smaller is not always faster, because some 4-bit kernels are slow at large batch sizes on certain GPUs.", "Nhỏ hơn không phải lúc nào cũng nhanh hơn, vì một số kernel 4-bit chạy chậm với batch size lớn trên vài loại GPU."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Quantization trades a little precision for a lot of memory and speed.", "Quantization đánh đổi một chút độ chính xác để lấy rất nhiều bộ nhớ và tốc độ."],
+          ["Start with the memory math, pick a format your serving stack supports, and always measure quality on your own task before you ship.", "Hãy bắt đầu từ phép tính bộ nhớ, chọn định dạng mà serving stack của bạn hỗ trợ, và luôn đo chất lượng trên task của bạn trước khi đưa lên production."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Weight memory is roughly parameters times bytes per parameter: a 7B model needs 14 GB in FP16 and 3.5 GB in INT4.", "Bộ nhớ weight xấp xỉ số tham số nhân số byte mỗi tham số: model 7B cần 14 GB ở FP16 và 3,5 GB ở INT4."],
+    ["BF16 keeps the FP32 range with 16 bits, while INT8 and INT4 use integers plus a scale factor.", "BF16 giữ khoảng giá trị của FP32 với 16 bit, còn INT8 và INT4 dùng số nguyên cộng với hệ số scale."],
+    ["PTQ is fast and common for LLMs, and QAT gives better quality at low bits but needs training.", "PTQ nhanh và phổ biến cho LLM, còn QAT cho chất lượng tốt hơn ở số bit thấp nhưng cần training."],
+    ["Choose the tool by where you serve: bitsandbytes for quick experiments, GPTQ or AWQ for GPU servers, GGUF for llama.cpp.", "Chọn công cụ theo nơi bạn serve: bitsandbytes để thử nhanh, GPTQ hoặc AWQ cho GPU server, GGUF cho llama.cpp."],
+    ["Always check accuracy on your own eval set after quantizing.", "Luôn kiểm tra accuracy trên eval set của bạn sau khi quantize."]
+  ],
+  "terms": [
+    {"w": "quantization", "pos": "n", "ipa": "/ˌkwɒntaɪˈzeɪʃən/", "en": "Storing and computing model values with fewer bits to save memory and time.", "vi": "lượng tử hóa, lưu và tính giá trị model bằng ít bit hơn"},
+    {"w": "weight", "f": "weights", "pos": "n", "ipa": "/weɪt/", "en": "A learned number inside a neural network.", "vi": "tham số học được bên trong mạng neural"},
+    {"w": "BF16", "pos": "n", "ipa": "/ˌbiː ef sɪksˈtiːn/", "en": "A 16-bit float format with the same range as FP32 but less precision.", "vi": "định dạng số thực 16 bit có khoảng giá trị như FP32 nhưng kém chính xác hơn"},
+    {"w": "scale factor", "pos": "n", "ipa": "/skeɪl ˈfæktər/", "en": "A number used to map float values to integers and back.", "vi": "hệ số dùng để đổi số thực sang số nguyên và ngược lại"},
+    {"w": "overflow", "pos": "n", "ipa": "/ˈoʊvərfloʊ/", "en": "When a value is too large for the number format to store.", "vi": "tràn số, khi giá trị quá lớn so với định dạng"},
+    {"w": "memory bandwidth", "pos": "n", "ipa": "/ˈmeməri ˈbændwɪdθ/", "en": "How fast data can move between GPU memory and the compute units.", "vi": "tốc độ di chuyển dữ liệu giữa bộ nhớ GPU và bộ xử lý"},
+    {"w": "PTQ", "pos": "n", "ipa": "/ˌpiː tiː ˈkjuː/", "en": "Post-training quantization: quantizing a model after training is finished.", "vi": "quantize model sau khi đã train xong"},
+    {"w": "QAT", "pos": "n", "ipa": "/ˌkjuː eɪ ˈtiː/", "en": "Quantization-aware training: simulating low precision during training.", "vi": "train có giả lập độ chính xác thấp"},
+    {"w": "calibration dataset", "pos": "n", "ipa": "/ˌkælɪˈbreɪʃən ˈdeɪtəset/", "en": "A small sample of inputs used to choose good quantization parameters.", "vi": "tập dữ liệu nhỏ dùng để chọn tham số quantize phù hợp"},
+    {"w": "salient", "pos": "adj", "ipa": "/ˈseɪliənt/", "en": "Most important or noticeable.", "vi": "nổi bật, quan trọng nhất"},
+    {"w": "GGUF", "pos": "n", "ipa": "/ˌdʒiː dʒiː juː ˈef/", "en": "A model file format for llama.cpp that stores quantized weights.", "vi": "định dạng file model của llama.cpp chứa weight đã quantize"},
+    {"w": "trade-off", "pos": "n", "ipa": "/ˈtreɪd ɒf/", "en": "A balance where gaining one thing means losing another.", "vi": "sự đánh đổi"}
+  ],
+  "questions": [
+    {"q": "Roughly how much GPU memory do the weights of a 7B model need in INT4?",
+     "o": ["28 GB", "14 GB", "7 GB", "3.5 GB"], "a": 3,
+     "vi": "INT4 = 0,5 byte mỗi tham số, nên 7 tỉ x 0,5 = 3,5 GB. 28 GB là FP32, 14 GB là FP16, 7 GB là INT8."},
+    {"q": "Why is BF16 usually preferred over FP16 for training LLMs?",
+     "o": ["It uses fewer bits than FP16", "It keeps the FP32 range, so values rarely overflow", "It stores whole numbers only", "It does not need a GPU"], "a": 1,
+     "vi": "BF16 có cùng số bit exponent như FP32 nên khoảng giá trị rộng, ít bị tràn số. Nó cũng dùng 16 bit như FP16, không phải số nguyên."},
+    {"q": "What is the main difference between PTQ and QAT?",
+     "o": ["PTQ converts a trained model, while QAT simulates low precision during training", "PTQ only works on CPUs", "QAT is always faster to apply", "PTQ needs the full training dataset"], "a": 0,
+     "vi": "PTQ quantize sau khi train, nhanh và chỉ cần ít calibration data. QAT đưa sai số làm tròn vào lúc train nên tốn thời gian hơn."},
+    {"q": "Why does quantization often make LLM decoding faster, not just smaller?",
+     "o": ["It reduces the number of layers", "It removes the KV cache", "Decoding is limited by memory bandwidth, and smaller weights move faster", "It increases the vocabulary size"], "a": 2,
+     "vi": "Mỗi bước decode phải đọc toàn bộ weight từ bộ nhớ; weight nhỏ hơn thì đọc nhanh hơn. Quantize không bớt layer hay bỏ KV cache."}
+  ],
+  "interview": [
+    {"q": ["We need to serve a 70B model but only have 48 GB GPUs. What would you do?", "Chúng tôi cần serve model 70B nhưng chỉ có GPU 48 GB. Bạn sẽ làm gì?"],
+     "a": ["First, I would do the memory math: 70B in FP16 is about 140 GB, but in 4-bit it is about 35 GB, which leaves room for the KV cache on one 48 GB card. Then I would choose AWQ or GPTQ, because both are well supported in vLLM, and I would calibrate on samples from our real traffic. After that, I would compare the quantized model with the full-precision one on our own eval set, especially for tasks like math or Vietnamese text. If the quality drop is too large, the trade-off is to use two GPUs with tensor parallelism in 8-bit instead.", "Đầu tiên, tôi tính bộ nhớ: 70B ở FP16 khoảng 140 GB, còn ở 4-bit khoảng 35 GB, vẫn chừa chỗ cho KV cache trên một card 48 GB. Sau đó tôi chọn AWQ hoặc GPTQ, vì cả hai đều được vLLM hỗ trợ tốt, và tôi calibrate bằng mẫu lấy từ traffic thật. Tiếp theo, tôi so sánh model đã quantize với bản full precision trên eval set riêng, đặc biệt với các task như toán hay văn bản tiếng Việt. Nếu chất lượng giảm quá nhiều, phương án đánh đổi là dùng hai GPU với tensor parallelism ở 8-bit."]},
+    {"q": ["When would you choose QAT instead of PTQ?", "Khi nào bạn chọn QAT thay vì PTQ?"],
+     "a": ["I would start with PTQ in almost every case, because it is cheap and good 8-bit or 4-bit methods lose very little accuracy. I would move to QAT when I need very low precision, like 4-bit or lower on a small model, and PTQ clearly hurts quality on our eval set. QAT is also common for edge devices, for example a vision model on a phone that must run in INT8. The trade-off is cost: QAT needs the training pipeline, labelled data and GPU time, so it must be worth it.", "Tôi sẽ bắt đầu với PTQ trong hầu hết trường hợp, vì nó rẻ và các phương pháp 8-bit hay 4-bit tốt mất rất ít accuracy. Tôi chuyển sang QAT khi cần độ chính xác rất thấp, như 4-bit hoặc thấp hơn trên model nhỏ, và PTQ làm giảm chất lượng rõ rệt trên eval set. QAT cũng phổ biến cho thiết bị edge, ví dụ một model vision trên điện thoại phải chạy INT8. Cái giá phải trả là chi phí: QAT cần training pipeline, data có nhãn và thời gian GPU, nên phải thật sự đáng."]}
+  ]
+}
+]

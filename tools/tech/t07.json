@@ -1,0 +1,155 @@
+[
+{
+  "id": "t07",
+  "track": "nlp",
+  "level": 2,
+  "title": "How LLMs work: from next-token prediction to a helpful assistant",
+  "title_vi": "LLM hoạt động thế nào: từ dự đoán token tiếp theo đến trợ lý hữu ích",
+  "tldr": ["An LLM is a decoder-only Transformer trained to predict the next token, then tuned with instructions and human feedback to become a helpful assistant.", "LLM là một Transformer chỉ có decoder được train để dự đoán token tiếp theo, sau đó được tinh chỉnh bằng instruction và phản hồi của con người để trở thành trợ lý hữu ích."],
+  "sections": [
+    {
+      "h": ["A very good autocomplete", "Một bộ autocomplete cực giỏi"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Your phone keyboard suggests the next word when you type a message.", "Bàn phím điện thoại gợi ý từ tiếp theo khi bạn gõ tin nhắn."],
+          ["A large language model (LLM) does the same thing, but it has read a large part of the public internet and has billions of parameters.", "Một large language model (LLM) làm đúng việc đó, nhưng nó đã đọc một phần lớn internet công khai và có hàng tỷ tham số."],
+          ["That sounds too simple to explain ChatGPT, Claude or Llama.", "Nghe có vẻ quá đơn giản để giải thích ChatGPT, Claude hay Llama."],
+          ["In fact, a modern assistant is built in three stages: pre-training, instruction tuning and preference tuning.", "Thực tế, một trợ lý hiện đại được xây dựng qua ba giai đoạn: pre-training, instruction tuning và preference tuning."],
+          ["Then, at inference time, a sampling strategy turns probabilities into actual text.", "Sau đó, khi inference, một chiến lược sampling biến xác suất thành văn bản thực sự."],
+          ["Understanding these stages helps you choose models, set parameters and debug strange outputs.", "Hiểu các giai đoạn này giúp bạn chọn model, đặt tham số và debug những output kỳ lạ."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Stage 1: pre-training on next-token prediction", "Giai đoạn 1: pre-training bằng dự đoán token tiếp theo"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["In pre-training, the model reads huge amounts of text and learns one task: predict the next token.", "Trong pre-training, model đọc lượng văn bản khổng lồ và học đúng một nhiệm vụ: dự đoán token tiếp theo."],
+          ["Given \"The capital of France is\", it outputs a probability for every token in its vocabulary, and \" Paris\" should get a high score.", "Với \"The capital of France is\", model xuất ra xác suất cho mọi token trong vocabulary, và \" Paris\" nên có điểm cao."],
+          ["The loss is cross-entropy, which punishes the model when it gives low probability to the real next token.", "Hàm loss là cross-entropy, phạt model khi nó gán xác suất thấp cho token thực sự tiếp theo."],
+          ["No human labels are needed, because the text itself provides the answers, so this is called self-supervised learning.", "Không cần nhãn do con người gán, vì chính văn bản đã chứa đáp án, nên cách này gọi là self-supervised learning."],
+          ["To predict well, the model must learn grammar, facts, reasoning patterns and even some coding.", "Để dự đoán tốt, model phải học ngữ pháp, kiến thức, các mẫu suy luận và thậm chí cả lập trình."]
+        ]},
+        {"t": "list", "s": [
+          ["Llama 3 8B was pre-trained on about 15 trillion tokens.", "Llama 3 8B được pre-train trên khoảng 15 nghìn tỷ token."],
+          ["Pre-training a model of that size takes over a million GPU-hours, which only large labs can afford.", "Pre-train một model cỡ đó tốn hơn một triệu giờ GPU, chỉ các lab lớn mới đủ khả năng."],
+          ["The result is a base model that continues text well but does not reliably follow instructions.", "Kết quả là một base model viết tiếp văn bản tốt nhưng không làm theo chỉ dẫn một cách ổn định."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: a base model is like a student who has read every book in the library but has never had a job interview.", "Ví von: base model giống một sinh viên đã đọc mọi cuốn sách trong thư viện nhưng chưa từng đi phỏng vấn xin việc."],
+          ["It knows a lot, but it does not yet know how to answer a question politely and directly.", "Nó biết rất nhiều, nhưng chưa biết cách trả lời câu hỏi một cách lịch sự và đi thẳng vào vấn đề."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Stages 2 and 3: instruction tuning and preference tuning", "Giai đoạn 2 và 3: instruction tuning và preference tuning"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["If you ask a base model \"What is Docker?\", it may continue with more questions, like a page from an FAQ.", "Nếu hỏi base model \"What is Docker?\", nó có thể viết tiếp thêm các câu hỏi khác, giống một trang FAQ."],
+          ["Instruction tuning, also called supervised fine-tuning (SFT), fixes this.", "Instruction tuning, còn gọi là supervised fine-tuning (SFT), khắc phục điều này."],
+          ["The model is trained on tens of thousands of examples of a prompt and a good answer, written or checked by people.", "Model được train trên hàng chục nghìn ví dụ gồm một prompt và một câu trả lời tốt, do con người viết hoặc kiểm tra."],
+          ["After SFT, the model follows a chat format and answers questions directly.", "Sau SFT, model theo đúng định dạng chat và trả lời câu hỏi trực tiếp."],
+          ["Preference tuning then teaches the model which of two answers people like more.", "Tiếp theo, preference tuning dạy model biết trong hai câu trả lời, con người thích câu nào hơn."],
+          ["In RLHF (reinforcement learning from human feedback), humans rank answers, a reward model learns those rankings, and an algorithm like PPO updates the LLM to get higher rewards.", "Trong RLHF (học tăng cường từ phản hồi của con người), con người xếp hạng câu trả lời, một reward model học các xếp hạng đó, và thuật toán như PPO cập nhật LLM để đạt reward cao hơn."],
+          ["DPO (Direct Preference Optimization) is a simpler method that learns directly from pairs of \"chosen\" and \"rejected\" answers, without a separate reward model.", "DPO (Direct Preference Optimization) là phương pháp đơn giản hơn, học trực tiếp từ các cặp câu trả lời \"chosen\" và \"rejected\", không cần reward model riêng."],
+          ["Many open models today use SFT plus DPO because it is cheaper and more stable than full RLHF.", "Nhiều model mở hiện nay dùng SFT kết hợp DPO vì rẻ hơn và ổn định hơn RLHF đầy đủ."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The context window", "Context window"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["An LLM has no memory between calls.", "LLM không có bộ nhớ giữa các lần gọi."],
+          ["Everything it knows about your conversation must fit inside the context window, which is the maximum number of tokens it can process at once.", "Mọi thứ nó biết về cuộc hội thoại phải nằm vừa trong context window, tức số token tối đa nó xử lý được trong một lần."],
+          ["The window includes the system prompt, the chat history, any retrieved documents and the generated answer.", "Context window bao gồm system prompt, lịch sử chat, tài liệu được truy xuất và cả câu trả lời được sinh ra."],
+          ["Llama 3.1 supports 128K tokens, which is roughly a 300-page book in English.", "Llama 3.1 hỗ trợ 128K token, tương đương khoảng một cuốn sách 300 trang tiếng Anh."],
+          ["A bigger window is useful, but longer inputs cost more money, increase latency, and models often miss details in the middle of very long prompts.", "Context window lớn hơn thì hữu ích, nhưng input dài tốn tiền hơn, tăng latency, và model thường bỏ sót chi tiết ở giữa những prompt rất dài."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Sampling: temperature and top-p", "Sampling: temperature và top-p"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["At each step, the model gives a probability distribution over the vocabulary, and a sampling method picks one token.", "Ở mỗi bước, model đưa ra phân phối xác suất trên vocabulary, và một phương pháp sampling chọn ra một token."],
+          ["Greedy decoding always picks the most likely token, which is predictable but can be repetitive.", "Greedy decoding luôn chọn token có xác suất cao nhất, dễ đoán nhưng có thể bị lặp."],
+          ["Temperature rescales the probabilities before sampling.", "Temperature điều chỉnh lại các xác suất trước khi sampling."],
+          ["A temperature of 0.2 makes the model focused and consistent, while 1.0 or higher makes it more creative and more random.", "Temperature 0.2 làm model tập trung và nhất quán, còn 1.0 hoặc cao hơn làm nó sáng tạo hơn và ngẫu nhiên hơn."],
+          ["Top-p, or nucleus sampling, keeps only the smallest set of tokens whose probabilities add up to p, such as 0.9, and samples from that set.", "Top-p, hay nucleus sampling, chỉ giữ tập token nhỏ nhất có tổng xác suất đạt p, ví dụ 0.9, rồi lấy mẫu từ tập đó."],
+          ["For data extraction or code, use a low temperature; for brainstorming or marketing copy, use a higher one.", "Với trích xuất dữ liệu hoặc code, dùng temperature thấp; với brainstorm hay viết nội dung marketing, dùng temperature cao hơn."]
+        ]},
+        {"t": "code", "lang": "python", "code": "from openai import OpenAI\n\nclient = OpenAI()  # also works with vLLM's OpenAI-compatible server\n\nresp = client.chat.completions.create(\n    model=\"gpt-4o-mini\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"Extract the invoice total as JSON.\"},\n        {\"role\": \"user\", \"content\": \"Invoice #881 ... Total due: $1,240.50\"},\n    ],\n    temperature=0.0,   # deterministic-ish: good for extraction\n    top_p=1.0,\n    max_tokens=100,    # limits output length and cost\n)\nprint(resp.choices[0].message.content)",
+         "cap": ["A chat call with sampling settings chosen for a precise extraction task.", "Một lời gọi chat với các tham số sampling được chọn cho tác vụ trích xuất cần chính xác."]}
+      ]
+    },
+    {
+      "h": ["Hallucination and other pitfalls", "Hallucination và các lỗi khác"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A hallucination is a fluent, confident answer that is false, such as a fake citation or an invented API function.", "Hallucination là một câu trả lời trôi chảy, tự tin nhưng sai, ví dụ một trích dẫn giả hoặc một hàm API bịa ra."],
+          ["It happens because the model is trained to produce likely text, not to check facts.", "Nó xảy ra vì model được train để sinh văn bản có xác suất cao, chứ không phải để kiểm tra sự thật."]
+        ]},
+        {"t": "list", "s": [
+          ["Ground the model with retrieval (RAG) so it answers from real documents.", "Neo model bằng retrieval (RAG) để nó trả lời dựa trên tài liệu thật."],
+          ["Ask for sources or quotes, and validate structured output with a schema.", "Yêu cầu nguồn hoặc trích dẫn, và kiểm tra output có cấu trúc bằng schema."],
+          ["Remember the knowledge cutoff: the model does not know events after its training data ends.", "Nhớ mốc knowledge cutoff: model không biết các sự kiện sau thời điểm dữ liệu train kết thúc."],
+          ["Do not expect the same output twice when the temperature is above zero.", "Đừng mong nhận cùng một output hai lần khi temperature lớn hơn 0."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Pre-training gives the model knowledge, SFT teaches it to follow instructions, and RLHF or DPO aligns it with human preferences.", "Pre-training cho model kiến thức, SFT dạy nó làm theo chỉ dẫn, và RLHF hoặc DPO căn chỉnh nó theo sở thích của con người."],
+          ["At runtime, the context window limits what it can see, and sampling settings control how it writes.", "Khi chạy, context window giới hạn những gì nó thấy, còn các tham số sampling điều khiển cách nó viết."],
+          ["Keep in mind that it is still a next-token predictor, and design your system to check its answers.", "Hãy nhớ rằng nó vẫn là một bộ dự đoán token tiếp theo, và hãy thiết kế hệ thống để kiểm tra câu trả lời của nó."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Pre-training teaches an LLM to predict the next token on trillions of tokens, producing a base model.", "Pre-training dạy LLM dự đoán token tiếp theo trên hàng nghìn tỷ token, tạo ra base model."],
+    ["SFT makes the model follow instructions, and RLHF or DPO tunes it towards answers people prefer.", "SFT giúp model làm theo chỉ dẫn, còn RLHF hoặc DPO tinh chỉnh nó theo câu trả lời con người thích hơn."],
+    ["The context window holds everything the model can see in one call, including its own output.", "Context window chứa mọi thứ model thấy trong một lần gọi, kể cả output của chính nó."],
+    ["Low temperature suits precise tasks; higher temperature and top-p add variety.", "Temperature thấp hợp với tác vụ cần chính xác; temperature và top-p cao hơn tăng sự đa dạng."],
+    ["Hallucination is built into next-token prediction, so ground and validate outputs.", "Hallucination là bản chất của việc dự đoán token tiếp theo, nên cần neo dữ liệu và kiểm tra output."]
+  ],
+  "terms": [
+    {"w": "pre-training", "pos": "n", "ipa": "/ˌpriːˈtreɪnɪŋ/", "en": "The first, most expensive training stage where a model learns from huge amounts of raw text.", "vi": "giai đoạn train đầu tiên, tốn kém nhất, học từ lượng lớn văn bản thô"},
+    {"w": "base model", "pos": "n", "ipa": "/beɪs ˈmɑːdəl/", "en": "A pre-trained model that continues text but is not tuned to follow instructions.", "vi": "model đã pre-train, viết tiếp văn bản nhưng chưa được tinh chỉnh để làm theo chỉ dẫn"},
+    {"w": "cross-entropy", "pos": "n", "ipa": "/ˌkrɔːs ˈentrəpi/", "en": "A loss that is high when the model gives low probability to the correct answer.", "vi": "hàm loss cao khi model gán xác suất thấp cho đáp án đúng"},
+    {"w": "self-supervised learning", "pos": "n", "ipa": "/ˌself suːpərˈvaɪzd ˈlɜːrnɪŋ/", "en": "Learning where the labels come from the data itself, not from humans.", "vi": "cách học mà nhãn đến từ chính dữ liệu, không do con người gán"},
+    {"w": "instruction tuning", "pos": "n", "ipa": "/ɪnˈstrʌkʃən ˈtuːnɪŋ/", "en": "Fine-tuning on prompt and answer pairs so the model follows instructions.", "vi": "fine-tune trên các cặp prompt-câu trả lời để model làm theo chỉ dẫn"},
+    {"w": "RLHF", "pos": "n", "ipa": "/ˌɑːr el eɪtʃ ˈef/", "en": "Reinforcement learning from human feedback, using a reward model trained on human rankings.", "vi": "học tăng cường từ phản hồi con người, dùng reward model học từ xếp hạng của người"},
+    {"w": "DPO", "pos": "n", "ipa": "/ˌdiː piː ˈoʊ/", "en": "Direct Preference Optimization, which learns from chosen and rejected answer pairs without a reward model.", "vi": "phương pháp học trực tiếp từ cặp câu trả lời được chọn và bị loại, không cần reward model"},
+    {"w": "reward model", "pos": "n", "ipa": "/rɪˈwɔːrd ˈmɑːdəl/", "en": "A model that scores how much humans would like an answer.", "vi": "model chấm điểm mức độ con người thích một câu trả lời"},
+    {"w": "context window", "pos": "n", "ipa": "/ˈkɑːntekst ˈwɪndoʊ/", "en": "The maximum number of tokens a model can process in one call, input plus output.", "vi": "số token tối đa model xử lý trong một lần gọi, gồm cả input và output"},
+    {"w": "temperature", "pos": "n", "ipa": "/ˈtemprətʃər/", "en": "A sampling setting that controls how random the chosen tokens are.", "vi": "tham số sampling điều khiển mức độ ngẫu nhiên khi chọn token"},
+    {"w": "top-p", "pos": "n", "ipa": "/ˌtɑːp ˈpiː/", "en": "Nucleus sampling: sample only from the smallest token set whose total probability reaches p.", "vi": "nucleus sampling: chỉ lấy mẫu từ tập token nhỏ nhất có tổng xác suất đạt p"},
+    {"w": "hallucination", "pos": "n", "ipa": "/həˌluːsɪˈneɪʃən/", "en": "A confident model output that is factually wrong or made up.", "vi": "output tự tin nhưng sai sự thật hoặc bịa ra"},
+    {"w": "knowledge cutoff", "pos": "n", "ipa": "/ˈnɑːlɪdʒ ˈkʌtɔːf/", "en": "The date after which the model has no training data.", "vi": "mốc thời gian sau đó model không có dữ liệu train"}
+  ],
+  "questions": [
+    {"q": "Why does pre-training not need human-labelled data?",
+     "o": ["Because the model ignores the loss during pre-training.", "Because labels are generated by a reward model.", "Because the next token in the text is itself the correct answer.", "Because pre-training only uses images."], "a": 2,
+     "vi": "Đây là self-supervised learning: token tiếp theo trong văn bản chính là nhãn, nên không cần người gán nhãn. Reward model thuộc giai đoạn RLHF."},
+    {"q": "What is the main difference between RLHF and DPO?",
+     "o": ["DPO learns from preference pairs directly, without training a separate reward model.", "RLHF does not use human data at all.", "DPO is used for pre-training, RLHF is not.", "RLHF only works for image models."], "a": 0,
+     "vi": "Cả hai đều dùng dữ liệu sở thích của con người, nhưng DPO tối ưu trực tiếp trên cặp chosen/rejected, bỏ qua bước train reward model và PPO."},
+    {"q": "You extract invoice totals into JSON and see different results for the same input. What should you change first?",
+     "o": ["Increase the temperature to 1.5.", "Use a base model instead of a chat model.", "Remove the system prompt.", "Set the temperature close to 0."], "a": 3,
+     "vi": "Temperature thấp làm output ổn định, phù hợp cho tác vụ trích xuất. Tăng temperature hoặc dùng base model sẽ làm kết quả tệ hơn."},
+    {"q": "Why can an LLM confidently invent a function that does not exist in a library?",
+     "o": ["Because its context window is too small to hold the answer.", "Because it is trained to produce likely-looking text, not to verify facts.", "Because top-p is always set to zero.", "Because RLHF removes all its knowledge."], "a": 1,
+     "vi": "LLM tối ưu cho văn bản có xác suất cao, nên tên hàm \"nghe hợp lý\" vẫn có thể được sinh ra dù không tồn tại; đó là hallucination."}
+  ],
+  "interview": [
+    {"q": ["How does a base LLM become a chat assistant?", "Một base LLM trở thành trợ lý chat như thế nào?"],
+     "a": ["There are three main stages. First, pre-training on trillions of tokens with next-token prediction gives the model broad knowledge, but the result is just a text continuer. Second, supervised fine-tuning on prompt and answer pairs teaches it the chat format and how to follow instructions. Third, preference tuning with RLHF or DPO pushes it towards answers that people rate as more helpful and safer. In practice, as an AI engineer I usually start from an instruct model and only add my own SFT or DPO when prompting is not enough.", "Có ba giai đoạn chính. Thứ nhất, pre-training trên hàng nghìn tỷ token với nhiệm vụ dự đoán token tiếp theo cho model kiến thức rộng, nhưng kết quả chỉ là một bộ viết tiếp văn bản. Thứ hai, supervised fine-tuning trên các cặp prompt và câu trả lời dạy nó định dạng chat và cách làm theo chỉ dẫn. Thứ ba, preference tuning bằng RLHF hoặc DPO đẩy nó về phía những câu trả lời được con người đánh giá hữu ích và an toàn hơn. Trong thực tế, là AI engineer em thường bắt đầu từ một instruct model và chỉ thêm SFT hoặc DPO riêng khi prompt không đủ."]},
+    {"q": ["How would you reduce hallucinations in a customer-support bot?", "Bạn sẽ giảm hallucination trong một chatbot chăm sóc khách hàng như thế nào?"],
+     "a": ["First, I would ground the answers with RAG, so the model reads the real help-center articles before answering. Then I would instruct it to answer only from the provided context and to say \"I don't know\" when the context is missing. I would also use a low temperature and ask for the source link in every answer, which makes checking easy. Finally, I would build an evaluation set of real questions and track the hallucination rate before and after each change. No method removes hallucination completely, so for risky actions like refunds I would keep a human in the loop.", "Đầu tiên, em sẽ neo câu trả lời bằng RAG, để model đọc các bài viết help-center thật trước khi trả lời. Sau đó em hướng dẫn nó chỉ trả lời dựa trên context được cung cấp và nói \"I don't know\" khi thiếu thông tin. Em cũng dùng temperature thấp và yêu cầu kèm link nguồn trong mỗi câu trả lời, giúp kiểm tra dễ dàng. Cuối cùng, em xây một bộ đánh giá từ câu hỏi thật và theo dõi tỷ lệ hallucination trước và sau mỗi thay đổi. Không cách nào loại bỏ hoàn toàn hallucination, nên với những hành động rủi ro như hoàn tiền, em sẽ giữ con người trong vòng kiểm duyệt."]}
+  ]
+}
+]

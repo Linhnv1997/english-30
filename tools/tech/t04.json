@@ -1,0 +1,139 @@
+[
+{
+  "id": "t04",
+  "track": "nlp",
+  "level": 1,
+  "title": "NLP basics: turning text into numbers",
+  "title_vi": "NLP cơ bản: biến chữ thành số",
+  "tldr": ["Models only understand numbers, so NLP is about turning text into vectors, from simple word counts (bag-of-words, TF-IDF) to dense embeddings where similar meanings sit close together.", "Model chỉ hiểu số, nên NLP xoay quanh việc biến văn bản thành vector, từ đếm từ đơn giản (bag-of-words, TF-IDF) đến embedding dày đặc, nơi các nghĩa giống nhau nằm gần nhau."],
+  "sections": [
+    {
+      "h": ["Computers cannot read", "Máy tính không biết đọc"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A customer writes \"my package never arrived\" and another writes \"the order did not come\".", "Một khách hàng viết \"my package never arrived\" và một người khác viết \"the order did not come\"."],
+          ["A human sees the same complaint, but the two sentences share almost no words.", "Con người thấy đây là cùng một lời phàn nàn, nhưng hai câu gần như không có từ nào chung."],
+          ["A computer sees only strings of characters, and a neural network can only do math on numbers.", "Máy tính chỉ thấy các chuỗi ký tự, còn neural network chỉ tính toán được trên số."],
+          ["Natural Language Processing (NLP) is the field that bridges this gap.", "Natural Language Processing (NLP), xử lý ngôn ngữ tự nhiên, là lĩnh vực bắc cầu cho khoảng cách này."],
+          ["Its first and most important step is always the same: represent text as vectors, which are simply lists of numbers.", "Bước đầu tiên và quan trọng nhất của nó luôn giống nhau: biểu diễn văn bản thành vector, tức là một danh sách các con số."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Classic NLP tasks", "Các bài toán NLP kinh điển"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Before large language models, NLP was organized around a set of well-defined tasks, and they are still very common in production.", "Trước thời large language model, NLP được tổ chức quanh một loạt bài toán rõ ràng, và chúng vẫn rất phổ biến trên production."]
+        ]},
+        {"t": "list", "s": [
+          ["Text classification assigns a label to a document, such as spam or not spam, or positive or negative sentiment.", "Text classification gán nhãn cho một văn bản, ví dụ spam hay không spam, hoặc cảm xúc tích cực hay tiêu cực."],
+          ["Named entity recognition (NER) finds names of people, companies, places and dates inside a sentence.", "Named entity recognition (NER) tìm tên người, công ty, địa điểm và ngày tháng trong câu."],
+          ["Machine translation converts text from one language to another, for example Vietnamese to English.", "Machine translation dịch văn bản từ ngôn ngữ này sang ngôn ngữ khác, ví dụ từ tiếng Việt sang tiếng Anh."],
+          ["Summarization produces a shorter version of a long document.", "Summarization tạo ra bản rút gọn của một văn bản dài."],
+          ["Question answering and semantic search find the passage that answers a user's question.", "Question answering và semantic search tìm đoạn văn trả lời câu hỏi của người dùng."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Bag-of-words and TF-IDF", "Bag-of-words và TF-IDF"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The simplest representation is bag-of-words.", "Cách biểu diễn đơn giản nhất là bag-of-words."],
+          ["You build a vocabulary of all words in your data, then describe each document by how many times each word appears.", "Bạn xây một vocabulary gồm mọi từ trong dữ liệu, rồi mô tả mỗi văn bản bằng số lần mỗi từ xuất hiện."],
+          ["With a vocabulary of 20,000 words, every document becomes a vector of 20,000 numbers, and almost all of them are zero.", "Với vocabulary 20.000 từ, mỗi văn bản thành một vector 20.000 số, và gần như tất cả đều bằng 0."],
+          ["This is called a sparse vector.", "Đây được gọi là sparse vector (vector thưa)."],
+          ["TF-IDF improves on raw counts by giving less weight to words that appear in almost every document, like \"the\" or \"is\".", "TF-IDF cải tiến cách đếm thô bằng cách giảm trọng số cho những từ xuất hiện trong gần như mọi văn bản, như \"the\" hay \"is\"."],
+          ["Rare but meaningful words, like \"refund\" or \"broken\", get a higher score.", "Những từ hiếm nhưng có ý nghĩa, như \"refund\" hay \"broken\", được điểm cao hơn."],
+          ["A TF-IDF vectorizer plus logistic regression is still a strong, cheap baseline for text classification, and it trains in seconds on a laptop.", "TF-IDF kết hợp logistic regression vẫn là một baseline mạnh và rẻ cho text classification, train chỉ vài giây trên laptop."],
+          ["The big weakness is that it ignores word order and meaning, so \"dog bites man\" and \"man bites dog\" look identical.", "Điểm yếu lớn là nó bỏ qua thứ tự và ý nghĩa của từ, nên \"dog bites man\" và \"man bites dog\" trông y hệt nhau."],
+          ["It also treats \"car\" and \"automobile\" as completely unrelated words.", "Nó cũng coi \"car\" và \"automobile\" là hai từ hoàn toàn không liên quan."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Word embeddings: meaning as location", "Word embedding: ý nghĩa là vị trí"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Word embeddings solve this by giving each word a dense vector of, say, 300 numbers that are learned from data.", "Word embedding giải quyết vấn đề này bằng cách gán cho mỗi từ một vector dày đặc gồm, chẳng hạn, 300 số được học từ dữ liệu."],
+          ["The training idea, used by Word2Vec in 2013, is that words appearing in similar contexts have similar meanings.", "Ý tưởng train, được Word2Vec dùng năm 2013, là những từ xuất hiện trong ngữ cảnh giống nhau thì có nghĩa giống nhau."],
+          ["Because \"coffee\" and \"tea\" both appear near \"drink\", \"cup\" and \"hot\", their vectors end up close to each other.", "Vì \"coffee\" và \"tea\" đều xuất hiện gần \"drink\", \"cup\" và \"hot\", nên vector của chúng nằm gần nhau."],
+          ["Embeddings even capture some relationships, and the famous example is that king minus man plus woman lands near queen.", "Embedding thậm chí nắm được một số quan hệ, ví dụ nổi tiếng là king trừ man cộng woman thì ra gần queen."],
+          ["Classic word embeddings have one problem: each word has only one vector, so \"bank\" means the same thing next to a river and next to money.", "Word embedding cổ điển có một vấn đề: mỗi từ chỉ có một vector, nên \"bank\" mang cùng nghĩa dù đứng cạnh dòng sông hay cạnh tiền."],
+          ["Modern Transformer models create contextual embeddings, where the vector of a word depends on the whole sentence.", "Model Transformer hiện đại tạo ra contextual embedding, trong đó vector của một từ phụ thuộc vào cả câu."],
+          ["Sentence embedding models go one step further and turn a whole sentence or paragraph into one vector, typically 384 to 1,024 numbers long.", "Model sentence embedding tiến thêm một bước, biến cả câu hoặc cả đoạn văn thành một vector, thường dài từ 384 đến 1.024 số."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: an embedding space is like a city map where every word has an address.", "Ví von: không gian embedding giống bản đồ một thành phố, nơi mỗi từ có một địa chỉ."],
+          ["Coffee shops cluster in one street, banks in another, and you can measure how far apart two words live.", "Quán cà phê tụ ở một con phố, ngân hàng ở một phố khác, và bạn đo được hai từ \"sống\" cách nhau bao xa."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Measuring semantic similarity", "Đo độ tương đồng ngữ nghĩa"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Once text is a vector, we can compare meanings with cosine similarity, which measures the angle between two vectors.", "Khi văn bản đã thành vector, ta so sánh ý nghĩa bằng cosine similarity, đo góc giữa hai vector."],
+          ["A score near 1 means very similar meaning, and a score near 0 means unrelated.", "Điểm gần 1 nghĩa là rất giống nhau, còn gần 0 nghĩa là không liên quan."],
+          ["With a good sentence embedding model, our two delivery complaints might score around 0.8, while \"my package never arrived\" and \"I love this phone\" score around 0.1.", "Với một model sentence embedding tốt, hai lời phàn nàn về giao hàng có thể đạt khoảng 0.8, trong khi \"my package never arrived\" và \"I love this phone\" chỉ khoảng 0.1."],
+          ["This one idea powers semantic search, duplicate detection, clustering of support tickets and the retrieval step in RAG systems.", "Chỉ một ý tưởng này đã vận hành semantic search, phát hiện trùng lặp, gom cụm ticket hỗ trợ và bước retrieval trong hệ thống RAG."]
+        ]},
+        {"t": "code", "lang": "python", "code": "from sentence_transformers import SentenceTransformer, util\n\nmodel = SentenceTransformer(\"all-MiniLM-L6-v2\")  # 384-dim vectors\nsentences = [\n    \"my package never arrived\",\n    \"the order did not come\",\n    \"I love this phone\",\n]\nemb = model.encode(sentences, normalize_embeddings=True)\nprint(emb.shape)                 # (3, 384)\nprint(util.cos_sim(emb[0], emb[1]))  # high, similar meaning\nprint(util.cos_sim(emb[0], emb[2]))  # low, unrelated",
+         "cap": ["Encoding three sentences and comparing them with cosine similarity using Sentence Transformers.", "Mã hoá ba câu và so sánh chúng bằng cosine similarity với thư viện Sentence Transformers."]}
+      ]
+    },
+    {
+      "h": ["Pitfalls", "Những cái bẫy"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Using an English-only model for Vietnamese text gives poor vectors; choose a multilingual model such as multilingual-e5 or BGE-M3.", "Dùng model chỉ hỗ trợ tiếng Anh cho văn bản tiếng Việt sẽ cho vector kém; hãy chọn model đa ngôn ngữ như multilingual-e5 hoặc BGE-M3."],
+          ["Comparing vectors from two different embedding models is meaningless, because each model has its own space.", "So sánh vector từ hai model embedding khác nhau là vô nghĩa, vì mỗi model có không gian riêng."],
+          ["High similarity does not mean the same intent, since \"cancel my order\" and \"do not cancel my order\" can look very close.", "Độ tương đồng cao không có nghĩa là cùng ý định, vì \"cancel my order\" và \"do not cancel my order\" có thể trông rất gần nhau."],
+          ["Skipping a simple TF-IDF baseline makes it impossible to know whether an expensive model is really worth it.", "Bỏ qua baseline TF-IDF đơn giản khiến bạn không biết model đắt tiền có thực sự đáng giá không."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["NLP starts with one question: how do we turn text into numbers without losing its meaning?", "NLP bắt đầu từ một câu hỏi: làm sao biến chữ thành số mà không làm mất ý nghĩa?"],
+          ["Bag-of-words and TF-IDF count words, embeddings place meanings in a space, and cosine similarity lets us compare them.", "Bag-of-words và TF-IDF đếm từ, embedding đặt ý nghĩa vào một không gian, và cosine similarity giúp ta so sánh chúng."],
+          ["Next, we will look at tokenizers, the step that decides what the \"words\" of a modern model actually are.", "Tiếp theo, ta sẽ tìm hiểu tokenizer, bước quyết định \"từ\" của một model hiện đại thực ra là gì."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Every NLP system first converts text into vectors, because models can only work with numbers.", "Mọi hệ thống NLP đều chuyển văn bản thành vector trước, vì model chỉ làm việc với số."],
+    ["Bag-of-words and TF-IDF are sparse, cheap and strong baselines, but they ignore word order and meaning.", "Bag-of-words và TF-IDF là vector thưa, rẻ và là baseline mạnh, nhưng bỏ qua thứ tự và ý nghĩa của từ."],
+    ["Embeddings are dense vectors where similar meanings are close, and modern ones depend on context.", "Embedding là vector dày đặc trong đó các nghĩa giống nhau nằm gần nhau, và loại hiện đại phụ thuộc vào ngữ cảnh."],
+    ["Cosine similarity between embeddings powers semantic search, deduplication, clustering and RAG retrieval.", "Cosine similarity giữa các embedding là nền tảng của semantic search, khử trùng lặp, gom cụm và retrieval trong RAG."]
+  ],
+  "terms": [
+    {"w": "vector", "f": "vectors", "pos": "n", "ipa": "/ˈvektər/", "en": "An ordered list of numbers that represents something, such as a word or a sentence.", "vi": "danh sách số có thứ tự dùng để biểu diễn một thứ gì đó, như từ hoặc câu"},
+    {"w": "text classification", "pos": "n", "ipa": "/tekst ˌklæsɪfɪˈkeɪʃən/", "en": "The task of assigning a label, such as spam or positive, to a piece of text.", "vi": "bài toán gán nhãn cho một đoạn văn bản, như spam hay tích cực"},
+    {"w": "named entity recognition", "pos": "n", "ipa": "/neɪmd ˈentəti ˌrekəɡˈnɪʃən/", "en": "Finding and labelling names of people, organizations, places and dates in text.", "vi": "tìm và gán nhãn tên người, tổ chức, địa điểm và ngày tháng trong văn bản"},
+    {"w": "vocabulary", "pos": "n", "ipa": "/voʊˈkæbjəleri/", "en": "The fixed list of words or tokens a model or vectorizer knows.", "vi": "danh sách cố định các từ hoặc token mà model hay vectorizer biết"},
+    {"w": "bag-of-words", "pos": "n", "ipa": "/ˌbæɡ əv ˈwɜːrdz/", "en": "Representing a document by counting how often each vocabulary word appears, ignoring order.", "vi": "biểu diễn văn bản bằng cách đếm số lần mỗi từ xuất hiện, bỏ qua thứ tự"},
+    {"w": "sparse vector", "pos": "n", "ipa": "/spɑːrs ˈvektər/", "en": "A long vector in which almost all values are zero.", "vi": "vector dài mà gần như mọi giá trị đều bằng 0"},
+    {"w": "TF-IDF", "pos": "n", "ipa": "/ˌtiː ef ˌaɪ diː ˈef/", "en": "Term frequency-inverse document frequency: word counts weighted down for words that are common everywhere.", "vi": "tần suất từ nhân nghịch đảo tần suất văn bản: giảm trọng số cho từ phổ biến ở mọi nơi"},
+    {"w": "baseline", "pos": "n", "ipa": "/ˈbeɪslaɪn/", "en": "A simple reference model used to judge whether a more complex model is better.", "vi": "model đơn giản dùng làm mốc để đánh giá model phức tạp hơn có tốt hơn không"},
+    {"w": "word embedding", "f": "word embeddings", "pos": "n", "ipa": "/wɜːrd ɪmˈbedɪŋ/", "en": "A dense learned vector for a word, where similar words have similar vectors.", "vi": "vector dày đặc được học cho mỗi từ, từ giống nhau có vector giống nhau"},
+    {"w": "contextual embedding", "f": "contextual embeddings", "pos": "n", "ipa": "/kənˈtekstʃuəl ɪmˈbedɪŋ/", "en": "An embedding whose value for a word depends on the surrounding sentence.", "vi": "embedding mà giá trị của một từ thay đổi theo câu xung quanh"},
+    {"w": "cosine similarity", "pos": "n", "ipa": "/ˈkoʊsaɪn ˌsɪməˈlærəti/", "en": "A score based on the angle between two vectors; close to 1 means very similar.", "vi": "điểm dựa trên góc giữa hai vector; gần 1 nghĩa là rất giống nhau"},
+    {"w": "semantic search", "pos": "n", "ipa": "/sɪˈmæntɪk sɜːrtʃ/", "en": "Searching by meaning instead of exact keyword matches.", "vi": "tìm kiếm theo ý nghĩa thay vì khớp chính xác từ khoá"}
+  ],
+  "questions": [
+    {"q": "Why do \"dog bites man\" and \"man bites dog\" get the same bag-of-words vector?", "o": ["Because bag-of-words only counts words and ignores their order", "Because TF-IDF removes common words", "Because the vocabulary is too small", "Because both sentences are too short"], "a": 0, "vi": "Bag-of-words chỉ đếm số lần mỗi từ xuất hiện, không quan tâm thứ tự, nên hai câu cùng tập từ có vector giống hệt nhau dù nghĩa ngược nhau."},
+    {"q": "What is the key idea that lets Word2Vec learn useful word embeddings?", "o": ["Words with the same spelling have the same meaning", "Words that appear in similar contexts tend to have similar meanings", "Rare words are more important than common words", "Every word must be labelled by a human"], "a": 1, "vi": "Word2Vec dựa trên giả thuyết phân bố: từ xuất hiện trong ngữ cảnh giống nhau thì có nghĩa giống nhau, nên không cần nhãn do người gán. Giảm trọng số từ phổ biến là ý tưởng của TF-IDF."},
+    {"q": "You embed documents with model A and user queries with model B, then compute cosine similarity. What happens?", "o": ["It works well if both models have 384 dimensions", "It works but is slower", "The scores are meaningless because each model has its own vector space", "The scores are always exactly 1"], "a": 2, "vi": "Mỗi model embedding học không gian vector riêng, nên tọa độ của hai model không so sánh được với nhau, kể cả khi cùng số chiều. Query và document phải dùng cùng một model."},
+    {"q": "Why is a TF-IDF plus logistic regression model still worth building today?", "o": ["It understands word meaning better than embeddings", "It handles every language perfectly", "It is required before using any LLM", "It is a cheap, fast baseline that shows whether a bigger model really adds value"], "a": 3, "vi": "TF-IDF + logistic regression train trong vài giây và thường cho kết quả khá, nên là mốc so sánh để biết model đắt hơn có đáng không. Nó không hiểu ngữ nghĩa tốt hơn embedding."}
+  ],
+  "interview": [
+    {"q": ["What is the difference between a sparse and a dense text representation, and when would you use each?", "Khác biệt giữa biểu diễn văn bản dạng sparse và dense là gì, và khi nào bạn dùng mỗi loại?"],
+     "a": ["A sparse representation like TF-IDF has one dimension per vocabulary word, so it is long, mostly zeros and based on exact word matches. A dense embedding is a short learned vector, maybe 384 or 768 numbers, that captures meaning, so synonyms end up close together. I would use sparse methods for quick baselines and for keyword-heavy search, like product codes or error messages. I would use dense embeddings for semantic search and anything where users phrase things differently. In production search, I often combine both in a hybrid search and then rerank the results.", "Biểu diễn sparse như TF-IDF có mỗi chiều cho một từ trong vocabulary, nên vector dài, đa số là 0 và dựa trên khớp từ chính xác. Embedding dense là vector ngắn được học, khoảng 384 hoặc 768 số, nắm được ý nghĩa, nên các từ đồng nghĩa nằm gần nhau. Tôi dùng phương pháp sparse cho baseline nhanh và cho tìm kiếm nặng về từ khoá, như mã sản phẩm hay thông báo lỗi. Tôi dùng embedding dense cho semantic search và mọi trường hợp người dùng diễn đạt khác nhau. Khi làm search trên production, tôi thường kết hợp cả hai thành hybrid search rồi rerank kết quả."]},
+    {"q": ["How would you group 50,000 customer support tickets by topic when you have no labels?", "Bạn sẽ gom nhóm 50.000 ticket hỗ trợ khách hàng theo chủ đề như thế nào khi không có nhãn?"],
+     "a": ["First, I would clean the text, removing signatures and templates, and pick a multilingual sentence embedding model if tickets are in Vietnamese and English. Then I would embed every ticket, which takes only minutes on one GPU for 50,000 short texts. Next, I would cluster the vectors with something like k-means or HDBSCAN, after reducing dimensions with UMAP if needed. To name the clusters, I would look at the top TF-IDF words per cluster or ask an LLM to summarize a sample. Finally, I would review a few clusters with the support team to check that they make business sense.", "Đầu tiên, tôi làm sạch văn bản, bỏ chữ ký và phần template, và chọn một model sentence embedding đa ngôn ngữ nếu ticket có cả tiếng Việt và tiếng Anh. Sau đó tôi embed toàn bộ ticket, với 50.000 đoạn ngắn thì chỉ mất vài phút trên một GPU. Tiếp theo, tôi gom cụm các vector bằng k-means hoặc HDBSCAN, có thể giảm chiều bằng UMAP trước nếu cần. Để đặt tên cho các cụm, tôi xem các từ có TF-IDF cao nhất trong mỗi cụm hoặc nhờ một LLM tóm tắt một mẫu. Cuối cùng, tôi rà soát vài cụm cùng đội support để chắc chắn chúng có ý nghĩa về mặt nghiệp vụ."]}
+  ]
+}
+]

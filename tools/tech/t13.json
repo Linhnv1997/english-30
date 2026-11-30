@@ -1,0 +1,155 @@
+[
+  {
+    "id": "t13",
+    "track": "apply",
+    "level": 2,
+    "title": "AI agents and tool calling: when LLMs take action",
+    "title_vi": "AI agent và tool calling: khi LLM bắt tay vào hành động",
+    "tldr": [
+      "An agent is an LLM that runs in a loop, choosing tools to call, reading the results and deciding the next step; it is powerful for open-ended tasks, but it needs memory, guardrails and limits — and many problems are better solved with a simple fixed workflow.",
+      "Agent là một LLM chạy trong vòng lặp, tự chọn tool để gọi, đọc kết quả và quyết định bước tiếp theo; nó mạnh với các nhiệm vụ mở, nhưng cần memory, guardrail và giới hạn — và nhiều bài toán nên giải bằng một workflow cố định đơn giản hơn."
+    ],
+    "sections": [
+      {
+        "h": ["From answering to doing", "Từ trả lời đến hành động"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["A customer writes: \"Where is my order 8812, and can you change the address?\"", "Một khách hàng viết: \"Đơn hàng 8812 của tôi đang ở đâu, và bạn đổi địa chỉ giúp tôi được không?\""],
+            ["A plain LLM can only produce text, so it can apologise politely but cannot check anything.", "Một LLM thuần chỉ tạo ra text, nên nó có thể xin lỗi lịch sự nhưng không kiểm tra được gì."],
+            ["To be useful, the model must look up the order in a database and call the shipping API.", "Để hữu ích, model phải tra đơn hàng trong database và gọi API vận chuyển."],
+            ["Tool calling, also called function calling, gives the model this ability.", "Tool calling, còn gọi là function calling, cho model khả năng này."],
+            ["An AI agent goes one step further: it decides by itself which tools to use, in which order, until the task is done.", "AI agent tiến thêm một bước: nó tự quyết định dùng tool nào, theo thứ tự nào, cho đến khi xong việc."]
+          ]},
+          {"t": "note", "s": [
+            ["Analogy: the LLM is a manager who cannot touch anything, and tools are the employees with hands.", "Ví von: LLM là một người quản lý không tự tay làm gì được, còn tool là các nhân viên có tay chân."],
+            ["The manager reads the situation, gives an order, reads the report, and decides the next order.", "Người quản lý đọc tình hình, ra lệnh, đọc báo cáo, rồi quyết định lệnh tiếp theo."]
+          ]}
+        ]
+      },
+      {
+        "h": ["How function calling works", "Function calling hoạt động thế nào"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["The model never runs your code directly.", "Model không bao giờ trực tiếp chạy code của bạn."],
+            ["You describe each tool with a name, a short description and a JSON schema for its arguments.", "Bạn mô tả mỗi tool bằng tên, một mô tả ngắn và một JSON schema cho các tham số."],
+            ["When the model decides a tool is needed, it returns a structured request, for example get_order with order_id 8812.", "Khi model quyết định cần một tool, nó trả về một yêu cầu có cấu trúc, ví dụ get_order với order_id 8812."],
+            ["Your application executes the function, then sends the result back to the model as a new message.", "Ứng dụng của bạn thực thi hàm, rồi gửi kết quả lại cho model dưới dạng một message mới."],
+            ["The model reads the result and either calls another tool or writes the final answer.", "Model đọc kết quả rồi hoặc gọi tool khác, hoặc viết câu trả lời cuối."],
+            ["The tool description is effectively a prompt, so a clear description like \"Use this only for orders placed in the last 90 days\" changes behaviour a lot.", "Mô tả tool thực chất là một prompt, nên một mô tả rõ ràng như \"Chỉ dùng cho đơn đặt trong 90 ngày gần nhất\" thay đổi hành vi rất nhiều."]
+          ]}
+        ]
+      },
+      {
+        "h": ["The ReAct loop and memory", "Vòng lặp ReAct và memory"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Most agents follow the ReAct pattern, which stands for Reason plus Act.", "Hầu hết agent theo pattern ReAct, viết tắt của Reason cộng Act."],
+            ["In each step the model thinks about what it knows, chooses an action, and then observes the result.", "Ở mỗi bước, model suy nghĩ về những gì nó biết, chọn một hành động, rồi quan sát kết quả."],
+            ["The loop stops when the model gives a final answer or when a step limit is reached.", "Vòng lặp dừng khi model đưa ra câu trả lời cuối hoặc khi chạm giới hạn số bước."]
+          ]},
+          {"t": "code", "lang": "python", "code": "TOOLS = {\"get_order\": get_order, \"update_address\": update_address}\n\ndef run_agent(messages, max_steps=8):\n    for step in range(max_steps):\n        resp = llm.chat(messages=messages, tools=TOOL_SCHEMAS)\n        messages.append(resp.message)\n        if not resp.tool_calls:          # no tool needed: final answer\n            return resp.message.content\n        for call in resp.tool_calls:\n            fn = TOOLS[call.name]\n            result = fn(**call.arguments)  # our code runs the tool\n            messages.append({\"role\": \"tool\", \"tool_call_id\": call.id,\n                             \"content\": json.dumps(result)})\n    return \"Sorry, I could not finish this task.\"",
+           "cap": ["A minimal agent loop: the LLM requests tools, our code runs them, and a step limit prevents endless loops.", "Vòng lặp agent tối giản: LLM yêu cầu tool, code của ta chạy tool, và giới hạn số bước ngăn vòng lặp vô tận."]},
+          {"t": "p", "s": [
+            ["Memory is how an agent keeps information across steps and sessions.", "Memory là cách agent giữ thông tin qua các bước và các phiên."],
+            ["Short-term memory is simply the message history in the context window.", "Memory ngắn hạn đơn giản là lịch sử message trong context window."],
+            ["Long runs fill the window quickly, so agents summarise old steps or drop large tool outputs.", "Các phiên chạy dài làm đầy context window rất nhanh, nên agent tóm tắt các bước cũ hoặc bỏ bớt output lớn của tool."],
+            ["Long-term memory stores facts, such as user preferences, in a database and retrieves them later, often with RAG.", "Memory dài hạn lưu các thông tin, như sở thích người dùng, vào database và lấy lại sau, thường bằng RAG."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Tool servers and MCP", "Tool server và MCP"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["As teams build more agents, they write the same integrations again and again for Slack, GitHub or internal databases.", "Khi các team làm nhiều agent hơn, họ phải viết đi viết lại cùng các tích hợp cho Slack, GitHub hay database nội bộ."],
+            ["The Model Context Protocol (MCP), introduced by Anthropic in 2024, is an open standard for this problem.", "Model Context Protocol (MCP), do Anthropic giới thiệu năm 2024, là một chuẩn mở cho vấn đề này."],
+            ["A tool server exposes tools and data through one common protocol, and any compatible client or agent can use them.", "Một tool server cung cấp tool và dữ liệu qua một giao thức chung, và bất kỳ client hay agent tương thích nào cũng dùng được."],
+            ["It is similar to how USB lets any device connect to any computer.", "Nó giống như cách USB cho phép mọi thiết bị kết nối với mọi máy tính."],
+            ["You write a GitHub tool server once, and your IDE assistant, your chatbot and your internal agent can all share it.", "Bạn viết một tool server cho GitHub một lần, và trợ lý trong IDE, chatbot và agent nội bộ đều có thể dùng chung."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Guardrails: keeping agents safe", "Guardrail: giữ cho agent an toàn"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["An agent that can act can also make expensive mistakes.", "Một agent có thể hành động thì cũng có thể gây ra những sai lầm đắt giá."],
+            ["Guardrails are the checks around the model that limit what can go wrong.", "Guardrail là các lớp kiểm tra quanh model nhằm giới hạn những gì có thể sai."]
+          ]},
+          {"t": "list", "s": [
+            ["Set a maximum number of steps and a token budget per task, for example 10 steps and 50,000 tokens.", "Đặt số bước tối đa và ngân sách token cho mỗi nhiệm vụ, ví dụ 10 bước và 50.000 token."],
+            ["Validate every tool argument in code, because the model can produce wrong IDs or values.", "Validate mọi tham số tool trong code, vì model có thể đưa ra ID hay giá trị sai."],
+            ["Give tools the least privilege, such as read-only database access when writing is not needed.", "Cấp cho tool quyền tối thiểu, như quyền chỉ đọc database khi không cần ghi."],
+            ["Require human approval for actions that are hard to undo, like refunds or deleting data.", "Yêu cầu con người phê duyệt các hành động khó hoàn tác, như hoàn tiền hay xoá dữ liệu."],
+            ["Log every step as a trace, so you can debug why the agent did something strange.", "Log từng bước thành trace, để có thể debug vì sao agent làm điều kỳ lạ."]
+          ]},
+          {"t": "p", "s": [
+            ["Remember that tool results are also untrusted input.", "Hãy nhớ rằng kết quả trả về từ tool cũng là input không đáng tin."],
+            ["A web page or an email returned by a tool can contain prompt injection, so an agent that reads it should not be able to send money right after.", "Một trang web hay email do tool trả về có thể chứa prompt injection, nên agent vừa đọc nó không nên được phép chuyển tiền ngay sau đó."]
+          ]}
+        ]
+      },
+      {
+        "h": ["When NOT to use an agent", "Khi nào KHÔNG nên dùng agent"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Agents are exciting, but they are slower, more expensive and less predictable than fixed code.", "Agent rất hấp dẫn, nhưng chậm hơn, đắt hơn và khó đoán hơn code cố định."],
+            ["Errors also compound: if each step is 95% reliable, a ten-step task succeeds only about 60% of the time.", "Lỗi còn cộng dồn: nếu mỗi bước đúng 95%, một nhiệm vụ mười bước chỉ thành công khoảng 60% số lần."],
+            ["If you already know the steps, such as classify a ticket, retrieve documents, then draft a reply, write a workflow where your code controls the order.", "Nếu bạn đã biết trước các bước, như phân loại ticket, lấy tài liệu, rồi soạn trả lời, hãy viết một workflow mà code của bạn điều khiển thứ tự."],
+            ["Use an agent only when the path really depends on what the model discovers along the way, such as open-ended research or debugging.", "Chỉ dùng agent khi lộ trình thực sự phụ thuộc vào những gì model phát hiện trên đường đi, như nghiên cứu mở hay debug."],
+            ["A good rule is to start with a single LLM call, then a workflow, and move to an agent only when the simpler options fail.", "Một nguyên tắc tốt là bắt đầu với một lần gọi LLM, rồi đến workflow, và chỉ chuyển sang agent khi các cách đơn giản hơn không đủ."]
+          ]},
+          {"t": "p", "s": [
+            ["In short, tool calling connects LLMs to the real world, and the agent loop lets them plan.", "Tóm lại, tool calling kết nối LLM với thế giới thực, còn vòng lặp agent cho phép chúng lập kế hoạch."],
+            ["Engineering discipline — limits, validation, logging and honest evaluation — is what turns a cool demo into a reliable product.", "Kỷ luật kỹ thuật — giới hạn, validation, logging và đánh giá trung thực — là thứ biến một bản demo hay ho thành sản phẩm đáng tin cậy."]
+          ]}
+        ]
+      }
+    ],
+    "takeaways": [
+      ["With tool calling, the model returns a structured request and your code actually runs the function.", "Với tool calling, model trả về yêu cầu có cấu trúc còn code của bạn mới thực sự chạy hàm."],
+      ["An agent is an LLM in a ReAct loop: reason, act, observe, repeat until done or until a limit.", "Agent là một LLM trong vòng lặp ReAct: suy luận, hành động, quan sát, lặp lại tới khi xong hoặc chạm giới hạn."],
+      ["MCP standardises tool servers so many agents can share the same integrations.", "MCP chuẩn hoá tool server để nhiều agent dùng chung một bộ tích hợp."],
+      ["Guardrails include step limits, argument validation, least privilege, human approval and tracing.", "Guardrail gồm giới hạn bước, validate tham số, quyền tối thiểu, con người phê duyệt và tracing."],
+      ["Prefer a fixed workflow when you know the steps; errors compound in long agent runs.", "Ưu tiên workflow cố định khi đã biết các bước; lỗi sẽ cộng dồn trong các phiên agent dài."]
+    ],
+    "terms": [
+      {"w": "AI agent", "pos": "n", "ipa": "/ˌeɪ ˈaɪ ˈeɪdʒənt/", "en": "An LLM-based system that decides by itself which actions or tools to use, step by step, to finish a task.", "vi": "hệ thống dùng LLM tự quyết định hành động/tool từng bước để hoàn thành nhiệm vụ"},
+      {"w": "tool calling", "pos": "n", "ipa": "/tuːl ˈkɔːlɪŋ/", "en": "A feature where the model outputs a structured request to call an external function.", "vi": "tính năng model xuất ra yêu cầu có cấu trúc để gọi một hàm bên ngoài"},
+      {"w": "function calling", "pos": "n", "ipa": "/ˈfʌŋkʃən ˈkɔːlɪŋ/", "en": "Another name for tool calling.", "vi": "tên gọi khác của tool calling"},
+      {"w": "ReAct", "pos": "n", "ipa": "/riˈækt/", "en": "A pattern where the model alternates between reasoning, taking an action and observing the result.", "vi": "pattern xen kẽ suy luận, hành động và quan sát kết quả"},
+      {"w": "memory", "pos": "n", "ipa": "/ˈmeməri/", "en": "How an agent keeps information within a task (short-term) or across sessions (long-term).", "vi": "cách agent lưu thông tin trong một nhiệm vụ hoặc qua nhiều phiên"},
+      {"w": "Model Context Protocol", "pos": "n", "ipa": "/ˈmɒdl ˈkɒntekst ˈprəʊtəkɒl/", "en": "An open standard (MCP) for connecting LLM applications to tools and data through tool servers.", "vi": "chuẩn mở (MCP) kết nối ứng dụng LLM với tool và dữ liệu qua tool server"},
+      {"w": "tool server", "pos": "n", "ipa": "/tuːl ˈsɜːvə/", "en": "A service that exposes a set of tools to any compatible LLM client.", "vi": "dịch vụ cung cấp bộ tool cho các client LLM tương thích"},
+      {"w": "guardrail", "f": "guardrails", "pos": "n", "ipa": "/ˈɡɑːdreɪl/", "en": "A check or limit around a model that prevents unsafe or unwanted behaviour.", "vi": "lớp kiểm tra/giới hạn ngăn hành vi không an toàn của model"},
+      {"w": "least privilege", "pos": "n", "ipa": "/liːst ˈprɪvəlɪdʒ/", "en": "The security principle of giving only the minimum permissions needed.", "vi": "nguyên tắc chỉ cấp quyền tối thiểu cần thiết"},
+      {"w": "workflow", "pos": "n", "ipa": "/ˈwɜːkfləʊ/", "en": "A fixed sequence of steps, controlled by code, that may include LLM calls.", "vi": "chuỗi bước cố định do code điều khiển, có thể gồm lời gọi LLM"},
+      {"w": "trace", "pos": "n", "ipa": "/treɪs/", "en": "A detailed log of every step, prompt and tool call in one run.", "vi": "log chi tiết từng bước, prompt và lời gọi tool trong một lần chạy"},
+      {"w": "compound", "pos": "v", "ipa": "/kəmˈpaʊnd/", "en": "To build up and become worse when combined over many steps.", "vi": "cộng dồn, tích tụ qua nhiều bước"}
+    ],
+    "questions": [
+      {"q": "In function calling, who actually executes the tool, such as a database query?",
+       "o": ["The LLM provider's servers.", "The vector database.", "The user's browser.", "Your application code, after the model returns a structured tool request."],
+       "a": 3,
+       "vi": "Model chỉ trả về yêu cầu có cấu trúc (tên tool + tham số); ứng dụng của bạn mới thực thi và gửi kết quả lại. Vì vậy phải validate tham số trong code."},
+      {"q": "Each step of an agent is 95% reliable. Why is a 10-step task risky?",
+       "o": ["Because errors compound: 0.95 to the power of 10 is only about 0.6.", "Because agents cannot run more than five steps.", "Because the context window resets after each step.", "Because tool calls are free."],
+       "a": 0,
+       "vi": "Xác suất thành công nhân lên qua từng bước: 0,95^10 ≈ 0,6. Đây là lý do nên giữ workflow ngắn hoặc cố định khi có thể."},
+      {"q": "Your task is always: classify a ticket, retrieve the matching help article, then draft a reply. What is the best design?",
+       "o": ["A fully autonomous agent with 20 tools.", "A fixed workflow where code calls the LLM for each known step.", "A multi-agent system with a planner.", "No LLM at all."],
+       "a": 1,
+       "vi": "Khi các bước đã biết trước, workflow cố định nhanh hơn, rẻ hơn và dễ đoán hơn agent. Agent chỉ đáng dùng khi lộ trình phụ thuộc vào thông tin khám phá được."},
+      {"q": "What main problem does MCP (Model Context Protocol) solve?",
+       "o": ["It makes LLMs smaller.", "It replaces the need for prompts.", "It gives a standard way to expose tools, so one tool server can be reused by many clients and agents.", "It trains models on private data."],
+       "a": 2,
+       "vi": "MCP là chuẩn chung cho tool server, giúp viết tích hợp một lần và dùng lại ở nhiều client/agent, giống USB cho thiết bị."}
+    ],
+    "interview": [
+      {"q": ["How would you make an agent that can issue refunds safe for production?", "Bạn sẽ làm thế nào để một agent có quyền hoàn tiền an toàn trên production?"],
+       "a": ["I would design several layers of control. First, the refund tool validates every argument in code, checks that the order belongs to the customer, and enforces a hard limit, for example 100 dollars. Above that limit, or for any unusual case, the agent only creates a request and a human approves it. I would also set step and token budgets, log a full trace of every run, and test the agent against a set of tricky and adversarial conversations before release.", "Tôi sẽ thiết kế nhiều lớp kiểm soát. Đầu tiên, tool hoàn tiền validate mọi tham số trong code, kiểm tra đơn hàng có thuộc về khách đó không, và áp một hạn mức cứng, ví dụ 100 đô. Vượt hạn mức đó, hoặc với trường hợp bất thường, agent chỉ tạo yêu cầu và con người phê duyệt. Tôi cũng đặt ngân sách bước và token, log trace đầy đủ cho mỗi lần chạy, và test agent với một bộ hội thoại khó và mang tính tấn công trước khi release."]},
+      {"q": ["When would you choose an agent instead of a fixed LLM workflow?", "Khi nào bạn chọn agent thay vì một workflow LLM cố định?"],
+       "a": ["My default is the simplest thing that works: a single call, then a workflow. I choose an agent only when the steps cannot be known in advance, for example researching a question across several sources or debugging a failing pipeline, where the next action depends on what the last tool returned. Even then, I keep the tool set small and well described, and I compare the agent against a workflow baseline on the same evaluation set. If the agent is not clearly better, the workflow wins, because it is cheaper, faster and easier to debug.", "Mặc định của tôi là giải pháp đơn giản nhất chạy được: một lần gọi, rồi đến workflow. Tôi chỉ chọn agent khi không thể biết trước các bước, ví dụ nghiên cứu một câu hỏi qua nhiều nguồn hoặc debug một pipeline đang lỗi, nơi hành động tiếp theo phụ thuộc vào kết quả tool trước đó. Kể cả khi đó, tôi giữ bộ tool nhỏ và mô tả rõ, và so sánh agent với workflow làm baseline trên cùng một bộ đánh giá. Nếu agent không tốt hơn rõ rệt thì chọn workflow, vì nó rẻ hơn, nhanh hơn và dễ debug hơn."]}
+    ]
+  }
+]

@@ -1,0 +1,136 @@
+[
+{
+  "id": "t02",
+  "track": "basics",
+  "level": 1,
+  "title": "Neural networks and deep learning, explained simply",
+  "title_vi": "Neural network và deep learning, giải thích dễ hiểu",
+  "tldr": ["A neural network stacks layers of simple neurons with non-linear activations, learns its weights with backpropagation in mini-batches, and runs fast on GPUs because it is mostly matrix multiplication.", "Neural network xếp chồng nhiều layer gồm các neuron đơn giản có hàm kích hoạt phi tuyến, học weight bằng backpropagation theo từng mini-batch, và chạy nhanh trên GPU vì phần lớn chỉ là nhân ma trận."],
+  "sections": [
+    {
+      "h": ["When a straight line is not enough", "Khi một đường thẳng là không đủ"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A linear model can predict house prices quite well, but it cannot recognize a cat in a photo.", "Một model tuyến tính có thể dự đoán giá nhà khá tốt, nhưng không thể nhận ra con mèo trong một bức ảnh."],
+          ["A 224×224 color image has more than 150,000 pixel values, and the link between those pixels and the word \"cat\" is extremely complex.", "Một ảnh màu 224×224 có hơn 150.000 giá trị pixel, và mối liên hệ giữa đống pixel đó với chữ \"mèo\" cực kỳ phức tạp."],
+          ["Neural networks solve this by combining many simple units into a deep stack of layers.", "Neural network giải quyết chuyện này bằng cách ghép rất nhiều đơn vị đơn giản thành một chồng layer sâu."],
+          ["Each layer learns slightly more abstract patterns than the one before it.", "Mỗi layer học được những pattern trừu tượng hơn một chút so với layer trước."],
+          ["\"Deep learning\" simply means training neural networks with many layers.", "\"Deep learning\" đơn giản là train neural network có nhiều layer."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Neurons, layers and activations", "Neuron, layer và hàm kích hoạt"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A single artificial neuron takes several inputs, multiplies each one by a weight, adds them up with a bias, and passes the result through an activation function.", "Một neuron nhân tạo nhận nhiều đầu vào, nhân mỗi đầu vào với một weight, cộng tất cả lại với bias, rồi cho kết quả đi qua một activation function (hàm kích hoạt)."],
+          ["A layer is a group of neurons that all read the same inputs.", "Một layer là một nhóm neuron cùng đọc chung các đầu vào."],
+          ["In practice, a whole layer is computed as one matrix multiplication: output = activation(W·x + b).", "Trong thực tế, cả một layer được tính bằng một phép nhân ma trận: output = activation(W·x + b)."],
+          ["The activation function is what makes the network powerful.", "Chính activation function làm nên sức mạnh của network."],
+          ["Without it, stacking ten linear layers gives you just one bigger linear function, so depth would be useless.", "Nếu không có nó, xếp mười layer tuyến tính chồng lên nhau cũng chỉ ra một hàm tuyến tính lớn hơn, nên độ sâu trở nên vô dụng."],
+          ["The most popular choice today is ReLU, which returns the input if it is positive and zero otherwise.", "Lựa chọn phổ biến nhất hiện nay là ReLU, trả về chính đầu vào nếu nó dương và trả về 0 nếu ngược lại."],
+          ["At the output, we often use softmax, which turns raw scores into probabilities that add up to 1.", "Ở đầu ra, ta thường dùng softmax để biến các điểm số thô thành xác suất có tổng bằng 1."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: a neural network is like a factory assembly line.", "Ví von: neural network giống như một dây chuyền lắp ráp trong nhà máy."],
+          ["The first workers only find edges, the next ones combine edges into shapes like eyes and ears, and the last ones decide \"this is a cat\".", "Những công nhân đầu tiên chỉ tìm cạnh, nhóm tiếp theo ghép cạnh thành hình như mắt và tai, và nhóm cuối cùng kết luận \"đây là con mèo\"."],
+          ["Nobody tells each worker what to look for; training figures it out.", "Không ai dặn từng công nhân phải tìm gì; quá trình train tự tìm ra điều đó."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Backpropagation: who is to blame?", "Backpropagation: lỗi tại ai?"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Training a network uses the same loop as any machine learning model: forward pass, loss, gradients, update.", "Train một network dùng cùng vòng lặp như mọi model machine learning: forward pass, tính loss, tính gradient, cập nhật."],
+          ["The forward pass sends the input through every layer to get a prediction.", "Forward pass đưa đầu vào đi qua từng layer để ra dự đoán."],
+          ["The hard part is computing the gradient for millions of weights spread across many layers.", "Phần khó là tính gradient cho hàng triệu weight nằm rải rác qua nhiều layer."],
+          ["Backpropagation solves this with the chain rule from calculus.", "Backpropagation giải quyết việc này bằng quy tắc chuỗi (chain rule) trong giải tích."],
+          ["It starts at the loss and moves backward, layer by layer, computing how much each weight contributed to the error.", "Nó bắt đầu từ loss và đi ngược lại từng layer, tính xem mỗi weight đã góp bao nhiêu vào sai số."],
+          ["The good news is that you never write this by hand, because PyTorch and TensorFlow compute gradients automatically with autograd.", "Tin vui là bạn không bao giờ phải tự viết phần này, vì PyTorch và TensorFlow tự động tính gradient bằng autograd."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Epochs, batches and a real example", "Epoch, batch và một ví dụ thật"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Computing the loss on the whole dataset before every update is too slow, and it often does not fit in memory.", "Tính loss trên toàn bộ dataset trước mỗi lần cập nhật thì quá chậm, và thường không vừa bộ nhớ."],
+          ["Instead, we split the data into mini-batches, for example 64 images at a time, and update the weights after each batch.", "Thay vào đó, ta chia dữ liệu thành các mini-batch, ví dụ mỗi lần 64 ảnh, và cập nhật weight sau mỗi batch."],
+          ["Each update is called a step or iteration, and one pass over all batches is an epoch.", "Mỗi lần cập nhật gọi là một step hay iteration, và một lượt đi qua hết các batch là một epoch."],
+          ["Take the MNIST dataset of 60,000 handwritten digits with a batch size of 64.", "Lấy ví dụ dataset MNIST gồm 60.000 chữ số viết tay, với batch size là 64."],
+          ["One epoch is about 938 steps, and ten epochs are about 9,380 steps.", "Một epoch khoảng 938 step, và mười epoch khoảng 9.380 step."],
+          ["A small network with two hidden layers of 128 neurons has around 118,000 parameters and can reach about 98% accuracy in a few minutes.", "Một network nhỏ với hai hidden layer, mỗi layer 128 neuron, có khoảng 118.000 parameter và có thể đạt khoảng 98% accuracy chỉ trong vài phút."]
+        ]},
+        {"t": "code", "lang": "python", "code": "import torch\nfrom torch import nn\n\nmodel = nn.Sequential(\n    nn.Flatten(),             # 28x28 image -> 784 values\n    nn.Linear(784, 128), nn.ReLU(),\n    nn.Linear(128, 128), nn.ReLU(),\n    nn.Linear(128, 10),       # 10 scores, one per digit\n)\nloss_fn = nn.CrossEntropyLoss()  # applies softmax inside\nopt = torch.optim.SGD(model.parameters(), lr=0.1)\n\nfor images, labels in train_loader:  # batches of 64\n    loss = loss_fn(model(images), labels)  # forward pass\n    opt.zero_grad()\n    loss.backward()   # backpropagation via autograd\n    opt.step()        # update weights",
+         "cap": ["A small MNIST classifier and one epoch of training in PyTorch.", "Một bộ phân loại MNIST nhỏ và một epoch train bằng PyTorch."]}
+      ]
+    },
+    {
+      "h": ["Why deep learning needs GPUs", "Vì sao deep learning cần GPU"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Almost all the work in a neural network is matrix multiplication, and those multiplications are independent of each other.", "Gần như toàn bộ khối lượng tính toán trong neural network là nhân ma trận, và các phép nhân đó độc lập với nhau."],
+          ["A CPU has a few dozen powerful cores, while a modern GPU has thousands of smaller cores built for exactly this kind of parallel math.", "CPU có vài chục core mạnh, còn GPU hiện đại có hàng nghìn core nhỏ hơn được thiết kế cho đúng kiểu tính toán song song này."],
+          ["NVIDIA GPUs also have Tensor Cores, which are special units for fast matrix math in lower precision like FP16.", "GPU NVIDIA còn có Tensor Core, là bộ phận chuyên dụng để nhân ma trận nhanh ở độ chính xác thấp như FP16."],
+          ["As a result, training a ResNet-50 image model can be 10 to 50 times faster on a GPU than on a CPU.", "Kết quả là train một model ảnh ResNet-50 trên GPU có thể nhanh hơn CPU từ 10 đến 50 lần."],
+          ["The limit is usually GPU memory (VRAM), which must hold the weights, the activations of the current batch and the gradients.", "Giới hạn thường nằm ở bộ nhớ GPU (VRAM), nơi phải chứa weight, activation của batch hiện tại và gradient."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Common pitfalls", "Những lỗi thường gặp"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Forgetting optimizer.zero_grad(), so gradients from previous batches keep adding up.", "Quên gọi optimizer.zero_grad(), khiến gradient từ các batch trước cứ cộng dồn lại."],
+          ["Adding softmax before CrossEntropyLoss, which applies it twice and slows learning.", "Thêm softmax trước CrossEntropyLoss, khiến softmax bị áp dụng hai lần và model học chậm hơn."],
+          ["Choosing a batch size that is too large, which causes a CUDA out-of-memory error.", "Chọn batch size quá lớn, gây lỗi CUDA out of memory."],
+          ["Leaving the model and the data on different devices, for example the model on the GPU and the tensors on the CPU.", "Để model và dữ liệu ở hai thiết bị khác nhau, ví dụ model trên GPU còn tensor ở CPU."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A neural network is just layers of weighted sums followed by non-linear activations.", "Neural network chỉ là các layer gồm tổng có trọng số, theo sau là hàm kích hoạt phi tuyến."],
+          ["Backpropagation tells every weight how to change, mini-batches make training practical, and GPUs make it fast.", "Backpropagation cho mỗi weight biết phải thay đổi thế nào, mini-batch giúp việc train khả thi, và GPU giúp nó nhanh."],
+          ["The same ideas power CNNs for images and Transformers for language, which you will meet in later articles.", "Chính những ý tưởng này vận hành CNN cho ảnh và Transformer cho ngôn ngữ, mà bạn sẽ gặp trong các bài sau."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["A layer computes activation(W·x + b), and stacking many layers lets the network learn complex patterns.", "Một layer tính activation(W·x + b), và xếp chồng nhiều layer giúp network học được pattern phức tạp."],
+    ["Non-linear activations like ReLU are essential; without them, depth adds nothing.", "Hàm kích hoạt phi tuyến như ReLU là bắt buộc; thiếu chúng thì độ sâu chẳng có ý nghĩa gì."],
+    ["Backpropagation uses the chain rule to compute gradients for every weight, and autograd does it for you.", "Backpropagation dùng chain rule để tính gradient cho mọi weight, và autograd làm việc đó giúp bạn."],
+    ["Training runs in mini-batches and epochs, and GPUs speed it up because the work is parallel matrix math.", "Việc train chạy theo mini-batch và epoch, và GPU tăng tốc nó vì khối lượng công việc là nhân ma trận song song."]
+  ],
+  "terms": [
+    {"w": "neuron", "pos": "n", "ipa": "/ˈnʊrɑːn/", "en": "A unit that computes a weighted sum of its inputs plus a bias, then applies an activation function.", "vi": "đơn vị tính tổng có trọng số của đầu vào cộng bias rồi qua hàm kích hoạt"},
+    {"w": "layer", "pos": "n", "ipa": "/ˈleɪər/", "en": "A group of neurons that process the same inputs at the same stage of the network.", "vi": "một nhóm neuron cùng xử lý đầu vào ở cùng một tầng của network"},
+    {"w": "activation function", "pos": "n", "ipa": "/ˌæktɪˈveɪʃən ˈfʌŋkʃən/", "en": "A non-linear function applied after the weighted sum, such as ReLU.", "vi": "hàm phi tuyến áp dụng sau tổng có trọng số, ví dụ ReLU"},
+    {"w": "bias", "pos": "n", "ipa": "/ˈbaɪəs/", "en": "An extra learned number added to the weighted sum so the output can shift.", "vi": "số được học cộng thêm vào tổng có trọng số để dịch chuyển đầu ra"},
+    {"w": "ReLU", "pos": "n", "ipa": "/ˈreɪluː/", "en": "Rectified Linear Unit: returns the input if positive, otherwise zero.", "vi": "hàm trả về chính đầu vào nếu dương, ngược lại trả về 0"},
+    {"w": "softmax", "pos": "n", "ipa": "/ˈsɔːftmæks/", "en": "A function that turns a list of scores into probabilities that sum to 1.", "vi": "hàm biến danh sách điểm số thành xác suất có tổng bằng 1"},
+    {"w": "forward pass", "pos": "n", "ipa": "/ˈfɔːrwərd pæs/", "en": "Running the input through the network to produce a prediction.", "vi": "cho đầu vào chạy qua network để ra dự đoán"},
+    {"w": "backpropagation", "pos": "n", "ipa": "/ˌbækprɑːpəˈɡeɪʃən/", "en": "The algorithm that computes gradients by moving backward from the loss using the chain rule.", "vi": "thuật toán tính gradient bằng cách đi ngược từ loss theo chain rule"},
+    {"w": "autograd", "pos": "n", "ipa": "/ˈɔːtoʊɡræd/", "en": "A framework feature that records operations and computes gradients automatically.", "vi": "tính năng của framework tự ghi lại phép tính và tự động tính gradient"},
+    {"w": "mini-batch", "f": "mini-batches", "pos": "n", "ipa": "/ˈmɪni bætʃ/", "en": "A small group of examples processed together before one weight update.", "vi": "một nhóm nhỏ mẫu dữ liệu được xử lý cùng lúc trước một lần cập nhật weight"},
+    {"w": "Tensor Core", "f": "Tensor Cores", "pos": "n", "ipa": "/ˈtensər kɔːr/", "en": "Special hardware units in NVIDIA GPUs for fast matrix multiplication.", "vi": "bộ phận phần cứng đặc biệt trong GPU NVIDIA để nhân ma trận nhanh"},
+    {"w": "VRAM", "pos": "n", "ipa": "/ˈviː ræm/", "en": "The memory on a GPU that holds weights, activations and gradients.", "vi": "bộ nhớ trên GPU chứa weight, activation và gradient"}
+  ],
+  "questions": [
+    {"q": "What happens if you remove all activation functions from a 10-layer network?", "o": ["It becomes more accurate because it is simpler", "It trains faster but learns the same complex patterns", "It cannot be trained with backpropagation anymore", "It collapses into one linear function, so the extra layers add no power"], "a": 3, "vi": "Ghép nhiều hàm tuyến tính vẫn ra một hàm tuyến tính, nên không có hàm kích hoạt phi tuyến thì độ sâu vô nghĩa. Backpropagation vẫn chạy được, nhưng model không học được pattern phức tạp."},
+    {"q": "With 60,000 training images and a batch size of 64, roughly how many weight updates happen in one epoch?", "o": ["64", "About 938", "60,000", "About 3,840,000"], "a": 1, "vi": "Mỗi batch là một lần cập nhật, nên số step mỗi epoch là 60.000 / 64 ≈ 938."},
+    {"q": "What does backpropagation compute?", "o": ["How much each weight contributed to the loss, i.e. the gradients", "The best batch size for the GPU", "The prediction of the network for a new input", "The final test accuracy"], "a": 0, "vi": "Backpropagation đi ngược từ loss qua các layer bằng chain rule để tính gradient cho từng weight. Dự đoán là việc của forward pass."},
+    {"q": "Why are GPUs much faster than CPUs for training neural networks?", "o": ["GPUs have a higher clock speed per core", "GPUs store more data on disk", "Neural networks are mostly parallel matrix math, and GPUs have thousands of cores built for it", "GPUs do not need gradients"], "a": 2, "vi": "Core của GPU thực ra yếu hơn core CPU, nhưng GPU có hàng nghìn core chạy song song, rất hợp với phép nhân ma trận chiếm phần lớn khối lượng tính toán của neural network."}
+  ],
+  "interview": [
+    {"q": ["Can you explain backpropagation to a non-technical product manager?", "Bạn có thể giải thích backpropagation cho một product manager không chuyên kỹ thuật không?"],
+     "a": ["Sure. The network makes a guess, and we measure how wrong it was with a single number called the loss. Backpropagation then walks backward through the network and works out how much each internal setting contributed to that mistake, a bit like tracing a bug back through a chain of services. Each setting is then adjusted slightly to make the mistake smaller next time. We repeat this millions of times over many examples, and the network gradually gets good at the task.", "Được ạ. Network đưa ra một dự đoán, và ta đo mức sai bằng một con số gọi là loss. Sau đó backpropagation đi ngược qua network và tính xem mỗi thiết lập bên trong đã góp bao nhiêu vào lỗi đó, giống như lần ngược một bug qua một chuỗi service. Rồi mỗi thiết lập được chỉnh nhẹ để lần sau sai ít hơn. Lặp lại việc này hàng triệu lần trên nhiều ví dụ, network dần dần làm tốt nhiệm vụ."]},
+    {"q": ["How do you choose the batch size, and what do you do when you hit a CUDA out-of-memory error?", "Bạn chọn batch size thế nào, và làm gì khi gặp lỗi CUDA out of memory?"],
+     "a": ["I usually start with the largest batch size that fits comfortably in GPU memory, often a power of two like 32 or 64, because it uses the hardware well. Larger batches give smoother gradients, but they may need a higher learning rate and can generalize slightly worse, so I check validation results. When I hit out-of-memory, I first reduce the batch size and use gradient accumulation to keep the same effective batch. Then I try mixed precision, which roughly halves activation memory, and gradient checkpointing if the model is still too big.", "Tôi thường bắt đầu với batch size lớn nhất vừa thoải mái trong bộ nhớ GPU, thường là luỹ thừa của 2 như 32 hoặc 64, vì nó tận dụng phần cứng tốt. Batch lớn cho gradient mượt hơn nhưng có thể cần learning rate cao hơn và đôi khi generalize kém hơn một chút, nên tôi kiểm tra kết quả validation. Khi gặp out of memory, đầu tiên tôi giảm batch size và dùng gradient accumulation để giữ nguyên batch hiệu dụng. Sau đó tôi thử mixed precision, giúp giảm khoảng một nửa bộ nhớ activation, và gradient checkpointing nếu model vẫn quá lớn."]}
+  ]
+}
+]

@@ -1,0 +1,483 @@
+[
+ {
+  "id": "t24",
+  "track": "infra",
+  "level": 1,
+  "title": "CI/CD for AI engineers",
+  "title_vi": "CI/CD dành cho AI engineer",
+  "tldr": [
+   "CI/CD automatically tests, builds and ships every change, so a model or API update reaches users quickly and safely instead of through a risky manual deploy.",
+   "CI/CD tự động test, build và đưa mọi thay đổi ra ngoài, để bản cập nhật model hay API đến người dùng nhanh và an toàn thay vì qua một lần deploy thủ công đầy rủi ro."
+  ],
+  "sections": [
+   {
+    "h": [
+     "The Friday deploy that went wrong",
+     "Lần deploy chiều thứ Sáu hỏng bét"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "It is Friday afternoon, and you copy a new model file to the server by hand.",
+        "Chiều thứ Sáu, bạn copy tay file model mới lên server."
+       ],
+       [
+        "You forget that the tokenizer also changed, and the API starts returning nonsense to every customer.",
+        "Bạn quên rằng tokenizer cũng đã thay đổi, và API bắt đầu trả về kết quả vô nghĩa cho mọi khách hàng."
+       ],
+       [
+        "Nobody can remember which version was running before, so the rollback takes two hours.",
+        "Không ai nhớ trước đó đang chạy phiên bản nào, nên việc rollback mất hai tiếng."
+       ],
+       [
+        "CI/CD exists to make this story impossible.",
+        "CI/CD sinh ra để chuyện này không thể xảy ra."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "CI/CD stands for continuous integration and continuous delivery or deployment.",
+        "CI/CD là viết tắt của continuous integration và continuous delivery hoặc deployment."
+       ],
+       [
+        "The idea is to replace manual, memory-based steps with an automated pipeline that runs the same way every time.",
+        "Ý tưởng là thay các bước thủ công, dựa vào trí nhớ, bằng một pipeline tự động chạy giống hệt nhau mọi lần."
+       ],
+       [
+        "For AI engineers, the pipeline must handle code, Docker images and model files together.",
+        "Với AI engineer, pipeline phải xử lý cùng lúc code, Docker image và file model."
+       ],
+       [
+        "If the tokenizer and the model are versioned and shipped as one unit, the Friday mistake above simply cannot happen.",
+        "Nếu tokenizer và model được versioning và đóng gói thành một khối, lỗi chiều thứ Sáu ở trên đơn giản là không thể xảy ra."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: CI/CD is like the safety checklist pilots follow before every flight.",
+        "Ví von: CI/CD giống như danh sách kiểm tra an toàn mà phi công làm trước mỗi chuyến bay."
+       ],
+       [
+        "Each step is boring and automatic, and that is exactly why planes rarely crash because of a forgotten switch.",
+        "Mỗi bước đều nhàm chán và tự động, và chính vì thế máy bay hiếm khi rơi chỉ vì quên bật một công tắc."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Three words, three ideas",
+     "Ba từ, ba ý tưởng"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Continuous integration (CI) means every push or pull request is automatically built and tested, so broken code is caught within minutes.",
+        "Continuous integration (CI) nghĩa là mỗi lần push hoặc pull request đều được tự động build và test, nên code lỗi bị phát hiện trong vài phút."
+       ],
+       [
+        "Continuous delivery means every change that passes CI produces a release that is ready to deploy, but a human clicks the final button.",
+        "Continuous delivery nghĩa là mỗi thay đổi qua được CI đều tạo ra một bản release sẵn sàng deploy, nhưng một người sẽ bấm nút cuối cùng."
+       ],
+       [
+        "Continuous deployment goes one step further and releases to production automatically, with no human approval.",
+        "Continuous deployment đi xa hơn một bước, tự động release lên production mà không cần người duyệt."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Most AI teams use continuous delivery for model changes and continuous deployment for small code changes.",
+        "Phần lớn team AI dùng continuous delivery cho thay đổi model và continuous deployment cho thay đổi code nhỏ."
+       ],
+       [
+        "The reason is simple: a new model can change behaviour in ways tests do not fully capture.",
+        "Lý do đơn giản: một model mới có thể thay đổi hành vi theo cách mà test không bắt được hết."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "What to test in ML code",
+     "Cần test gì trong code ML"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Testing ML code feels strange at first, because outputs are probabilities, not fixed values.",
+        "Test code ML lúc đầu thấy lạ, vì output là xác suất chứ không phải giá trị cố định."
+       ],
+       [
+        "The trick is to test what should be stable.",
+        "Mẹo là hãy test những gì lẽ ra phải ổn định."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Unit tests check preprocessing functions, for example that resize_image always returns a 224 x 224 x 3 array.",
+        "Unit test kiểm tra các hàm tiền xử lý, ví dụ resize_image luôn trả về mảng 224 x 224 x 3."
+       ],
+       [
+        "Shape and smoke tests run one batch through a tiny model and check that the output shape is right and the loss is not NaN.",
+        "Test shape và smoke test cho một batch chạy qua model nhỏ và kiểm tra shape output đúng và loss không phải NaN."
+       ],
+       [
+        "API tests call the /predict endpoint with a sample request and check the JSON schema and status code.",
+        "Test API gọi endpoint /predict với request mẫu và kiểm tra JSON schema cùng status code."
+       ],
+       [
+        "Model quality tests evaluate on a small fixed set and fail the build if accuracy drops below a threshold, such as 0.90.",
+        "Test chất lượng model đánh giá trên một tập nhỏ cố định và đánh fail build nếu accuracy tụt dưới ngưỡng, ví dụ 0.90."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Keep CI fast: a pipeline that takes 40 minutes will be ignored.",
+        "Giữ CI nhanh: một pipeline mất 40 phút sẽ bị mọi người lờ đi."
+       ],
+       [
+        "Run quick tests on every pull request and heavy evaluations on a GPU runner only before a release.",
+        "Chạy test nhanh cho mỗi pull request, còn đánh giá nặng trên runner GPU chỉ trước khi release."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "A GitHub Actions pipeline",
+     "Một pipeline GitHub Actions"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "GitHub Actions runs workflows defined in YAML files inside the .github/workflows folder.",
+        "GitHub Actions chạy các workflow được định nghĩa bằng file YAML trong thư mục .github/workflows."
+       ],
+       [
+        "Each workflow has jobs, each job has steps, and each job runs on a fresh virtual machine called a runner.",
+        "Mỗi workflow có các job, mỗi job có các step, và mỗi job chạy trên một máy ảo mới gọi là runner."
+       ],
+       [
+        "The example below tests the code, then builds a Docker image and pushes it to a registry, tagged with the commit hash.",
+        "Ví dụ dưới đây test code, sau đó build Docker image và push lên registry, gắn tag bằng commit hash."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "yaml",
+      "code": "name: ci\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: {python-version: \"3.11\"}\n      - run: pip install -r requirements.txt pytest\n      - run: pytest -q tests/\n  image:\n    needs: test                      # only build if tests pass\n    if: github.ref == 'refs/heads/main'\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: echo \"${{ secrets.REGISTRY_TOKEN }}\" | docker login ghcr.io -u ${{ github.actor }} --password-stdin\n      - run: docker build -t ghcr.io/acme/classifier:${{ github.sha }} .\n      - run: docker push ghcr.io/acme/classifier:${{ github.sha }}",
+      "cap": [
+       "A two-job workflow: run pytest on every push, and build and push an image only from the main branch.",
+       "Workflow hai job: chạy pytest cho mọi lần push, và chỉ build, push image từ nhánh main."
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Tagging the image with the commit hash means you always know exactly which code is running.",
+        "Gắn tag image bằng commit hash nghĩa là bạn luôn biết chính xác code nào đang chạy."
+       ],
+       [
+        "Secrets such as registry tokens live in the repository settings, never in the YAML file.",
+        "Các secret như token registry nằm trong phần cài đặt repository, không bao giờ nằm trong file YAML."
+       ],
+       [
+        "A separate deploy job can then update staging automatically and wait for a manual approval before production.",
+        "Một job deploy riêng sau đó có thể tự động cập nhật staging và chờ người duyệt trước khi lên production."
+       ],
+       [
+        "GitHub calls this an environment with required reviewers, and it gives you continuous delivery with one extra setting.",
+        "GitHub gọi đây là environment có required reviewers, và nó cho bạn continuous delivery chỉ với một cài đặt thêm."
+       ],
+       [
+        "For GPU tests, you can register a self-hosted runner on your own GPU machine, because standard hosted runners only have CPUs.",
+        "Với test cần GPU, bạn có thể đăng ký self-hosted runner trên máy GPU của mình, vì runner hosted tiêu chuẩn chỉ có CPU."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Releasing safely: blue-green and canary",
+     "Release an toàn: blue-green và canary"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Building the image is half the job; the other half is switching traffic without breaking users.",
+        "Build image mới là một nửa công việc; nửa còn lại là chuyển traffic mà không làm hỏng trải nghiệm người dùng."
+       ],
+       [
+        "In a blue-green deployment, you run the old version (blue) and the new version (green) side by side.",
+        "Trong blue-green deployment, bạn chạy phiên bản cũ (blue) và phiên bản mới (green) song song."
+       ],
+       [
+        "After green passes its checks, the load balancer switches all traffic at once, and switching back is instant if something fails.",
+        "Sau khi green qua các bước kiểm tra, load balancer chuyển toàn bộ traffic một lần, và nếu có lỗi thì chuyển lại ngay lập tức."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "A canary release is more gradual.",
+        "Canary release thì từ từ hơn."
+       ],
+       [
+        "You send 5% of traffic to the new model, compare error rate, latency and business metrics for an hour, then move to 25%, 50% and 100%.",
+        "Bạn gửi 5% traffic tới model mới, so sánh tỉ lệ lỗi, latency và metric kinh doanh trong một giờ, rồi tăng lên 25%, 50% và 100%."
+       ],
+       [
+        "Canaries suit ML well, because a model can be technically healthy but still give worse answers, and a small slice limits the damage.",
+        "Canary rất hợp với ML, vì một model có thể chạy ổn về kỹ thuật nhưng vẫn trả lời tệ hơn, và một phần traffic nhỏ giúp hạn chế thiệt hại."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Pitfalls and wrap-up",
+     "Lỗi thường gặp và tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Downloading a 5 GB model in every CI run wastes time, so cache it or use a tiny test model.",
+        "Tải model 5 GB trong mỗi lần chạy CI rất tốn thời gian, nên hãy cache nó hoặc dùng model test cực nhỏ."
+       ],
+       [
+        "Flaky tests that depend on random seeds teach people to ignore red builds, so fix the seed.",
+        "Test chập chờn phụ thuộc random seed khiến mọi người quen lờ đi build đỏ, nên hãy cố định seed."
+       ],
+       [
+        "Deploying the latest tag makes rollbacks guesswork, so always deploy an exact, immutable tag.",
+        "Deploy tag latest khiến rollback thành đoán mò, nên hãy luôn deploy một tag cụ thể, không thay đổi."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "A good pipeline is boring: push code, watch the checks turn green, and see the change go live safely.",
+        "Một pipeline tốt thì nhàm chán: push code, nhìn các check chuyển xanh, và thấy thay đổi lên production an toàn."
+       ],
+       [
+        "That boredom is what lets a small AI team ship several times a day.",
+        "Chính sự nhàm chán đó giúp một team AI nhỏ ship nhiều lần mỗi ngày."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "CI tests every change; continuous delivery keeps a release ready; continuous deployment ships it automatically.",
+    "CI test mọi thay đổi; continuous delivery giữ bản release sẵn sàng; continuous deployment tự động đưa nó ra."
+   ],
+   [
+    "Test preprocessing, shapes, the API contract and a small quality threshold for models.",
+    "Test tiền xử lý, shape, hợp đồng API và một ngưỡng chất lượng nhỏ cho model."
+   ],
+   [
+    "In GitHub Actions, build and push images tagged with the commit hash, and keep secrets in settings.",
+    "Trong GitHub Actions, build và push image gắn tag commit hash, và giữ secret trong phần cài đặt."
+   ],
+   [
+    "Use blue-green for instant rollback and canary releases to limit the impact of a worse model.",
+    "Dùng blue-green để rollback tức thì và canary để hạn chế ảnh hưởng của model kém hơn."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "continuous integration",
+    "pos": "n",
+    "ipa": "/kənˈtɪnjuəs ˌɪntɪˈɡreɪʃn/",
+    "en": "Automatically building and testing every code change.",
+    "vi": "tự động build và test mọi thay đổi code"
+   },
+   {
+    "w": "continuous delivery",
+    "pos": "n",
+    "ipa": "/kənˈtɪnjuəs dɪˈlɪvəri/",
+    "en": "Keeping every passing change ready to release, with a manual final approval.",
+    "vi": "luôn có bản sẵn sàng release, người duyệt bước cuối"
+   },
+   {
+    "w": "continuous deployment",
+    "pos": "n",
+    "ipa": "/kənˈtɪnjuəs dɪˈplɔɪmənt/",
+    "en": "Releasing every passing change to production automatically.",
+    "vi": "tự động release mọi thay đổi đạt yêu cầu"
+   },
+   {
+    "w": "pull request",
+    "pos": "n",
+    "ipa": "/pʊl rɪˈkwest/",
+    "en": "A request to review and merge a set of code changes into a branch.",
+    "vi": "yêu cầu review và merge code"
+   },
+   {
+    "w": "pipeline",
+    "pos": "n",
+    "ipa": "/ˈpaɪplaɪn/",
+    "en": "An automated sequence of steps such as test, build and deploy.",
+    "vi": "chuỗi bước tự động như test, build, deploy"
+   },
+   {
+    "w": "runner",
+    "pos": "n",
+    "ipa": "/ˈrʌnə(r)/",
+    "en": "The machine that executes a CI job.",
+    "vi": "máy thực thi job CI"
+   },
+   {
+    "w": "smoke test",
+    "pos": "n",
+    "ipa": "/sməʊk test/",
+    "en": "A quick basic test that checks the system runs at all.",
+    "vi": "test nhanh xem hệ thống có chạy được không",
+    "f": "smoke tests"
+   },
+   {
+    "w": "registry",
+    "pos": "n",
+    "ipa": "/ˈredʒɪstri/",
+    "en": "A server that stores and distributes container images.",
+    "vi": "nơi lưu trữ và phân phối container image"
+   },
+   {
+    "w": "blue-green deployment",
+    "pos": "n",
+    "ipa": "/bluː ɡriːn dɪˈplɔɪmənt/",
+    "en": "Running old and new versions side by side and switching all traffic at once.",
+    "vi": "chạy song song bản cũ và mới, chuyển traffic một lần"
+   },
+   {
+    "w": "canary release",
+    "pos": "n",
+    "ipa": "/kəˈneəri rɪˈliːs/",
+    "en": "Sending a small share of traffic to a new version before a full rollout.",
+    "vi": "cho một phần nhỏ traffic dùng bản mới trước"
+   },
+   {
+    "w": "flaky",
+    "pos": "adj",
+    "ipa": "/ˈfleɪki/",
+    "en": "Sometimes passing and sometimes failing without any code change.",
+    "vi": "lúc pass lúc fail, chập chờn"
+   },
+   {
+    "w": "immutable",
+    "pos": "adj",
+    "ipa": "/ɪˈmjuːtəbl/",
+    "en": "Unable to be changed after it is created.",
+    "vi": "không thể thay đổi sau khi tạo"
+   }
+  ],
+  "questions": [
+   {
+    "q": "What is the difference between continuous delivery and continuous deployment?",
+    "o": [
+     "Delivery skips tests, deployment runs them",
+     "Delivery is for Python, deployment is for Docker",
+     "There is no difference",
+     "In delivery a human approves the final release; in deployment it is automatic"
+    ],
+    "a": 3,
+    "vi": "Đúng là D: cả hai đều có bản sẵn sàng, khác ở chỗ continuous deployment tự động release không cần người duyệt."
+   },
+   {
+    "q": "Why tag Docker images with the commit hash instead of 'latest'?",
+    "o": [
+     "It makes the image smaller",
+     "You always know which code is running and can roll back to an exact version",
+     "GitHub Actions requires it",
+     "It speeds up the build cache"
+    ],
+    "a": 1,
+    "vi": "Đúng là B: tag commit hash là bất biến, giúp truy vết và rollback chính xác; latest thì thay đổi liên tục."
+   },
+   {
+    "q": "Why is a canary release especially useful for new ML models?",
+    "o": [
+     "A model can be technically healthy but give worse answers, so a small slice limits the damage",
+     "Canary releases do not need monitoring",
+     "It trains the model on live traffic",
+     "It removes the need for tests"
+    ],
+    "a": 0,
+    "vi": "Đúng là A: model mới có thể chạy ổn nhưng chất lượng tệ hơn; canary cho phép so sánh metric trên một phần nhỏ traffic."
+   },
+   {
+    "q": "Your CI downloads a 5 GB model in every run and takes 40 minutes. What is the best fix?",
+    "o": [
+     "Delete the tests",
+     "Run CI only once a month",
+     "Cache the model or use a tiny test model for fast checks",
+     "Use the latest tag"
+    ],
+    "a": 2,
+    "vi": "Đúng là C: cache hoặc dùng model nhỏ giữ CI nhanh mà vẫn test được logic."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "Describe a CI/CD pipeline you would build for a model-serving API.",
+     "Hãy mô tả pipeline CI/CD bạn sẽ xây cho một API serving model."
+    ],
+    "a": [
+     "On every pull request, GitHub Actions would run linting, unit tests for preprocessing, and an API test using a tiny model, all in under ten minutes. When code merges to main, it builds a Docker image tagged with the commit hash and pushes it to the registry. Before a model release, a GPU job evaluates the model on a fixed set and blocks the release if quality drops below a threshold. Then we deploy to staging automatically and to production with a canary, starting at 5% of traffic and watching error rate, latency and quality metrics before going to 100%.",
+     "Với mỗi pull request, GitHub Actions chạy lint, unit test cho tiền xử lý và test API dùng model nhỏ, tất cả dưới mười phút. Khi code merge vào main, pipeline build Docker image gắn tag commit hash và push lên registry. Trước khi release model, một job GPU đánh giá model trên tập cố định và chặn release nếu chất lượng thấp hơn ngưỡng. Sau đó tự động deploy lên staging, và lên production bằng canary, bắt đầu với 5% traffic, theo dõi tỉ lệ lỗi, latency và metric chất lượng trước khi lên 100%."
+    ]
+   },
+   {
+    "q": [
+     "How do you test code that involves a machine learning model?",
+     "Bạn test code có liên quan đến model machine learning như thế nào?"
+    ],
+    "a": [
+     "I separate what is deterministic from what is statistical. Deterministic parts, like preprocessing, tokenization and the API schema, get normal unit tests with exact expected values. For the model itself, I run smoke tests that check output shapes and that the loss is finite, using a fixed random seed. Then I add a quality test on a small golden dataset with a threshold, for example F1 above 0.85. Heavy evaluations run nightly or before release, so the pull request checks stay fast.",
+     "Tôi tách phần xác định khỏi phần mang tính thống kê. Phần xác định như tiền xử lý, tokenization và schema API được viết unit test bình thường với giá trị mong đợi chính xác. Với model, tôi chạy smoke test kiểm tra shape output và loss hữu hạn, với random seed cố định. Sau đó tôi thêm test chất lượng trên một golden dataset nhỏ có ngưỡng, ví dụ F1 trên 0.85. Các bài đánh giá nặng chạy hằng đêm hoặc trước release, để check của pull request luôn nhanh."
+    ]
+   }
+  ]
+ }
+]

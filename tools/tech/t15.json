@@ -1,0 +1,166 @@
+[
+  {
+    "id": "t15",
+    "track": "train",
+    "level": 3,
+    "title": "Fine-tuning VLMs and vision models without running out of GPU",
+    "title_vi": "Fine-tune VLM và model thị giác mà không cạn GPU",
+    "tldr": [
+      "To fine-tune a vision-language model, you build image-text conversations, usually freeze the vision encoder, train LoRA adapters on the LLM (and sometimes the projector), and control image resolution, because image tokens drive GPU memory more than anything else.",
+      "Để fine-tune một vision-language model, bạn xây dựng các hội thoại ảnh-text, thường đóng băng vision encoder, train LoRA adapter trên phần LLM (đôi khi cả projector), và kiểm soát độ phân giải ảnh, vì image token quyết định bộ nhớ GPU nhiều hơn bất cứ thứ gì khác."
+    ],
+    "sections": [
+      {
+        "h": ["When the general model is not good enough", "Khi model tổng quát chưa đủ tốt"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Your team uses Qwen2-VL to read Vietnamese supermarket receipts and return JSON.", "Team bạn dùng Qwen2-VL để đọc hoá đơn siêu thị tiếng Việt và trả về JSON."],
+            ["On clean scans it is impressive, but on crumpled phone photos it reaches only 70% field accuracy.", "Với bản scan sạch thì rất ấn tượng, nhưng với ảnh chụp điện thoại bị nhàu thì chỉ đạt 70% độ chính xác theo field."],
+            ["It also confuses \"Tổng cộng\" with \"Tiền khách đưa\", and better prompts have stopped helping.", "Nó còn nhầm \"Tổng cộng\" với \"Tiền khách đưa\", và prompt tốt hơn cũng không giúp thêm được nữa."],
+            ["This is a classic case for fine-tuning: a narrow task, a fixed output format and a visual domain the model rarely saw.", "Đây là trường hợp điển hình để fine-tune: nhiệm vụ hẹp, format đầu ra cố định và một miền hình ảnh model hiếm khi thấy."],
+            ["However, a VLM is three models glued together, and each part needs a different decision.", "Tuy nhiên, VLM là ba model ghép lại với nhau, và mỗi phần cần một quyết định khác nhau."]
+          ]},
+          {"t": "list", "s": [
+            ["The vision encoder, usually a ViT with a few hundred million parameters, turns image patches into feature vectors.", "Vision encoder, thường là một ViT vài trăm triệu tham số, biến các patch ảnh thành vector đặc trưng."],
+            ["The projector, often a small MLP, maps those features into the LLM's embedding space as image tokens.", "Projector, thường là một MLP nhỏ, ánh xạ các đặc trưng đó vào không gian embedding của LLM thành image token."],
+            ["The LLM, which holds most of the parameters, reads image tokens and text tokens together and writes the answer.", "LLM, chiếm phần lớn tham số, đọc image token và text token cùng lúc rồi viết câu trả lời."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Building an image-text dataset", "Xây dựng dataset ảnh-text"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Each training example is a conversation where the user turn contains an image and a question, and the assistant turn contains the ideal answer.", "Mỗi ví dụ train là một hội thoại, trong đó lượt user chứa một ảnh và một câu hỏi, còn lượt assistant chứa câu trả lời lý tưởng."],
+            ["For receipts, the answer is the exact JSON you want in production, with the same field names and number format.", "Với hoá đơn, câu trả lời chính là JSON bạn muốn trên production, cùng tên field và cùng định dạng số."],
+            ["One to three thousand well-labelled images is often enough for a narrow task like this.", "Một đến ba nghìn ảnh được gán nhãn tốt thường là đủ cho một nhiệm vụ hẹp như thế này."],
+            ["The images should look like real traffic: blurry, rotated, badly lit and taken on cheap phones.", "Ảnh nên giống dữ liệu thật: mờ, xoay nghiêng, thiếu sáng và chụp bằng điện thoại rẻ tiền."],
+            ["During training, the loss is computed only on the answer tokens, so image tokens and the prompt are masked with the label -100.", "Khi train, loss chỉ tính trên token của câu trả lời, nên image token và prompt được mask với nhãn -100."]
+          ]},
+          {"t": "p", "s": [
+            ["Split the data carefully.", "Hãy chia dữ liệu cẩn thận."],
+            ["If photos of the same receipt, or receipts from the same store template, appear in both train and test, your test score will be far too optimistic because of data leakage.", "Nếu ảnh của cùng một hoá đơn, hoặc hoá đơn cùng mẫu của một cửa hàng, xuất hiện ở cả train và test, điểm test sẽ lạc quan quá mức do rò rỉ dữ liệu (data leakage)."],
+            ["Split by store or by document, not by random image.", "Hãy chia theo cửa hàng hoặc theo tài liệu, không chia ngẫu nhiên theo ảnh."]
+          ]}
+        ]
+      },
+      {
+        "h": ["What to freeze and what to train", "Đóng băng phần nào, train phần nào"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["The most common recipe is to freeze the vision encoder, train the projector, and add LoRA adapters to the LLM.", "Công thức phổ biến nhất là đóng băng vision encoder, train projector, và thêm LoRA adapter vào LLM."],
+            ["The vision encoder was pre-trained on hundreds of millions of images, so it already sees edges, text and objects well.", "Vision encoder đã được pre-train trên hàng trăm triệu ảnh, nên nó vốn đã nhìn tốt cạnh, chữ và vật thể."],
+            ["Updating it with only 2,000 images can easily damage those general features.", "Cập nhật nó chỉ với 2.000 ảnh rất dễ làm hỏng các đặc trưng tổng quát đó."],
+            ["Most of what you need to teach is language-side behaviour: which field is which, and how to format the output.", "Phần lớn thứ bạn cần dạy nằm ở phía ngôn ngữ: field nào là field nào, và cách format đầu ra."],
+            ["Unfreeze the vision encoder only when the images are truly different from natural photos, such as X-rays, satellite images or very small fonts.", "Chỉ mở băng vision encoder khi ảnh thực sự khác ảnh tự nhiên, như phim X-quang, ảnh vệ tinh hoặc chữ rất nhỏ."],
+            ["Even then, use a learning rate about ten times lower for the encoder than for the adapters.", "Kể cả khi đó, hãy dùng learning rate cho encoder thấp hơn khoảng mười lần so với adapter."]
+          ]},
+          {"t": "note", "s": [
+            ["Analogy: think of a translator who has excellent eyes but does not know your company's forms.", "Ví von: hãy nghĩ tới một phiên dịch viên có đôi mắt rất tốt nhưng không biết các biểu mẫu của công ty bạn."],
+            ["You do not need new eyes for them; you need to teach them where to look and how to write the report.", "Bạn không cần thay mắt cho họ; bạn cần dạy họ nhìn vào đâu và viết báo cáo thế nào."]
+          ]},
+          {"t": "code", "lang": "python", "code": "import torch\nfrom transformers import Qwen2VLForConditionalGeneration, AutoProcessor\nfrom peft import LoraConfig, get_peft_model\n\nname = \"Qwen/Qwen2-VL-7B-Instruct\"\nmodel = Qwen2VLForConditionalGeneration.from_pretrained(name, torch_dtype=torch.bfloat16)\n# cap image tokens: each token covers a 28x28 pixel area\nprocessor = AutoProcessor.from_pretrained(name, min_pixels=256*28*28, max_pixels=768*28*28)\n\nlora = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05,\n                  target_modules=[\"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\"],  # LLM layers only\n                  modules_to_save=[\"merger\"],  # train the projector fully\n                  task_type=\"CAUSAL_LM\")\nmodel = get_peft_model(model, lora)  # everything else, incl. the vision encoder, stays frozen\nmodel.gradient_checkpointing_enable()\nmodel.print_trainable_parameters()",
+           "cap": ["LoRA on the LLM attention layers, a fully trained projector, a frozen vision encoder and a cap on image tokens.", "LoRA trên các layer attention của LLM, projector được train toàn bộ, vision encoder đóng băng và giới hạn số image token."]}
+        ]
+      },
+      {
+        "h": ["GPU memory: image tokens are the hidden cost", "Bộ nhớ GPU: image token là chi phí ẩn"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["GPU memory during training has four main parts: weights, gradients, optimizer states and activations.", "Bộ nhớ GPU khi train có bốn phần chính: weight, gradient, trạng thái optimizer và activation."],
+            ["Qwen2-VL-7B has about 8 billion parameters, so its weights alone take roughly 16 GB in BF16.", "Qwen2-VL-7B có khoảng 8 tỉ tham số, nên riêng weight đã chiếm khoảng 16 GB ở BF16."],
+            ["With LoRA, gradients and optimizer states exist only for the adapters, which adds less than 1 GB.", "Với LoRA, gradient và trạng thái optimizer chỉ tồn tại cho adapter, nên chỉ tốn thêm chưa tới 1 GB."],
+            ["Activations are the problem, because they grow with sequence length, and images make sequences long.", "Activation mới là vấn đề, vì chúng tăng theo độ dài chuỗi, và ảnh làm chuỗi trở nên dài."],
+            ["In Qwen2-VL each image token covers 28 by 28 pixels, so a 1024 by 1024 photo becomes about 1,300 tokens.", "Trong Qwen2-VL mỗi image token phủ 28 x 28 pixel, nên một ảnh 1024 x 1024 trở thành khoảng 1.300 token."],
+            ["A 2048 by 2048 scan becomes over 5,000 tokens, four times more, before you add any text.", "Một bản scan 2048 x 2048 thành hơn 5.000 token, gấp bốn lần, trước khi thêm bất kỳ chữ nào."]
+          ]},
+          {"t": "list", "s": [
+            ["Set max_pixels so that every image stays within a token budget, for example 768 tokens.", "Đặt max_pixels để mọi ảnh nằm trong một ngân sách token, ví dụ 768 token."],
+            ["Turn on gradient checkpointing, which recomputes activations instead of storing them and saves a lot of memory for about 30% more time.", "Bật gradient checkpointing, cơ chế tính lại activation thay vì lưu chúng, tiết kiệm nhiều bộ nhớ với cái giá chậm hơn khoảng 30%."],
+            ["Use a batch size of 1 or 2 with gradient accumulation to reach an effective batch of 16.", "Dùng batch size 1 hoặc 2 kèm gradient accumulation để đạt batch hiệu dụng là 16."],
+            ["Use QLoRA if you have a single 24 GB card; plain LoRA in BF16 is more comfortable on a 40 GB or 80 GB A100.", "Dùng QLoRA nếu chỉ có một card 24 GB; LoRA thường ở BF16 thoải mái hơn trên A100 40 GB hoặc 80 GB."]
+          ]},
+          {"t": "p", "s": [
+            ["Remember that the resolution must be high enough to read the text.", "Hãy nhớ rằng độ phân giải phải đủ cao để đọc được chữ."],
+            ["If you shrink a receipt too much to save memory, the model literally cannot see the small digits, and no amount of training will fix that.", "Nếu bạn thu nhỏ hoá đơn quá mức để tiết kiệm bộ nhớ, model thực sự không nhìn thấy các chữ số nhỏ, và train bao nhiêu cũng không sửa được."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Classic vision models follow the same logic", "Model thị giác cổ điển cũng theo cùng logic"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["The freezing idea is older than VLMs.", "Ý tưởng đóng băng có từ trước cả VLM."],
+            ["When you fine-tune a ViT classifier or a YOLO detector, a common approach is to freeze the backbone first and train only the head for a few epochs.", "Khi fine-tune một bộ phân loại ViT hay một detector YOLO, cách phổ biến là đóng băng backbone trước và chỉ train phần head trong vài epoch."],
+            ["After the head is stable, you can unfreeze the upper layers with a small learning rate.", "Khi head đã ổn định, bạn có thể mở băng các layer phía trên với learning rate nhỏ."],
+            ["With Ultralytics YOLO, for example, the freeze argument keeps the first N layers fixed during training.", "Ví dụ với Ultralytics YOLO, tham số freeze giữ cố định N layer đầu tiên khi train."],
+            ["The reason is the same: early layers learn general features, while later layers learn task-specific ones.", "Lý do cũng giống vậy: các layer đầu học đặc trưng tổng quát, còn các layer sau học đặc trưng riêng cho nhiệm vụ."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Common mistakes and wrap-up", "Những lỗi thường gặp và tổng kết"],
+        "blocks": [
+          {"t": "list", "s": [
+            ["Training and serving with different image resolutions changes the number of image tokens and hurts accuracy.", "Train và serve với độ phân giải ảnh khác nhau làm thay đổi số image token và giảm độ chính xác."],
+            ["Horizontal flips and strong rotations are normal augmentations for photos, but they destroy text in documents.", "Lật ngang và xoay mạnh là augmentation bình thường với ảnh chụp, nhưng chúng phá huỷ chữ trong tài liệu."],
+            ["Bounding box coordinates must be updated whenever you resize or crop an image.", "Toạ độ bounding box phải được cập nhật mỗi khi bạn resize hoặc crop ảnh."],
+            ["Forgetting to mask image and prompt tokens wastes training on predicting things the model should only read.", "Quên mask image token và prompt khiến việc train lãng phí vào dự đoán những thứ model chỉ cần đọc."],
+            ["Measuring only the loss hides real errors, so evaluate exact match per field and look at failed examples by hand.", "Chỉ đo loss sẽ che giấu lỗi thật, nên hãy đánh giá exact match theo từng field và tự tay xem các ví dụ bị sai."],
+            ["Heavy tuning can erase general skills, so keep a small set of general VQA questions as a regression test.", "Tune quá mạnh có thể xoá kỹ năng tổng quát, nên hãy giữ một bộ nhỏ câu hỏi VQA tổng quát làm regression test."]
+          ]},
+          {"t": "p", "s": [
+            ["In the receipt project, a frozen encoder, a trained projector and LoRA on the LLM with 2,500 images could realistically lift field accuracy from 70% into the 90s.", "Trong dự án hoá đơn, đóng băng encoder, train projector và LoRA trên LLM với 2.500 ảnh hoàn toàn có thể nâng độ chính xác theo field từ 70% lên trên 90%."],
+            ["The lesson is simple: decide what each part of the model should learn, control image tokens, and test on data that looks like production.", "Bài học rất đơn giản: quyết định mỗi phần của model nên học gì, kiểm soát image token, và test trên dữ liệu giống production."]
+          ]}
+        ]
+      }
+    ],
+    "takeaways": [
+      ["A VLM has three parts — vision encoder, projector and LLM — and each needs its own training decision.", "VLM có ba phần — vision encoder, projector và LLM — và mỗi phần cần quyết định train riêng."],
+      ["Default recipe: freeze the vision encoder, train the projector, add LoRA to the LLM; unfreeze the encoder only for unusual image domains.", "Công thức mặc định: đóng băng vision encoder, train projector, thêm LoRA cho LLM; chỉ mở băng encoder với miền ảnh đặc biệt."],
+      ["Image tokens dominate activation memory; cap resolution with max_pixels and use gradient checkpointing.", "Image token chiếm phần lớn bộ nhớ activation; giới hạn độ phân giải bằng max_pixels và dùng gradient checkpointing."],
+      ["Split data by document or source to avoid leakage, and use augmentations that do not destroy text.", "Chia dữ liệu theo tài liệu hoặc nguồn để tránh rò rỉ, và dùng augmentation không phá huỷ chữ."],
+      ["Evaluate with task metrics like per-field exact match, not just loss.", "Đánh giá bằng metric của nhiệm vụ như exact match theo field, không chỉ loss."]
+    ],
+    "terms": [
+      {"w": "vision encoder", "pos": "n", "ipa": "/ˈvɪʒən ɪnˈkəʊdə/", "en": "The part of a VLM that turns an image into feature vectors, usually a ViT.", "vi": "phần của VLM biến ảnh thành vector đặc trưng, thường là ViT"},
+      {"w": "projector", "pos": "n", "ipa": "/prəˈdʒektə/", "en": "A small network that maps vision features into the LLM's embedding space.", "vi": "mạng nhỏ ánh xạ đặc trưng ảnh sang không gian embedding của LLM"},
+      {"w": "image token", "f": "image tokens", "pos": "n", "ipa": "/ˈɪmɪdʒ ˈtəʊkən/", "en": "A vector that represents one region of an image inside the LLM's input sequence.", "vi": "vector đại diện cho một vùng ảnh trong chuỗi input của LLM"},
+      {"w": "freeze", "pos": "v", "ipa": "/friːz/", "en": "To keep a part of the model's weights fixed during training.", "vi": "đóng băng, giữ cố định weight khi train"},
+      {"w": "activation", "f": "activations", "pos": "n", "ipa": "/ˌæktɪˈveɪʃən/", "en": "Intermediate outputs of layers that are stored for the backward pass.", "vi": "output trung gian của các layer được lưu để tính backward"},
+      {"w": "gradient checkpointing", "pos": "n", "ipa": "/ˈɡreɪdiənt ˈtʃekpɔɪntɪŋ/", "en": "A technique that saves memory by recomputing activations during the backward pass instead of storing them.", "vi": "kỹ thuật tiết kiệm bộ nhớ bằng cách tính lại activation thay vì lưu"},
+      {"w": "gradient accumulation", "pos": "n", "ipa": "/ˈɡreɪdiənt əˌkjuːmjəˈleɪʃən/", "en": "Adding gradients from several small batches before one update, to simulate a bigger batch.", "vi": "cộng dồn gradient qua nhiều batch nhỏ trước khi cập nhật, giả lập batch lớn"},
+      {"w": "backbone", "pos": "n", "ipa": "/ˈbækbəʊn/", "en": "The main feature-extracting part of a vision model, before the task-specific head.", "vi": "phần trích xuất đặc trưng chính của model thị giác, trước phần head"},
+      {"w": "head", "pos": "n", "ipa": "/hed/", "en": "The final task-specific layers of a model, such as a classifier or box predictor.", "vi": "các layer cuối dành riêng cho nhiệm vụ, như bộ phân loại"},
+      {"w": "augmentation", "f": "augmentations", "pos": "n", "ipa": "/ˌɔːɡmenˈteɪʃən/", "en": "Random changes to training images, such as crops or colour shifts, to make a model more robust.", "vi": "biến đổi ngẫu nhiên ảnh train để model bền vững hơn"},
+      {"w": "data leakage", "f": "leakage", "pos": "n", "ipa": "/ˈdeɪtə ˈliːkɪdʒ/", "en": "When information from the test set appears in training data and inflates the scores.", "vi": "rò rỉ dữ liệu test vào train làm điểm số bị thổi phồng"},
+      {"w": "exact match", "pos": "n", "ipa": "/ɪɡˈzækt mætʃ/", "en": "A metric that counts a prediction as correct only if it is identical to the reference.", "vi": "metric chỉ tính đúng khi dự đoán khớp hoàn toàn với đáp án"},
+      {"w": "regression test", "pos": "n", "ipa": "/rɪˈɡreʃən test/", "en": "A test that checks that old abilities still work after a change.", "vi": "test kiểm tra khả năng cũ vẫn hoạt động sau khi thay đổi"}
+    ],
+    "questions": [
+      {"q": "Why is the vision encoder usually frozen when you fine-tune a VLM on 2,000 receipt images?",
+       "o": ["Because vision encoders cannot be trained.", "Because freezing makes images smaller.", "Because it already has strong general visual features, and a small dataset could damage them, while most of the needed change is on the language side.", "Because LoRA does not work with ViT layers."],
+       "a": 2,
+       "vi": "Encoder đã học đặc trưng tổng quát từ hàng trăm triệu ảnh; dữ liệu nhỏ dễ làm hỏng chúng. Việc cần dạy chủ yếu là hành vi phía ngôn ngữ (field nào, format ra sao)."},
+      {"q": "Training runs out of memory only on batches with large scans. What is the most direct fix?",
+       "o": ["Lower the image token budget with max_pixels and enable gradient checkpointing.", "Increase the LoRA rank.", "Add more training epochs.", "Unfreeze the vision encoder."],
+       "a": 0,
+       "vi": "Ảnh lớn tạo nhiều image token (2048×2048 ≈ 5.000+ token), làm activation phình to. Giới hạn max_pixels và gradient checkpointing giảm trực tiếp bộ nhớ activation."},
+      {"q": "Your test accuracy is 98%, but real users see 80%. Train and test were split randomly by image, and many stores appear in both. What most likely happened?",
+       "o": ["The learning rate was too low.", "The projector was not trained.", "The GPU was too small.", "Data leakage: the same receipts or store templates were in both sets, so the test score was too optimistic."],
+       "a": 3,
+       "vi": "Chia ngẫu nhiên theo ảnh làm cùng hoá đơn/mẫu cửa hàng xuất hiện ở cả train và test → rò rỉ dữ liệu. Nên chia theo cửa hàng hoặc theo tài liệu."},
+      {"q": "Why are horizontal flips a bad augmentation for document images?",
+       "o": ["They make training slower.", "They mirror the text, so the model learns from images that never appear in real use and cannot be read normally.", "They change the number of image tokens.", "They only work for YOLO."],
+       "a": 1,
+       "vi": "Lật ngang làm chữ bị ngược như soi gương — không bao giờ có trong dữ liệu thật — nên gây hại thay vì giúp. Augmentation phải giữ được nội dung cần đọc."}
+    ],
+    "interview": [
+      {"q": ["How would you fine-tune a VLM to extract fields from invoices on a single 24 GB GPU?", "Bạn sẽ fine-tune VLM để trích xuất field từ hoá đơn trên một GPU 24 GB thế nào?"],
+       "a": ["First, I would build a dataset of a few thousand real invoices with the exact JSON output we want, and split it by vendor so there is no leakage. Then I would load a model like Qwen2-VL-7B in 4-bit, freeze the vision encoder, train the projector, and put LoRA adapters on the LLM attention layers. To fit in 24 GB, I would cap image tokens with max_pixels, use gradient checkpointing, and use batch size one with gradient accumulation. I would check that small text is still readable at that resolution, and evaluate per-field exact match against the base model before and after.", "Đầu tiên, tôi xây dataset vài nghìn hoá đơn thật kèm đúng JSON output mong muốn, và chia theo nhà cung cấp để không bị rò rỉ dữ liệu. Sau đó tôi load một model như Qwen2-VL-7B ở 4-bit, đóng băng vision encoder, train projector và đặt LoRA adapter lên các layer attention của LLM. Để vừa 24 GB, tôi giới hạn image token bằng max_pixels, dùng gradient checkpointing, và batch size một kèm gradient accumulation. Tôi sẽ kiểm tra chữ nhỏ vẫn đọc được ở độ phân giải đó, và đánh giá exact match theo field so với base model trước và sau khi train."]},
+      {"q": ["When would you unfreeze the vision encoder?", "Khi nào bạn sẽ mở băng vision encoder?"],
+       "a": ["Only when there is evidence that the visual features themselves are the bottleneck. For example, with medical images, satellite data or very tiny fonts, a frozen encoder may simply not see the details we need. I would first try the frozen setup as a baseline, then unfreeze the last few encoder blocks with a learning rate about ten times lower than the adapters. If accuracy improves on the target task and my general regression set does not drop much, I keep it; otherwise I go back to the simpler setup.", "Chỉ khi có bằng chứng rằng chính đặc trưng hình ảnh là nút thắt. Ví dụ với ảnh y tế, dữ liệu vệ tinh hay chữ rất nhỏ, encoder đóng băng có thể đơn giản là không nhìn thấy chi tiết cần thiết. Tôi sẽ thử cấu hình đóng băng trước làm baseline, rồi mở băng vài block cuối của encoder với learning rate thấp hơn khoảng mười lần so với adapter. Nếu độ chính xác trên nhiệm vụ đích tăng và bộ regression tổng quát không giảm nhiều thì tôi giữ; nếu không thì quay về cấu hình đơn giản hơn."]}
+    ]
+  }
+]

@@ -1,0 +1,150 @@
+[
+{
+  "id": "t08",
+  "track": "cv",
+  "level": 1,
+  "title": "Computer vision basics: how CNNs learn to see",
+  "title_vi": "Nền tảng computer vision: CNN học cách nhìn như thế nào",
+  "tldr": ["To a computer, an image is a tensor of numbers, and convolutional neural networks learn patterns from these numbers to classify, detect and segment objects.", "Với máy tính, ảnh là một tensor chứa các con số, và mạng nơ-ron tích chập (CNN) học các mẫu từ những con số này để phân loại, phát hiện và phân vùng vật thể."],
+  "sections": [
+    {
+      "h": ["What does a computer actually see?", "Máy tính thực sự nhìn thấy gì?"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Imagine a product team asks you to check if every photo in a catalogue shows a shoe, and if so, where the shoe is.", "Hãy tưởng tượng team sản phẩm nhờ bạn kiểm tra xem mỗi ảnh trong catalogue có chiếc giày không, và nếu có thì nó nằm ở đâu."],
+          ["A human does this in half a second, but a computer sees no shoe at all.", "Con người làm việc này trong nửa giây, nhưng máy tính hoàn toàn không \"thấy\" chiếc giày nào."],
+          ["It only sees a grid of numbers.", "Nó chỉ thấy một lưới các con số."],
+          ["A colour image is stored as a tensor, which is a multi-dimensional array, with height, width and three channels for red, green and blue.", "Một ảnh màu được lưu dưới dạng tensor, tức mảng nhiều chiều, gồm chiều cao, chiều rộng và ba kênh màu đỏ, xanh lá, xanh dương."],
+          ["Each pixel value is usually an integer from 0 to 255.", "Mỗi giá trị pixel thường là số nguyên từ 0 đến 255."],
+          ["A 224 x 224 RGB image therefore contains 224 x 224 x 3, or about 150,000 numbers.", "Vì vậy một ảnh RGB 224 x 224 chứa 224 x 224 x 3, tức khoảng 150.000 con số."],
+          ["In PyTorch, the shape is written as (channels, height, width), so a batch of 32 images becomes a tensor of shape (32, 3, 224, 224).", "Trong PyTorch, shape được viết là (channels, height, width), nên một batch 32 ảnh trở thành tensor có shape (32, 3, 224, 224)."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Three classic computer vision tasks", "Ba tác vụ computer vision kinh điển"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Image classification gives one label for the whole image, such as \"shoe\" or \"bag\".", "Image classification gán một nhãn cho cả bức ảnh, ví dụ \"giày\" hoặc \"túi\"."],
+          ["Object detection finds each object and draws a bounding box around it, with a label and a confidence score.", "Object detection tìm từng vật thể và vẽ bounding box quanh nó, kèm nhãn và điểm tin cậy."],
+          ["Image segmentation labels every pixel, so you get the exact shape of the object, not just a box.", "Image segmentation gán nhãn cho từng pixel, nên bạn có hình dạng chính xác của vật thể, không chỉ là một khung."]
+        ]},
+        {"t": "p", "s": [
+          ["Each task needs more detailed labels than the one before it.", "Mỗi tác vụ cần nhãn chi tiết hơn tác vụ trước."],
+          ["A classification label takes one click, a box takes a few seconds, and a good segmentation mask can take a minute per object.", "Một nhãn phân loại chỉ mất một cú click, một bounding box mất vài giây, còn một mask phân vùng tốt có thể mất một phút cho mỗi vật thể."],
+          ["So always choose the simplest task that solves the business problem.", "Vì vậy hãy luôn chọn tác vụ đơn giản nhất mà vẫn giải quyết được bài toán kinh doanh."],
+          ["For example, background removal for product photos needs segmentation, but sorting photos into folders only needs classification.", "Ví dụ, xóa nền ảnh sản phẩm cần segmentation, nhưng phân loại ảnh vào thư mục thì chỉ cần classification."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Convolution: a small window that slides", "Convolution: một cửa sổ nhỏ trượt qua ảnh"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A normal fully connected network would connect every one of the 150,000 input numbers to every neuron, which needs far too many weights.", "Một mạng fully connected thông thường sẽ nối cả 150.000 con số input tới mọi neuron, cần quá nhiều trọng số."],
+          ["It would also ignore the fact that nearby pixels belong together.", "Nó cũng bỏ qua thực tế rằng các pixel gần nhau thường thuộc về cùng một vật."],
+          ["A convolution solves both problems with a small filter, also called a kernel, often 3 x 3 pixels.", "Convolution giải quyết cả hai vấn đề bằng một bộ lọc nhỏ, còn gọi là kernel, thường có kích thước 3 x 3 pixel."],
+          ["The filter slides across the image, and at each position it multiplies its weights with the pixels below it and adds the results.", "Bộ lọc trượt qua ảnh, và tại mỗi vị trí nó nhân trọng số của mình với các pixel bên dưới rồi cộng kết quả lại."],
+          ["The output is a feature map that shows where the filter's pattern appears in the image.", "Output là một feature map cho biết mẫu của bộ lọc xuất hiện ở đâu trong ảnh."],
+          ["Because the same small filter is reused everywhere, a 3 x 3 filter on an RGB image has only 27 weights plus one bias.", "Vì cùng một bộ lọc nhỏ được dùng lại khắp nơi, một bộ lọc 3 x 3 trên ảnh RGB chỉ có 27 trọng số cộng một bias."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: a convolution filter is like a person with a small magnifying glass looking for one thing, such as a vertical edge.", "Ví von: một bộ lọc convolution giống như một người cầm kính lúp nhỏ đi tìm một thứ duy nhất, ví dụ một cạnh dọc."],
+          ["They move the glass over the whole photo and mark every place where they find it.", "Người đó di kính lúp khắp bức ảnh và đánh dấu mọi chỗ tìm thấy nó."],
+          ["A CNN uses hundreds of these people, and each layer looks at the marks made by the layer before.", "CNN dùng hàng trăm \"người\" như vậy, và mỗi layer nhìn vào các dấu do layer trước để lại."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Stacking layers: from edges to objects", "Xếp chồng layer: từ cạnh đến vật thể"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A convolutional neural network (CNN) stacks many convolution layers, each followed by an activation such as ReLU.", "Mạng nơ-ron tích chập (CNN) xếp chồng nhiều layer convolution, mỗi layer theo sau bởi một hàm kích hoạt như ReLU."],
+          ["Pooling layers, such as 2 x 2 max pooling, shrink the feature maps by half in each direction and keep the strongest signals.", "Các layer pooling, như max pooling 2 x 2, thu nhỏ feature map một nửa theo mỗi chiều và giữ lại tín hiệu mạnh nhất."],
+          ["Early layers learn simple patterns like edges and colours.", "Các layer đầu học những mẫu đơn giản như cạnh và màu sắc."],
+          ["Middle layers combine them into textures and shapes, such as shoelaces or a sole.", "Các layer giữa kết hợp chúng thành kết cấu và hình dạng, như dây giày hoặc đế giày."],
+          ["Deep layers respond to whole objects, and a final classifier layer turns these features into class probabilities.", "Các layer sâu phản ứng với cả vật thể, và layer phân loại cuối cùng biến các đặc trưng này thành xác suất cho từng lớp."],
+          ["ResNet-50 is a well-known CNN with about 25 million parameters, and it reaches around 76 percent top-1 accuracy on ImageNet's 1,000 classes.", "ResNet-50 là một CNN nổi tiếng với khoảng 25 triệu tham số, đạt khoảng 76% độ chính xác top-1 trên 1.000 lớp của ImageNet."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Transfer learning: do not start from zero", "Transfer learning: đừng bắt đầu từ con số 0"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Training ResNet-50 from scratch needs over a million labelled images and many GPU-days.", "Train ResNet-50 từ đầu cần hơn một triệu ảnh có nhãn và nhiều ngày GPU."],
+          ["Most teams do not have that, and they do not need it.", "Phần lớn các team không có điều kiện đó, và cũng không cần."],
+          ["With transfer learning, you take a model pre-trained on ImageNet and reuse its learned features for your own task.", "Với transfer learning, bạn lấy một model đã pre-train trên ImageNet và dùng lại các đặc trưng nó đã học cho tác vụ của mình."],
+          ["You replace the last layer with a new one for your classes, and you train only that layer while the rest stays frozen.", "Bạn thay layer cuối bằng một layer mới cho các lớp của bạn, và ban đầu chỉ train layer đó trong khi phần còn lại được đóng băng (freeze)."],
+          ["Later, you can unfreeze more layers and fine-tune them with a small learning rate.", "Sau đó, bạn có thể mở khóa thêm layer và fine-tune chúng với learning rate nhỏ."],
+          ["With this approach, a few hundred images per class are often enough to reach good accuracy.", "Với cách này, vài trăm ảnh cho mỗi lớp thường đã đủ để đạt độ chính xác tốt."]
+        ]},
+        {"t": "code", "lang": "python", "code": "import torch.nn as nn\nfrom torchvision import models\n\n# Load ResNet-50 with ImageNet weights\nmodel = models.resnet50(weights=models.ResNet50_Weights.DEFAULT)\n\n# Freeze the backbone\nfor p in model.parameters():\n    p.requires_grad = False\n\n# New head for 5 product classes (only this layer will train)\nmodel.fc = nn.Linear(model.fc.in_features, 5)\n\n# Use the same preprocessing the weights were trained with\npreprocess = models.ResNet50_Weights.DEFAULT.transforms()",
+         "cap": ["Transfer learning with torchvision: freeze the backbone and train a new head.", "Transfer learning với torchvision: đóng băng backbone và train một head mới."]}
+      ]
+    },
+    {
+      "h": ["Common pitfalls", "Những lỗi thường gặp"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Forgetting to normalize images the same way as in pre-training, which quietly reduces accuracy.", "Quên chuẩn hóa ảnh giống như lúc pre-train, khiến độ chính xác giảm mà không báo lỗi."],
+          ["Mixing up channel order, for example OpenCV loads images as BGR while most models expect RGB.", "Nhầm thứ tự kênh màu, ví dụ OpenCV đọc ảnh dạng BGR trong khi phần lớn model cần RGB."],
+          ["Letting near-duplicate photos appear in both the training and test sets, which makes results look better than reality.", "Để các ảnh gần giống nhau nằm ở cả tập train và tập test, khiến kết quả trông tốt hơn thực tế."],
+          ["Testing only on clean studio photos when real users upload dark, blurry phone pictures.", "Chỉ test trên ảnh studio sạch đẹp trong khi người dùng thật tải lên ảnh điện thoại tối và mờ."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Images are tensors of numbers, and CNNs learn useful patterns from them with small sliding filters.", "Ảnh là các tensor số, và CNN học các mẫu hữu ích từ chúng bằng những bộ lọc nhỏ trượt qua ảnh."],
+          ["Pick the right task, classification, detection or segmentation, based on what the product really needs.", "Hãy chọn đúng tác vụ, classification, detection hay segmentation, dựa trên điều sản phẩm thực sự cần."],
+          ["Start with transfer learning, and you can build a useful vision model in days instead of months.", "Bắt đầu với transfer learning, bạn có thể xây một model thị giác hữu ích trong vài ngày thay vì vài tháng."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["A colour image is a tensor of shape (3, height, width) with pixel values from 0 to 255.", "Một ảnh màu là tensor có shape (3, height, width) với giá trị pixel từ 0 đến 255."],
+    ["Classification labels the image, detection finds boxes, and segmentation labels every pixel.", "Classification gán nhãn cho ảnh, detection tìm bounding box, còn segmentation gán nhãn từng pixel."],
+    ["Convolution reuses small filters across the image, so CNNs need far fewer weights than fully connected networks.", "Convolution dùng lại các bộ lọc nhỏ trên toàn ảnh, nên CNN cần ít trọng số hơn nhiều so với mạng fully connected."],
+    ["Transfer learning from ImageNet lets you train good models with only hundreds of images per class.", "Transfer learning từ ImageNet giúp bạn train model tốt chỉ với vài trăm ảnh mỗi lớp."]
+  ],
+  "terms": [
+    {"w": "tensor", "pos": "n", "ipa": "/ˈtensər/", "en": "A multi-dimensional array of numbers, the basic data type in deep learning.", "vi": "mảng số nhiều chiều, kiểu dữ liệu cơ bản trong deep learning"},
+    {"w": "pixel", "pos": "n", "ipa": "/ˈpɪksəl/", "en": "One small point of an image with a colour value.", "vi": "một điểm ảnh nhỏ mang giá trị màu"},
+    {"w": "channel", "f": "channels", "pos": "n", "ipa": "/ˈtʃænəl/", "en": "One layer of values in an image, such as the red, green or blue part.", "vi": "một lớp giá trị trong ảnh, như kênh đỏ, xanh lá hoặc xanh dương"},
+    {"w": "image classification", "pos": "n", "ipa": "/ˈɪmɪdʒ ˌklæsɪfɪˈkeɪʃən/", "en": "Giving one label to a whole image.", "vi": "gán một nhãn cho cả bức ảnh"},
+    {"w": "object detection", "pos": "n", "ipa": "/ˈɑːbdʒekt dɪˈtekʃən/", "en": "Finding objects in an image and drawing a labelled box around each one.", "vi": "tìm vật thể trong ảnh và vẽ khung có nhãn quanh mỗi vật"},
+    {"w": "bounding box", "pos": "n", "ipa": "/ˈbaʊndɪŋ bɑːks/", "en": "A rectangle that marks where an object is in an image.", "vi": "hình chữ nhật đánh dấu vị trí vật thể trong ảnh"},
+    {"w": "image segmentation", "pos": "n", "ipa": "/ˈɪmɪdʒ ˌseɡmenˈteɪʃən/", "en": "Giving a label to every pixel of an image.", "vi": "gán nhãn cho từng pixel của ảnh"},
+    {"w": "convolution", "pos": "n", "ipa": "/ˌkɑːnvəˈluːʃən/", "en": "An operation that slides a small filter over an image to detect local patterns.", "vi": "phép trượt một bộ lọc nhỏ qua ảnh để phát hiện mẫu cục bộ"},
+    {"w": "kernel", "pos": "n", "ipa": "/ˈkɜːrnəl/", "en": "The small grid of learned weights used in a convolution; also called a filter.", "vi": "lưới trọng số nhỏ dùng trong convolution, còn gọi là filter"},
+    {"w": "feature map", "pos": "n", "ipa": "/ˈfiːtʃər mæp/", "en": "The output of a convolution layer showing where a pattern appears.", "vi": "output của layer convolution cho biết mẫu xuất hiện ở đâu"},
+    {"w": "pooling", "pos": "n", "ipa": "/ˈpuːlɪŋ/", "en": "An operation that shrinks a feature map while keeping important signals.", "vi": "phép thu nhỏ feature map nhưng giữ tín hiệu quan trọng"},
+    {"w": "transfer learning", "pos": "n", "ipa": "/ˈtrænsfɜːr ˈlɜːrnɪŋ/", "en": "Reusing a model trained on one task as the starting point for another task.", "vi": "dùng lại model đã train cho tác vụ khác làm điểm khởi đầu"},
+    {"w": "freeze", "f": "frozen", "pos": "v", "ipa": "/friːz/", "en": "To stop some layers from updating during training.", "vi": "đóng băng, không cho layer cập nhật khi train"}
+  ],
+  "questions": [
+    {"q": "Why does a CNN need far fewer weights than a fully connected network on images?",
+     "o": ["It reuses the same small filter at every position of the image.", "It converts images to black and white first.", "It skips the training step.", "It only looks at the centre pixel."], "a": 0,
+     "vi": "Convolution chia sẻ trọng số: một bộ lọc 3 x 3 dùng lại ở mọi vị trí, nên chỉ cần vài chục trọng số thay vì nối mọi pixel với mọi neuron."},
+    {"q": "A team wants to remove the background from product photos. Which task do they need?",
+     "o": ["Image classification.", "Object detection with boxes only.", "Image segmentation.", "Next-token prediction."], "a": 2,
+     "vi": "Xóa nền cần biết chính xác pixel nào thuộc vật thể, tức segmentation. Bounding box chỉ cho khung chữ nhật thô."},
+    {"q": "You have 300 labelled images per class. What is the best starting point?",
+     "o": ["Train a large CNN from random weights.", "Use a fully connected network on raw pixels.", "Collect one million images before starting.", "Fine-tune a model pre-trained on ImageNet with a new final layer."], "a": 3,
+     "vi": "Transfer learning tận dụng đặc trưng đã học từ ImageNet, nên vài trăm ảnh mỗi lớp thường đủ. Train từ đầu với ít dữ liệu sẽ overfit."},
+    {"q": "Your model works well in testing but performs poorly when images are loaded with OpenCV in production. What is a likely cause?",
+     "o": ["The GPU is too fast.", "OpenCV loads images in BGR order while the model expects RGB.", "The model has too few classes.", "Pooling layers were removed by OpenCV."], "a": 1,
+     "vi": "OpenCV đọc ảnh theo thứ tự BGR; nếu không chuyển sang RGB, input khác lúc train và độ chính xác giảm mà không báo lỗi."}
+  ],
+  "interview": [
+    {"q": ["Explain how a CNN works, as you would to a backend engineer.", "Hãy giải thích CNN hoạt động thế nào như khi nói với một backend engineer."],
+     "a": ["I would start by saying that an image is just a 3D array of numbers, height by width by three colour channels. A CNN slides small filters, usually 3 by 3, over this array, and each filter learns to detect one pattern, like an edge. Stacking layers lets the network combine edges into shapes and shapes into objects, while pooling reduces the size step by step. At the end, a classifier layer turns those features into probabilities for each class. The key design choice is weight sharing, which makes CNNs efficient and good at finding patterns anywhere in the image.", "Em sẽ bắt đầu bằng việc nói rằng ảnh chỉ là một mảng 3 chiều chứa số, gồm chiều cao, chiều rộng và ba kênh màu. CNN trượt các bộ lọc nhỏ, thường 3 x 3, qua mảng này, và mỗi bộ lọc học cách phát hiện một mẫu, như một cạnh. Xếp chồng các layer cho phép mạng ghép cạnh thành hình dạng và hình dạng thành vật thể, trong khi pooling giảm kích thước từng bước. Cuối cùng, layer phân loại biến các đặc trưng đó thành xác suất cho mỗi lớp. Lựa chọn thiết kế then chốt là chia sẻ trọng số, giúp CNN hiệu quả và tìm được mẫu ở bất kỳ đâu trong ảnh."]},
+    {"q": ["You have only 2,000 labelled images for a new classification task. How do you approach it?", "Bạn chỉ có 2.000 ảnh có nhãn cho một bài toán phân loại mới. Bạn tiếp cận thế nào?"],
+     "a": ["First, I would use transfer learning from a strong pre-trained backbone, such as a ResNet or an EfficientNet trained on ImageNet. I would freeze the backbone, train only a new head, and then unfreeze the last blocks with a small learning rate if accuracy is still low. I would add data augmentation, like flips, crops and colour changes, to make the most of the small dataset. I would also split the data carefully, so near-duplicate images do not leak into the test set. Finally, I would check errors per class and collect more data only for the classes that are clearly weak.", "Đầu tiên, em dùng transfer learning từ một backbone pre-train mạnh, như ResNet hoặc EfficientNet train trên ImageNet. Em đóng băng backbone, chỉ train head mới, rồi mở khóa các block cuối với learning rate nhỏ nếu độ chính xác vẫn thấp. Em thêm data augmentation như lật ảnh, cắt ảnh và đổi màu để tận dụng tối đa tập dữ liệu nhỏ. Em cũng chia dữ liệu cẩn thận để ảnh gần trùng lặp không lọt vào tập test. Cuối cùng, em kiểm tra lỗi theo từng lớp và chỉ thu thập thêm dữ liệu cho những lớp yếu rõ ràng."]}
+  ]
+}
+]

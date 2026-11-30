@@ -1,0 +1,159 @@
+[
+{
+  "id": "t20",
+  "track": "deploy",
+  "level": 3,
+  "title": "Deploying LLMs and VLMs in production",
+  "title_vi": "Deploy LLM và VLM lên production",
+  "tldr": ["Production LLM and VLM serving means choosing an engine like vLLM, exposing an OpenAI-compatible API, sizing GPUs for weights plus KV cache, controlling image tokens, and autoscaling on queue depth to keep cost per token low.", "Serve LLM và VLM trên production nghĩa là chọn một engine như vLLM, mở API tương thích OpenAI, tính GPU cho cả weight lẫn KV cache, kiểm soát số image token, và autoscale theo độ dài hàng đợi để giữ chi phí mỗi token thấp."],
+  "sections": [
+    {
+      "h": ["The demo worked, now what?", "Demo chạy rồi, giờ sao nữa?"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Your team built a document assistant that reads invoice photos and answers questions about them.", "Team bạn xây một trợ lý tài liệu đọc ảnh hóa đơn và trả lời câu hỏi về chúng."],
+          ["The demo ran on one GPU for five people, and the manager now wants it for 2,000 users next month.", "Bản demo chạy trên một GPU cho năm người, và giờ sếp muốn mở cho 2.000 người dùng vào tháng sau."],
+          ["Suddenly you have new questions: which server, how many GPUs, what happens at 9 a.m. when everyone logs in, and how much will it cost?", "Bỗng nhiên bạn có những câu hỏi mới: dùng server nào, bao nhiêu GPU, chuyện gì xảy ra lúc 9 giờ sáng khi mọi người cùng đăng nhập, và tốn bao nhiêu tiền?"],
+          ["This article walks through those decisions in the order you usually make them.", "Bài này đi qua các quyết định đó theo thứ tự bạn thường gặp."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Choosing a serving engine", "Chọn serving engine"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Do not serve an LLM with a plain Transformers generate loop, because it lacks continuous batching and efficient KV cache management.", "Đừng serve LLM bằng vòng lặp generate đơn giản của Transformers, vì nó thiếu continuous batching và cách quản lý KV cache hiệu quả."],
+          ["Instead, pick a dedicated inference engine.", "Thay vào đó, hãy chọn một inference engine chuyên dụng."]
+        ]},
+        {"t": "list", "s": [
+          ["vLLM is the most popular open-source choice, with PagedAttention, wide model support including many VLMs, and an easy setup.", "vLLM là lựa chọn mã nguồn mở phổ biến nhất, có PagedAttention, hỗ trợ nhiều model kể cả nhiều VLM, và cài đặt dễ."],
+          ["Hugging Face TGI (Text Generation Inference) offers similar features and fits well with the Hugging Face ecosystem.", "Hugging Face TGI (Text Generation Inference) có tính năng tương tự và hợp với hệ sinh thái Hugging Face."],
+          ["NVIDIA Triton Inference Server with the TensorRT-LLM backend often gives the highest speed on NVIDIA GPUs, but it needs a model build step and more tuning.", "NVIDIA Triton Inference Server với backend TensorRT-LLM thường cho tốc độ cao nhất trên GPU NVIDIA, nhưng cần bước build model và chỉnh nhiều hơn."],
+          ["Triton is also useful when one service must host many model types, such as an OCR model, an embedder and an LLM together.", "Triton cũng hữu ích khi một service phải chứa nhiều loại model, như model OCR, embedding model và LLM cùng lúc."]
+        ]},
+        {"t": "p", "s": [
+          ["Both vLLM and TGI expose an OpenAI-compatible API, which means they accept the same /v1/chat/completions requests as the OpenAI API.", "Cả vLLM và TGI đều mở API tương thích OpenAI, tức là chúng nhận cùng kiểu request /v1/chat/completions như OpenAI API."],
+          ["This is a big win, because your application code can switch between a hosted model and your own server by changing only the base URL.", "Đây là lợi thế lớn, vì code ứng dụng có thể chuyển giữa model thuê ngoài và server của bạn chỉ bằng cách đổi base URL."]
+        ]},
+        {"t": "code", "lang": "python", "code": "# Server (shell):\n#   vllm serve Qwen/Qwen2.5-VL-7B-Instruct --max-model-len 16384 \\\n#     --gpu-memory-utilization 0.9 --limit-mm-per-prompt '{\"image\": 2}'\nfrom openai import OpenAI\n\nclient = OpenAI(base_url=\"http://llm.internal:8000/v1\", api_key=\"unused\")\nresp = client.chat.completions.create(\n    model=\"Qwen/Qwen2.5-VL-7B-Instruct\",\n    messages=[{\"role\": \"user\", \"content\": [\n        {\"type\": \"image_url\", \"image_url\": {\"url\": \"https://files.internal/invoice_123.jpg\"}},\n        {\"type\": \"text\", \"text\": \"What is the total amount on this invoice?\"},\n    ]}],\n    max_tokens=200,\n    temperature=0,\n)\nprint(resp.choices[0].message.content)",
+         "cap": ["One vLLM command serves a VLM, and the standard OpenAI client talks to it with an image and a question.", "Một lệnh vLLM là serve được VLM, và client OpenAI chuẩn gửi cho nó một ảnh kèm câu hỏi."]}
+      ]
+    },
+    {
+      "h": ["GPU sizing: weights plus KV cache", "Tính GPU: weight cộng KV cache"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["GPU memory has to hold two main things: the model weights and the KV cache for all active requests.", "Bộ nhớ GPU phải chứa hai thứ chính: weight của model và KV cache cho mọi request đang chạy."],
+          ["Take Llama 3.1 8B in BF16 on an NVIDIA L4 with 24 GB.", "Lấy ví dụ Llama 3.1 8B ở BF16 trên card NVIDIA L4 có 24 GB."],
+          ["The weights use about 16 GB, so with 90% utilisation you have roughly 5 GB left for the cache.", "Weight chiếm khoảng 16 GB, nên với mức sử dụng 90% bạn còn khoảng 5 GB cho cache."],
+          ["This model needs about 128 KB of KV cache per token, so 5 GB holds around 40,000 tokens.", "Model này cần khoảng 128 KB KV cache cho mỗi token, nên 5 GB chứa được khoảng 40.000 token."],
+          ["If each conversation uses 4,000 tokens, only about 10 requests can run at the same time.", "Nếu mỗi cuộc hội thoại dùng 4.000 token, chỉ khoảng 10 request chạy được cùng lúc."],
+          ["Moving to an 80 GB H100, or quantizing the weights to 8-bit, can raise that number several times.", "Chuyển sang H100 80 GB, hoặc quantize weight xuống 8-bit, có thể tăng con số đó lên vài lần."]
+        ]},
+        {"t": "p", "s": [
+          ["For a 70B model, the weights alone take about 140 GB in BF16, so you need tensor parallelism across several GPUs.", "Với model 70B, riêng weight đã chiếm khoảng 140 GB ở BF16, nên bạn cần tensor parallelism trên nhiều GPU."],
+          ["A common setup is four 80 GB GPUs in one node, or two GPUs with an 8-bit or 4-bit version.", "Cấu hình phổ biến là bốn GPU 80 GB trong một node, hoặc hai GPU với bản 8-bit hay 4-bit."],
+          ["Keep tensor parallelism inside one machine, because it sends data between GPUs at every layer and needs fast links like NVLink.", "Hãy giữ tensor parallelism trong cùng một máy, vì nó truyền dữ liệu giữa các GPU ở mỗi layer và cần kết nối nhanh như NVLink."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: sizing a GPU is like planning a restaurant kitchen.", "Ví von: tính GPU giống như thiết kế bếp nhà hàng."],
+          ["The weights are the fixed equipment, and the KV cache is the counter space for orders in progress, so a big oven with no counter space still serves very few customers.", "Weight là thiết bị cố định, còn KV cache là mặt bàn cho các món đang làm, nên lò to mà không có mặt bàn thì vẫn phục vụ được rất ít khách."]
+        ]}
+      ]
+    },
+    {
+      "h": ["VLM specifics: images are expensive tokens", "Đặc thù VLM: ảnh là token đắt tiền"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A VLM turns each image into many image tokens before the LLM sees it.", "VLM biến mỗi ảnh thành nhiều image token trước khi LLM nhìn thấy nó."],
+          ["LLaVA-1.5 uses a fixed 576 tokens per image, while Qwen2-VL and Qwen2.5-VL use a dynamic resolution where each 28 by 28 pixel area becomes one token.", "LLaVA-1.5 dùng cố định 576 token cho mỗi ảnh, còn Qwen2-VL và Qwen2.5-VL dùng độ phân giải động, mỗi vùng 28 x 28 pixel thành một token."],
+          ["With dynamic resolution, a 1024 by 1024 photo becomes about 1,300 tokens, and a 4K scan can become several thousand.", "Với độ phân giải động, một ảnh 1024 x 1024 thành khoảng 1.300 token, còn một bản scan 4K có thể thành vài nghìn token."],
+          ["Those tokens increase prefill time, KV cache usage and cost, exactly like a long text prompt.", "Các token này làm tăng thời gian prefill, lượng KV cache và chi phí, y như một prompt văn bản dài."]
+        ]},
+        {"t": "list", "s": [
+          ["Resize images on the client or in a CPU preprocessing step, and set a maximum pixel limit in the processor.", "Resize ảnh ở client hoặc ở bước tiền xử lý trên CPU, và đặt giới hạn số pixel tối đa trong processor."],
+          ["Limit the number of images per request so one user cannot fill the whole GPU.", "Giới hạn số ảnh mỗi request để một người dùng không thể chiếm hết GPU."],
+          ["Pass images by URL from internal storage instead of large base64 strings, which waste network bandwidth and logs.", "Truyền ảnh bằng URL từ storage nội bộ thay vì chuỗi base64 lớn, vốn tốn băng thông mạng và làm phình log."],
+          ["Test accuracy after resizing, because small text in invoices may become unreadable at low resolution.", "Kiểm tra accuracy sau khi resize, vì chữ nhỏ trên hóa đơn có thể không đọc được ở độ phân giải thấp."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Autoscaling and cost", "Autoscaling và chi phí"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Traffic is rarely flat, so autoscaling adds replicas when load grows and removes them when it drops.", "Traffic hiếm khi đều đặn, nên autoscaling thêm replica khi tải tăng và bớt chúng khi tải giảm."],
+          ["CPU usage is a poor signal for scaling LLM servers, because the GPU does the real work.", "Mức dùng CPU là tín hiệu kém để scale server LLM, vì GPU mới là nơi làm việc thật."],
+          ["Better signals are the number of waiting requests, the KV cache usage, and TTFT, which vLLM exports as Prometheus metrics.", "Tín hiệu tốt hơn là số request đang chờ, mức dùng KV cache và TTFT, những thứ vLLM xuất ra dưới dạng metric Prometheus."],
+          ["On Kubernetes, tools like KEDA or a custom-metrics HPA can scale on these values.", "Trên Kubernetes, các công cụ như KEDA hoặc HPA với custom metric có thể scale theo các giá trị này."],
+          ["Remember the cold start: pulling a 10 GB image and loading 16 GB of weights can take several minutes.", "Hãy nhớ cold start: kéo một image 10 GB và load 16 GB weight có thể mất vài phút."],
+          ["So keep a minimum number of warm replicas, cache weights on local NVMe disks, and scale up before the morning peak.", "Vì vậy hãy giữ một số replica luôn chạy sẵn, cache weight trên ổ NVMe local, và scale lên trước giờ cao điểm buổi sáng."]
+        ]},
+        {"t": "p", "s": [
+          ["To estimate cost, divide the GPU price per hour by the tokens you serve per hour.", "Để ước tính chi phí, hãy chia giá GPU mỗi giờ cho số token bạn serve được mỗi giờ."],
+          ["For example, an H100 at 3 dollars per hour that produces 2,500 output tokens per second serves 9 million tokens per hour, or about 0.33 dollars per million tokens.", "Ví dụ, một card H100 giá 3 đô mỗi giờ sinh ra 2.500 token output mỗi giây sẽ serve 9 triệu token mỗi giờ, tức khoảng 0,33 đô cho mỗi triệu token."],
+          ["That number only holds when the GPU is busy, and at 10% utilisation the real cost is ten times higher.", "Con số đó chỉ đúng khi GPU bận, còn ở mức sử dụng 10% thì chi phí thật cao gấp mười lần."],
+          ["For low or very spiky traffic, a hosted API is often cheaper than running your own GPUs.", "Với traffic thấp hoặc tăng giảm thất thường, API thuê ngoài thường rẻ hơn tự chạy GPU."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Pitfalls and wrap-up", "Lỗi thường gặp và tổng kết"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Setting max model length to the full 128K context wastes cache and reduces concurrency when users rarely need it.", "Đặt max model length bằng toàn bộ context 128K làm phí cache và giảm số request đồng thời khi người dùng hiếm khi cần tới."],
+          ["Forgetting the chat template makes a fine-tuned model produce strange output, so always test through the real API.", "Quên chat template khiến model đã fine-tune trả output kỳ lạ, nên luôn test qua API thật."],
+          ["Having no rate limits per user lets one script consume the whole cluster.", "Không có rate limit cho từng người dùng thì một script có thể chiếm hết cả cluster."],
+          ["Pinning no versions for the engine, model and CUDA image makes a simple redeploy change behaviour silently.", "Không cố định phiên bản engine, model và CUDA image khiến một lần redeploy đơn giản cũng lặng lẽ thay đổi hành vi."]
+        ]},
+        {"t": "p", "s": [
+          ["Production serving is a chain of trade-offs between quality, latency and cost.", "Serve trên production là một chuỗi đánh đổi giữa chất lượng, latency và chi phí."],
+          ["Start with vLLM and an OpenAI-compatible API, do the memory math, control image tokens, and scale on queue metrics rather than CPU.", "Hãy bắt đầu với vLLM và API tương thích OpenAI, tính toán bộ nhớ, kiểm soát image token, và scale theo metric hàng đợi thay vì CPU."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Use a real engine such as vLLM, TGI or Triton with TensorRT-LLM, and expose an OpenAI-compatible API.", "Dùng engine thật như vLLM, TGI hoặc Triton với TensorRT-LLM, và mở API tương thích OpenAI."],
+    ["Size GPUs for weights plus KV cache, because free cache memory decides how many users run at once.", "Tính GPU cho cả weight lẫn KV cache, vì bộ nhớ cache còn trống quyết định bao nhiêu người dùng chạy cùng lúc."],
+    ["Images become hundreds or thousands of tokens, so resize them and limit images per request.", "Ảnh trở thành hàng trăm đến hàng nghìn token, nên hãy resize và giới hạn số ảnh mỗi request."],
+    ["Autoscale on queue length, KV cache usage or TTFT, and keep warm replicas to avoid slow cold starts.", "Autoscale theo độ dài hàng đợi, mức dùng KV cache hoặc TTFT, và giữ replica chạy sẵn để tránh cold start chậm."],
+    ["Cost per million tokens depends heavily on GPU utilisation.", "Chi phí mỗi triệu token phụ thuộc rất nhiều vào mức sử dụng GPU."]
+  ],
+  "terms": [
+    {"w": "inference engine", "pos": "n", "ipa": "/ˈɪnfərəns ˈendʒɪn/", "en": "Software specialised in running trained models fast and efficiently.", "vi": "phần mềm chuyên chạy model đã train một cách nhanh và hiệu quả"},
+    {"w": "OpenAI-compatible API", "pos": "n", "ipa": "/ˌoʊpən eɪ ˈaɪ kəmˈpætəbəl ˌeɪ piː ˈaɪ/", "en": "An API that accepts the same request format as the OpenAI API.", "vi": "API nhận cùng định dạng request như OpenAI API"},
+    {"w": "base URL", "pos": "n", "ipa": "/beɪs ˌjuː ɑːr ˈel/", "en": "The root address that a client sends all API requests to.", "vi": "địa chỉ gốc mà client gửi mọi request API tới"},
+    {"w": "tensor parallelism", "pos": "n", "ipa": "/ˈtensər ˈpærəlelɪzəm/", "en": "Splitting each layer's weights across several GPUs that work together.", "vi": "chia weight của mỗi layer ra nhiều GPU cùng tính"},
+    {"w": "NVLink", "pos": "n", "ipa": "/ˌen ˈviː lɪŋk/", "en": "NVIDIA's high-speed connection between GPUs in one machine.", "vi": "kết nối tốc độ cao giữa các GPU trong cùng một máy của NVIDIA"},
+    {"w": "image token", "f": "image tokens", "pos": "n", "ipa": "/ˈɪmɪdʒ ˈtoʊkən/", "en": "A vector representing part of an image, fed to the LLM like a text token.", "vi": "vector đại diện cho một phần ảnh, đưa vào LLM như token chữ"},
+    {"w": "dynamic resolution", "pos": "n", "ipa": "/daɪˈnæmɪk ˌrezəˈluːʃən/", "en": "Processing images at their own size, so bigger images produce more tokens.", "vi": "xử lý ảnh theo kích thước gốc, ảnh càng lớn càng nhiều token"},
+    {"w": "autoscaling", "pos": "n", "ipa": "/ˈɔːtoʊskeɪlɪŋ/", "en": "Automatically adding or removing replicas based on load.", "vi": "tự động thêm bớt replica theo tải"},
+    {"w": "cold start", "pos": "n", "ipa": "/koʊld stɑːrt/", "en": "The delay when a new replica must download and load the model before serving.", "vi": "độ trễ khi replica mới phải tải và load model trước khi phục vụ"},
+    {"w": "replica", "f": "replicas", "pos": "n", "ipa": "/ˈreplɪkə/", "en": "One running copy of a service.", "vi": "một bản chạy của service"},
+    {"w": "utilisation", "pos": "n", "ipa": "/ˌjuːtəlaɪˈzeɪʃən/", "en": "The share of time or capacity that a resource is actually used.", "vi": "mức sử dụng thực tế của tài nguyên"},
+    {"w": "rate limit", "f": "rate limits", "pos": "n", "ipa": "/reɪt ˈlɪmɪt/", "en": "A cap on how many requests a user can send in a period.", "vi": "giới hạn số request một người dùng gửi trong một khoảng thời gian"},
+    {"w": "chat template", "pos": "n", "ipa": "/tʃæt ˈtemplət/", "en": "The exact text format with special tokens a chat model expects for messages.", "vi": "định dạng văn bản kèm token đặc biệt mà chat model cần cho tin nhắn"}
+  ],
+  "questions": [
+    {"q": "Why is an OpenAI-compatible API useful when you self-host a model?",
+     "o": ["It makes the model more accurate", "It removes the need for GPUs", "It lets the app switch between hosted and self-hosted models by changing the base URL", "It encrypts all images"], "a": 2,
+     "vi": "Cùng định dạng request nên code ứng dụng giữ nguyên, chỉ đổi base URL. Nó không ảnh hưởng accuracy hay nhu cầu GPU."},
+    {"q": "An 8B model in BF16 runs on a 24 GB GPU. What mainly limits how many users can be served at once?",
+     "o": ["The free memory left for the KV cache", "The number of CPU cores", "The size of the tokenizer vocabulary", "The Python version"], "a": 0,
+     "vi": "Weight chiếm ~16 GB, phần còn lại (~5 GB) cho KV cache quyết định bao nhiêu token, tức bao nhiêu request chạy cùng lúc."},
+    {"q": "Why should you resize large images before sending them to a VLM like Qwen2.5-VL?",
+     "o": ["Because the model only accepts square images", "Because JPEG is not supported", "Because large images always crash the server", "Because bigger images produce more image tokens, raising latency and cost"], "a": 3,
+     "vi": "Với độ phân giải động, ảnh lớn sinh ra nhiều image token hơn, làm tăng prefill, KV cache và chi phí. Nhưng resize quá nhỏ có thể làm mất chữ nhỏ."},
+    {"q": "Which signal is usually best for autoscaling an LLM server?",
+     "o": ["CPU usage", "Number of waiting requests or KV cache usage", "Disk space", "Number of log lines"], "a": 1,
+     "vi": "GPU làm việc chính nên CPU không phản ánh tải. Số request chờ, mức dùng KV cache hay TTFT cho thấy server có quá tải không."}
+  ],
+  "interview": [
+    {"q": ["How would you size the infrastructure for an internal LLM assistant with 2,000 users?", "Bạn sẽ tính hạ tầng cho một trợ lý LLM nội bộ có 2.000 người dùng như thế nào?"],
+     "a": ["First, I would estimate peak concurrency, for example 5% of users active at the same moment, which is about 100 concurrent requests, and the average prompt and output length. Then I would do the memory math for the chosen model: weights plus KV cache per token times tokens per request, to see how many requests fit on one GPU. After that, I would run a load test with vLLM at that concurrency and check p95 TTFT and tokens per second against our targets. Finally, I would compare the cost per million tokens with a hosted API, and I would plan autoscaling with warm replicas for the morning peak.", "Đầu tiên, tôi ước tính mức đồng thời lúc cao điểm, ví dụ 5% người dùng hoạt động cùng lúc, tức khoảng 100 request đồng thời, cùng độ dài trung bình của prompt và output. Sau đó tôi tính bộ nhớ cho model đã chọn: weight cộng KV cache mỗi token nhân số token mỗi request, để biết một GPU chứa được bao nhiêu request. Tiếp theo, tôi load-test vLLM ở mức đồng thời đó và kiểm tra TTFT p95 cùng số token mỗi giây so với mục tiêu. Cuối cùng, tôi so sánh chi phí mỗi triệu token với API thuê ngoài, và lên kế hoạch autoscaling với replica chạy sẵn cho giờ cao điểm buổi sáng."]},
+    {"q": ["What is different about serving a VLM compared with a text-only LLM?", "Serve VLM khác gì so với LLM chỉ có văn bản?"],
+     "a": ["The main difference is that images become many tokens, often from about 500 to a few thousand per image, so they dominate prefill time and KV cache memory. That is why I would add a preprocessing step that resizes images to a maximum pixel count and limits images per request. I would also make sure the serving engine supports the exact model and its processor, because VLMs are less standardised than text models. Then I would test accuracy at different resolutions, since documents with small text need a higher resolution than general photos, and that is the main trade-off.", "Khác biệt chính là ảnh trở thành rất nhiều token, thường từ khoảng 500 đến vài nghìn token mỗi ảnh, nên chúng chiếm phần lớn thời gian prefill và bộ nhớ KV cache. Vì vậy tôi thêm bước tiền xử lý resize ảnh về số pixel tối đa và giới hạn số ảnh mỗi request. Tôi cũng đảm bảo serving engine hỗ trợ đúng model và processor của nó, vì VLM kém chuẩn hóa hơn model văn bản. Sau đó tôi test accuracy ở nhiều độ phân giải, vì tài liệu có chữ nhỏ cần độ phân giải cao hơn ảnh thông thường, và đó là sự đánh đổi chính."]}
+  ]
+}
+]

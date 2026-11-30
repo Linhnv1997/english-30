@@ -1,0 +1,145 @@
+[
+{
+  "id": "t10",
+  "track": "cv",
+  "level": 2,
+  "title": "Vision-Language Models: how LLMs learned to see",
+  "title_vi": "Vision-Language Model: LLM đã học cách nhìn như thế nào",
+  "tldr": ["A vision-language model connects a vision encoder to an LLM through a small projector, turning an image into tokens the LLM can read alongside text.", "Vision-language model nối một vision encoder với một LLM thông qua một projector nhỏ, biến ảnh thành các token mà LLM đọc được cùng với văn bản."],
+  "sections": [
+    {
+      "h": ["One model instead of five", "Một model thay cho năm model"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A few years ago, reading a scanned invoice needed a pipeline of separate models.", "Vài năm trước, đọc một hóa đơn scan cần cả một pipeline gồm nhiều model riêng biệt."],
+          ["You had a layout detector, an OCR engine, a table parser and many hand-written rules.", "Bạn cần một detector bố cục, một engine OCR, một bộ phân tích bảng và rất nhiều luật viết tay."],
+          ["Today you can send the image to a vision-language model (VLM) and ask, \"Return the vendor name and total as JSON.\"", "Ngày nay bạn có thể gửi ảnh cho một vision-language model (VLM) và hỏi \"Trả về tên nhà cung cấp và tổng tiền dưới dạng JSON.\""],
+          ["A VLM is a model that takes images and text as input and produces text as output.", "VLM là model nhận ảnh và văn bản làm input và sinh ra văn bản làm output."],
+          ["GPT-4o, Claude, Gemini, and open models like LLaVA and Qwen2-VL all work this way.", "GPT-4o, Claude, Gemini và các model mở như LLaVA và Qwen2-VL đều hoạt động theo cách này."],
+          ["To understand how, we start with CLIP, the model that first put images and text into the same space.", "Để hiểu cách chúng hoạt động, ta bắt đầu với CLIP, model đầu tiên đưa ảnh và văn bản vào cùng một không gian."]
+        ]}
+      ]
+    },
+    {
+      "h": ["CLIP: matching images and captions", "CLIP: ghép ảnh với chú thích"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["CLIP, released by OpenAI in 2021, has two encoders: one for images and one for text.", "CLIP, được OpenAI công bố năm 2021, có hai encoder: một cho ảnh và một cho văn bản."],
+          ["It was trained on about 400 million image-caption pairs collected from the internet.", "Nó được train trên khoảng 400 triệu cặp ảnh-chú thích thu thập từ internet."],
+          ["The training goal is contrastive learning: the embedding of a photo should be close to the embedding of its own caption and far from the other captions in the batch.", "Mục tiêu train là contrastive learning: embedding của một bức ảnh phải gần embedding của chính chú thích của nó và xa các chú thích khác trong batch."],
+          ["After training, images and sentences live in one shared embedding space.", "Sau khi train, ảnh và câu văn cùng nằm trong một không gian embedding chung."],
+          ["This enables zero-shot classification: you compare an image with texts like \"a photo of a shoe\" and \"a photo of a bag\", and pick the closest one.", "Điều này cho phép zero-shot classification: bạn so sánh một ảnh với các câu như \"a photo of a shoe\" và \"a photo of a bag\", rồi chọn câu gần nhất."],
+          ["CLIP is also widely used for image search, but it can only compare, not write answers.", "CLIP cũng được dùng rộng rãi cho tìm kiếm ảnh, nhưng nó chỉ so sánh được, không viết được câu trả lời."]
+        ]},
+        {"t": "code", "lang": "python", "code": "from PIL import Image\nfrom transformers import CLIPModel, CLIPProcessor\n\nname = \"openai/clip-vit-base-patch32\"\nmodel = CLIPModel.from_pretrained(name)\nproc = CLIPProcessor.from_pretrained(name)\n\nlabels = [\"a photo of a shoe\", \"a photo of a bag\", \"a photo of a hat\"]\ninputs = proc(text=labels, images=Image.open(\"item.jpg\"),\n              return_tensors=\"pt\", padding=True)\nprobs = model(**inputs).logits_per_image.softmax(dim=-1)\nprint(dict(zip(labels, probs[0].tolist())))",
+         "cap": ["Zero-shot classification with CLIP: no training, just compare the image with text labels.", "Zero-shot classification với CLIP: không cần train, chỉ so sánh ảnh với các nhãn văn bản."]}
+      ]
+    },
+    {
+      "h": ["The VLM recipe: encoder, projector, LLM", "Công thức VLM: encoder, projector, LLM"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Most open VLMs follow the same three-part design, made popular by LLaVA in 2023.", "Phần lớn VLM mở theo cùng một thiết kế ba phần, được LLaVA phổ biến năm 2023."]
+        ]},
+        {"t": "list", "s": [
+          ["A vision encoder, often a CLIP or SigLIP Vision Transformer, turns the image into a grid of patch features.", "Một vision encoder, thường là Vision Transformer của CLIP hoặc SigLIP, biến ảnh thành lưới các đặc trưng patch."],
+          ["A projector, usually a small MLP, maps each patch feature into the LLM's embedding size.", "Một projector, thường là một MLP nhỏ, ánh xạ mỗi đặc trưng patch sang kích thước embedding của LLM."],
+          ["The LLM receives these image tokens together with the text tokens and generates the answer as usual.", "LLM nhận các image token này cùng với text token và sinh câu trả lời như bình thường."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: the vision encoder is an eye, the LLM is a brain that only understands one language, and the projector is the interpreter between them.", "Ví von: vision encoder là con mắt, LLM là bộ não chỉ hiểu một ngôn ngữ, còn projector là người phiên dịch giữa hai bên."],
+          ["The interpreter is small, but without it the brain cannot understand what the eye sees.", "Người phiên dịch nhỏ bé, nhưng thiếu nó thì bộ não không hiểu con mắt đang thấy gì."]
+        ]},
+        {"t": "p", "s": [
+          ["Training usually happens in two stages.", "Việc train thường diễn ra qua hai giai đoạn."],
+          ["First, only the projector is trained on image-caption pairs, while the encoder and LLM stay frozen.", "Đầu tiên, chỉ projector được train trên các cặp ảnh-chú thích, trong khi encoder và LLM được đóng băng."],
+          ["Second, the projector and the LLM are fine-tuned on visual instruction data, such as questions and answers about images.", "Tiếp theo, projector và LLM được fine-tune trên dữ liệu chỉ dẫn có hình ảnh, như các cặp hỏi đáp về ảnh."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Image tokens: the hidden cost", "Image token: chi phí ẩn"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Every image becomes many tokens, and they use the context window just like text.", "Mỗi ảnh trở thành rất nhiều token, và chúng chiếm context window giống như văn bản."],
+          ["LLaVA-1.5 resizes images to 336 x 336 pixels with 14 x 14 patches, which gives 24 x 24, or 576 image tokens per image.", "LLaVA-1.5 resize ảnh về 336 x 336 pixel với patch 14 x 14, cho ra 24 x 24, tức 576 image token mỗi ảnh."],
+          ["Qwen2-VL supports dynamic resolution, so a larger image produces more tokens, roughly one token for every 28 x 28 pixel area.", "Qwen2-VL hỗ trợ độ phân giải động, nên ảnh lớn hơn tạo nhiều token hơn, khoảng một token cho mỗi vùng 28 x 28 pixel."],
+          ["With that rule, a 1,120 x 1,120 document scan becomes about 1,600 tokens before you write a single word of prompt.", "Theo quy tắc đó, một ảnh scan tài liệu 1.120 x 1.120 trở thành khoảng 1.600 token trước khi bạn viết một chữ prompt nào."],
+          ["Higher resolution helps the model read small text, but it increases memory, latency and cost.", "Độ phân giải cao hơn giúp model đọc được chữ nhỏ, nhưng làm tăng bộ nhớ, latency và chi phí."]
+        ]},
+        {"t": "list", "s": [
+          ["Set a maximum number of pixels per image, so one huge photo cannot fill the whole context window.", "Đặt giới hạn số pixel tối đa cho mỗi ảnh, để một bức ảnh quá lớn không chiếm hết context window."],
+          ["Crop the region you care about, such as the table on an invoice, instead of sending the full page.", "Cắt đúng vùng bạn cần, như phần bảng trên hóa đơn, thay vì gửi cả trang."],
+          ["Test several resolutions on real data and pick the smallest one that keeps accuracy high.", "Thử nhiều độ phân giải trên dữ liệu thật và chọn mức nhỏ nhất mà vẫn giữ độ chính xác cao."],
+          ["For a multi-page PDF, process pages one by one or in small groups rather than all at once.", "Với file PDF nhiều trang, hãy xử lý từng trang hoặc từng nhóm nhỏ thay vì đưa tất cả vào một lần."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Use cases and pitfalls", "Ứng dụng và lỗi thường gặp"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["OCR and document AI: extracting fields from invoices, receipts, ID cards and forms into structured JSON.", "OCR và document AI: trích xuất các trường từ hóa đơn, biên lai, thẻ căn cước và biểu mẫu thành JSON có cấu trúc."],
+          ["Visual question answering (VQA): answering questions such as \"How many people are wearing helmets?\"", "Visual question answering (VQA): trả lời các câu hỏi như \"Có bao nhiêu người đang đội mũ bảo hiểm?\""],
+          ["Product tagging: generating attributes like colour, material and style for e-commerce images.", "Gắn tag sản phẩm: sinh các thuộc tính như màu sắc, chất liệu và phong cách cho ảnh thương mại điện tử."],
+          ["Chart and screenshot understanding for analytics and UI testing.", "Hiểu biểu đồ và ảnh chụp màn hình cho phân tích dữ liệu và kiểm thử giao diện."]
+        ]},
+        {"t": "p", "s": [
+          ["VLMs also hallucinate, and they may invent text that is too small or blurry to read.", "VLM cũng bị hallucination, và chúng có thể bịa ra chữ quá nhỏ hoặc quá mờ để đọc."],
+          ["They are often weak at exact counting and precise object positions, where a detector like YOLO is still better.", "Chúng thường yếu ở việc đếm chính xác và xác định vị trí vật thể chính xác, nơi một detector như YOLO vẫn tốt hơn."],
+          ["For production, validate the JSON output against a schema, and check key numbers, such as totals, with simple business rules.", "Khi chạy production, hãy kiểm tra JSON output theo schema, và đối chiếu các con số quan trọng như tổng tiền bằng các luật nghiệp vụ đơn giản."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["CLIP taught models to put images and text in one space, and the encoder-projector-LLM design taught LLMs to read images as tokens.", "CLIP dạy model đặt ảnh và văn bản vào cùng một không gian, còn thiết kế encoder-projector-LLM dạy LLM đọc ảnh như token."],
+          ["As an AI engineer, watch the number of image tokens, choose the resolution carefully, and always validate the output before it reaches users.", "Là một AI engineer, hãy để ý số lượng image token, chọn độ phân giải cẩn thận, và luôn kiểm tra output trước khi nó đến tay người dùng."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["CLIP learns a shared embedding space for images and text with contrastive learning, enabling zero-shot classification and image search.", "CLIP học một không gian embedding chung cho ảnh và văn bản bằng contrastive learning, cho phép zero-shot classification và tìm kiếm ảnh."],
+    ["A typical VLM is a vision encoder plus a small projector plus an LLM.", "Một VLM điển hình gồm vision encoder, một projector nhỏ và một LLM."],
+    ["Images become hundreds or thousands of tokens, so resolution directly affects cost and latency.", "Ảnh trở thành hàng trăm đến hàng nghìn token, nên độ phân giải ảnh hưởng trực tiếp đến chi phí và latency."],
+    ["VLMs are strong for OCR, VQA and document AI, but outputs must be validated because they can hallucinate.", "VLM mạnh cho OCR, VQA và document AI, nhưng output phải được kiểm tra vì chúng có thể hallucinate."]
+  ],
+  "terms": [
+    {"w": "vision-language model", "pos": "n", "ipa": "/ˈvɪʒən ˈlæŋɡwɪdʒ ˈmɑːdəl/", "en": "A model that takes images and text as input and generates text.", "vi": "model nhận ảnh và văn bản làm input và sinh ra văn bản"},
+    {"w": "CLIP", "pos": "n", "ipa": "/klɪp/", "en": "An OpenAI model that maps images and text into one shared embedding space.", "vi": "model của OpenAI đưa ảnh và văn bản vào cùng một không gian embedding"},
+    {"w": "contrastive learning", "pos": "n", "ipa": "/kənˈtræstɪv ˈlɜːrnɪŋ/", "en": "Training that pulls matching pairs together and pushes non-matching pairs apart.", "vi": "cách train kéo các cặp khớp lại gần và đẩy các cặp không khớp ra xa"},
+    {"w": "embedding space", "pos": "n", "ipa": "/ɪmˈbedɪŋ speɪs/", "en": "A vector space where similar items have nearby vectors.", "vi": "không gian vector nơi các đối tượng giống nhau có vector gần nhau"},
+    {"w": "zero-shot classification", "pos": "n", "ipa": "/ˌzɪroʊ ʃɑːt ˌklæsɪfɪˈkeɪʃən/", "en": "Classifying into labels the model was never directly trained on.", "vi": "phân loại vào các nhãn mà model chưa từng được train trực tiếp"},
+    {"w": "vision encoder", "pos": "n", "ipa": "/ˈvɪʒən ɪnˈkoʊdər/", "en": "The part of a VLM that turns an image into feature vectors.", "vi": "phần của VLM biến ảnh thành các vector đặc trưng"},
+    {"w": "projector", "pos": "n", "ipa": "/prəˈdʒektər/", "en": "A small network that maps image features into the LLM's embedding size.", "vi": "mạng nhỏ ánh xạ đặc trưng ảnh sang kích thước embedding của LLM"},
+    {"w": "image token", "f": "image tokens", "pos": "n", "ipa": "/ˈɪmɪdʒ ˈtoʊkən/", "en": "A vector representing part of an image that the LLM reads like a text token.", "vi": "vector đại diện cho một phần ảnh mà LLM đọc như text token"},
+    {"w": "dynamic resolution", "pos": "n", "ipa": "/daɪˈnæmɪk ˌrezəˈluːʃən/", "en": "Processing images at their own size, so larger images produce more tokens.", "vi": "xử lý ảnh theo kích thước gốc, ảnh lớn hơn tạo nhiều token hơn"},
+    {"w": "OCR", "pos": "n", "ipa": "/ˌoʊ siː ˈɑːr/", "en": "Optical character recognition: reading text from images.", "vi": "nhận dạng ký tự quang học, đọc chữ từ ảnh"},
+    {"w": "visual question answering", "pos": "n", "ipa": "/ˈvɪʒuəl ˈkwestʃən ˈænsərɪŋ/", "en": "Answering natural-language questions about an image.", "vi": "trả lời câu hỏi ngôn ngữ tự nhiên về một bức ảnh"},
+    {"w": "document AI", "pos": "n", "ipa": "/ˈdɑːkjəmənt ˌeɪ ˈaɪ/", "en": "AI that reads and extracts information from documents like invoices and forms.", "vi": "AI đọc và trích xuất thông tin từ tài liệu như hóa đơn, biểu mẫu"}
+  ],
+  "questions": [
+    {"q": "What does the projector do in a LLaVA-style VLM?",
+     "o": ["It generates the final text answer.", "It maps image features into the embedding size the LLM understands.", "It resizes the image to 336 x 336 pixels.", "It removes hallucinations from the output."], "a": 1,
+     "vi": "Projector (thường là MLP nhỏ) dịch đặc trưng từ vision encoder sang không gian embedding của LLM; LLM mới là phần sinh câu trả lời."},
+    {"q": "Why can CLIP classify images into new labels without extra training?",
+     "o": ["It stores every possible label in its weights.", "It uses a YOLO detector inside.", "It generates a caption and searches the web.", "It compares the image embedding with text embeddings of the label descriptions."], "a": 3,
+     "vi": "Nhờ contrastive learning, ảnh và văn bản ở chung không gian embedding, nên chỉ cần chọn câu mô tả nhãn gần với ảnh nhất."},
+    {"q": "You double both the width and height of an image sent to a dynamic-resolution VLM. What happens to the image token count?",
+     "o": ["It stays the same.", "It doubles.", "It grows about four times.", "It drops to zero."], "a": 2,
+     "vi": "Số token tỉ lệ với diện tích ảnh; gấp đôi cả chiều rộng và chiều cao thì diện tích gấp bốn, nên token cũng tăng khoảng bốn lần."},
+    {"q": "A VLM extracts invoice totals but sometimes returns a wrong number. What is the best production safeguard?",
+     "o": ["Validate the JSON with a schema and check totals with business rules.", "Increase the temperature so it tries harder.", "Send the image at the smallest possible resolution.", "Remove the system prompt."], "a": 0,
+     "vi": "VLM có thể hallucinate, nên cần kiểm tra output bằng schema và luật nghiệp vụ. Giảm độ phân giải hay tăng temperature sẽ làm tệ hơn."}
+  ],
+  "interview": [
+    {"q": ["How does a vision-language model like LLaVA process an image?", "Một vision-language model như LLaVA xử lý ảnh như thế nào?"],
+     "a": ["It has three parts. First, a vision encoder, usually a CLIP-style ViT, splits the image into patches and turns them into feature vectors. Then a small projector, often a two-layer MLP, maps those features into the LLM's embedding space, so each patch becomes an image token. Finally, the LLM reads the image tokens together with the text prompt and generates the answer like normal text. For LLaVA-1.5, that is 576 image tokens per image, which matters a lot for context length and cost.", "Nó có ba phần. Đầu tiên, một vision encoder, thường là ViT kiểu CLIP, chia ảnh thành các patch và biến chúng thành vector đặc trưng. Sau đó một projector nhỏ, thường là MLP hai layer, ánh xạ các đặc trưng đó vào không gian embedding của LLM, để mỗi patch trở thành một image token. Cuối cùng, LLM đọc các image token cùng với prompt văn bản và sinh câu trả lời như văn bản bình thường. Với LLaVA-1.5, mỗi ảnh là 576 image token, điều này ảnh hưởng nhiều đến độ dài context và chi phí."]},
+    {"q": ["Would you use a VLM or a classic OCR pipeline for invoice extraction?", "Bạn sẽ dùng VLM hay pipeline OCR truyền thống để trích xuất hóa đơn?"],
+     "a": ["It depends on volume, layout variety and accuracy requirements. If invoices come from hundreds of vendors with different layouts, a VLM is attractive, because one prompt can handle many formats without new rules. If we process millions of pages with a few fixed templates, a classic OCR plus rules or a small fine-tuned model is usually cheaper and faster. In practice, I often combine them: OCR text and the image go to the VLM, and the output is validated with a JSON schema and checks like line items adding up to the total. I would decide with a benchmark on a few hundred real invoices, measuring field accuracy, latency and cost per page.", "Điều đó phụ thuộc vào khối lượng, độ đa dạng bố cục và yêu cầu độ chính xác. Nếu hóa đơn đến từ hàng trăm nhà cung cấp với bố cục khác nhau, VLM rất hấp dẫn, vì một prompt có thể xử lý nhiều định dạng mà không cần viết luật mới. Nếu xử lý hàng triệu trang với vài template cố định, OCR truyền thống kèm luật hoặc một model nhỏ đã fine-tune thường rẻ và nhanh hơn. Trong thực tế, em hay kết hợp cả hai: text từ OCR và ảnh được đưa vào VLM, và output được kiểm tra bằng JSON schema cùng các phép kiểm như tổng các dòng phải bằng tổng tiền. Em sẽ quyết định dựa trên benchmark với vài trăm hóa đơn thật, đo độ chính xác từng trường, latency và chi phí mỗi trang."]}
+  ]
+}
+]

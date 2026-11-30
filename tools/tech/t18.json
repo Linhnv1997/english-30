@@ -1,0 +1,162 @@
+[
+{
+  "id": "t18",
+  "track": "optimize",
+  "level": 3,
+  "title": "Fast LLM inference: KV cache, batching and speculative decoding",
+  "title_vi": "Inference LLM nhanh: KV cache, batching và speculative decoding",
+  "tldr": ["LLM inference has a fast prefill phase and a slow, memory-bound decode phase, and engines like vLLM speed it up with KV caching, continuous batching, PagedAttention and speculative decoding.", "Inference LLM có pha prefill nhanh và pha decode chậm, bị giới hạn bởi bộ nhớ, và các engine như vLLM tăng tốc nó bằng KV cache, continuous batching, PagedAttention và speculative decoding."],
+  "sections": [
+    {
+      "h": ["Why is my chatbot so slow?", "Sao chatbot của tôi chậm thế?"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["You wrap a 7B model with Hugging Face Transformers, put it behind an API, and invite ten colleagues to test it.", "Bạn bọc một model 7B bằng Hugging Face Transformers, đặt nó sau một API, và mời mười đồng nghiệp test thử."],
+          ["With one user, answers stream at a nice speed.", "Với một người dùng, câu trả lời stream ra với tốc độ ổn."],
+          ["With ten users, people wait twenty seconds before the first word appears, and the GPU still shows low utilisation.", "Với mười người dùng, mọi người phải đợi hai mươi giây mới thấy chữ đầu tiên, trong khi GPU vẫn báo mức sử dụng thấp."],
+          ["The model is not the problem; the way you run it is.", "Vấn đề không nằm ở model; mà nằm ở cách bạn chạy nó."],
+          ["To fix it, you need to understand how a transformer actually generates text.", "Để sửa, bạn cần hiểu transformer thực sự sinh văn bản như thế nào."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Two phases: prefill and decode", "Hai pha: prefill và decode"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Every request goes through two phases.", "Mỗi request đều đi qua hai pha."],
+          ["In the prefill phase, the model reads the whole prompt in one forward pass, processing all tokens in parallel.", "Trong pha prefill, model đọc toàn bộ prompt trong một lượt forward, xử lý tất cả token song song."],
+          ["This phase is compute-bound, because the GPU does large matrix multiplications, and it decides the time to first token, or TTFT.", "Pha này bị giới hạn bởi khả năng tính toán, vì GPU làm các phép nhân ma trận lớn, và nó quyết định time to first token, hay TTFT."],
+          ["In the decode phase, the model produces one new token per step, and each step depends on the previous one.", "Trong pha decode, model sinh ra một token mới mỗi bước, và mỗi bước phụ thuộc vào bước trước."],
+          ["Each step must read all the model weights from GPU memory, but it does very little maths with them.", "Mỗi bước phải đọc toàn bộ weight của model từ bộ nhớ GPU, nhưng lại tính toán rất ít với chúng."],
+          ["So decode is memory-bandwidth-bound, and this is where most of the time goes.", "Vì vậy decode bị giới hạn bởi băng thông bộ nhớ, và đây là nơi tốn phần lớn thời gian."]
+        ]},
+        {"t": "p", "s": [
+          ["Here is a quick estimate: a 7B model in FP16 has 14 GB of weights, and an A100 reads memory at about 2 TB/s.", "Ước lượng nhanh: model 7B ở FP16 có 14 GB weight, và một card A100 đọc bộ nhớ với tốc độ khoảng 2 TB/s."],
+          ["That gives a ceiling of roughly 140 tokens per second for a single request, no matter how many FLOPs the GPU has.", "Như vậy trần tốc độ là khoảng 140 token mỗi giây cho một request, bất kể GPU có bao nhiêu FLOPs."],
+          ["The good news is that one weight read can serve many requests at once, which is why batching matters so much.", "Tin tốt là một lần đọc weight có thể phục vụ nhiều request cùng lúc, đó là lý do batching quan trọng đến vậy."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The KV cache", "KV cache"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["In attention, each new token must look at the keys and values of all previous tokens.", "Trong attention, mỗi token mới phải nhìn vào key và value của tất cả token trước đó."],
+          ["Without a cache, the model would recompute them for the whole sequence at every step, which wastes huge amounts of work.", "Nếu không có cache, model sẽ tính lại chúng cho cả chuỗi ở mỗi bước, lãng phí rất nhiều công sức."],
+          ["The KV cache stores these keys and values in GPU memory, so each step only computes them for the newest token.", "KV cache lưu các key và value này trong bộ nhớ GPU, nên mỗi bước chỉ cần tính cho token mới nhất."],
+          ["The cost is memory: for Llama 2 7B, the cache takes about 0.5 MB per token, so one 4,096-token conversation needs about 2 GB.", "Cái giá là bộ nhớ: với Llama 2 7B, cache chiếm khoảng 0,5 MB mỗi token, nên một cuộc hội thoại 4.096 token cần khoảng 2 GB."],
+          ["Newer models use grouped-query attention, which shares keys and values across heads and cuts this size by four to eight times.", "Các model mới hơn dùng grouped-query attention, chia sẻ key và value giữa các head và giảm kích thước này từ bốn đến tám lần."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: the KV cache is like a student's notes during a long exam.", "Ví von: KV cache giống như ghi chú của sinh viên trong một bài thi dài."],
+          ["Instead of re-reading the whole textbook before every answer, the student checks the notes, but the notebook has a limited number of pages.", "Thay vì đọc lại cả cuốn giáo trình trước mỗi câu trả lời, sinh viên xem lại ghi chú, nhưng cuốn sổ chỉ có một số trang giới hạn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Continuous batching and PagedAttention", "Continuous batching và PagedAttention"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Static batching groups requests together and waits until the longest answer is finished before starting a new batch.", "Static batching gom các request lại và chờ câu trả lời dài nhất xong mới bắt đầu batch mới."],
+          ["If one user asks for 20 tokens and another for 1,000, the short request's slot sits idle for most of the time.", "Nếu một người cần 20 token còn người kia cần 1.000, chỗ của request ngắn sẽ bị bỏ trống gần như suốt thời gian đó."],
+          ["Continuous batching schedules at the level of each decode step instead.", "Continuous batching thì lên lịch ở mức từng bước decode."],
+          ["When a sequence finishes, a waiting request joins the batch at the very next step, so the GPU stays busy.", "Khi một chuỗi kết thúc, một request đang chờ sẽ vào batch ngay ở bước kế tiếp, nên GPU luôn bận rộn."]
+        ]},
+        {"t": "p", "s": [
+          ["The next limit is KV cache memory, because older systems reserved one large block for the maximum possible length of every request.", "Giới hạn tiếp theo là bộ nhớ KV cache, vì các hệ thống cũ dành sẵn một khối lớn cho độ dài tối đa có thể của mỗi request."],
+          ["Most of that space was never used, and the vLLM authors measured that 60 to 80% of cache memory was wasted.", "Phần lớn chỗ đó không bao giờ được dùng, và nhóm tác giả vLLM đo được rằng 60 đến 80% bộ nhớ cache bị lãng phí."],
+          ["PagedAttention, the core idea of vLLM, splits the cache into small fixed blocks, by default 16 tokens each, like pages in an operating system.", "PagedAttention, ý tưởng cốt lõi của vLLM, chia cache thành các khối nhỏ cố định, mặc định 16 token mỗi khối, giống các page trong hệ điều hành."],
+          ["Blocks are allocated only when needed, waste drops below 4%, and many more requests fit on the same GPU.", "Các khối chỉ được cấp phát khi cần, lượng lãng phí giảm xuống dưới 4%, và GPU chứa được nhiều request hơn hẳn."],
+          ["Requests that share a long system prompt can even share the same cache blocks, which is called prefix caching.", "Các request có chung một system prompt dài thậm chí có thể dùng chung các khối cache, gọi là prefix caching."]
+        ]},
+        {"t": "code", "lang": "python", "code": "from vllm import LLM, SamplingParams\n\nllm = LLM(\n    model=\"meta-llama/Llama-3.1-8B-Instruct\",\n    gpu_memory_utilization=0.90,   # share of GPU memory for weights + KV cache\n    max_model_len=8192,            # longest context we allow\n    enable_prefix_caching=True,    # reuse cache for a shared system prompt\n)\nparams = SamplingParams(temperature=0.2, max_tokens=256)\n\nprompts = [f\"Summarise ticket #{i} in one sentence.\" for i in range(64)]\n# vLLM batches all 64 prompts continuously on the GPU\nfor out in llm.generate(prompts, params):\n    print(out.outputs[0].text[:80])",
+         "cap": ["vLLM handles KV cache paging and continuous batching for you; you mainly tune memory share and context length.", "vLLM tự lo phân trang KV cache và continuous batching; bạn chủ yếu chỉnh tỉ lệ bộ nhớ và độ dài context."]}
+      ]
+    },
+    {
+      "h": ["Speculative decoding and compiled engines", "Speculative decoding và các engine biên dịch"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Speculative decoding attacks the one-token-per-step limit.", "Speculative decoding tấn công vào giới hạn mỗi bước một token."],
+          ["A small, fast draft model guesses the next four or five tokens, and the large model checks all of them in a single forward pass.", "Một draft model nhỏ và nhanh đoán trước bốn năm token tiếp theo, và model lớn kiểm tra tất cả chúng trong một lượt forward duy nhất."],
+          ["Correct guesses are accepted, and the first wrong one is replaced by the large model's own token.", "Các token đoán đúng được chấp nhận, và token sai đầu tiên được thay bằng token của chính model lớn."],
+          ["With the standard acceptance rule, the output distribution is the same as the large model alone, and speed-ups of 2 to 3 times are common.", "Với quy tắc chấp nhận tiêu chuẩn, phân phối output giống hệt khi chỉ dùng model lớn, và tốc độ thường tăng 2 đến 3 lần."],
+          ["It works best when text is predictable, such as code or structured JSON.", "Nó hiệu quả nhất khi văn bản dễ đoán, như code hay JSON có cấu trúc."]
+        ]},
+        {"t": "p", "s": [
+          ["For smaller models, such as classifiers, embedders and vision encoders, export to ONNX and run with ONNX Runtime or NVIDIA TensorRT.", "Với các model nhỏ hơn như classifier, embedding model và vision encoder, hãy export sang ONNX và chạy bằng ONNX Runtime hoặc NVIDIA TensorRT."],
+          ["These engines fuse layers into fewer GPU kernels and choose the fastest kernel for your exact GPU.", "Các engine này gộp các layer thành ít kernel GPU hơn và chọn kernel nhanh nhất cho đúng loại GPU của bạn."],
+          ["For LLMs specifically, TensorRT-LLM applies the same ideas together with in-flight batching and a paged KV cache.", "Riêng với LLM, TensorRT-LLM áp dụng các ý tưởng tương tự cùng với in-flight batching và KV cache dạng phân trang."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Measuring speed and common pitfalls", "Đo tốc độ và những lỗi thường gặp"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["TTFT measures how long the user waits for the first token, and it matters most for chat.", "TTFT đo thời gian người dùng chờ token đầu tiên, và nó quan trọng nhất với chat."],
+          ["Time per output token, also called inter-token latency, controls how smooth streaming feels.", "Time per output token, còn gọi là inter-token latency, quyết định việc stream có mượt hay không."],
+          ["Throughput in tokens per second across all users decides your cost per million tokens.", "Throughput tính bằng token mỗi giây trên tổng số người dùng quyết định chi phí cho mỗi triệu token."],
+          ["Always report p95 or p99, not only the average, because users remember the slow requests.", "Luôn báo cáo p95 hoặc p99, không chỉ trung bình, vì người dùng nhớ những request chậm."]
+        ]},
+        {"t": "list", "s": [
+          ["Benchmarking with one request at a time hides the real behaviour under load, so test with realistic concurrency.", "Benchmark từng request một sẽ che mất hành vi thật khi tải cao, nên hãy test với mức đồng thời thực tế."],
+          ["Bigger batches raise throughput but also raise latency for each user, so tune the batch limit against your latency target.", "Batch lớn hơn tăng throughput nhưng cũng tăng latency cho từng người dùng, nên hãy chỉnh giới hạn batch theo mục tiêu latency."],
+          ["Very long prompts make prefill slow and can block other users, so consider chunked prefill or shorter context.", "Prompt rất dài làm prefill chậm và có thể chặn người dùng khác, nên hãy cân nhắc chunked prefill hoặc rút ngắn context."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Fast inference is mostly about keeping the GPU busy and its memory used well.", "Inference nhanh chủ yếu là giữ cho GPU luôn bận và dùng bộ nhớ của nó hiệu quả."],
+          ["Use a real serving engine like vLLM instead of a plain generate loop, measure TTFT and throughput under load, and add speculative decoding or quantization when you need more.", "Hãy dùng serving engine thật như vLLM thay vì vòng lặp generate đơn giản, đo TTFT và throughput khi có tải, và thêm speculative decoding hoặc quantization khi cần nhiều hơn."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Prefill is compute-bound and sets TTFT, while decode is memory-bandwidth-bound and sets tokens per second.", "Prefill bị giới hạn bởi tính toán và quyết định TTFT, còn decode bị giới hạn bởi băng thông bộ nhớ và quyết định số token mỗi giây."],
+    ["The KV cache avoids recomputation but uses a lot of memory, about 0.5 MB per token for Llama 2 7B.", "KV cache tránh tính lại nhưng tốn nhiều bộ nhớ, khoảng 0,5 MB mỗi token với Llama 2 7B."],
+    ["Continuous batching and PagedAttention let one GPU serve many more users at once.", "Continuous batching và PagedAttention giúp một GPU phục vụ nhiều người dùng hơn hẳn cùng lúc."],
+    ["Speculative decoding gives 2 to 3 times faster decoding without changing the output distribution.", "Speculative decoding giúp decode nhanh gấp 2 đến 3 lần mà không thay đổi phân phối output."],
+    ["Measure TTFT, inter-token latency, throughput and p95 under realistic load.", "Đo TTFT, inter-token latency, throughput và p95 dưới mức tải thực tế."]
+  ],
+  "terms": [
+    {"w": "prefill", "pos": "n", "ipa": "/ˈpriːfɪl/", "en": "The phase where the model processes the whole prompt in parallel.", "vi": "pha model xử lý toàn bộ prompt song song"},
+    {"w": "decode", "pos": "n", "ipa": "/diːˈkoʊd/", "en": "The phase where the model generates output one token at a time.", "vi": "pha model sinh output từng token một"},
+    {"w": "TTFT", "pos": "n", "ipa": "/ˌtiː tiː ef ˈtiː/", "en": "Time to first token: how long until the first output token appears.", "vi": "thời gian đến khi token đầu tiên xuất hiện"},
+    {"w": "memory-bandwidth-bound", "pos": "adj", "ipa": "/ˈmeməri ˈbændwɪdθ baʊnd/", "en": "Limited by how fast data moves from memory, not by compute power.", "vi": "bị giới hạn bởi tốc độ đọc bộ nhớ chứ không phải sức tính toán"},
+    {"w": "KV cache", "pos": "n", "ipa": "/ˌkeɪ ˈviː kæʃ/", "en": "Stored attention keys and values of earlier tokens, reused at each step.", "vi": "bộ nhớ lưu key và value của các token trước để dùng lại mỗi bước"},
+    {"w": "grouped-query attention", "pos": "n", "ipa": "/ɡruːpt ˈkwɪəri əˈtenʃən/", "en": "An attention variant where several query heads share one key-value head.", "vi": "biến thể attention trong đó nhiều query head dùng chung một key-value head"},
+    {"w": "continuous batching", "pos": "n", "ipa": "/kənˈtɪnjuəs ˈbætʃɪŋ/", "en": "Adding and removing requests from a batch at every decode step.", "vi": "thêm và bớt request khỏi batch ở mỗi bước decode"},
+    {"w": "PagedAttention", "pos": "n", "ipa": "/peɪdʒd əˈtenʃən/", "en": "vLLM's method of storing the KV cache in small fixed-size blocks.", "vi": "cách vLLM lưu KV cache thành các khối nhỏ cố định"},
+    {"w": "prefix caching", "pos": "n", "ipa": "/ˈpriːfɪks ˈkæʃɪŋ/", "en": "Reusing the KV cache of a shared prompt beginning across requests.", "vi": "dùng lại KV cache của phần đầu prompt chung giữa các request"},
+    {"w": "speculative decoding", "pos": "n", "ipa": "/ˈspekjələtɪv diːˈkoʊdɪŋ/", "en": "Using a small draft model to propose tokens that a large model verifies.", "vi": "dùng model nháp nhỏ đề xuất token để model lớn kiểm tra"},
+    {"w": "draft model", "pos": "n", "ipa": "/dræft ˈmɒdəl/", "en": "A small, fast model that guesses tokens in speculative decoding.", "vi": "model nhỏ, nhanh dùng để đoán token trước"},
+    {"w": "kernel", "f": "kernels", "pos": "n", "ipa": "/ˈkɜːrnəl/", "en": "A function that runs on the GPU to do one operation.", "vi": "hàm chạy trên GPU để thực hiện một phép toán"},
+    {"w": "throughput", "pos": "n", "ipa": "/ˈθruːpʊt/", "en": "How much work a system completes per unit of time.", "vi": "lượng công việc hệ thống xử lý được trong một đơn vị thời gian"}
+  ],
+  "questions": [
+    {"q": "Why is the decode phase usually slower per token than the prefill phase?",
+     "o": ["Decode uses a different model", "Each decode step reads all weights from memory to produce only one token", "Prefill skips the attention layers", "Decode runs on the CPU"], "a": 1,
+     "vi": "Decode sinh một token mỗi bước nhưng phải đọc toàn bộ weight, nên bị giới hạn bởi băng thông bộ nhớ. Prefill xử lý nhiều token song song nên tận dụng GPU tốt hơn."},
+    {"q": "What problem does PagedAttention mainly solve?",
+     "o": ["Wasted KV cache memory from reserving space for the maximum length", "Slow tokenization", "Low accuracy after quantization", "Missing positional encoding"], "a": 0,
+     "vi": "PagedAttention cấp phát KV cache theo khối nhỏ khi cần, giảm lãng phí từ 60-80% xuống dưới 4%, nên chứa được nhiều request hơn."},
+    {"q": "In speculative decoding, what happens to the quality of the output?",
+     "o": ["It always gets worse because the draft model is small", "It improves because two models vote", "It depends only on the draft model", "It stays the same, because the large model verifies every token"], "a": 3,
+     "vi": "Model lớn kiểm tra và quyết định mọi token, nên phân phối output giữ nguyên; draft model chỉ giúp tăng tốc."},
+    {"q": "Users complain that chat feels slow to start, but streaming is smooth. Which metric should you focus on?",
+     "o": ["Inter-token latency", "Model accuracy", "Time to first token (TTFT)", "Vocabulary size"], "a": 2,
+     "vi": "Chậm lúc bắt đầu là vấn đề TTFT, thường do prefill dài hoặc phải xếp hàng. Inter-token latency ảnh hưởng tới độ mượt khi stream."}
+  ],
+  "interview": [
+    {"q": ["Our LLM API has high latency under load. How would you investigate and fix it?", "API LLM của chúng tôi có latency cao khi tải lớn. Bạn sẽ điều tra và sửa như thế nào?"],
+     "a": ["First, I would split the latency into queue time, TTFT and inter-token latency, and look at p95 rather than the average. If requests wait in a queue while GPU utilisation is low, that usually means static batching or a naive generate loop, so I would move to vLLM or TGI with continuous batching. If TTFT is high because of long prompts, I would turn on prefix caching for the shared system prompt and consider chunked prefill. Finally, if we are still limited by memory, I would quantize the model or add replicas, and I would load-test each change with realistic concurrency.", "Đầu tiên, tôi tách latency thành thời gian xếp hàng, TTFT và inter-token latency, và nhìn vào p95 thay vì trung bình. Nếu request phải chờ trong hàng đợi trong khi GPU dùng rất ít, thường là do static batching hoặc vòng lặp generate đơn giản, nên tôi sẽ chuyển sang vLLM hoặc TGI với continuous batching. Nếu TTFT cao vì prompt dài, tôi bật prefix caching cho system prompt dùng chung và cân nhắc chunked prefill. Cuối cùng, nếu vẫn bị giới hạn bộ nhớ, tôi quantize model hoặc thêm replica, và load-test từng thay đổi với mức đồng thời thực tế."]},
+    {"q": ["Can you explain the KV cache and why it limits how many users we can serve?", "Bạn có thể giải thích KV cache và vì sao nó giới hạn số người dùng có thể phục vụ không?"],
+     "a": ["The KV cache stores the attention keys and values for every token already processed, so the model does not recompute them at each decode step. Its size grows with layers, KV heads, head size and sequence length, for example about 0.5 MB per token for Llama 2 7B in FP16. That means a single 4K-token conversation can take 2 GB, so after the weights, the cache decides how many sequences fit on the GPU. To serve more users, I would use a model with grouped-query attention, PagedAttention to avoid waste, and possibly an FP8 KV cache, while watching the quality impact.", "KV cache lưu key và value của attention cho mọi token đã xử lý, để model không phải tính lại ở mỗi bước decode. Kích thước của nó tăng theo số layer, số KV head, kích thước head và độ dài chuỗi, ví dụ khoảng 0,5 MB mỗi token với Llama 2 7B ở FP16. Nghĩa là một cuộc hội thoại 4K token có thể chiếm 2 GB, nên sau phần weight, cache quyết định có bao nhiêu chuỗi vừa trên GPU. Để phục vụ nhiều người dùng hơn, tôi dùng model có grouped-query attention, PagedAttention để tránh lãng phí, và có thể dùng KV cache FP8, đồng thời theo dõi ảnh hưởng tới chất lượng."]}
+  ]
+}
+]

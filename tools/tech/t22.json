@@ -1,0 +1,517 @@
+[
+ {
+  "id": "t22",
+  "track": "infra",
+  "level": 1,
+  "title": "Docker for AI engineers",
+  "title_vi": "Docker dành cho AI engineer",
+  "tldr": [
+   "Docker packages your model, code, libraries and CUDA runtime into one image, so it runs the same on your laptop, a GPU server and the cloud.",
+   "Docker đóng gói model, code, thư viện và CUDA runtime vào một image, để nó chạy giống nhau trên laptop, server GPU và cloud."
+  ],
+  "sections": [
+   {
+    "h": [
+     "It works on my machine",
+     "Trên máy tôi thì chạy mà"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Your inference script runs perfectly on your laptop.",
+        "Script inference của bạn chạy hoàn hảo trên laptop."
+       ],
+       [
+        "Then a teammate tries it and gets an error about a missing library, and the GPU server complains about the wrong CUDA version.",
+        "Rồi một đồng nghiệp chạy thử và gặp lỗi thiếu thư viện, còn server GPU thì báo sai phiên bản CUDA."
+       ],
+       [
+        "AI projects are especially fragile, because they depend on exact versions of Python, PyTorch, CUDA and system packages.",
+        "Dự án AI đặc biệt dễ vỡ, vì chúng phụ thuộc vào đúng phiên bản Python, PyTorch, CUDA và các package hệ thống."
+       ],
+       [
+        "Docker solves this by packing everything your program needs into one portable unit.",
+        "Docker giải quyết chuyện này bằng cách gói mọi thứ chương trình cần vào một đơn vị có thể mang đi bất cứ đâu."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: a Docker image is like a shipping container for software.",
+        "Ví von: Docker image giống như một container chở hàng cho phần mềm."
+       ],
+       [
+        "The ship, the crane and the truck do not care what is inside, because the box has a standard shape.",
+        "Con tàu, cần cẩu và xe tải không quan tâm bên trong có gì, vì cái thùng có hình dạng chuẩn."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Image vs container",
+     "Image và container"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Two words cause most of the confusion for beginners.",
+        "Có hai từ gây nhầm lẫn nhiều nhất cho người mới."
+       ],
+       [
+        "An image is a read-only template that contains a small Linux file system, your libraries and your code.",
+        "Image là một bản mẫu chỉ đọc, chứa một hệ thống file Linux nhỏ, các thư viện và code của bạn."
+       ],
+       [
+        "A container is a running instance of an image, with its own processes, network and a thin writable layer on top.",
+        "Container là một instance đang chạy của image, có process, network riêng và một lớp mỏng có thể ghi ở trên cùng."
+       ],
+       [
+        "You can start ten containers from the same image, just like you can create ten objects from one class.",
+        "Bạn có thể chạy mười container từ cùng một image, giống như tạo mười object từ một class."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Containers are not virtual machines.",
+        "Container không phải máy ảo."
+       ],
+       [
+        "They share the host's Linux kernel, so they start in about a second and add very little overhead.",
+        "Chúng dùng chung kernel Linux của máy host, nên khởi động trong khoảng một giây và tốn rất ít tài nguyên thêm."
+       ],
+       [
+        "Anything written inside a container is lost when you remove it, so models and data that must persist should live in volumes.",
+        "Mọi thứ ghi bên trong container sẽ mất khi bạn xóa nó, nên model và data cần giữ lại phải nằm trong volume."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "In daily work you only need a handful of commands.",
+        "Trong công việc hằng ngày bạn chỉ cần vài lệnh."
+       ],
+       [
+        "You run docker build -t my-api:1.0 . to create an image from the Dockerfile in the current folder.",
+        "Bạn chạy docker build -t my-api:1.0 . để tạo image từ Dockerfile trong thư mục hiện tại."
+       ],
+       [
+        "You run docker run -p 8000:8000 my-api:1.0 to start a container and map its port to your machine.",
+        "Bạn chạy docker run -p 8000:8000 my-api:1.0 để khởi động container và map port của nó ra máy bạn."
+       ],
+       [
+        "Then docker ps lists running containers, docker logs shows their output, and docker push uploads the image to a registry such as Docker Hub or Amazon ECR.",
+        "Sau đó docker ps liệt kê container đang chạy, docker logs hiện output, còn docker push đẩy image lên registry như Docker Hub hoặc Amazon ECR."
+       ],
+       [
+        "Your teammates and your servers can then pull exactly the same image.",
+        "Đồng nghiệp và server của bạn sau đó có thể pull đúng image đó."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Writing a Dockerfile",
+     "Viết Dockerfile"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A Dockerfile is a text file with step-by-step instructions to build an image.",
+        "Dockerfile là một file text chứa các chỉ dẫn từng bước để build image."
+       ],
+       [
+        "Here is a typical one for a GPU model API built with FastAPI.",
+        "Đây là một ví dụ điển hình cho API model chạy GPU viết bằng FastAPI."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "dockerfile",
+      "code": "# CUDA runtime base image (no compiler, smaller than devel)\nFROM nvidia/cuda:12.4.1-runtime-ubuntu22.04\n\nRUN apt-get update && apt-get install -y --no-install-recommends \\\n    python3 python3-pip && rm -rf /var/lib/apt/lists/*\n\nWORKDIR /app\n\n# Copy requirements first so this layer is cached\nCOPY requirements.txt .\nRUN pip3 install --no-cache-dir -r requirements.txt\n\n# Code changes often, so copy it last\nCOPY src/ ./src\n\nEXPOSE 8000\nCMD [\"python3\", \"-m\", \"uvicorn\", \"src.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]",
+      "cap": [
+       "A Dockerfile for a GPU FastAPI service that installs dependencies before copying code, to make rebuilds fast.",
+       "Dockerfile cho service FastAPI chạy GPU, cài thư viện trước khi copy code để build lại nhanh."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Layers and caching",
+     "Layer và cache"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Each instruction in a Dockerfile creates a layer, which is a saved snapshot of file changes.",
+        "Mỗi chỉ dẫn trong Dockerfile tạo ra một layer, tức là một bản chụp các thay đổi file."
+       ],
+       [
+        "When you rebuild, Docker reuses every layer whose instruction and inputs have not changed.",
+        "Khi build lại, Docker dùng lại mọi layer mà chỉ dẫn và input không thay đổi."
+       ],
+       [
+        "As soon as one layer changes, every layer after it is rebuilt.",
+        "Ngay khi một layer thay đổi, mọi layer phía sau nó đều bị build lại."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "This is why the order of instructions matters so much.",
+        "Đó là lý do thứ tự các chỉ dẫn quan trọng đến vậy."
+       ],
+       [
+        "Installing PyTorch with CUDA can take five minutes and download more than 2 GB.",
+        "Cài PyTorch có CUDA có thể mất năm phút và tải hơn 2 GB."
+       ],
+       [
+        "If you copy your code before installing requirements, every small code edit triggers that five-minute install again.",
+        "Nếu bạn copy code trước khi cài requirements, mỗi lần sửa code nhỏ sẽ kích hoạt lại năm phút cài đặt đó."
+       ],
+       [
+        "If you copy requirements.txt first, a code change rebuilds only the last layer in a few seconds.",
+        "Nếu bạn copy requirements.txt trước, việc sửa code chỉ build lại layer cuối trong vài giây."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Also add a .dockerignore file to exclude datasets, checkpoints and the .git folder from the build context.",
+        "Hãy thêm file .dockerignore để loại dataset, checkpoint và thư mục .git khỏi build context."
+       ],
+       [
+        "Otherwise Docker may send 20 GB of files to the builder before it even starts.",
+        "Nếu không, Docker có thể gửi 20 GB file đến builder trước cả khi bắt đầu build."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "GPUs inside containers",
+     "GPU bên trong container"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A container cannot see your GPU by default.",
+        "Mặc định container không nhìn thấy GPU của bạn."
+       ],
+       [
+        "The host needs the NVIDIA driver plus the NVIDIA Container Toolkit, which connects the driver to containers.",
+        "Máy host cần có NVIDIA driver cùng NVIDIA Container Toolkit, công cụ kết nối driver với container."
+       ],
+       [
+        "Then you run the container with the flag --gpus all, and nvidia-smi works inside it.",
+        "Sau đó bạn chạy container với flag --gpus all, và lệnh nvidia-smi sẽ hoạt động bên trong."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "The driver lives on the host, but the CUDA libraries live in the image.",
+        "Driver nằm trên máy host, còn thư viện CUDA nằm trong image."
+       ],
+       [
+        "NVIDIA publishes CUDA base images in three flavours: base, runtime and devel.",
+        "NVIDIA phát hành CUDA base image với ba loại: base, runtime và devel."
+       ],
+       [
+        "Use runtime for serving, and use devel only when you must compile CUDA code, because devel images are several gigabytes larger.",
+        "Dùng runtime để serving, chỉ dùng devel khi bạn phải biên dịch code CUDA, vì image devel lớn hơn vài gigabyte."
+       ],
+       [
+        "The host driver must be new enough for the CUDA version in the image, so check NVIDIA's compatibility table before you upgrade.",
+        "Driver trên host phải đủ mới cho phiên bản CUDA trong image, nên hãy kiểm tra bảng tương thích của NVIDIA trước khi nâng cấp."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Docker Compose for local stacks",
+     "Docker Compose cho bộ service chạy local"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Real AI apps rarely run alone.",
+        "Ứng dụng AI thực tế hiếm khi chạy một mình."
+       ],
+       [
+        "A RAG service might need the API, a vector database like Qdrant and Redis for caching.",
+        "Một service RAG có thể cần API, một vector database như Qdrant và Redis để cache."
+       ],
+       [
+        "Docker Compose describes all of them in one YAML file and starts them with a single command.",
+        "Docker Compose mô tả tất cả trong một file YAML và chạy chúng bằng một lệnh duy nhất."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "yaml",
+      "code": "services:\n  api:\n    build: .\n    ports: [\"8000:8000\"]\n    volumes: [\"./models:/models\"]   # keep weights outside the image\n    deploy:\n      resources:\n        reservations:\n          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]\n  qdrant:\n    image: qdrant/qdrant:v1.12.4\n    ports: [\"6333:6333\"]\n  redis:\n    image: redis:7",
+      "cap": [
+       "A compose file that starts a GPU API, a vector database and a cache with docker compose up.",
+       "File compose chạy API dùng GPU, vector database và cache bằng lệnh docker compose up."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Pitfalls and wrap-up",
+     "Lỗi thường gặp và tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Baking a 15 GB model into the image makes pushes and pulls painfully slow, so mount it or download it at startup.",
+        "Nhét model 15 GB vào image khiến push và pull chậm khủng khiếp, nên hãy mount hoặc tải về lúc khởi động."
+       ],
+       [
+        "Using the latest tag makes builds unpredictable, so pin exact versions.",
+        "Dùng tag latest khiến build khó đoán trước, nên hãy cố định phiên bản cụ thể."
+       ],
+       [
+        "Putting API keys in the Dockerfile leaks them to anyone who can pull the image.",
+        "Để API key trong Dockerfile sẽ làm lộ chúng cho bất kỳ ai pull được image."
+       ],
+       [
+        "Forgetting the shared memory size breaks PyTorch DataLoader workers, so add --shm-size or --ipc=host when training.",
+        "Quên cấu hình shared memory sẽ làm hỏng worker của PyTorch DataLoader, nên hãy thêm --shm-size hoặc --ipc=host khi train."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Docker is the base layer of almost every modern AI deployment.",
+        "Docker là nền tảng của gần như mọi hệ thống deploy AI hiện đại."
+       ],
+       [
+        "Once your model runs in a container, moving it to Kubernetes, CI/CD or a cloud GPU is a small step.",
+        "Khi model của bạn đã chạy trong container, chuyển nó lên Kubernetes, CI/CD hay GPU trên cloud chỉ là một bước nhỏ."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "An image is a read-only template; a container is a running instance of it.",
+    "Image là bản mẫu chỉ đọc; container là một instance đang chạy của nó."
+   ],
+   [
+    "Order Dockerfile steps from least to most frequently changed, so cached layers save minutes.",
+    "Sắp xếp các bước Dockerfile từ ít thay đổi đến hay thay đổi, để layer cache tiết kiệm hàng phút."
+   ],
+   [
+    "GPUs need the host driver plus NVIDIA Container Toolkit and the --gpus flag; CUDA libraries come from the image.",
+    "GPU cần driver trên host, NVIDIA Container Toolkit và flag --gpus; thư viện CUDA đến từ image."
+   ],
+   [
+    "Keep large model weights and secrets out of the image.",
+    "Không đưa model weight lớn và secret vào image."
+   ],
+   [
+    "Docker Compose runs a multi-service AI stack locally with one command.",
+    "Docker Compose chạy cả bộ service AI ở local bằng một lệnh."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "image",
+    "pos": "n",
+    "ipa": "/ˈɪmɪdʒ/",
+    "en": "A read-only template with a file system, libraries and code used to start containers.",
+    "vi": "bản mẫu chỉ đọc dùng để chạy container"
+   },
+   {
+    "w": "container",
+    "pos": "n",
+    "ipa": "/kənˈteɪnə(r)/",
+    "en": "A running, isolated instance of an image.",
+    "vi": "instance đang chạy, tách biệt, của một image"
+   },
+   {
+    "w": "Dockerfile",
+    "pos": "n",
+    "ipa": "/ˈdɒkəfaɪl/",
+    "en": "A text file with instructions for building a Docker image.",
+    "vi": "file chỉ dẫn để build Docker image"
+   },
+   {
+    "w": "layer",
+    "pos": "n",
+    "ipa": "/ˈleɪə(r)/",
+    "en": "A cached snapshot of file changes created by one Dockerfile instruction.",
+    "vi": "lớp thay đổi file do một chỉ dẫn tạo ra, có thể cache"
+   },
+   {
+    "w": "build context",
+    "pos": "n",
+    "ipa": "/bɪld ˈkɒntekst/",
+    "en": "The set of files sent to Docker when it builds an image.",
+    "vi": "tập file gửi cho Docker khi build"
+   },
+   {
+    "w": "base image",
+    "pos": "n",
+    "ipa": "/beɪs ˈɪmɪdʒ/",
+    "en": "The starting image named in the FROM line of a Dockerfile.",
+    "vi": "image gốc khai báo ở dòng FROM",
+    "f": "base images"
+   },
+   {
+    "w": "kernel",
+    "pos": "n",
+    "ipa": "/ˈkɜːnl/",
+    "en": "The core of the operating system that manages hardware and processes.",
+    "vi": "nhân hệ điều hành"
+   },
+   {
+    "w": "volume",
+    "f": "volumes",
+    "pos": "n",
+    "ipa": "/ˈvɒljuːm/",
+    "en": "Storage outside a container that keeps data after the container is removed.",
+    "vi": "vùng lưu trữ bên ngoài container, không mất khi xóa container"
+   },
+   {
+    "w": "NVIDIA Container Toolkit",
+    "pos": "n",
+    "ipa": "/ɪnˈvɪdiə kənˈteɪnə ˈtuːlkɪt/",
+    "en": "Software that lets containers use NVIDIA GPUs on the host.",
+    "vi": "phần mềm cho phép container dùng GPU NVIDIA"
+   },
+   {
+    "w": "Docker Compose",
+    "pos": "n",
+    "ipa": "/ˈdɒkə kəmˈpəʊz/",
+    "en": "A tool that defines and runs several containers from one YAML file.",
+    "vi": "công cụ chạy nhiều container từ một file YAML"
+   },
+   {
+    "w": "tag",
+    "pos": "n",
+    "ipa": "/tæɡ/",
+    "en": "A label that names a specific version of an image, such as redis:7.",
+    "vi": "nhãn chỉ phiên bản của image"
+   },
+   {
+    "w": "overhead",
+    "pos": "n",
+    "ipa": "/ˈəʊvəhed/",
+    "en": "Extra cost in time or resources that does not do useful work.",
+    "vi": "chi phí tài nguyên phát sinh thêm"
+   }
+  ],
+  "questions": [
+   {
+    "q": "You change one line of Python code and rebuild. Why does a well-ordered Dockerfile finish in seconds?",
+    "o": [
+     "Docker skips building when code changes",
+     "The dependency layers are cached because they come before the code copy",
+     "Docker compiles Python faster than pip",
+     "The container reuses the GPU memory"
+    ],
+    "a": 1,
+    "vi": "Đúng là B: requirements được cài trước khi copy code, nên các layer đó vẫn cache. Chỉ layer copy code bị build lại."
+   },
+   {
+    "q": "Why do containers start much faster than virtual machines?",
+    "o": [
+     "They use a smaller GPU",
+     "They do not have a file system",
+     "They share the host's Linux kernel instead of booting their own OS",
+     "They are written in Go"
+    ],
+    "a": 2,
+    "vi": "Đúng là C: container dùng chung kernel của host, không phải boot cả hệ điều hành như máy ảo."
+   },
+   {
+    "q": "Inside a container, nvidia-smi says no GPU is found. What is the most likely missing piece?",
+    "o": [
+     "The NVIDIA Container Toolkit on the host or the --gpus flag",
+     "A devel base image",
+     "Docker Compose",
+     "A larger shared memory size"
+    ],
+    "a": 0,
+    "vi": "Đúng là A: container cần NVIDIA Container Toolkit trên host và flag --gpus để thấy GPU. Image devel chỉ cần khi biên dịch CUDA."
+   },
+   {
+    "q": "What is the best place for 15 GB of model weights in production?",
+    "o": [
+     "Copied into the image with COPY",
+     "Inside the container's writable layer",
+     "Hard-coded in the Dockerfile as base64",
+     "In a mounted volume or downloaded from storage at startup"
+    ],
+    "a": 3,
+    "vi": "Đúng là D: giữ weight ngoài image giúp image nhỏ, push/pull nhanh; ghi vào writable layer thì mất khi xóa container."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "How would you containerise a PyTorch model API that runs on GPU?",
+     "Bạn sẽ đóng container cho một API model PyTorch chạy GPU như thế nào?"
+    ],
+    "a": [
+     "I would start from an NVIDIA CUDA runtime base image that matches the CUDA version of my PyTorch build. Then I would copy requirements.txt and install dependencies first, and copy the source code last, so code changes rebuild quickly. I would keep the model weights outside the image, in a volume or object storage, and pass secrets as environment variables at runtime. On the host, I need the NVIDIA driver and the Container Toolkit, and I run the container with --gpus. Finally, I would add a health check endpoint so the orchestrator knows when the model is loaded.",
+     "Tôi sẽ bắt đầu từ CUDA runtime base image của NVIDIA khớp với phiên bản CUDA của bản PyTorch. Sau đó tôi copy requirements.txt và cài thư viện trước, copy source code sau cùng, để sửa code thì build lại nhanh. Tôi giữ model weight ngoài image, trong volume hoặc object storage, và truyền secret qua biến môi trường lúc chạy. Trên host cần NVIDIA driver và Container Toolkit, và tôi chạy container với --gpus. Cuối cùng, tôi thêm endpoint health check để orchestrator biết khi nào model đã load xong."
+    ]
+   },
+   {
+    "q": [
+     "Your Docker image is 18 GB. How would you make it smaller?",
+     "Docker image của bạn nặng 18 GB. Bạn sẽ làm nó nhỏ lại thế nào?"
+    ],
+    "a": [
+     "First, I would check what is inside with docker history to find the biggest layers. Usually the model weights are baked in, so I would move them to a volume or download them at startup. Next, I would switch from a devel to a runtime CUDA image and use a multi-stage build if I need to compile anything. I would also use pip --no-cache-dir, clean apt lists in the same RUN step, and add a .dockerignore for data and checkpoints. These steps often bring an image down to around 5 to 7 GB.",
+     "Đầu tiên, tôi dùng docker history để xem layer nào lớn nhất. Thường thì model weight bị nhét vào image, nên tôi chuyển nó ra volume hoặc tải về lúc khởi động. Tiếp theo, tôi đổi từ CUDA image devel sang runtime và dùng multi-stage build nếu cần biên dịch. Tôi cũng dùng pip --no-cache-dir, xóa apt list ngay trong cùng bước RUN, và thêm .dockerignore cho data và checkpoint. Những bước này thường đưa image xuống khoảng 5 đến 7 GB."
+    ]
+   }
+  ]
+ }
+]

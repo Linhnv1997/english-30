@@ -1,0 +1,148 @@
+[
+{
+  "id": "t01",
+  "track": "basics",
+  "level": 1,
+  "title": "How machine learning actually works",
+  "title_vi": "Machine learning thực sự hoạt động như thế nào",
+  "tldr": ["Machine learning means letting a model learn rules from data by repeatedly measuring its error (the loss) and nudging its parameters to reduce it with gradient descent.", "Machine learning là để model tự học quy luật từ dữ liệu, bằng cách liên tục đo sai số (loss) rồi chỉnh nhẹ các tham số để giảm nó bằng gradient descent."],
+  "sections": [
+    {
+      "h": ["From hand-written rules to learned rules", "Từ luật viết tay đến luật tự học"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Imagine your manager asks you to build a filter that detects spam emails.", "Thử tưởng tượng sếp bảo bạn làm một bộ lọc phát hiện email spam."],
+          ["Your first idea is probably a list of rules, like \"if the subject contains FREE MONEY, mark it as spam\".", "Ý tưởng đầu tiên chắc là viết một danh sách luật, kiểu \"nếu tiêu đề có FREE MONEY thì đánh dấu là spam\"."],
+          ["After a week, you have 200 rules, spammers have changed their words, and the filter is already out of date.", "Sau một tuần, bạn có 200 luật, spammer đã đổi cách viết, và bộ lọc đã lỗi thời."],
+          ["Machine learning flips this approach.", "Machine learning làm ngược lại cách tiếp cận này."],
+          ["Instead of writing the rules yourself, you give the computer many examples with correct answers, and it finds the rules on its own.", "Thay vì tự viết luật, bạn đưa cho máy tính thật nhiều ví dụ kèm đáp án đúng, và nó tự tìm ra luật."],
+          ["This article explains the four building blocks behind that idea: data, model, loss and gradient descent.", "Bài này giải thích bốn viên gạch nền tảng của ý tưởng đó: dữ liệu, model, loss và gradient descent."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The four building blocks", "Bốn viên gạch nền tảng"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The first block is data: a set of examples, where each example has input features and usually a label.", "Viên gạch đầu tiên là dữ liệu: một tập ví dụ, mỗi ví dụ có các feature đầu vào và thường có một label (nhãn)."],
+          ["For a house price predictor, the features could be size, number of rooms and district, and the label is the real selling price.", "Với bài toán dự đoán giá nhà, feature có thể là diện tích, số phòng và quận, còn label là giá bán thực tế."],
+          ["The second block is the model, which is a function with adjustable numbers called parameters or weights.", "Viên gạch thứ hai là model, tức là một hàm số có những con số điều chỉnh được, gọi là parameter hoặc weight."],
+          ["A very simple model is a straight line: price = w × size + b, where w and b are the parameters.", "Một model rất đơn giản là đường thẳng: giá = w × diện tích + b, trong đó w và b là các parameter."],
+          ["The third block is the loss function, which measures how wrong the model is on the training data.", "Viên gạch thứ ba là loss function, dùng để đo model đang sai bao nhiêu trên dữ liệu train."],
+          ["A common loss for numbers is mean squared error (MSE): the average of the squared differences between predictions and true labels.", "Loss phổ biến cho bài toán dự đoán số là mean squared error (MSE): trung bình bình phương độ chênh giữa giá trị dự đoán và nhãn thật."],
+          ["The fourth block is the optimizer, and the classic one is gradient descent.", "Viên gạch thứ tư là optimizer, và cái kinh điển nhất là gradient descent."],
+          ["The gradient tells us in which direction each parameter should move to make the loss bigger, so we move a small step in the opposite direction.", "Gradient cho biết mỗi parameter nên đi theo hướng nào thì loss tăng, nên ta bước một bước nhỏ theo hướng ngược lại."],
+          ["The size of that step is controlled by the learning rate, a small number such as 0.01.", "Độ dài bước đó được điều khiển bởi learning rate, một số nhỏ kiểu 0.01."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: gradient descent is like walking down a foggy mountain at night.", "Ví von: gradient descent giống như đi xuống một ngọn núi đầy sương mù vào ban đêm."],
+          ["You cannot see the valley, but you can feel the slope under your feet, so you keep taking small steps downhill.", "Bạn không nhìn thấy thung lũng, nhưng cảm nhận được độ dốc dưới chân, nên cứ bước từng bước nhỏ xuống dốc."],
+          ["If your steps are too big, you jump over the valley; if they are too small, you need all night to get there.", "Bước quá dài thì bạn nhảy qua luôn thung lũng; bước quá ngắn thì đi cả đêm mới tới."]
+        ]}
+      ]
+    },
+    {
+      "h": ["A tiny example with numbers", "Một ví dụ nhỏ có số liệu"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Suppose a 50 m² apartment sells for 2 billion VND, and our model starts with random weights and predicts 1.2 billion.", "Giả sử một căn hộ 50 m² bán được 2 tỷ đồng, và model bắt đầu với weight ngẫu nhiên nên dự đoán 1.2 tỷ."],
+          ["The error is 0.8 billion, so the squared error is 0.64.", "Sai số là 0.8 tỷ, nên bình phương sai số là 0.64."],
+          ["Gradient descent sees that a larger w would reduce this error, so it increases w a little.", "Gradient descent thấy rằng tăng w sẽ giảm sai số này, nên nó tăng w lên một chút."],
+          ["After the update, the model might predict 1.5 billion, then 1.7, then 1.85, and so on.", "Sau lần cập nhật, model có thể dự đoán 1.5 tỷ, rồi 1.7, rồi 1.85, cứ thế tiếp."],
+          ["Real datasets have thousands of houses, so the model must find weights that work well for all of them on average.", "Dataset thật có hàng nghìn căn nhà, nên model phải tìm bộ weight phù hợp với tất cả chúng ở mức trung bình."],
+          ["One full pass over the whole training set is called an epoch, and training usually runs for many epochs.", "Một lượt đi qua toàn bộ tập train được gọi là một epoch, và việc train thường chạy nhiều epoch."]
+        ]},
+        {"t": "code", "lang": "python", "code": "import numpy as np\n\n# size in 10 m^2 units, price in billion VND\nx = np.array([3.0, 5.0, 7.0, 9.0])\ny = np.array([1.3, 2.0, 2.9, 3.6])\n\nw, b, lr = 0.0, 0.0, 0.01\nfor epoch in range(2000):\n    pred = w * x + b\n    loss = np.mean((pred - y) ** 2)       # MSE\n    grad_w = np.mean(2 * (pred - y) * x)  # d(loss)/dw\n    grad_b = np.mean(2 * (pred - y))      # d(loss)/db\n    w -= lr * grad_w                      # step downhill\n    b -= lr * grad_b\n\nprint(f\"w={w:.2f} b={b:.2f} loss={loss:.4f}\")",
+         "cap": ["A full gradient descent loop for linear regression in about 15 lines of NumPy.", "Một vòng lặp gradient descent hoàn chỉnh cho hồi quy tuyến tính, chỉ khoảng 15 dòng NumPy."]}
+      ]
+    },
+    {
+      "h": ["Train, validation and test sets", "Tập train, validation và test"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A model that scores well on data it has already seen is not impressive.", "Một model đạt điểm cao trên dữ liệu nó đã thấy thì chẳng có gì ấn tượng."],
+          ["What we really care about is generalization: how well the model works on new, unseen data.", "Điều ta thực sự quan tâm là khả năng generalization: model chạy tốt thế nào trên dữ liệu mới chưa từng thấy."],
+          ["That is why we split the data into three parts before training.", "Đó là lý do ta chia dữ liệu thành ba phần trước khi train."]
+        ]},
+        {"t": "list", "s": [
+          ["The training set (often 70-80%) is used to update the weights.", "Tập train (thường 70-80%) dùng để cập nhật weight."],
+          ["The validation set (around 10-15%) is used to compare models and tune hyperparameters such as the learning rate.", "Tập validation (khoảng 10-15%) dùng để so sánh các model và chỉnh hyperparameter như learning rate."],
+          ["The test set (around 10-15%) is used only once at the end to estimate real-world performance.", "Tập test (khoảng 10-15%) chỉ dùng đúng một lần ở cuối để ước lượng hiệu năng thực tế."]
+        ]},
+        {"t": "p", "s": [
+          ["If you keep checking the test set while tuning, you slowly fit your choices to it, and the final number becomes too optimistic.", "Nếu vừa tune vừa liên tục nhìn tập test, bạn sẽ dần chọn theo nó, và con số cuối cùng sẽ lạc quan quá mức."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Overfitting and underfitting", "Overfitting và underfitting"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Overfitting happens when a model memorizes the training data, including its noise, instead of learning the general pattern.", "Overfitting xảy ra khi model học thuộc lòng dữ liệu train, kể cả nhiễu, thay vì học quy luật chung."],
+          ["The classic sign is a training accuracy of 99% but a validation accuracy of only 75%.", "Dấu hiệu kinh điển là accuracy trên tập train đạt 99% nhưng trên validation chỉ có 75%."],
+          ["Underfitting is the opposite: the model is too simple, so it performs badly on both sets.", "Underfitting thì ngược lại: model quá đơn giản nên kém trên cả hai tập."],
+          ["To fight overfitting, you can collect more data, use a simpler model, add regularization, or stop training early when the validation loss starts rising.", "Để chống overfitting, bạn có thể thu thêm dữ liệu, dùng model đơn giản hơn, thêm regularization, hoặc dừng train sớm khi validation loss bắt đầu tăng."],
+          ["To fight underfitting, you can use a bigger model, add better features, or train for longer.", "Để chống underfitting, bạn có thể dùng model lớn hơn, thêm feature tốt hơn, hoặc train lâu hơn."]
+        ]},
+        {"t": "note", "s": [
+          ["Think of a student who memorizes last year's exam answers: perfect on old papers, lost on a new exam.", "Hãy nghĩ đến một học sinh học thuộc đáp án đề năm ngoái: làm đề cũ thì hoàn hảo, gặp đề mới thì bó tay."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Common pitfalls in real projects", "Những lỗi hay gặp trong dự án thật"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Data leakage: information from the test set or from the future sneaks into training, so the score looks great but fails in production.", "Data leakage: thông tin từ tập test hoặc từ tương lai lọt vào lúc train, nên điểm trông rất đẹp nhưng lên production thì hỏng."],
+          ["Duplicate samples: the same customer appears in both train and test, which inflates the results.", "Mẫu trùng lặp: cùng một khách hàng xuất hiện ở cả train và test, làm kết quả bị thổi phồng."],
+          ["A wrong learning rate: too high makes the loss explode, too low makes training painfully slow.", "Learning rate sai: quá cao thì loss bùng nổ, quá thấp thì train chậm kinh khủng."],
+          ["Unscaled features: a size in square meters and a price in VND live on very different scales, which makes gradient descent unstable.", "Feature chưa được scale: diện tích tính bằng m² và giá tính bằng VND có thang đo chênh nhau rất lớn, khiến gradient descent không ổn định."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Every modern AI system, from a spam filter to a large language model, follows the same loop: predict, measure the loss, compute gradients, update weights.", "Mọi hệ thống AI hiện đại, từ bộ lọc spam đến large language model, đều theo cùng một vòng lặp: dự đoán, đo loss, tính gradient, cập nhật weight."],
+          ["The models get bigger, but the core idea stays the same.", "Model ngày càng lớn hơn, nhưng ý tưởng cốt lõi vẫn giữ nguyên."],
+          ["Once you understand this loop and the train/validation/test discipline, the rest of deep learning becomes much easier to follow.", "Khi đã hiểu vòng lặp này và nguyên tắc chia train/validation/test, phần còn lại của deep learning sẽ dễ theo hơn nhiều."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["A model is a function with parameters, and training means finding parameters that minimize the loss.", "Model là một hàm có parameter, và train nghĩa là tìm bộ parameter làm loss nhỏ nhất."],
+    ["Gradient descent moves each parameter a small step, scaled by the learning rate, in the direction that reduces the loss.", "Gradient descent dịch mỗi parameter một bước nhỏ, nhân với learning rate, theo hướng làm giảm loss."],
+    ["Use the training set to learn, the validation set to tune, and the test set only once at the end.", "Dùng tập train để học, tập validation để tune, và tập test chỉ một lần ở cuối."],
+    ["A big gap between training and validation scores is the main sign of overfitting.", "Khoảng cách lớn giữa điểm train và điểm validation là dấu hiệu chính của overfitting."]
+  ],
+  "terms": [
+    {"w": "feature", "f": "features", "pos": "n", "ipa": "/ˈfiːtʃər/", "en": "A measurable input property of an example, such as house size.", "vi": "thuộc tính đầu vào của một mẫu dữ liệu, ví dụ diện tích nhà"},
+    {"w": "label", "pos": "n", "ipa": "/ˈleɪbəl/", "en": "The correct answer for an example that the model should learn to predict.", "vi": "nhãn, đáp án đúng của một mẫu mà model cần học để dự đoán"},
+    {"w": "parameter", "f": "parameters", "pos": "n", "ipa": "/pəˈræmɪtər/", "en": "A number inside the model that is learned during training; also called a weight.", "vi": "con số bên trong model được học trong quá trình train, còn gọi là weight"},
+    {"w": "loss function", "pos": "n", "ipa": "/lɔːs ˈfʌŋkʃən/", "en": "A formula that measures how wrong the model's predictions are.", "vi": "hàm đo mức độ sai của các dự đoán của model"},
+    {"w": "gradient descent", "pos": "n", "ipa": "/ˈɡreɪdiənt dɪˈsent/", "en": "An optimization method that updates parameters step by step in the direction that lowers the loss.", "vi": "phương pháp tối ưu cập nhật parameter từng bước theo hướng làm giảm loss"},
+    {"w": "learning rate", "pos": "n", "ipa": "/ˈlɜːrnɪŋ reɪt/", "en": "A setting that controls how big each update step is.", "vi": "hệ số quyết định mỗi bước cập nhật lớn hay nhỏ"},
+    {"w": "epoch", "pos": "n", "ipa": "/ˈepək/", "en": "One complete pass of the model over the whole training set.", "vi": "một lượt model đi qua toàn bộ tập train"},
+    {"w": "generalization", "pos": "n", "ipa": "/ˌdʒenrələˈzeɪʃən/", "en": "The ability of a model to perform well on new data it has never seen.", "vi": "khả năng model làm tốt trên dữ liệu mới chưa từng thấy"},
+    {"w": "validation set", "pos": "n", "ipa": "/ˌvælɪˈdeɪʃən set/", "en": "Data held out from training and used to tune and compare models.", "vi": "phần dữ liệu tách riêng khỏi train, dùng để tune và so sánh model"},
+    {"w": "overfitting", "pos": "n", "ipa": "/ˌoʊvərˈfɪtɪŋ/", "en": "When a model memorizes training data and performs poorly on new data.", "vi": "hiện tượng model học thuộc dữ liệu train nên làm kém trên dữ liệu mới"},
+    {"w": "underfitting", "pos": "n", "ipa": "/ˌʌndərˈfɪtɪŋ/", "en": "When a model is too simple to capture the pattern, even on training data.", "vi": "hiện tượng model quá đơn giản, không nắm được quy luật ngay cả trên dữ liệu train"},
+    {"w": "data leakage", "pos": "n", "ipa": "/ˈdeɪtə ˈliːkɪdʒ/", "en": "When information that would not be available at prediction time sneaks into training.", "vi": "khi thông tin lẽ ra không có lúc dự đoán lại lọt vào quá trình train"},
+    {"w": "hyperparameter", "f": "hyperparameters", "pos": "n", "ipa": "/ˈhaɪpərpəˌræmɪtər/", "en": "A setting chosen by the engineer, not learned, such as the learning rate.", "vi": "tham số do kỹ sư chọn chứ không được học, ví dụ learning rate"}
+  ],
+  "questions": [
+    {"q": "Why do we move the parameters in the direction opposite to the gradient?", "o": ["Because the gradient points toward lower loss and we want to avoid it", "Because the gradient points toward higher loss, so the opposite direction reduces the loss", "Because it makes the learning rate bigger over time", "Because it prevents overfitting automatically"], "a": 1, "vi": "Gradient chỉ hướng làm loss tăng nhanh nhất, nên đi ngược lại sẽ làm loss giảm. Nó không tự chống overfitting hay thay đổi learning rate."},
+    {"q": "A model gets 98% accuracy on training data and 70% on validation data. What is the most likely problem?", "o": ["Underfitting", "The learning rate is too small", "Overfitting", "The test set is too large"], "a": 2, "vi": "Khoảng cách lớn giữa train và validation là dấu hiệu overfitting: model học thuộc dữ liệu train. Underfitting thì sẽ kém trên cả hai tập."},
+    {"q": "What happens if you tune hyperparameters by checking the test set many times?", "o": ["The final test score becomes too optimistic because your choices are fitted to the test set", "The model trains faster", "The validation set becomes unnecessary and the score stays fair", "Nothing, the test set cannot influence the model"], "a": 0, "vi": "Nhìn tập test nhiều lần khi tune làm lựa chọn của bạn khớp với tập test, nên con số cuối cùng không còn phản ánh dữ liệu thật chưa thấy. Hãy dùng validation để tune."},
+    {"q": "Your loss suddenly grows to very large numbers after a few steps. What is the most likely cause?", "o": ["Too much training data", "The validation set is too small", "The model is too simple", "The learning rate is too high"], "a": 3, "vi": "Learning rate quá cao khiến mỗi bước nhảy quá xa, vượt qua điểm thấp và loss bùng nổ. Feature chưa scale cũng có thể góp phần, nhưng nguyên nhân phổ biến nhất là learning rate."}
+  ],
+  "interview": [
+    {"q": ["Can you explain overfitting and how you would detect and fix it?", "Bạn có thể giải thích overfitting và cách phát hiện, khắc phục nó không?"],
+     "a": ["Overfitting is when a model learns the noise in the training data instead of the general pattern, so it does well on training data but poorly on new data. I detect it by comparing training and validation metrics over time; if training loss keeps falling while validation loss starts rising, that is the signal. To fix it, I first check for data issues like leakage or duplicates, then try more data or augmentation. After that I add regularization such as weight decay or dropout, use a smaller model, or apply early stopping based on validation loss. I always confirm the final result once on a held-out test set.", "Overfitting là khi model học cả nhiễu trong dữ liệu train thay vì quy luật chung, nên làm tốt trên train nhưng kém trên dữ liệu mới. Tôi phát hiện bằng cách so sánh metric trên train và validation theo thời gian; nếu train loss tiếp tục giảm trong khi validation loss bắt đầu tăng thì đó là tín hiệu. Để khắc phục, đầu tiên tôi kiểm tra vấn đề dữ liệu như leakage hay mẫu trùng, rồi thử thêm dữ liệu hoặc augmentation. Sau đó tôi thêm regularization như weight decay hoặc dropout, dùng model nhỏ hơn, hoặc early stopping dựa trên validation loss. Cuối cùng tôi luôn xác nhận kết quả một lần trên tập test giữ riêng."]},
+    {"q": ["Why do we need a validation set if we already have a test set?", "Tại sao cần tập validation khi đã có tập test?"],
+     "a": ["They have different jobs. The validation set is for making decisions during development, like choosing the learning rate, the model size or when to stop training. Every time we use data to make a decision, it stops being truly unseen. So we keep the test set locked and use it only once at the end to get an honest estimate of production performance. If the dataset is small, I would use k-fold cross-validation instead of a single validation split.", "Hai tập có vai trò khác nhau. Tập validation dùng để ra quyết định trong lúc phát triển, như chọn learning rate, kích thước model hay khi nào dừng train. Mỗi lần dùng dữ liệu để ra quyết định thì nó không còn thực sự là dữ liệu chưa thấy nữa. Vì vậy ta khoá tập test lại và chỉ dùng một lần ở cuối để có ước lượng trung thực về hiệu năng trên production. Nếu dataset nhỏ, tôi sẽ dùng k-fold cross-validation thay vì chỉ một lần chia validation."]}
+  ]
+}
+]
