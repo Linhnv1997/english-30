@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>English 30 ngày</title>
-<meta name="theme-color" content="#c8402a">
+<meta name="theme-color" content="#19212f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="English 30">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -14,18 +14,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 :root{
-  --bg:#f3f5f8; --card:#ffffff; --ink:#18233a; --mute:#5d6b82; --line:#dde3ec;
-  --accent:#c8402a; --accent-ink:#ffffff; --soft:#fbe9e5;
-  --ok:#1f8a5b; --okbg:#e2f4ea; --mid:#b77806; --midbg:#fbf0d9; --no:#a33b3b; --nobg:#f8e3e3; --info:#2c62c9; --infobg:#e3ecfb;
-  --tech:#d9661a;
-  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
-  --body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme:dark){:root{
   --bg:#10151f; --card:#19212f; --ink:#e8edf5; --mute:#97a3b8; --line:#2a3445;
   --accent:#ff7a5c; --accent-ink:#1a0d08; --soft:#3a211b;
-  --ok:#5fd39b; --okbg:#173326; --mid:#f0b54a; --midbg:#382a10; --no:#ff8a8a; --nobg:#3a1a1a; --info:#86adff; --infobg:#1b2742; --tech:#ff9a50; color-scheme:dark}}
+  --ok:#5fd39b; --okbg:#173326; --mid:#f0b54a; --midbg:#382a10; --no:#ff8a8a; --nobg:#3a1a1a; --info:#86adff; --infobg:#1b2742;
+  --tech:#ff9a50;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
 html{padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-tap-highlight-color:transparent}
@@ -201,7 +197,7 @@ button.vw.k{background:none;border-bottom:1px dashed var(--ok)}
 .tiv summary .rvi{margin-bottom:0}
 .tiv[open] summary{margin-bottom:8px}
 .tiv p{line-height:1.6}
-@media (prefers-color-scheme:dark){.tcode pre{background:#0b111c;border:1px solid var(--line)}}
+.tcode pre{background:#0b111c;border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.blur{transition:none}}
 </style>
 </head>
