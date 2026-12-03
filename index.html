@@ -11,6 +11,17 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script>
+/* Work mode: ?work turns it on (remembered), ?work=0 turns it off */
+(function(){ var q = new URLSearchParams(location.search).get("work"), on;
+  try { if (q !== null) localStorage.setItem("en30-work", q === "0" ? "" : "1"); on = !!localStorage.getItem("en30-work"); } catch(e){ on = q !== null && q !== "0"; }
+  if (!on) return;
+  document.documentElement.classList.add("work");
+  document.title = "notes — workspace";
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#252526";
+  var l = document.querySelector('link[rel="icon"]'); if (l) l.href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#3c3c3c"/><path d="M12 10l-5 6 5 6M20 10l5 6-5 6" stroke="#cccccc" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+})();
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 :root{
@@ -22,6 +33,16 @@
   --body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
   color-scheme:dark;
 }
+html.work{
+  --bg:#1e1e1e; --card:#252526; --ink:#d4d4d4; --mute:#8c8c8c; --line:#3c3c3c;
+  --accent:#3794ff; --accent-ink:#ffffff; --soft:#264f78;
+  --ok:#89d185; --okbg:#203322; --mid:#cca700; --midbg:#332d12; --no:#f48771; --nobg:#3a201d; --info:#75beff; --infobg:#1d2b3b;
+  --tech:#4fc1ff;
+  --display:"Segoe UI",ui-sans-serif,system-ui,sans-serif;
+  --body:"Segoe UI",ui-sans-serif,system-ui,sans-serif;
+}
+html.work .tcode pre{background:#181818}
+html.work .dayinfo b{font-size:15px;font-weight:600}
 *{box-sizing:border-box}
 html{padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);-webkit-tap-highlight-color:transparent}

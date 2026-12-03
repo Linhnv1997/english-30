@@ -18,6 +18,8 @@ const ICON = {
   listen:'<path d="M6 8.5a6 6 0 0 1 12 0c0 3.5-3.5 4.5-3.5 7.5a3 3 0 0 1-5.5 1.6"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0"/>'
 };
 const TABS = [["today","Hôm nay"],["cards","Thẻ từ"],["listen","Luyện nghe"],["read","Luyện đọc"],["tech","Học AI"],["dict","Nghe chép"],["pron","Phát âm"],["prog","Tiến độ"]];
+const WORK = document.documentElement.classList.contains("work");
+if (WORK) TABS.forEach(t => t[1] = {today:"Overview", cards:"Glossary", listen:"Audio", read:"Docs", tech:"AI Notes", dict:"Transcribe", pron:"Speech", prog:"Stats"}[t[0]]);
 
 /* ---------- state: every record carries a timestamp t, merged per key (newest wins) ---------- */
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
@@ -144,7 +146,7 @@ player.onended = player.onpause = () => { if (playingBtn){ playingBtn.classList.
 const wAudio = (d, i) => `audio/w/${pad(d)}-${pad(i)}.mp3`;
 
 /* ---------- views ---------- */
-let tab = location.hash.slice(1) || "today";
+let tab = location.hash.slice(1) || (WORK ? "tech" : "today");
 if (!TABS.some(t => t[0] === tab)) tab = "today";
 let cmode = "review", filter = "all", ui = {rate:1};
 
@@ -737,7 +739,7 @@ function vTech(){
   const tracks = Object.keys(TTRACK).filter(t => TKD.some(x => x.track === t));
   const next = TKD.find(x => !tkrec(x.id).read);
   return `<div class="card">
-    <h2>Kiến thức AI Engineer</h2>
+    <h2>${WORK ? "AI Engineering Notes" : "Kiến thức AI Engineer"}</h2>
     <p class="mute">Đọc bài kỹ thuật bằng tiếng Anh, sắp theo lộ trình từ nền tảng tới deploy. Chạm vào câu để xem nghĩa, chạm vào thuật ngữ tô màu để xem giải thích. Cuối bài có câu hỏi kiểm tra và câu hỏi phỏng vấn mẫu.</p>
     <div class="stats"><div class="stat"><b>${read}</b><span>/${TKD.length} bài đã đọc</span></div><div class="stat"><b>${qd.length ? Math.round(pts / qd.length / 4 * 100) + "%" : "–"}</b><span>đúng ở quiz</span></div><div class="stat"><b>${TKD.reduce((a, x) => a + x.terms.length, 0)}</b><span>thuật ngữ</span></div></div>
     <div class="bar" aria-label="Tiến độ đọc"><i style="width:${(read / TKD.length * 100).toFixed(1)}%"></i></div>
@@ -833,8 +835,8 @@ function bindTech(on){
 const VIEWS = {today:vToday, cards:vCards, listen:vListen, read:vRead, tech:vTech, dict:vDict, pron:vPron, prog:vProg};
 function render(){
   const d = day();
-  $("#dTitle").textContent = "Ngày " + cur();
-  $("#dTheme").textContent = d.t;
+  $("#dTitle").textContent = WORK ? TABS.find(t => t[0] === tab)[1] : "Ngày " + cur();
+  $("#dTheme").textContent = WORK ? "workspace / module-" + pad(cur()) : d.t;
   $("#prev").disabled = cur() === 1; $("#next").disabled = cur() === 30;
   renderTabs();
   $("#view").innerHTML = VIEWS[tab]();
@@ -874,7 +876,7 @@ function bind(){
   if (a){
     a.onloadedmetadata = () => a.playbackRate = ui.rate;
     a.onplay = () => { player.pause(); a.playbackRate = ui.rate;
-      if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: "Ngày " + cur() + ": " + day().t, artist: "English 30 ngày", artwork: [{src: "icon-512.png", sizes: "512x512", type: "image/png"}]}); };
+      if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({title: "Ngày " + cur() + ": " + day().t, artist: WORK ? "notes" : "English 30 ngày", artwork: [{src: "icon-512.png", sizes: "512x512", type: "image/png"}]}); };
   }
   on("[data-rate]", b => b.onclick = () => { ui.rate = +b.dataset.rate; if (a) a.playbackRate = ui.rate; on("[data-rate]", x => x.setAttribute("aria-pressed", x === b)); });
   on("[data-seek]", b => b.onclick = () => { if (a) a.currentTime = Math.max(0, a.currentTime + +b.dataset.seek); });
