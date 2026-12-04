@@ -1,0 +1,64 @@
+[
+{"i":0,"vi":"Buổi chụp ảnh cho bộ sưu tập mùa hè bắt đầu vào thứ Hai.","g":[
+ ["S",[["The","det","",0],["photo","n","chụp ảnh",1],["shoot","n","buổi",1],["for","prep","cho",0],["the","det","",0],["summer","n","mùa hè",0],["collection","n","bộ sưu tập",0]]],
+ ["V",[["starts","v","bắt đầu",0]]],
+ ["A",[["on","prep","vào",0],["Monday.","n","thứ Hai",0]]]]},
+{"i":1,"vi":"Nếu đổi người mẫu thì mình còn kịp hạn chót không?","g":[
+ ["V",[["Can","aux","có thể",0]]],
+ ["S",[["we","pron","chúng ta",0]]],
+ ["A",[["still","adv","vẫn",0]]],
+ ["V",[["meet","v","kịp, đáp ứng",0]]],
+ ["O",[["the","det","",0],["deadline","n","hạn chót",1]]],
+ ["A",[["if","conj","nếu",0],["the","det","",0],["model","n","người mẫu",0],["changes?","v","thay đổi",0]]]]},
+{"i":2,"vi":"Mỗi hàng mẫu đều được quét mã khi về tới studio.","g":[
+ ["S",[["Each","det","mỗi",0],["sample","n","hàng mẫu",1]]],
+ ["V",[["is","aux","được",0],["scanned","v","quét",0]]],
+ ["A",[["when","conj","khi",0],["it","pron","nó",0],["arrives","v","đến",0],["at","prep","tại",0],["the","det","",0],["studio.","n","studio",0]]]]},
+{"i":3,"vi":"Chúng tôi bàn giao ảnh hoàn thiện thẳng lên website của khách hàng.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["deliver","v","bàn giao",1]]],
+ ["O",[["the","det","",0],["final","adj","cuối cùng",0],["images","n","ảnh",0]]],
+ ["A",[["straight","adv","thẳng",0],["to","prep","tới",0],["the","det","",0],["client's","n","của khách hàng",0],["website.","n","website",0]]]]},
+{"i":4,"vi":"Mục tiêu của chúng tôi là rút thời gian xử lý từ vài ngày xuống còn vài giờ.","g":[
+ ["S",[["Our","det","của chúng tôi",0],["goal","n","mục tiêu",0]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["to","part","để",0],["cut","v","cắt giảm",0],["turnaround","n","xử lý trọn vòng",1],["time","n","thời gian",1],["from","prep","từ",0],["days","n","ngày",0],["to","prep","xuống",0],["hours.","n","giờ",0]]]]},
+{"i":5,"vi":"Team retouch xóa bụi và nếp nhăn trên quần áo.","g":[
+ ["S",[["The","det","",0],["retouch","n","chỉnh sửa ảnh",1],["team","n","nhóm",0]]],
+ ["V",[["removes","v","loại bỏ",0]]],
+ ["O",[["dust","n","bụi",0],["and","conj","và",0],["wrinkles","n","nếp nhăn",0]]],
+ ["A",[["from","prep","khỏi",0],["the","det","",0],["garment.","n","trang phục",0]]]]},
+{"i":6,"vi":"Mọi tấm ảnh đều phải theo đúng style guide của thương hiệu: góc chụp, khung cắt và phông nền.","g":[
+ ["S",[["Every","det","mọi",0],["image","n","ảnh",0]]],
+ ["V",[["must","aux","phải",0],["follow","v","tuân theo",0]]],
+ ["O",[["the","det","",0],["brand's","n","của thương hiệu",0],["style","n","phong cách",1],["guide:","n","quy chuẩn",1],["angle,","n","góc chụp",0],["crop","n","khung cắt",0],["and","conj","và",0],["background.","n","phông nền",0]]]]},
+{"i":7,"vi":"Ảnh packshot chỉ có mỗi sản phẩm trên nền trắng.","g":[
+ ["S",[["A","det","",0],["packshot","n","ảnh sản phẩm nền trơn",1]]],
+ ["V",[["shows","v","thể hiện",0]]],
+ ["O",[["the","det","",0],["product","n","sản phẩm",0],["alone","adv","một mình",0]]],
+ ["A",[["on","prep","trên",0],["a","det","",0],["white","adj","trắng",0],["background.","n","nền",0]]]]},
+{"i":8,"vi":"Điều khách hàng quan tâm nhất là giảm thời gian hàng đã về kho mà chưa lên web.","g":[
+ ["S",[["Customers","n","khách hàng",0]]],
+ ["V",[["care","v","quan tâm",0]]],
+ ["A",[["most","adv","nhất",0]]],
+ ["A",[["about","prep","về",0],["reducing","v","giảm",0],["the","det","",0],["in-stock-not-live","adj","có hàng chưa lên web",1],["time.","n","thời gian",0]]]]},
+{"i":9,"vi":"Chúng ta cần tăng năng suất mà không phải thuê thêm thợ chụp.","g":[
+ ["S",[["We","pron","chúng ta",0]]],
+ ["V",[["need","v","cần",0]]],
+ ["O",[["higher","adj","cao hơn",0],["throughput","n","năng suất",1]]],
+ ["A",[["without","prep","mà không",0],["hiring","v","thuê",0],["more","det","thêm",0],["photographers.","n","thợ chụp ảnh",0]]]]},
+{"i":10,"vi":"Tính năng image-to-video biến một tấm ảnh sản phẩm thành một đoạn clip ngắn.","g":[
+ ["S",[["Image-to-video","n","tạo video từ ảnh",1]]],
+ ["V",[["turns","v","biến",0]]],
+ ["O",[["one","num","một",0],["product","n","sản phẩm",0],["photo","n","ảnh",0]]],
+ ["A",[["into","prep","thành",0],["a","det","",0],["short","adj","ngắn",0],["clip.","n","clip",0]]]]},
+{"i":11,"vi":"Tính năng gắn thẻ sản phẩm tự điền màu sắc, độ dài tay áo và chất liệu.","g":[
+ ["S",[["Product","n","sản phẩm",1],["tagging","n","gắn thẻ",1]]],
+ ["V",[["fills","v","điền",0],["in","adv","vào",0]]],
+ ["O",[["colour,","n","màu sắc",0],["sleeve","n","tay áo",0],["length","n","độ dài",0],["and","conj","và",0],["material.","n","chất liệu",0]]]]},
+{"i":12,"vi":"Tính năng nhận diện nhãn đọc nhãn hướng dẫn giặt ngay lúc check-in hàng mẫu.","g":[
+ ["S",[["Label","n","nhãn mác",1],["recognition","n","nhận diện",1]]],
+ ["V",[["reads","v","đọc",0]]],
+ ["O",[["the","det","",0],["care","n","bảo quản",0],["label","n","nhãn",0]]],
+ ["A",[["at","prep","lúc",0],["sample","n","hàng mẫu",0],["check-in.","n","nhận vào",0]]]]}
+]

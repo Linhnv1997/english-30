@@ -1,0 +1,60 @@
+[
+{"i":0,"vi":"Mọi thứ đều chạy trên cloud.","g":[
+ ["S",[["Everything","pron","mọi thứ",0]]],
+ ["V",[["runs","v","chạy",0]]],
+ ["A",[["in","prep","trên",0],["the","det","",0],["cloud.","n","cloud, đám mây",1]]]]},
+{"i":1,"vi":"Kết quả đầu ra được lưu vào một bucket riêng tư.","g":[
+ ["S",[["Outputs","n","kết quả đầu ra",0]]],
+ ["V",[["go","v","được đưa",0]]],
+ ["A",[["to","prep","vào",0],["a","det","",0],["private","adj","riêng tư",0],["bucket.","n","bucket",1]]]]},
+{"i":2,"vi":"Khách hàng ở EU cần dữ liệu được lưu trong một region ở EU.","g":[
+ ["S",[["EU","n","EU",0],["customers","n","khách hàng",0]]],
+ ["V",[["need","v","cần",0]]],
+ ["O",[["data","n","dữ liệu",0]]],
+ ["A",[["in","prep","ở",0],["an","det","",0],["EU","n","EU",0],["region.","n","region, vùng",1]]]]},
+{"i":3,"vi":"Bọn mình dùng một instance GPU để test.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["use","v","dùng",0]]],
+ ["O",[["one","num","một",0],["GPU","n","GPU",0],["instance","n","instance, máy ảo",1]]],
+ ["A",[["for","prep","để",0],["testing.","n","kiểm thử",0]]]]},
+{"i":4,"vi":"Ảnh được lưu trên S3 và truy cập qua presigned URL.","g":[
+ ["S",[["Images","n","ảnh",0]]],
+ ["V",[["are","aux","được",0],["stored","v","lưu",0]]],
+ ["A",[["in","prep","trên",0],["S3","n","S3",1]]],
+ ["A",[["with","prep","kèm",0],["presigned","adj","ký sẵn",0],["URLs.","n","đường link URL",0]]]]},
+{"i":5,"vi":"Mỗi lượt try-on là một message trong hàng đợi SQS.","g":[
+ ["S",[["Each","det","mỗi",0],["try-on","n","lượt thử đồ",0]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["one","num","một",0],["message","n","tin nhắn",0],["in","prep","trong",0],["an","det","",0],["SQS","n","SQS",1],["queue.","n","hàng đợi",1]]]]},
+{"i":6,"vi":"Có một hàm Lambda lo việc resize ảnh thumbnail.","g":[
+ ["S",[["A","det","",0],["Lambda","n","Lambda",1],["function","n","hàm",1]]],
+ ["V",[["resizes","v","đổi kích thước",0]]],
+ ["O",[["the","det","",0],["thumbnails.","n","ảnh thu nhỏ",0]]]]},
+{"i":7,"vi":"API chạy dưới dạng một ECS container trên Fargate.","g":[
+ ["S",[["The","det","",0],["API","n","API",0]]],
+ ["V",[["runs","v","chạy",0]]],
+ ["A",[["as","prep","dưới dạng",0],["an","det","",0],["ECS","n","ECS",1],["container","n","container",1]]],
+ ["A",[["on","prep","trên",0],["Fargate.","n","Fargate",0]]]]},
+{"i":8,"vi":"Một SageMaker endpoint dạng async có thể scale về 0.","g":[
+ ["S",[["An","det","",0],["async","adj","bất đồng bộ",0],["SageMaker","n","SageMaker",1],["endpoint","n","endpoint",1]]],
+ ["V",[["can","aux","có thể",0],["scale","v","co giãn",0]]],
+ ["A",[["to","prep","về",0],["zero.","num","số 0",0]]]]},
+{"i":9,"vi":"Step Functions chạy batch của studio, có kèm một bước phê duyệt.","g":[
+ ["S",[["Step","n","Step",1],["Functions","n","Functions",1]]],
+ ["V",[["runs","v","chạy",0]]],
+ ["O",[["the","det","",0],["studio","n","studio",0],["batch","n","lô, batch",0]]],
+ ["A",[["with","prep","có",0],["an","det","",0],["approval","n","phê duyệt",0],["step.","n","bước",0]]]]},
+{"i":10,"vi":"Mỗi service chạy trong container riêng của nó.","g":[
+ ["S",[["Each","det","mỗi",0],["service","n","dịch vụ",0]]],
+ ["V",[["runs","v","chạy",0]]],
+ ["A",[["in","prep","trong",0],["its","det","của nó",0],["own","adj","riêng",0],["container.","n","container",1]]]]},
+{"i":11,"vi":"Build Docker image trên CI nhé.","g":[
+ ["V",[["Build","v","build, đóng gói",0]]],
+ ["O",[["the","det","",0],["Docker","n","Docker",1],["image","n","image",1]]],
+ ["A",[["in","prep","trên",0],["CI.","n","CI",0]]]]},
+{"i":12,"vi":"Bọn mình đã deploy các agent lên Kubernetes.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["deployed","v","đã deploy",0]]],
+ ["O",[["the","det","",0],["agents","n","agent",0]]],
+ ["A",[["on","prep","lên",0],["Kubernetes.","n","Kubernetes",1]]]]}
+]

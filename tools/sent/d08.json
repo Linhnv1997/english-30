@@ -1,0 +1,60 @@
+[
+{"i":0,"vi":"Trên production mình đang dùng model nào vậy?","g":[
+ ["O",[["Which","det","nào",0],["model","n","mô hình",1]]],
+ ["V",[["are","aux","đang",0]]],
+ ["S",[["we","pron","chúng ta",0]]],
+ ["V",[["using","v","dùng",0]]],
+ ["A",[["in","prep","trên",0],["production?","n","môi trường thật",0]]]]},
+{"i":1,"vi":"Viết prompt rõ ràng hơn là sửa được gần hết lỗi.","g":[
+ ["S",[["A","det","",0],["clearer","adj","rõ ràng hơn",0],["prompt","n","câu lệnh",1]]],
+ ["V",[["fixed","v","đã sửa",0]]],
+ ["O",[["most","pron","phần lớn",0],["of","prep","trong số",0],["the","det","",0],["errors.","n","lỗi",0]]]]},
+{"i":2,"vi":"Output bắt buộc phải là JSON hợp lệ.","g":[
+ ["S",[["The","det","",0],["output","n","kết quả đầu ra",1]]],
+ ["V",[["must","aux","phải",0],["be","v","là",0]]],
+ ["C",[["valid","adj","hợp lệ",0],["JSON.","n","JSON",0]]]]},
+{"i":3,"vi":"Mô tả sản phẩm dài thì tốn rất nhiều token.","g":[
+ ["S",[["Long","adj","dài",0],["product","n","sản phẩm",0],["descriptions","n","mô tả",0]]],
+ ["V",[["use","v","dùng",0]]],
+ ["O",[["a","det","",0],["lot","n","rất nhiều",0],["of","prep","(những)",0],["tokens.","n","token",1]]]]},
+{"i":4,"vi":"Cả bộ style guide nhét vừa trong context window.","g":[
+ ["S",[["The","det","",0],["whole","adj","toàn bộ",0],["style","n","phong cách",0],["guide","n","hướng dẫn",0]]],
+ ["V",[["fits","v","vừa",0]]],
+ ["A",[["in","prep","trong",0],["the","det","",0],["context","n","ngữ cảnh",1],["window.","n","cửa sổ",1]]]]},
+{"i":5,"vi":"Bọn mình thấy model bịa ra thông tin ở phần thuộc tính sản phẩm.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["saw","v","đã thấy",0]]],
+ ["O",[["hallucinations","n","thông tin bịa",1]]],
+ ["A",[["in","prep","trong",0],["the","det","",0],["product","n","sản phẩm",0],["attributes.","n","thuộc tính",0]]]]},
+{"i":6,"vi":"Khi gắn tag thì để temperature bằng 0.","g":[
+ ["V",[["Set","v","đặt",0]]],
+ ["O",[["the","det","",0],["temperature","n","temperature",1]]],
+ ["A",[["to","prep","bằng",0],["zero","num","không",0]]],
+ ["A",[["for","prep","cho",0],["tagging.","n","việc gắn tag",0]]]]},
+{"i":7,"vi":"Bọn mình dùng structured output để code parse được câu trả lời.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["use","v","dùng",0]]],
+ ["O",[["structured","adj","có cấu trúc",1],["output","n","đầu ra",1]]],
+ ["A",[["so","conj","để",0],["the","det","",0],["code","n","code",0],["can","aux","có thể",0],["parse","v","phân tích",0],["the","det","",0],["answer.","n","câu trả lời",0]]]]},
+{"i":8,"vi":"Neo câu trả lời vào dữ liệu sản phẩm giúp giảm việc model bịa thông tin.","g":[
+ ["S",[["Grounding","v","neo",1],["the","det","",0],["answer","n","câu trả lời",0],["in","prep","vào",0],["the","det","",0],["product","n","sản phẩm",0],["data","n","dữ liệu",0]]],
+ ["V",[["reduces","v","giảm",0]]],
+ ["O",[["hallucinations.","n","thông tin bịa",0]]]]},
+{"i":9,"vi":"Chi phí inference giờ là khoản tốn nhất trong mảng AI của mình.","g":[
+ ["S",[["Inference","n","suy luận",1],["cost","n","chi phí",0]]],
+ ["V",[["is","v","là",0]]],
+ ["A",[["now","adv","bây giờ",0]]],
+ ["C",[["our","det","của chúng tôi",0],["biggest","adj","lớn nhất",0],["AI","n","AI",0],["expense.","n","khoản chi",0]]]]},
+{"i":10,"vi":"Chatbot trả lời các câu hỏi về style guide.","g":[
+ ["S",[["The","det","",0],["chatbot","n","trợ lý chat",1]]],
+ ["V",[["answers","v","trả lời",0]]],
+ ["O",[["questions","n","câu hỏi",0],["about","prep","về",0],["the","det","",0],["style","n","phong cách",0],["guide.","n","hướng dẫn",0]]]]},
+{"i":11,"vi":"Nhờ prompt engineering mà phần lớn query tiếng Nhật đã được xử lý ổn.","g":[
+ ["S",[["Prompt","n","prompt",1],["engineering","n","kỹ thuật",1]]],
+ ["V",[["fixed","v","đã sửa",0]]],
+ ["O",[["most","det","phần lớn",0],["Japanese","adj","tiếng Nhật",0],["queries.","n","truy vấn",0]]]]},
+{"i":12,"vi":"Model reasoning chạy chậm hơn nhưng làm tốt hơn với các task nhiều bước.","g":[
+ ["S",[["Reasoning","n","suy luận",1],["models","n","mô hình",0]]],
+ ["V",[["are","v","thì",0]]],
+ ["C",[["slower","adj","chậm hơn",0],["but","conj","nhưng",0],["better","adj","tốt hơn",0],["at","prep","ở",0],["multi-step","adj","nhiều bước",0],["tasks.","n","tác vụ",0]]]]}
+]

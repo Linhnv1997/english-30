@@ -1,0 +1,68 @@
+[
+{"i":0,"vi":"Mình điểm qua chương trình họp trước nhé.","g":[
+ ["V",[["Let's","v","hãy cùng",0],["go","v","đi",0]]],
+ ["A",[["through","prep","qua",0],["the","det","",0],["agenda","n","chương trình họp",1]]],
+ ["A",[["first.","adv","trước",0]]]]},
+{"i":1,"vi":"Bạn cập nhật nhanh cho mọi người tình hình model được không?","g":[
+ ["V",[["Can","aux","có thể",0]]],
+ ["S",[["you","pron","bạn",0]]],
+ ["V",[["give","v","đưa",0]]],
+ ["O",[["us","pron","chúng tôi",0]]],
+ ["O",[["a","det","một",0],["quick","adj","nhanh",0],["update","n","cập nhật",1],["on","prep","về",0],["the","det","",0],["model?","n","mô hình",0]]]]},
+{"i":2,"vi":"Hôm nay tôi sẽ hỏi lại team backend.","g":[
+ ["S",[["I'll","pron","tôi sẽ",0]]],
+ ["V",[["follow","v","theo dõi",1],["up","adv","tiếp",1]]],
+ ["A",[["with","prep","với",0],["the","det","",0],["backend","n","backend",0],["team","n","nhóm",0]]],
+ ["A",[["today.","adv","hôm nay",0]]]]},
+{"i":3,"vi":"Cuối buổi mình chốt lại các đầu việc và người phụ trách nhé.","g":[
+ ["V",[["Let's","v","hãy cùng",0],["end","v","kết thúc",0]]],
+ ["A",[["with","prep","bằng",0],["the","det","",0],["action","n","hành động",1],["items","n","đầu việc",1],["and","conj","và",0],["owners.","n","người phụ trách",0]]]]},
+{"i":4,"vi":"Trong buổi stand-up, chỉ nói việc hôm qua, việc hôm nay và vướng mắc thôi.","g":[
+ ["A",[["In","prep","trong",0],["stand-up,","n","họp đứng hằng ngày",1]]],
+ ["V",[["keep","v","giữ",0]]],
+ ["O",[["it","pron","nó",0]]],
+ ["A",[["to","prep","trong phạm vi",0],["yesterday,","n","hôm qua",0],["today","n","hôm nay",0],["and","conj","và",0],["blockers.","n","vướng mắc",0]]]]},
+{"i":5,"vi":"Có gì đang cản trở bạn không? Có vướng mắc gì không?","g":[
+ ["V",[["Is","aux","(có)",0]]],
+ ["S",[["anything","pron","điều gì",0]]],
+ ["V",[["blocking","v","cản trở",1]]],
+ ["O",[["you?","pron","bạn",0]]],
+ ["X",[["Any","det","có ... nào",0],["blockers?","n","vướng mắc",1]]]]},
+{"i":6,"vi":"Ăn trưa xong mình họp nhanh một chút nhé.","g":[
+ ["V",[["Let's","v","hãy cùng",0],["do","v","làm",0]]],
+ ["O",[["a","det","một",0],["quick","adj","nhanh",0],["sync","n","buổi họp thống nhất",1]]],
+ ["A",[["after","prep","sau",0],["lunch.","n","bữa trưa",0]]]]},
+{"i":7,"vi":"Tóm tắt nhanh: tuần sau mình release model QC.","g":[
+ ["X",[["Quick","adj","nhanh",0],["recap:","n","tóm tắt",1]]],
+ ["S",[["we","pron","chúng ta",0]]],
+ ["V",[["ship","v","phát hành",0]]],
+ ["O",[["the","det","",0],["QC","n","kiểm tra chất lượng",0],["model","n","mô hình",0]]],
+ ["A",[["next","adj","tới",0],["week.","n","tuần",0]]]]},
+{"i":8,"vi":"Thứ Năm mình quay lại bàn chuyện giá nhé.","g":[
+ ["V",[["Let's","v","hãy cùng",0],["circle","v","vòng",1],["back","adv","quay lại",1]]],
+ ["A",[["to","prep","với",0],["pricing","n","giá cả",0]]],
+ ["A",[["on","prep","vào",0],["Thursday.","n","thứ Năm",0]]]]},
+{"i":9,"vi":"Ý hay đấy, nhưng tạm gác lại đã nhé.","g":[
+ ["X",[["Good","adj","hay",0],["point,","n","ý",0],["but","conj","nhưng",0]]],
+ ["V",[["let's","v","hãy cùng",0],["park","v","tạm gác",1]]],
+ ["O",[["it","pron","nó",0]]],
+ ["A",[["for","prep","trong",0],["now.","adv","lúc này",0]]]]},
+{"i":10,"vi":"Bạn review code giúp mình trước giờ ăn trưa được không?","g":[
+ ["V",[["Can","aux","có thể",0]]],
+ ["S",[["you","pron","bạn",0]]],
+ ["V",[["do","v","làm",0]]],
+ ["O",[["a","det","một",0],["code","n","mã",1],["review","n","rà soát",1]]],
+ ["A",[["before","prep","trước",0],["lunch?","n","bữa trưa",0]]]]},
+{"i":11,"vi":"Tôi đã mở pull request cho endpoint mới rồi.","g":[
+ ["S",[["I've","pron","tôi đã",0]]],
+ ["V",[["opened","v","mở",0]]],
+ ["O",[["a","det","một",0],["pull","n","kéo",1],["request","n","yêu cầu",1]]],
+ ["A",[["for","prep","cho",0],["the","det","",0],["new","adj","mới",0],["endpoint.","n","endpoint",0]]]]},
+{"i":12,"vi":"Tôi sẽ xử lý merge conflict rồi push lại.","g":[
+ ["S",[["I'll","pron","tôi sẽ",0]]],
+ ["V",[["fix","v","sửa",0]]],
+ ["O",[["the","det","",0],["merge","n","gộp mã",1],["conflict","n","xung đột",1]]],
+ ["X",[["and","conj","và",0]]],
+ ["V",[["push","v","đẩy (code)",0]]],
+ ["A",[["again.","adv","lại",0]]]]}
+]

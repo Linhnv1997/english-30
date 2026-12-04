@@ -1,0 +1,63 @@
+[
+{"i":0,"vi":"Agent có ba tool: search, generate và check.","g":[
+ ["S",[["The","det","",0],["agent","n","tác tử AI",0]]],
+ ["V",[["has","v","có",0]]],
+ ["O",[["three","num","ba",0],["tools:","n","công cụ",1],["search,","n","tìm kiếm",0],["generate","n","tạo",0],["and","conj","và",0],["check.","n","kiểm tra",0]]]]},
+{"i":1,"vi":"Bộ nhớ dài hạn ghi nhớ các sở thích của người dùng.","g":[
+ ["S",[["Long-term","adj","dài hạn",0],["memory","n","bộ nhớ",1]]],
+ ["V",[["remembers","v","ghi nhớ",0]]],
+ ["O",[["the","det","",0],["user's","n","của người dùng",0],["preferences.","n","sở thích",0]]]]},
+{"i":2,"vi":"Router chuyển từng tin nhắn tới đúng nhánh xử lý.","g":[
+ ["S",[["The","det","",0],["router","n","bộ định tuyến",1]]],
+ ["V",[["sends","v","gửi",0]]],
+ ["O",[["each","det","mỗi",0],["message","n","tin nhắn",0]]],
+ ["A",[["to","prep","tới",0],["the","det","",0],["right","adj","đúng",0],["branch.","n","nhánh",0]]]]},
+{"i":3,"vi":"Vòng QC sẽ thử lại một lần, nếu vẫn không được thì nhờ người kiểm tra.","g":[
+ ["S",[["The","det","",0],["QC","n","kiểm tra chất lượng",0],["loop","n","vòng lặp",1]]],
+ ["V",[["retries","v","thử lại",0]]],
+ ["A",[["once,","adv","một lần",0]]],
+ ["X",[["then","adv","sau đó",0]]],
+ ["V",[["asks","v","hỏi",0]]],
+ ["O",[["a","det","",0],["human.","n","con người",0]]]]},
+{"i":4,"vi":"Agent tự quyết định bước tiếp theo sẽ gọi tool nào.","g":[
+ ["S",[["An","det","",0],["agent","n","tác tử AI",1]]],
+ ["V",[["decides","v","quyết định",0]]],
+ ["O",[["which","det","nào",0],["tool","n","công cụ",0],["to","part","để",0],["call","v","gọi",0],["next.","adv","tiếp theo",0]]]]},
+{"i":5,"vi":"Tool calling cho phép model lấy dữ liệu sản phẩm theo thời gian thực.","g":[
+ ["S",[["Tool","n","công cụ",1],["calling","n","việc gọi",1]]],
+ ["V",[["lets","v","cho phép",0]]],
+ ["O",[["the","det","",0],["model","n","mô hình",0],["fetch","v","lấy",0],["live","adj","thời gian thực",0],["product","n","sản phẩm",0],["data.","n","dữ liệu",0]]]]},
+{"i":6,"vi":"Bọn mình dùng LangGraph để điều phối.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["use","v","dùng",0]]],
+ ["O",[["LangGraph","n","LangGraph",0]]],
+ ["A",[["for","prep","cho",0],["orchestration.","n","việc điều phối",1]]]]},
+{"i":7,"vi":"State của graph lưu ảnh, thông tin sản phẩm và các điểm số.","g":[
+ ["S",[["The","det","",0],["graph","n","đồ thị",0],["state","n","trạng thái",1]]],
+ ["V",[["keeps","v","giữ",0]]],
+ ["O",[["the","det","",0],["photo,","n","ảnh",0],["the","det","",0],["product","n","sản phẩm",0],["and","conj","và",0],["the","det","",0],["scores.","n","điểm số",0]]]]},
+{"i":8,"vi":"Guardrail sẽ chặn những ảnh có nhiều hơn một người.","g":[
+ ["S",[["A","det","",0],["guardrail","n","cơ chế chặn",1]]],
+ ["V",[["rejects","v","loại bỏ",0]]],
+ ["O",[["photos","n","ảnh",0],["with","prep","có",0],["more","adj","nhiều",0],["than","prep","hơn",0],["one","num","một",0],["person.","n","người",0]]]]},
+{"i":9,"vi":"Ảnh điểm thấp sẽ được chuyển cho người duyệt lại.","g":[
+ ["S",[["Low-scoring","adj","điểm thấp",0],["images","n","ảnh",0]]],
+ ["V",[["go","v","đi",0]]],
+ ["A",[["through","prep","qua",0],["a","det","",0],["human-in-the-loop","adj","có người tham gia",1],["review.","n","bước duyệt",0]]]]},
+{"i":10,"vi":"Agent lên kế hoạch trước, rồi mới gọi tool.","g":[
+ ["S",[["The","det","",0],["agent","n","tác tử AI",0]]],
+ ["V",[["starts","v","bắt đầu",0]]],
+ ["A",[["with","prep","bằng",0],["planning,","n","lập kế hoạch",1]]],
+ ["X",[["then","adv","sau đó",0]]],
+ ["V",[["calls","v","gọi",0]]],
+ ["O",[["tools.","n","công cụ",0]]]]},
+{"i":11,"vi":"Nền tảng phỏng vấn của mình là một hệ multi-agent gồm ba vòng.","g":[
+ ["S",[["Our","det","của chúng tôi",0],["interview","n","phỏng vấn",0],["platform","n","nền tảng",0]]],
+ ["V",[["was","v","là",0]]],
+ ["C",[["a","det","",0],["multi-agent","adj","nhiều agent",1],["system","n","hệ thống",1],["with","prep","có",0],["three","num","ba",0],["rounds.","n","vòng",0]]]]},
+{"i":12,"vi":"Mình có thể public catalogue ra dưới dạng một MCP server.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["could","aux","có thể",0],["expose","v","cung cấp ra ngoài",0]]],
+ ["O",[["the","det","",0],["catalogue","n","danh mục sản phẩm",0]]],
+ ["A",[["as","prep","dưới dạng",0],["an","det","",0],["MCP","n","giao thức MCP",1],["server.","n","máy chủ",0]]]]}
+]

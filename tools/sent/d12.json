@@ -1,0 +1,65 @@
+[
+{"i":0,"vi":"Phản hồi nên bắt đầu trả về trong vòng chưa tới hai giây.","g":[
+ ["S",[["The","det","",0],["response","n","phản hồi",1]]],
+ ["V",[["should","aux","nên",0],["start","v","bắt đầu",0]]],
+ ["A",[["in","prep","trong",0],["under","prep","dưới",0],["two","num","hai",0],["seconds.","n","giây",0]]]]},
+{"i":1,"vi":"Mỗi request kèm theo một ảnh.","g":[
+ ["S",[["Each","det","mỗi",0],["request","n","yêu cầu",1]]],
+ ["V",[["includes","v","bao gồm",0]]],
+ ["O",[["one","num","một",0],["image.","n","ảnh",0]]]]},
+{"i":2,"vi":"Bọn mình bị timeout lúc GPU đang bận.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["hit","v","gặp phải",0]]],
+ ["O",[["a","det","",0],["timeout","n","lỗi hết thời gian chờ",1]]],
+ ["A",[["when","conj","khi",0],["the","det","",0],["GPU","n","GPU",0],["was","v","đang",0],["busy.","adj","bận",0]]]]},
+{"i":3,"vi":"Bọn mình cache kết quả theo hash của ảnh.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["cache","v","lưu đệm",1]]],
+ ["O",[["results","n","kết quả",0]]],
+ ["A",[["by","prep","theo",0],["image","n","ảnh",0],["hash.","n","mã băm",0]]]]},
+{"i":4,"vi":"Sau lần release gần nhất, độ trễ tăng gấp đôi.","g":[
+ ["S",[["Latency","n","độ trễ",1]]],
+ ["V",[["doubled","v","tăng gấp đôi",0]]],
+ ["A",[["after","prep","sau",0],["the","det","",0],["last","adj","gần nhất",0],["release.","n","bản phát hành",0]]]]},
+{"i":5,"vi":"Bọn mình đã giảm TTFT từ mười giây xuống còn ba giây.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["cut","v","đã cắt giảm",0]]],
+ ["O",[["time","n","thời gian",1],["to","prep","đến",1],["first","adj","đầu tiên",1],["token","n","token",1]]],
+ ["A",[["from","prep","từ",0],["ten","num","mười",0],["seconds","n","giây",0],["to","prep","xuống",0],["three.","num","ba",0]]]]},
+{"i":6,"vi":"Streaming khiến câu trả lời có cảm giác nhanh hơn hẳn.","g":[
+ ["S",[["Streaming","n","trả kết quả dần",1]]],
+ ["V",[["makes","v","khiến",0]]],
+ ["O",[["the","det","",0],["answer","n","câu trả lời",0]]],
+ ["C",[["feel","v","có cảm giác",0],["much","adv","hơn hẳn",0],["faster.","adj","nhanh hơn",0]]]]},
+{"i":7,"vi":"Bọn mình chạy song song cả hai lượt tìm kiếm.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["run","v","chạy",0]]],
+ ["O",[["both","det","cả hai",0],["searches","n","lượt tìm kiếm",0]]],
+ ["A",[["in","prep","một cách",1],["parallel.","n","song song",1]]]]},
+{"i":8,"vi":"Độ trễ trung bình thì ổn, nhưng p95 lên tới tám giây.","g":[
+ ["S",[["Average","adj","trung bình",0],["latency","n","độ trễ",0]]],
+ ["V",[["is","v","thì",0]]],
+ ["C",[["fine,","adj","ổn",0]]],
+ ["X",[["but","conj","nhưng",0]]],
+ ["S",[["p95","n","phân vị 95",1],["latency","n","độ trễ",1]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["eight","num","tám",0],["seconds.","n","giây",0]]]]},
+{"i":9,"vi":"Bọn mình đã đưa việc ghi memory ra khỏi critical path.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["moved","v","đã chuyển",0]]],
+ ["O",[["memory","n","bộ nhớ",0],["writes","n","lượt ghi",0]]],
+ ["A",[["off","prep","ra khỏi",0],["the","det","",0],["critical","adj","găng",1],["path.","n","đường",1]]]]},
+{"i":10,"vi":"Mình đã profile từng node để tìm ra lời gọi bị chậm.","g":[
+ ["S",[["I","pron","tôi",0]]],
+ ["V",[["profiled","v","đã đo hiệu năng",1]]],
+ ["O",[["every","det","mọi",0],["node","n","node",0]]],
+ ["A",[["to","part","để",0],["find","v","tìm",0],["the","det","",0],["slow","adj","chậm",0],["call.","n","lời gọi",0]]]]},
+{"i":11,"vi":"Việc ghi memory được chạy bất đồng bộ.","g":[
+ ["S",[["The","det","",0],["memory","n","bộ nhớ",0],["write","n","việc ghi",0]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["asynchronous.","adj","bất đồng bộ",1]]]]},
+{"i":12,"vi":"Tính sẵn sàng cao nghĩa là dù một GPU nào đó có hỏng thì hệ thống vẫn không sập.","g":[
+ ["S",[["High","adj","cao",1],["availability","n","tính sẵn sàng",1]]],
+ ["V",[["means","v","nghĩa là",0]]],
+ ["O",[["no","det","không",0],["single","adj","đơn lẻ",0],["GPU","n","GPU",0],["can","aux","có thể",0],["take","v","làm",0],["us","pron","chúng ta",0],["down.","adv","sập",0]]]]}
+]

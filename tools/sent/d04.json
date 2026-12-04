@@ -1,0 +1,66 @@
+[
+{"i":0,"vi":"Model tạo ra bốn tấm ảnh trong khoảng một phút.","g":[
+ ["S",[["The","det","",0],["model","n","mô hình",0]]],
+ ["V",[["generates","v","tạo ra",1]]],
+ ["O",[["four","num","bốn",0],["images","n","ảnh",0]]],
+ ["A",[["in","prep","trong",0],["about","adv","khoảng",0],["a","det","một",0],["minute.","n","phút",0]]]]},
+{"i":1,"vi":"Nhờ giữ phông nền trắng trơn nhé.","g":[
+ ["X",[["Please","adv","làm ơn",0]]],
+ ["V",[["keep","v","giữ",0]]],
+ ["O",[["the","det","",0],["background","n","phông nền",1]]],
+ ["C",[["plain","adv","trơn",0],["white.","adj","trắng",0]]]]},
+{"i":2,"vi":"Mình có thể chụp cùng bộ đồ đó với ba tư thế khác nhau không?","g":[
+ ["V",[["Can","aux","có thể",0]]],
+ ["S",[["we","pron","chúng ta",0]]],
+ ["V",[["get","v","có được",0]]],
+ ["O",[["the","det","",0],["same","adj","giống nhau",0],["outfit","n","bộ trang phục",0]]],
+ ["A",[["in","prep","trong",0],["three","num","ba",0],["different","adj","khác nhau",0],["poses?","n","tư thế",1]]]]},
+{"i":3,"vi":"Công cụ phối đồ kết hợp một áo, một quần dài và một đôi giày.","g":[
+ ["S",[["The","det","",0],["outfit","n","bộ trang phục",1],["builder","n","công cụ dựng",0]]],
+ ["V",[["combines","v","kết hợp",0]]],
+ ["O",[["a","det","một",0],["top,","n","áo",0],["trousers","n","quần dài",0],["and","conj","và",0],["shoes.","n","giày",0]]]]},
+{"i":4,"vi":"Người mẫu ảo giúp thương hiệu giới thiệu sản phẩm từ trước khi hàng mẫu về tới.","g":[
+ ["S",[["Virtual","adj","ảo",1],["models","n","người mẫu",1]]],
+ ["V",[["let","v","cho phép",0]]],
+ ["O",[["brands","n","thương hiệu",0],["show","v","trưng bày",0],["products","n","sản phẩm",0]]],
+ ["A",[["before","conj","trước khi",0],["the","det","",0],["samples","n","hàng mẫu",0],["arrive.","v","đến",0]]]]},
+{"i":5,"vi":"Chúng tôi bắt đầu từ ảnh trải phẳng rồi tạo ra ảnh có người mẫu mặc.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["start","v","bắt đầu",0]]],
+ ["A",[["from","prep","từ",0],["a","det","",0],["flat-lay","n","ảnh trải phẳng",1]]],
+ ["X",[["and","conj","và",0]]],
+ ["V",[["generate","v","tạo ra",0]]],
+ ["O",[["an","det","",0],["on-model","adj","có người mẫu mặc",0],["image.","n","ảnh",0]]]]},
+{"i":6,"vi":"Ảnh có người mẫu thường có tỉ lệ chuyển đổi tốt hơn ảnh packshot.","g":[
+ ["S",[["On-model","adj","có người mẫu mặc",1],["images","n","ảnh",1]]],
+ ["A",[["usually","adv","thường",0]]],
+ ["V",[["convert","v","chuyển đổi (ra đơn)",0]]],
+ ["A",[["better","adv","tốt hơn",0],["than","conj","so với",0],["packshots.","n","ảnh nền trơn",0]]]]},
+{"i":7,"vi":"Tạo năm biến thể rồi để art director chọn một.","g":[
+ ["V",[["Generate","v","tạo ra",0]]],
+ ["O",[["five","num","năm",0],["variations","n","biến thể",1]]],
+ ["X",[["and","conj","rồi",0]]],
+ ["V",[["let","v","để",0]]],
+ ["O",[["the","det","",0],["art","n","nghệ thuật",0],["director","n","giám đốc",0],["pick","v","chọn",0],["one.","pron","một cái",0]]]]},
+{"i":8,"vi":"Giữ đúng chi tiết trang phục quan trọng hơn gương mặt đẹp: logo phải giữ nguyên chính xác.","g":[
+ ["S",[["Garment","n","trang phục",1],["fidelity","n","độ trung thực",1]]],
+ ["V",[["matters","v","quan trọng",0]]],
+ ["A",[["more","adv","hơn",0],["than","conj","so với",0],["a","det","",0],["pretty","adj","xinh đẹp",0],["face:","n","gương mặt",0]]],
+ ["X",[["the","det","",0],["logo","n","logo",0],["must","aux","phải",0],["stay","v","giữ",0],["exact.","adj","chính xác",0]]]]},
+{"i":9,"vi":"Mọi ảnh do AI tạo ra đều phải qua bước kiểm tra tuân thủ quy chuẩn thương hiệu.","g":[
+ ["S",[["Every","det","mọi",0],["generated","adj","được tạo ra",0],["image","n","ảnh",0]]],
+ ["V",[["goes","v","đi",0]]],
+ ["A",[["through","prep","qua",0],["a","det","",0],["brand","n","thương hiệu",1],["compliance","n","tuân thủ",1],["check.","n","bước kiểm tra",0]]]]},
+{"i":10,"vi":"Công cụ AI viết nội dung sẽ soạn nháp mô tả sản phẩm.","g":[
+ ["S",[["The","det","",0],["AI","n","AI",0],["copywriter","n","người viết quảng cáo",1]]],
+ ["V",[["drafts","v","soạn nháp",0]]],
+ ["O",[["product","n","sản phẩm",0],["descriptions.","n","mô tả",0]]]]},
+{"i":11,"vi":"Hãy tạo biến thể màu thay vì chụp từng màu một.","g":[
+ ["V",[["Generate","v","tạo ra",0]]],
+ ["O",[["colour","n","màu",1],["variations","n","biến thể",1]]],
+ ["A",[["instead","adv","thay vì",0],["of","prep","(của)",0],["shooting","v","chụp",0],["every","det","mọi",0],["colour.","n","màu",0]]]]},
+{"i":12,"vi":"Kết quả đầu ra phải chân thực như ảnh chụp, không phải kiểu tranh vẽ.","g":[
+ ["S",[["The","det","",0],["output","n","đầu ra",0]]],
+ ["V",[["must","aux","phải",0],["be","v","là",0]]],
+ ["C",[["photorealistic,","adj","chân thực như ảnh",1],["not","part","không phải",0],["illustrated.","adj","dạng tranh vẽ",0]]]]}
+]

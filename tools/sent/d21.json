@@ -1,0 +1,61 @@
+[
+{"i":0,"vi":"Xem log để tìm job ID nhé.","g":[
+ ["V",[["Check","v","kiểm tra",0]]],
+ ["O",[["the","det","",0],["logs","n","log, nhật ký",1]]],
+ ["A",[["for","prep","để tìm",0],["the","det","",0],["job","n","job",0],["ID.","n","mã",0]]]]},
+{"i":1,"vi":"Nếu tỉ lệ lỗi vượt quá 2% thì bọn mình sẽ nhận được alert.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["get","v","nhận",0]]],
+ ["O",[["an","det","",0],["alert","n","cảnh báo",1]]],
+ ["A",[["if","conj","nếu",0],["the","det","",0],["error","n","lỗi",0],["rate","n","tỉ lệ",0],["goes","v","đi, vượt",0],["above","prep","trên",0],["two","num","hai",0],["percent.","n","phần trăm",0]]]]},
+{"i":2,"vi":"Bọn mình theo dõi latency và chi phí trên mỗi ảnh.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["monitor","v","giám sát",1]]],
+ ["O",[["latency","n","độ trễ",0],["and","conj","và",0],["cost","n","chi phí",0],["per","prep","mỗi",0],["image.","n","ảnh",0]]]]},
+{"i":3,"vi":"Bản release tiếp theo sẽ ra vào thứ Tư.","g":[
+ ["S",[["The","det","",0],["next","adj","tiếp theo",0],["release","n","bản phát hành",1]]],
+ ["V",[["is","v","là, diễn ra",0]]],
+ ["A",[["on","prep","vào",0],["Wednesday.","n","thứ Tư",0]]]]},
+{"i":4,"vi":"Pipeline CI/CD sẽ chạy eval trước mỗi lần deploy.","g":[
+ ["S",[["The","det","",0],["CI/CD","n","CI/CD",1],["pipeline","n","pipeline",0]]],
+ ["V",[["runs","v","chạy",0]]],
+ ["O",[["the","det","",0],["eval","n","bài đánh giá",0]]],
+ ["A",[["before","prep","trước",0],["every","det","mỗi",0],["deploy.","n","lần deploy",0]]]]},
+{"i":5,"vi":"Nếu QC tụt thì trong vòng năm phút bọn mình sẽ rollback.","g":[
+ ["A",[["If","conj","nếu",0],["QC","n","QC",0],["drops,","v","giảm",0]]],
+ ["S",[["we","pron","chúng tôi",0]]],
+ ["V",[["roll","v","quay",1],["back","adv","lại",1]]],
+ ["A",[["within","prep","trong vòng",0],["five","num","năm",0],["minutes.","n","phút",0]]]]},
+{"i":6,"vi":"Nhờ observability tốt mà bọn mình xử lý được vụ sự cố.","g":[
+ ["S",[["Good","adj","tốt",0],["observability","n","khả năng quan sát",1]]],
+ ["V",[["saved","v","đã cứu",0]]],
+ ["O",[["us","pron","chúng tôi",0]]],
+ ["A",[["during","prep","trong",0],["the","det","",0],["incident.","n","sự cố",0]]]]},
+{"i":7,"vi":"Bọn mình sẽ A/B test prompt mới với 10% người dùng.","g":[
+ ["S",[["We'll","pron","chúng tôi sẽ",0]]],
+ ["V",[["A/B","adj","A/B",1],["test","v","thử nghiệm",1]]],
+ ["O",[["the","det","",0],["new","adj","mới",0],["prompt","n","prompt",0]]],
+ ["A",[["with","prep","với",0],["ten","num","mười",0],["percent","n","phần trăm",0],["of","prep","của",0],["users.","n","người dùng",0]]]]},
+{"i":8,"vi":"Mình làm canary release cho một studio trước đã.","g":[
+ ["V",[["Let's","v","mình hãy",0],["do","v","làm",0]]],
+ ["O",[["a","det","",0],["canary","n","canary, thử nhỏ",1],["release","n","bản phát hành",1]]],
+ ["A",[["to","prep","cho",0],["one","num","một",0],["studio","n","studio",0]]],
+ ["A",[["first.","adv","trước",0]]]]},
+{"i":9,"vi":"SLO của bọn mình là 99,5% job xong trong vòng hai phút.","g":[
+ ["S",[["Our","det","của chúng tôi",0],["SLO","n","mục tiêu dịch vụ",1]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["99.5","num","99,5",0],["percent","n","phần trăm",0],["of","prep","của",0],["jobs","n","job",0],["done","v","hoàn thành",0],["within","prep","trong vòng",0],["two","num","hai",0],["minutes.","n","phút",0]]]]},
+{"i":10,"vi":"Hàm nào cũng có unit test.","g":[
+ ["S",[["Every","det","mỗi",0],["function","n","hàm",0]]],
+ ["V",[["has","v","có",0]]],
+ ["O",[["a","det","",0],["unit","n","đơn vị",1],["test.","n","kiểm thử",1]]]]},
+{"i":11,"vi":"Prompt cũng được quản lý trong version control.","g":[
+ ["S",[["Prompts","n","prompt",0]]],
+ ["V",[["are","v","nằm",0]]],
+ ["A",[["in","prep","trong",0],["version","n","phiên bản",1],["control","n","quản lý",1]]],
+ ["A",[["too.","adv","cũng",0]]]]},
+{"i":12,"vi":"Nhìn experiment tracking là biết lần chạy nào tốt nhất.","g":[
+ ["S",[["Experiment","n","thí nghiệm",1],["tracking","n","theo dõi",1]]],
+ ["V",[["shows","v","cho thấy",0]]],
+ ["O",[["which","det","nào",0],["run","n","lần chạy",0],["was","v","là",0],["best.","adj","tốt nhất",0]]]]}
+]

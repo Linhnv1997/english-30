@@ -15,11 +15,12 @@ const ICON = {
   prog:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   read:'<path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>',
   tech:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  sent:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   listen:'<path d="M6 8.5a6 6 0 0 1 12 0c0 3.5-3.5 4.5-3.5 7.5a3 3 0 0 1-5.5 1.6"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0"/>'
 };
-const TABS = [["today","Hôm nay"],["cards","Thẻ từ"],["listen","Luyện nghe"],["read","Luyện đọc"],["tech","Học AI"],["dict","Nghe chép"],["pron","Phát âm"],["prog","Tiến độ"]];
+const TABS = [["today","Hôm nay"],["cards","Thẻ từ"],["sent","Dịch câu"],["listen","Luyện nghe"],["read","Luyện đọc"],["tech","Học AI"],["dict","Nghe chép"],["pron","Phát âm"],["prog","Tiến độ"]];
 const WORK = document.documentElement.classList.contains("work");
-if (WORK) TABS.forEach(t => t[1] = {today:"Overview", cards:"Glossary", listen:"Audio", read:"Docs", tech:"AI Notes", dict:"Transcribe", pron:"Speech", prog:"Stats"}[t[0]]);
+if (WORK) TABS.forEach(t => t[1] = {today:"Overview", cards:"Glossary", sent:"Drills", listen:"Audio", read:"Docs", tech:"AI Notes", dict:"Transcribe", pron:"Speech", prog:"Stats"}[t[0]]);
 
 /* ---------- state: every record carries a timestamp t, merged per key (newest wins) ---------- */
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
@@ -832,7 +833,125 @@ function bindTech(on){
   const rd = $("#tkread"); if (rd) rd.onclick = () => keep(() => { const r = tkrec(x.id); put("tk:" + x.id, Object.assign({}, r, {read: !r.read})); });
 }
 
-const VIEWS = {today:vToday, cards:vCards, listen:vListen, read:vRead, tech:vTech, dict:vDict, pron:vPron, prog:vProg};
+/* ---------- Dịch câu: Vietnamese prompt → listen → fill in the English, then see the sentence analysed word by word ---------- */
+let SXD = null, sxLoading = false, sxQ = null, sxQd = 0, sxQi = 0, sxRes = null, sxVals = {}, sxSess = [], sxFocus = false;
+let sxMode = cfg.sxMode || "key", sxSrc = "day";
+const SXPOS = {n:"danh từ", v:"động từ", adj:"tính từ", adv:"trạng từ", pron:"đại từ", det:"hạn định", prep:"giới từ", conj:"liên từ", aux:"trợ động từ", num:"số từ", part:"tiểu từ", intj:"thán từ"};
+const SXROLE = {S:"Chủ ngữ", V:"Vị ngữ", O:"Tân ngữ", C:"Bổ ngữ", A:"Trạng ngữ", X:"Thành phần khác"};
+const sxrec = (d, i) => get(`sx:${d}-${i}`) || {};
+const sxNorm = w => w.toLowerCase().replace(/[’‘`]/g, "'").replace(/[^a-z0-9']+/g, "").replace(/^'+|'+$/g, "");
+const sxSplit = t => t.match(/^([^A-Za-z0-9]*)(.*?)([^A-Za-z0-9]*)$/).slice(1);      // lead punct, word, trailing punct
+function loadSX(){
+  if (SXD || sxLoading) return; sxLoading = true;
+  const s = document.createElement("script"); s.src = "sent.js";
+  s.onload = () => { SXD = window.SX; render(); };
+  s.onerror = () => { sxLoading = false; const el = $("#sxload"); if (el) el.textContent = "Chưa tải được dữ liệu. Kiểm tra mạng rồi mở lại tab."; };
+  document.head.appendChild(s);
+}
+const sxMissed = () => { const r = []; for (let d = 1; d <= 30; d++) for (let i = 0; i < 13; i++){ const x = sxrec(d, i); if (x.n && !x.ok) r.push([d, i]); } return r; };
+function sxBuild(){
+  sxQ = sxSrc === "miss" ? sxMissed().slice(0, 30) : Array.from({length: 13}, (_, i) => [cur(), i]);
+  sxQd = cur(); sxQi = 0; sxRes = null; sxVals = {}; sxSess = []; sxFocus = true;
+}
+function sxItem(){
+  const [d, i] = sxQ[sxQi], x = SXD[d][i], w = K.days[d - 1].w[i];
+  const toks = x.g.flatMap(g => g[1]);
+  const blank = toks.map(t => !!sxSplit(t[0])[1] && (sxMode === "full" || t[3] === 1));
+  return {d, i, x, w, toks, blank};
+}
+function sxPlay(btn, rate){
+  const {d, i} = sxItem(), off = (SXD.o || {})[pad(d) + "-" + pad(i)] || 0;
+  if (playingBtn === btn && !player.paused){ player.pause(); return; }
+  play(wAudio(d, i) + "#t=" + off, btn, rate);
+}
+function sxAnalysis(x){
+  return `<div class="sxan">${x.g.map(([r, ts]) => `<div class="sxg r${r}"><div class="sxw">${ts.map(t =>
+    `<div class="sxt${t[3] ? " key" : ""}"><span class="sxp p-${t[1]}">${SXPOS[t[1]]}</span><b>${esc(t[0])}</b><small>${esc(t[2]) || "&nbsp;"}</small></div>`).join("")}</div><div class="sxr">${SXROLE[r]}</div></div>`).join("")}</div>`;
+}
+function vSent(){
+  if (!SXD){ loadSX(); return `<div class="card"><p class="mute" id="sxload">Đang tải câu luyện…</p></div>`; }
+  if (!sxQ || (sxSrc === "day" && sxQd !== cur())) sxBuild();
+  const nMiss = sxMissed().length;
+  const head = `<div class="card">
+    <div class="seg" role="group" aria-label="Kiểu luyện">${[["key","Điền từ vựng"],["full","Gõ cả câu"]].map(([k, l]) => `<button data-sxm="${k}" aria-pressed="${sxMode === k}">${l}</button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Nguồn câu">${[["day",`Ngày ${cur()} · 13 câu`],["miss",`Câu làm sai (${nMiss})`]].map(([k, l]) => `<button data-sxs="${k}" aria-pressed="${sxSrc === k}">${l}</button>`).join("")}</div>
+    ${sxQ.length ? `<div class="row"><span class="mute">Câu ${Math.min(sxQi + 1, sxQ.length)}/${sxQ.length}</span><div class="bar grow"><i style="width:${Math.round(100 * sxQi / sxQ.length)}%"></i></div><span class="mute">✓ ${sxSess.filter(Boolean).length}</span></div>` : ""}
+  </div>`;
+  if (!sxQ.length) return head + `<div class="card"><p class="mute">Chưa có câu nào làm sai. Luyện theo ngày trước nhé.</p></div>`;
+  if (sxQi >= sxQ.length){
+    const ok = sxSess.filter(Boolean).length;
+    return head + `<div class="card"><h3>Xong ${sxQ.length} câu · đúng ${ok}</h3>
+      <p class="mute">${ok === sxQ.length ? "Tuyệt vời, không sai câu nào." : "Câu sai được lưu lại, vào mục “Câu làm sai” để ôn."}</p>
+      <div class="row"><button class="btn" id="sxredo">Làm lại</button>${sxSrc === "day" && cur() < 30 ? `<button class="btn pri grow" id="sxnextday">Sang ngày ${cur() + 1}</button>` : ""}</div></div>`;
+  }
+  const {d, i, x, w, toks, blank} = sxItem(), r = sxRes;
+  let k = -1;
+  const line = toks.map((t, ti) => {
+    const [a, core, z] = sxSplit(t[0]);
+    if (!blank[ti]) return `<span class="sxtx${t[3] ? " key" : ""}">${esc(t[0])}</span>`;
+    k++;
+    const v = sxVals[k] || "", st = r ? (r.marks[k] ? " ok" : " no") : "";
+    return `<span class="sxin">${esc(a)}<span class="sxbox"><input data-sxk="${k}" class="${st.trim()}" value="${esc(v)}" style="width:${Math.max(3, core.length + 1.5)}ch" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" ${r ? "disabled" : ""} aria-label="Từ ${k + 1}">${r && !r.marks[k] ? `<em>${esc(core)}</em>` : ""}</span>${esc(z)}</span>`;
+  }).join(" ");
+  return head + `<div class="card">
+    <div class="mute">Dịch sang tiếng Anh:</div>
+    <p class="sxvi">${esc(x.vi)}</p>
+    <div class="mute">Từ vựng: <b class="sxkw">${esc(w[3])}</b>${sxMode === "full" || r ? "" : ` · ${w[1].split(" ").length} từ`}${d !== cur() ? ` · ngày ${d}` : ""}</div>
+    <div class="row"><button class="play" id="sxplay" aria-label="Nghe câu">${PLAY}</button><button class="btn sm" id="sxslow">Nghe chậm 0.75×</button></div>
+    <div class="sxline">${line}</div>
+    ${r ? "" : `<div class="row"><button class="btn sm" id="sxhint">Gợi ý chữ cái đầu</button><button class="btn sm" id="sxshow">Xem đáp án</button><button class="btn pri grow" id="sxcheck">Kiểm tra (Enter)</button></div>`}
+  </div>
+  ${r ? `<div class="card sxres ${r.ok ? "good" : "bad"}">
+    <div class="sxverdict">${r.ok ? "✓ Chính xác" : r.gave ? "Đáp án" : `✗ Sai ${r.marks.filter(m => !m).length} từ, đáp án ở dưới ô đỏ`}</div>
+    ${sxAnalysis(x)}
+    <p class="mute" style="margin:0">${esc(x.vi)}</p>
+    <div class="row"><button class="btn" id="sxagain">Làm lại câu này</button><button class="btn pri grow" id="sxnext">Tiếp theo (Enter)</button></div>
+  </div>` : ""}`;
+}
+function sxCheck(gave){
+  const {d, i, toks, blank} = sxItem();
+  const cores = toks.filter((_, ti) => blank[ti]).map(t => sxSplit(t[0])[1]);
+  const marks = cores.map((c, k) => !gave && sxNorm(sxVals[k] || "") === sxNorm(c));
+  const ok = marks.every(Boolean);
+  sxRes = {marks, ok, gave};
+  if (sxSess.length <= sxQi) sxSess[sxQi] = ok;                 // first try counts for the session
+  const rec = sxrec(d, i); put(`sx:${d}-${i}`, {ok, n: (rec.n || 0) + 1, c: (rec.c || 0) + (ok ? 1 : 0)});
+  render();
+  const nb = $("#sxnext"); if (nb) nb.focus({preventScroll: true});
+  const rs = document.querySelector(".sxres"); if (rs && rs.getBoundingClientRect().top > innerHeight - 120) rs.scrollIntoView({behavior: "smooth", block: "start"});
+}
+function sxNext(){ player.pause(); sxQi++; sxRes = null; sxVals = {}; sxFocus = true; render(); scrollTo(0, 0); }
+function bindSent(on){
+  if (tab !== "sent" || !SXD) return;
+  on("[data-sxm]", b => b.onclick = () => { sxMode = cfg.sxMode = b.dataset.sxm; saveCfg(); sxRes = null; sxVals = {}; sxFocus = true; render(); });
+  on("[data-sxs]", b => b.onclick = () => { sxSrc = b.dataset.sxs; sxBuild(); render(); });
+  const ins = [...document.querySelectorAll("[data-sxk]")];
+  ins.forEach((el, n) => {
+    el.oninput = () => { sxVals[n] = el.value; if (sxMode === "full" && / $/.test(el.value)){ sxVals[n] = el.value = el.value.trim(); if (ins[n + 1]) ins[n + 1].focus(); } };
+    el.onkeydown = e => {
+      if (e.key === "Enter"){ e.preventDefault(); sxCheck(); }
+      else if (e.key === "Backspace" && !el.value && ins[n - 1]){ e.preventDefault(); ins[n - 1].focus(); }
+      else if (e.key === "ArrowRight" && el.selectionStart === el.value.length && ins[n + 1]){ e.preventDefault(); ins[n + 1].focus(); }
+      else if (e.key === "ArrowLeft" && el.selectionStart === 0 && ins[n - 1]){ e.preventDefault(); ins[n - 1].focus(); }
+    };
+  });
+  if (sxFocus && ins[0] && !sxRes){ sxFocus = false; ins[0].focus({preventScroll: true}); }
+  const pb = $("#sxplay"); if (pb) pb.onclick = () => sxPlay(pb, 1);
+  const sl = $("#sxslow"); if (sl) sl.onclick = () => sxPlay(sl, 0.75);
+  const ck = $("#sxcheck"); if (ck) ck.onclick = () => sxCheck();
+  const sw = $("#sxshow"); if (sw) sw.onclick = () => sxCheck(true);
+  const hi = $("#sxhint"); if (hi) hi.onclick = () => {
+    const {toks, blank} = sxItem(), cores = toks.filter((_, ti) => blank[ti]).map(t => sxSplit(t[0])[1]);
+    ins.forEach((el, n) => { if (!el.value) sxVals[n] = el.value = cores[n][0]; });
+    const f = ins.find((el, n) => sxNorm(el.value) !== sxNorm(cores[n])); if (f) f.focus();
+  };
+  const nx = $("#sxnext"); if (nx) nx.onclick = sxNext;
+  const ag = $("#sxagain"); if (ag) ag.onclick = () => { sxRes = null; sxVals = {}; sxFocus = true; render(); };
+  const rd = $("#sxredo"); if (rd) rd.onclick = () => { sxBuild(); render(); };
+  const nd = $("#sxnextday"); if (nd) nd.onclick = () => setDay(cur() + 1);
+}
+
+const VIEWS = {today:vToday, cards:vCards, listen:vListen, read:vRead, tech:vTech, sent:vSent, dict:vDict, pron:vPron, prog:vProg};
 function render(){
   const d = day();
   $("#dTitle").textContent = WORK ? TABS.find(t => t[0] === tab)[1] : "Ngày " + cur();
@@ -860,6 +979,7 @@ function bind(){
   bindListen(on);
   bindRead(on);
   bindTech(on);
+  bindSent(on);
   on("[data-tab]", b => b.onclick = () => go(b.dataset.tab));
   on("[data-go]", b => b.onclick = () => go(b.dataset.go));
   const dn = $("#done"); if (dn) dn.onclick = () => { const st = get("d:" + cur()) || {}; put("d:" + cur(), Object.assign({}, st, {done: !st.done})); render(); };
@@ -914,7 +1034,7 @@ function bind(){
     K.pron.forEach((_, i) => urls.push(`audio/pron/pron${pad(i + 1)}.mp3`));
     for (const p of [3, 4]) for (let i = 1; i <= 30; i++) urls.push(`audio/l/p${p}-${pad(i)}.mp3`);
     of.disabled = true; let n = 0, fail = 0;
-    await Promise.all(["vocab3000.js", "listening.js", "reading.js", "tech.js"].map(u => fetch(u).catch(() => {})));   // the service worker keeps a copy
+    await Promise.all(["vocab3000.js", "listening.js", "reading.js", "tech.js", "sent.js"].map(u => fetch(u).catch(() => {})));   // the service worker keeps a copy
     const c = await caches.open("en30-audio");
     const work = urls.slice();
     await Promise.all(Array.from({length: 6}, async () => { while (work.length){ const u = work.shift();
@@ -925,6 +1045,7 @@ function bind(){
 }
 
 document.addEventListener("keydown", e => {
+  if (tab === "sent"){ if (sxRes && e.key === "Enter" && e.target.tagName !== "BUTTON"){ e.preventDefault(); sxNext(); } return; }
   if (tab === "cards" && (deck === "v3" || deck === "ph") && V && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && vmode !== "browse"){
     const hasCard = vmode === "check" ? V.some(x => vMatch(x) && !vst(x.id)) : VQ && vqi < VQ.length;
     if (!hasCard) return;

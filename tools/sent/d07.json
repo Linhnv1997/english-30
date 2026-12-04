@@ -1,0 +1,61 @@
+[
+{"i":0,"vi":"Mẫu được ghi nhận vào studio bằng máy quét mã vạch.","g":[
+ ["S",[["Samples","n","mẫu",0]]],
+ ["V",[["are","aux","được",0],["checked","v","ghi nhận",1],["in","adv","vào",1]]],
+ ["A",[["with","prep","bằng",0],["a","det","",0],["barcode","n","mã vạch",0],["scanner.","n","máy quét",0]]]]},
+{"i":1,"vi":"Freelancer có thể học dùng hệ thống chỉ trong vài giờ.","g":[
+ ["S",[["Freelancers","n","người làm tự do",1]]],
+ ["V",[["can","aux","có thể",0],["learn","v","học",0]]],
+ ["O",[["the","det","",0],["system","n","hệ thống",0]]],
+ ["A",[["in","prep","trong",0],["a","det","",0],["few","adj","vài",0],["hours.","n","giờ",0]]]]},
+{"i":2,"vi":"Báo cáo cho thấy thời gian xử lý của từng studio.","g":[
+ ["S",[["The","det","",0],["report","n","báo cáo",1]]],
+ ["V",[["shows","v","cho thấy",0]]],
+ ["O",[["turnaround","n","xoay vòng",0],["time","n","thời gian",0],["per","prep","mỗi",0],["studio.","n","studio",0]]]]},
+{"i":3,"vi":"Trưởng studio quyết định ai sẽ retouch ảnh nào.","g":[
+ ["S",[["The","det","",0],["studio","n","studio",0],["lead","n","trưởng nhóm",1]]],
+ ["V",[["decides","v","quyết định",0]]],
+ ["O",[["who","pron","ai",0],["retouches","v","chỉnh sửa ảnh",0],["which","det","nào",0],["images.","n","ảnh",0]]]]},
+{"i":4,"vi":"Hệ thống tự đổi tên mọi file cho đúng quy ước đặt tên.","g":[
+ ["S",[["The","det","",0],["system","n","hệ thống",0]]],
+ ["V",[["renames","v","đổi tên",0]]],
+ ["O",[["every","det","mọi",0],["file","n","file",0]]],
+ ["A",[["to","part","để",0],["match","v","khớp với",0],["the","det","",0],["naming","n","đặt tên",1],["convention.","n","quy ước",1]]]]},
+{"i":5,"vi":"Nhìn vào bảng kanban là thấy ngay chỗ đang bị nghẽn.","g":[
+ ["S",[["You","pron","bạn",0]]],
+ ["V",[["can","aux","có thể",0],["see","v","thấy",0]]],
+ ["O",[["the","det","",0],["bottleneck","n","điểm nghẽn",0]]],
+ ["A",[["immediately","adv","ngay lập tức",0]]],
+ ["A",[["on","prep","trên",0],["the","det","",0],["kanban","n","kanban",1],["board.","n","bảng",1]]]]},
+{"i":6,"vi":"Cân bằng tải sẽ chuyển việc sang cho người nào đang rảnh.","g":[
+ ["S",[["Load","n","tải",1],["balancing","n","cân bằng",1]]],
+ ["V",[["moves","v","chuyển",0]]],
+ ["O",[["work","n","công việc",0]]],
+ ["A",[["to","prep","sang",0],["whoever","pron","bất kỳ ai",0],["has","v","có",0],["free","adj","còn trống",0],["capacity.","n","năng lực xử lý",0]]]]},
+{"i":7,"vi":"Dịch vụ retouch nào có tỉ lệ bị trả lại thấp nhất?","g":[
+ ["S",[["Which","det","nào",0],["retouching","n","chỉnh sửa ảnh",0],["service","n","dịch vụ",0]]],
+ ["V",[["has","v","có",0]]],
+ ["O",[["the","det","",0],["lowest","adj","thấp nhất",0],["rejection","n","bị trả lại",1],["rate?","n","tỉ lệ",1]]]]},
+{"i":8,"vi":"Trưởng studio có thể chuyển ảnh sang cho một retoucher bên ngoài.","g":[
+ ["S",[["A","det","",0],["studio","n","studio",0],["lead","n","trưởng nhóm",0]]],
+ ["V",[["can","aux","có thể",0],["reroute","v","chuyển hướng",1]]],
+ ["O",[["images","n","ảnh",0]]],
+ ["A",[["to","prep","sang",0],["an","det","",0],["external","adj","bên ngoài",0],["retoucher.","n","thợ chỉnh ảnh",0]]]]},
+{"i":9,"vi":"Creative Force là giải pháp quản lý sản xuất trọn vẹn từ đầu đến cuối.","g":[
+ ["S",[["Creative","n","Creative",0],["Force","n","Force",0]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["end-to-end","adj","từ đầu đến cuối",1],["production","n","sản xuất",0],["management.","n","quản lý",0]]]]},
+{"i":10,"vi":"Tôi từng kèm cặp hai bạn data scientist junior.","g":[
+ ["S",[["I","pron","tôi",0]]],
+ ["V",[["mentored","v","đã kèm cặp",1]]],
+ ["O",[["two","num","hai",0],["junior","adj","mới vào nghề",0],["data","n","dữ liệu",0],["scientists.","n","nhà khoa học",0]]]]},
+{"i":11,"vi":"Bọn mình dùng pair programming để giúp kỹ sư mới làm quen nhanh.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["use","v","dùng",0]]],
+ ["O",[["pair","n","cặp",1],["programming","n","lập trình",1]]],
+ ["A",[["to","part","để",0],["onboard","v","hướng dẫn hội nhập",0],["new","adj","mới",0],["engineers.","n","kỹ sư",0]]]]},
+{"i":12,"vi":"Mình lên kế hoạch chuyển giao kiến thức trước khi bạn đi nghỉ nhé.","g":[
+ ["V",[["Let's","v","chúng ta hãy",0],["plan","v","lên kế hoạch",0]]],
+ ["O",[["a","det","",0],["knowledge","n","kiến thức",1],["transfer","n","chuyển giao",1]]],
+ ["A",[["before","conj","trước khi",0],["you","pron","bạn",0],["go","v","đi",0],["on","prep","vào",0],["holiday.","n","kỳ nghỉ",0]]]]}
+]

@@ -1,0 +1,62 @@
+[
+{"i":0,"vi":"Sprint này bọn mình tập trung vào model QC.","g":[
+ ["A",[["This","det","này",0],["sprint","n","sprint",1]]],
+ ["S",[["we","pron","chúng tôi",0]]],
+ ["V",[["focus","v","tập trung",0]]],
+ ["A",[["on","prep","vào",0],["the","det","",0],["QC","n","QC",0],["model.","n","model",0]]]]},
+{"i":1,"vi":"Tạm thời cứ cho nó vào backlog đã.","g":[
+ ["V",[["Put","v","đưa, cho",0]]],
+ ["O",[["it","pron","nó",0]]],
+ ["A",[["in","prep","vào",0],["the","det","",0],["backlog","n","backlog",1]]],
+ ["A",[["for","prep","trong",0],["now.","adv","lúc này",0]]]]},
+{"i":2,"vi":"Bạn tạo giúp một ticket cho con bug đó được không?","g":[
+ ["V",[["Can","aux","có thể",0]]],
+ ["S",[["you","pron","bạn",0]]],
+ ["V",[["create","v","tạo",0]]],
+ ["O",[["a","det","",0],["ticket","n","ticket",1],["for","prep","cho",0],["that","det","đó",0],["bug?","n","lỗi",0]]]]},
+{"i":3,"vi":"Bạn ước tính việc này mất bao lâu?","g":[
+ ["A",[["How","adv","bao",0],["long","adv","lâu",0]]],
+ ["V",[["do","aux","(trợ động từ)",0]]],
+ ["S",[["you","pron","bạn",0]]],
+ ["V",[["estimate","v","ước tính",1]]],
+ ["O",[["it","pron","nó",0],["will","aux","sẽ",0],["take?","v","mất",0]]]]},
+{"i":4,"vi":"Là trưởng nhóm studio, tôi muốn thấy các ảnh lỗi trước tiên.","g":[
+ ["A",[["As","prep","với vai trò",1],["a","det","",0],["studio","n","studio",0],["lead,","n","trưởng nhóm",0]]],
+ ["S",[["I","pron","tôi",0]]],
+ ["V",[["want","v","muốn",1]]],
+ ["O",[["to","part","(để)",0],["see","v","xem",0],["failed","adj","bị lỗi",0],["images","n","ảnh",0],["first.","adv","trước tiên",0]]]]},
+{"i":5,"vi":"Tiêu chí nghiệm thu của ticket này là gì?","g":[
+ ["C",[["What","pron","gì",0]]],
+ ["V",[["are","v","là",0]]],
+ ["S",[["the","det","",0],["acceptance","n","nghiệm thu",1],["criteria","n","tiêu chí",1],["for","prep","của",0],["this","det","này",0],["ticket?","n","ticket",0]]]]},
+{"i":6,"vi":"Team chấm việc này năm story point.","g":[
+ ["S",[["The","det","",0],["team","n","nhóm",0]]],
+ ["V",[["gave","v","đã cho",0]]],
+ ["O",[["it","pron","nó",0]]],
+ ["O",[["five","num","năm",0],["story","n","story",1],["points.","n","điểm",1]]]]},
+{"i":7,"vi":"Chuyện đó để buổi retro mình bàn nhé.","g":[
+ ["V",[["Let's","v","mình hãy",0],["discuss","v","thảo luận",0]]],
+ ["O",[["that","pron","việc đó",0]]],
+ ["A",[["in","prep","trong",0],["the","det","",0],["retrospective.","n","buổi retro",1]]]]},
+{"i":8,"vi":"Theo definition of done của team thì phải có test và một lần chạy eval.","g":[
+ ["S",[["Our","det","của chúng tôi",0],["definition","n","định nghĩa",1],["of","prep","về",1],["done","adj","hoàn thành",1]]],
+ ["V",[["includes","v","bao gồm",0]]],
+ ["O",[["tests","n","test",0],["and","conj","và",0],["an","det","",0],["eval","n","eval",0],["run.","n","lần chạy",0]]]]},
+{"i":9,"vi":"Giờ mà thêm video vào thì là scope creep rồi.","g":[
+ ["S",[["Adding","v","thêm",0],["video","n","video",0],["now","adv","bây giờ",0]]],
+ ["V",[["would","aux","sẽ",0],["be","v","là",0]]],
+ ["C",[["scope","n","phạm vi",1],["creep.","n","phình dần",1]]]]},
+{"i":10,"vi":"Sản phẩm bàn giao là một API chạy được và một bản báo cáo.","g":[
+ ["S",[["The","det","",0],["deliverable","n","sản phẩm bàn giao",1]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["a","det","",0],["working","adj","chạy được",0],["API","n","API",0],["and","conj","và",0],["a","det","",0],["report.","n","báo cáo",0]]]]},
+{"i":11,"vi":"Bọn mình đã chấp nhận nợ kỹ thuật để kịp ship bản demo.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["took","v","nhận",0],["on","adv","lấy, gánh",0]]],
+ ["O",[["technical","adj","kỹ thuật",1],["debt","n","nợ",1]]],
+ ["A",[["to","part","để",0],["ship","v","ra mắt",0],["the","det","",0],["demo.","n","bản demo",0]]]]},
+{"i":12,"vi":"Mình refactor worker trước rồi hãy thêm video.","g":[
+ ["V",[["Let's","v","mình hãy",0],["refactor","v","tái cấu trúc",1]]],
+ ["O",[["the","det","",0],["worker","n","worker",0]]],
+ ["A",[["before","prep","trước khi",0],["adding","v","thêm",0],["video.","n","video",0]]]]}
+]

@@ -1,0 +1,65 @@
+[
+{"i":0,"vi":"Mọi thay đổi prompt đều được bọn mình test trước khi release.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["test","v","kiểm thử",1]]],
+ ["O",[["every","det","mọi",0],["prompt","n","prompt",0],["change","n","thay đổi",0]]],
+ ["A",[["before","prep","trước",0],["release.","n","phát hành",0]]]]},
+{"i":1,"vi":"Điểm trung bình là 7,8 trên 10.","g":[
+ ["S",[["The","det","",0],["average","adj","trung bình",0],["score","n","điểm số",1]]],
+ ["V",[["was","v","là",0]]],
+ ["C",[["7.8","num","7,8",0],["out","adv","trên",0],["of","prep","tổng",0],["10.","num","10",0]]]]},
+{"i":2,"vi":"Độ chính xác khi gắn tag giờ đã đạt 92%.","g":[
+ ["S",[["Tagging","n","gắn tag",0],["accuracy","n","độ chính xác",1]]],
+ ["V",[["is","v","là",0]]],
+ ["A",[["now","adv","bây giờ",0]]],
+ ["C",[["92","num","92",0],["percent.","n","phần trăm",0]]]]},
+{"i":3,"vi":"Mình sẽ gửi kết quả lên channel nhé.","g":[
+ ["S",[["I'll","pron","tôi sẽ",0]]],
+ ["V",[["share","v","chia sẻ",0]]],
+ ["O",[["the","det","",0],["results","n","kết quả",1]]],
+ ["A",[["in","prep","trong",0],["the","det","",0],["channel.","n","kênh chat",0]]]]},
+{"i":4,"vi":"Bọn mình tự xây một benchmark riêng gồm 200 ảnh sản phẩm.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["built","v","đã xây dựng",0]]],
+ ["O",[["our","det","của chúng tôi",0],["own","adj","riêng",0],["benchmark","n","bộ đánh giá chuẩn",1],["of","prep","gồm",0],["200","num","200",0],["product","n","sản phẩm",0],["images.","n","ảnh",0]]]]},
+{"i":5,"vi":"Hai retoucher đã gán nhãn ground truth.","g":[
+ ["S",[["Two","num","hai",0],["retouchers","n","thợ chỉnh ảnh",0]]],
+ ["V",[["labelled","v","đã gán nhãn",0]]],
+ ["O",[["the","det","",0],["ground","n","chuẩn",1],["truth.","n","đáp án",1]]]]},
+{"i":6,"vi":"Bản release nào cũng phải chạy qua golden dataset.","g":[
+ ["S",[["Every","det","mọi",0],["release","n","bản phát hành",0]]],
+ ["V",[["runs","v","chạy",0]]],
+ ["A",[["against","prep","đối chiếu với",0],["the","det","",0],["golden","adj","chuẩn vàng",1],["dataset.","n","bộ dữ liệu",1]]]]},
+{"i":7,"vi":"Bọn mình dùng LLM-as-a-judge, nhưng có đối chiếu lại với người chấm.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["use","v","dùng",0]]],
+ ["O",[["LLM-as-a-judge,","n","LLM làm giám khảo",1]]],
+ ["X",[["but","conj","nhưng",0]]],
+ ["S",[["we","pron","chúng tôi",0]]],
+ ["V",[["check","v","kiểm tra",0]]],
+ ["O",[["it","pron","nó",0]]],
+ ["A",[["against","prep","đối chiếu với",0],["humans.","n","con người",0]]]]},
+{"i":8,"vi":"Mình cần hiệu chỉnh judge trước khi tin vào điểm số của nó.","g":[
+ ["S",[["We","pron","chúng ta",0]]],
+ ["V",[["need","v","cần",0],["to","part","(để)",0],["calibrate","v","hiệu chỉnh",1]]],
+ ["O",[["the","det","",0],["judge","n","giám khảo",0]]],
+ ["A",[["before","conj","trước khi",0],["we","pron","chúng ta",0],["trust","v","tin",0],["its","det","của nó",0],["numbers.","n","con số",0]]]]},
+{"i":9,"vi":"Bộ eval đã phát hiện độ chính xác màu sắc bị tụt.","g":[
+ ["S",[["The","det","",0],["eval","n","bài đánh giá",0]]],
+ ["V",[["caught","v","đã bắt được",0]]],
+ ["O",[["a","det","",0],["regression","n","sự thụt lùi",1],["in","prep","ở",0],["colour","n","màu sắc",0],["accuracy.","n","độ chính xác",0]]]]},
+{"i":10,"vi":"Mình báo cáo chỉ số nào cho khách hàng?","g":[
+ ["O",[["Which","det","nào",0],["metric","n","chỉ số",1]]],
+ ["V",[["do","aux","(trợ động từ)",0]]],
+ ["S",[["we","pron","chúng ta",0]]],
+ ["V",[["report","v","báo cáo",0]]],
+ ["A",[["to","prep","cho",0],["the","det","",0],["customer?","n","khách hàng",0]]]]},
+{"i":11,"vi":"Precision cao nghĩa là ít báo động nhầm.","g":[
+ ["S",[["High","adj","cao",0],["precision","n","độ chính xác",1]]],
+ ["V",[["means","v","nghĩa là",0]]],
+ ["O",[["few","adj","ít",0],["false","adj","sai",0],["alarms.","n","báo động",0]]]]},
+{"i":12,"vi":"Mức đồng thuận giữa những người gán nhãn chỉ đạt 80%.","g":[
+ ["S",[["Inter-annotator","adj","giữa người gán nhãn",1],["agreement","n","mức đồng thuận",1]]],
+ ["V",[["was","v","là",0]]],
+ ["C",[["only","adv","chỉ",0],["80","num","80",0],["percent.","n","phần trăm",0]]]]}
+]

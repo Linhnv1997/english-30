@@ -1,0 +1,57 @@
+[
+{"i":0,"vi":"Mình xác nhận lại chút, hạn chót là thứ Sáu đúng không?","g":[
+ ["X",[["Just","adv","chỉ",0],["to","part","để",0],["confirm,","v","xác nhận",1]]],
+ ["S",[["the","det","",0],["deadline","n","hạn chót",0]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["Friday?","n","thứ Sáu",0]]]]},
+{"i":1,"vi":"Bạn có thể làm rõ 'xong' ở đây nghĩa là thế nào không?","g":[
+ ["V",[["Could","aux","có thể",0]]],
+ ["S",[["you","pron","bạn",0]]],
+ ["V",[["clarify","v","làm rõ",1]]],
+ ["O",[["what","pron","điều gì",0],["'done'","adj","'xong'",0],["means","v","nghĩa là",0],["here?","adv","ở đây",0]]]]},
+{"i":2,"vi":"Tôi đề xuất mình thử trước với một studio.","g":[
+ ["S",[["I","pron","tôi",0]]],
+ ["V",[["suggest","v","đề xuất",1]]],
+ ["O",[["we","pron","chúng ta",0],["test","v","thử nghiệm",0],["it","pron","nó",0],["with","prep","với",0],["one","num","một",0],["studio","n","studio",0],["first.","adv","trước",0]]]]},
+{"i":3,"vi":"Tôi đồng ý với kế hoạch, chỉ cần sửa một chỗ nhỏ.","g":[
+ ["S",[["I","pron","tôi",0]]],
+ ["V",[["agree","v","đồng ý",1]]],
+ ["A",[["with","prep","với",0],["the","det","",0],["plan,","n","kế hoạch",0]]],
+ ["A",[["with","prep","với",0],["one","num","một",0],["small","adj","nhỏ",0],["change.","n","thay đổi",0]]]]},
+{"i":4,"vi":"Mình thống nhất chỉ số thành công trước khi bắt tay vào làm nhé.","g":[
+ ["V",[["Let's","v","hãy cùng",0],["align","v","thống nhất",1]]],
+ ["A",[["on","prep","về",1],["the","det","",0],["success","n","thành công",0],["metric","n","chỉ số",0]]],
+ ["A",[["before","conj","trước khi",0],["we","pron","chúng ta",0],["build.","v","xây dựng",0]]]]},
+{"i":5,"vi":"Tôi muốn chắc chắn là mọi người hiểu giống nhau về phạm vi công việc.","g":[
+ ["S",[["I","pron","tôi",0]]],
+ ["V",[["want","v","muốn",0]]],
+ ["O",[["to","part","(để)",0],["make","v","làm",0],["sure","adj","chắc chắn",0],["we're","pron","chúng ta",0],["on","prep","ở",1],["the","det","",1],["same","adj","cùng",1],["page","n","trang",1],["about","prep","về",0],["scope.","n","phạm vi",0]]]]},
+{"i":6,"vi":"Xin lỗi, để tôi hỏi lại theo cách khác.","g":[
+ ["X",[["Sorry,","intj","xin lỗi",0]]],
+ ["V",[["let","v","để",0]]],
+ ["O",[["me","pron","tôi",0],["rephrase","v","nói lại",1],["the","det","",0],["question.","n","câu hỏi",0]]]]},
+{"i":7,"vi":"Tôi đang giả định là đa số ảnh có nền trắng.","g":[
+ ["S",[["My","det","của tôi",0],["assumption","n","giả định",1]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["that","conj","rằng",0],["most","det","hầu hết",0],["images","n","ảnh",0],["are","v","là",0],["on","prep","trên",0],["white","adj","trắng",0],["backgrounds.","n","phông nền",0]]]]},
+{"i":8,"vi":"Nếu thấy timeline không thực tế thì cứ thoải mái phản biện nhé.","g":[
+ ["V",[["Feel","v","cảm thấy",0]]],
+ ["C",[["free","adj","thoải mái",0],["to","part","(để)",0],["push","v","phản bác",1],["back","adv","(phản bác)",1]]],
+ ["A",[["if","conj","nếu",0],["the","det","",0],["timeline","n","timeline",0],["is","v","là",0],["unrealistic.","adj","không thực tế",0]]]]},
+{"i":9,"vi":"Cái phải đánh đổi ở đây là chất lượng với tốc độ.","g":[
+ ["S",[["The","det","",0],["trade-off","n","sự đánh đổi",1]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["quality","n","chất lượng",0],["versus","prep","so với",0],["speed.","n","tốc độ",0]]]]},
+{"i":10,"vi":"Mình ghi lại các yêu cầu trước đã nhé.","g":[
+ ["V",[["Let's","v","hãy cùng",0],["write","v","viết",0],["down","adv","ra",0]]],
+ ["O",[["the","det","",0],["requirements","n","yêu cầu",1]]],
+ ["A",[["first.","adv","trước",0]]]]},
+{"i":11,"vi":"Use case chính là các studio có hàng nghìn SKU.","g":[
+ ["S",[["The","det","",0],["main","adj","chính",0],["use","n","sử dụng",1],["case","n","tình huống",1]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["studios","n","studio",0],["with","prep","có",0],["thousands","n","hàng nghìn",0],["of","prep","(của)",0],["SKUs.","n","mã hàng",0]]]]},
+{"i":12,"vi":"Độ trễ dưới năm giây là một yêu cầu phi chức năng.","g":[
+ ["S",[["Latency","n","độ trễ",0],["under","prep","dưới",0],["five","num","năm",0],["seconds","n","giây",0]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["a","det","một",0],["non-functional","adj","phi chức năng",1],["requirement.","n","yêu cầu",1]]]]}
+]

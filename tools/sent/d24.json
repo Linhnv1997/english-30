@@ -1,0 +1,59 @@
+[
+{"i":0,"vi":"Mình vẫn kịp tiến độ cho thứ Sáu chứ?","g":[
+ ["V",[["Are","v","có",0]]],
+ ["S",[["we","pron","chúng ta",0]]],
+ ["A",[["still","adv","vẫn",0]]],
+ ["C",[["on","prep","đúng",1],["track","n","tiến độ",1]]],
+ ["A",[["for","prep","cho",0],["Friday?","n","thứ Sáu",0]]]]},
+{"i":1,"vi":"Đơn đặt GPU đang bị chậm hai ngày.","g":[
+ ["V",[["There's","v","có",0]]],
+ ["S",[["a","det","",0],["two-day","adj","hai ngày",0],["delay","n","sự chậm trễ",1]]],
+ ["A",[["on","prep","ở",0],["the","det","",0],["GPU","n","GPU",0],["order.","n","đơn đặt hàng",0]]]]},
+{"i":2,"vi":"Model mới dự kiến khi nào xong?","g":[
+ ["C",[["What's","pron","là gì",0]]],
+ ["S",[["the","det","",0],["ETA","n","thời gian dự kiến",1],["on","prep","của",0],["the","det","",0],["new","adj","mới",0],["model?","n","model",0]]]]},
+{"i":3,"vi":"Trước mai mình sẽ làm xong phần test.","g":[
+ ["S",[["I'll","pron","tôi sẽ",0]]],
+ ["V",[["finish","v","hoàn thành",1]]],
+ ["O",[["the","det","",0],["tests","n","test",0]]],
+ ["A",[["by","prep","trước",0],["tomorrow.","adv","ngày mai",0]]]]},
+{"i":4,"vi":"Báo trước với mọi người: tối nay API sẽ tạm ngừng.","g":[
+ ["X",[["Just","adv","chỉ",0],["a","det","",0],["heads-up:","n","báo trước",1]]],
+ ["S",[["the","det","",0],["API","n","API",0]]],
+ ["V",[["will","aux","sẽ",0],["be","v","bị",0]]],
+ ["C",[["down","adj","ngừng chạy",0]]],
+ ["A",[["tonight.","adv","tối nay",0]]]]},
+{"i":5,"vi":"Bản release có thể bị lùi một tuần.","g":[
+ ["S",[["The","det","",0],["release","n","bản phát hành",0]]],
+ ["V",[["might","aux","có thể",0],["slip","v","bị trễ",1]]],
+ ["A",[["by","prep","khoảng",0],["a","det","",0],["week.","n","tuần",0]]]]},
+{"i":6,"vi":"Mình đã chừa thêm hai ngày dự phòng cho việc test.","g":[
+ ["S",[["I","pron","tôi",0]]],
+ ["V",[["added","v","đã thêm",0]]],
+ ["O",[["two","num","hai",0],["days","n","ngày",0],["of","prep","của",0],["buffer","n","dự phòng",1]]],
+ ["A",[["for","prep","cho",0],["testing.","n","việc test",0]]]]},
+{"i":7,"vi":"Trong lúc chờ bản fix thì đã có cách xử lý tạm.","g":[
+ ["V",[["There's","v","có",0]]],
+ ["S",[["a","det","",0],["workaround","n","cách xử lý tạm",1]]],
+ ["A",[["until","conj","cho đến khi",0],["the","det","",0],["fix","n","bản sửa",0],["is","v","được",0],["out.","adv","tung ra",0]]]]},
+{"i":8,"vi":"Cứ cho mình con số ước chừng thôi, không cần chính xác đâu.","g":[
+ ["A",[["Just","adv","cứ",0]]],
+ ["V",[["give","v","cho",0]]],
+ ["O",[["me","pron","tôi",0]]],
+ ["O",[["a","det","",0],["ballpark","n","ước chừng",1],["figure,","n","con số",1],["not","part","không",0],["an","det","",0],["exact","adj","chính xác",0],["number.","n","con số",0]]]]},
+{"i":9,"vi":"Mình thà hứa ít mà làm được nhiều hơn.","g":[
+ ["S",[["I'd","pron","tôi sẽ",0]]],
+ ["V",[["rather","adv","thà",0],["under-promise","v","hứa ít",1],["and","conj","và",1],["over-deliver.","v","làm vượt mong đợi",1]]]]},
+{"i":10,"vi":"Tính năng video đang tạm dừng.","g":[
+ ["S",[["The","det","",0],["video","n","video",0],["feature","n","tính năng",0]]],
+ ["V",[["is","v","đang",0]]],
+ ["C",[["on","prep","trong",1],["hold.","n","tạm dừng",1]]]]},
+{"i":11,"vi":"Sprint này mình không còn sức nhận thêm việc đó.","g":[
+ ["S",[["I","pron","tôi",0]]],
+ ["V",[["don't","aux","không",0],["have","v","có",0]]],
+ ["O",[["capacity","n","khả năng nhận việc",1],["for","prep","cho",0],["that","pron","việc đó",0]]],
+ ["A",[["this","det","này",0],["sprint.","n","sprint",0]]]]},
+{"i":12,"vi":"Tính năng export cần khoảng bao nhiêu công sức?","g":[
+ ["C",[["What's","pron","là gì",0]]],
+ ["S",[["the","det","",0],["level","n","mức",1],["of","prep","của",1],["effort","n","công sức",1],["for","prep","cho",0],["the","det","",0],["export","n","xuất file",0],["feature?","n","tính năng",0]]]]}
+]

@@ -1,0 +1,63 @@
+[
+{"i":0,"vi":"Giày và túi xách đi theo những quy trình khác nhau.","g":[
+ ["S",[["Shoes","n","giày",0],["and","conj","và",0],["bags","n","túi xách",0]]],
+ ["V",[["follow","v","theo",0]]],
+ ["O",[["different","adj","khác nhau",0],["workflows.","n","quy trình",1]]]]},
+{"i":1,"vi":"Retouch xong là task được chuyển sang bước QC.","g":[
+ ["S",[["The","det","",0],["task","n","đầu việc",1]]],
+ ["V",[["moves","v","chuyển",0]]],
+ ["A",[["to","prep","sang",0],["QC","n","QC",0]]],
+ ["A",[["once","conj","khi, ngay khi",0],["the","det","",0],["retouch","n","chỉnh sửa ảnh",0],["is","aux","được",0],["done.","v","hoàn thành",0]]]]},
+{"i":2,"vi":"Hiện giờ bước nào đang tốn thời gian nhất?","g":[
+ ["S",[["Which","det","nào",0],["step","n","bước",1]]],
+ ["V",[["takes","v","tốn",0]]],
+ ["O",[["the","det","",0],["longest","adj","lâu nhất",0]]],
+ ["A",[["right","adv","ngay",0],["now?","adv","bây giờ",0]]]]},
+{"i":3,"vi":"Art director là người duyệt bộ ảnh được chọn cuối cùng.","g":[
+ ["S",[["The","det","",0],["art","n","nghệ thuật",0],["director","n","giám đốc",0]]],
+ ["V",[["approves","v","phê duyệt",1]]],
+ ["O",[["the","det","",0],["final","adj","cuối cùng",0],["selection.","n","lựa chọn",0]]]]},
+{"i":4,"vi":"Tuần này retouch đang là điểm nghẽn.","g":[
+ ["S",[["Retouching","n","chỉnh sửa ảnh",0]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["the","det","",0],["bottleneck","n","điểm nghẽn",1]]],
+ ["A",[["this","det","này",0],["week.","n","tuần",0]]]]},
+{"i":5,"vi":"Mỗi sản phẩm thường có từ sáu đến tám asset.","g":[
+ ["S",[["Each","det","mỗi",0],["product","n","sản phẩm",0]]],
+ ["A",[["usually","adv","thường",0]]],
+ ["V",[["has","v","có",0]]],
+ ["O",[["six","num","sáu",0],["to","prep","đến",0],["eight","num","tám",0],["assets.","n","tài sản số",1]]]]},
+{"i":6,"vi":"Chúng tôi gắn metadata như màu sắc và SKU vào mọi file.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["attach","v","gắn",0]]],
+ ["O",[["metadata","n","siêu dữ liệu",1],["such","adj","chẳng hạn",0],["as","prep","như",0],["colour","n","màu sắc",0],["and","conj","và",0],["SKU","n","mã hàng",0]]],
+ ["A",[["to","prep","vào",0],["every","det","mọi",0],["file.","n","file",0]]]]},
+{"i":7,"vi":"Một mẫu có thể có nhiều SKU, mỗi màu một mã.","g":[
+ ["S",[["One","num","một",0],["style","n","mẫu thiết kế",0]]],
+ ["V",[["can","aux","có thể",0],["have","v","có",0]]],
+ ["O",[["several","det","nhiều",0],["SKUs,","n","mã hàng",1],["one","num","một",0],["for","prep","cho",0],["each","det","mỗi",0],["colour.","n","màu",0]]]]},
+{"i":8,"vi":"Asset hoàn thiện được tự động đẩy sang hệ thống DAM của khách hàng.","g":[
+ ["S",[["Finished","adj","đã hoàn thiện",0],["assets","n","tài sản số",0]]],
+ ["V",[["are","aux","được",0],["pushed","v","đẩy",0]]],
+ ["A",[["to","prep","sang",0],["the","det","",0],["client's","n","của khách hàng",0],["DAM","n","hệ thống quản lý tài sản số",1]]],
+ ["A",[["automatically.","adv","tự động",0]]]]},
+{"i":9,"vi":"Với sản xuất dạng dòng chảy, task của ảnh nào vừa xong thì ảnh đó chuyển ngay sang bước tiếp theo.","g":[
+ ["A",[["With","prep","với",0],["flow","n","dòng chảy",1],["production,","n","sản xuất",1]]],
+ ["S",[["an","det","",0],["image","n","ảnh",0]]],
+ ["V",[["moves","v","chuyển",0]]],
+ ["A",[["on","adv","tiếp",0]]],
+ ["A",[["as","adv","ngay",0],["soon","adv","khi",0],["as","conj","(ngay khi)",0],["its","det","của nó",0],["task","n","đầu việc",0],["is","aux","được",0],["finished.","v","hoàn thành",0]]]]},
+{"i":10,"vi":"Chúng tôi tích hợp model QC vào quy trình hiện có.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["integrate","v","tích hợp",1]]],
+ ["O",[["the","det","",0],["QC","n","kiểm tra chất lượng",0],["model","n","mô hình",0]]],
+ ["A",[["into","prep","vào",0],["the","det","",0],["existing","adj","hiện có",0],["workflow.","n","quy trình",0]]]]},
+{"i":11,"vi":"Hầu hết khách hàng doanh nghiệp đều cần tích hợp API với hệ thống DAM của họ.","g":[
+ ["S",[["Most","det","hầu hết",0],["enterprise","n","doanh nghiệp",0],["customers","n","khách hàng",0]]],
+ ["V",[["need","v","cần",0]]],
+ ["O",[["an","det","",0],["API","n","API",1],["integration","n","tích hợp",1],["with","prep","với",0],["their","det","của họ",0],["DAM.","n","hệ thống DAM",0]]]]},
+{"i":12,"vi":"Hãy hiểu nghiệp vụ trước rồi hãy đề xuất tính năng AI.","g":[
+ ["V",[["Learn","v","tìm hiểu",0]]],
+ ["O",[["the","det","",0],["business","n","kinh doanh",1],["domain","n","lĩnh vực",1]]],
+ ["A",[["before","prep","trước khi",0],["proposing","v","đề xuất",0],["AI","n","AI",0],["features.","n","tính năng",0]]]]}
+]

@@ -1,0 +1,64 @@
+[
+{"i":0,"vi":"Khách hàng yêu cầu xuất ảnh lên website của họ nhanh hơn.","g":[
+ ["S",[["The","det","",0],["customer","n","khách hàng",1]]],
+ ["V",[["asked","v","yêu cầu",0]]],
+ ["A",[["for","prep","(xin)",0],["a","det","",0],["faster","adj","nhanh hơn",0],["export","n","việc xuất",0],["to","prep","lên",0],["their","det","của họ",0],["website.","n","website",0]]]]},
+{"i":1,"vi":"Mỗi thương hiệu có phong cách và quy tắc riêng.","g":[
+ ["S",[["Each","det","mỗi",0],["brand","n","thương hiệu",1]]],
+ ["V",[["has","v","có",0]]],
+ ["O",[["its","det","của nó",0],["own","adj","riêng",0],["look","n","phong cách",0],["and","conj","và",0],["rules.","n","quy tắc",0]]]]},
+{"i":2,"vi":"Các nhà bán lẻ lớn chụp hàng nghìn sản phẩm mỗi tuần.","g":[
+ ["S",[["Large","adj","lớn",0],["retailers","n","nhà bán lẻ",1]]],
+ ["V",[["shoot","v","chụp",0]]],
+ ["O",[["thousands","n","hàng nghìn",0],["of","prep","(của)",0],["products","n","sản phẩm",0]]],
+ ["A",[["every","det","mỗi",0],["week.","n","tuần",0]]]]},
+{"i":3,"vi":"Tính năng này do ba khách hàng yêu cầu.","g":[
+ ["S",[["This","det","này",0],["feature","n","tính năng",1]]],
+ ["V",[["was","aux","được",0],["requested","v","yêu cầu",0]]],
+ ["A",[["by","prep","bởi",0],["three","num","ba",0],["customers.","n","khách hàng",0]]]]},
+{"i":4,"vi":"Các team e-commerce cần ảnh cho nhiều kênh cùng lúc.","g":[
+ ["S",[["E-commerce","n","thương mại điện tử",1],["teams","n","nhóm",0]]],
+ ["V",[["need","v","cần",0]]],
+ ["O",[["images","n","ảnh",0]]],
+ ["A",[["for","prep","cho",0],["many","det","nhiều",0],["channels","n","kênh",0]]],
+ ["A",[["at","prep","cùng",0],["once.","adv","lúc",0]]]]},
+{"i":5,"vi":"Thứ Sáu mình chia sẻ kết quả với các bên liên quan nhé.","g":[
+ ["V",[["Let's","v","hãy cùng",0],["share","v","chia sẻ",0]]],
+ ["O",[["the","det","",0],["results","n","kết quả",0]]],
+ ["A",[["with","prep","với",0],["the","det","",0],["stakeholders","n","bên liên quan",1]]],
+ ["A",[["on","prep","vào",0],["Friday.","n","thứ Sáu",0]]]]},
+{"i":6,"vi":"Onboard một studio mới mất khoảng hai tuần.","g":[
+ ["S",[["Onboarding","n","tiếp nhận, làm quen",1],["a","det","",0],["new","adj","mới",0],["studio","n","studio",0]]],
+ ["V",[["takes","v","mất",0]]],
+ ["O",[["about","adv","khoảng",0],["two","num","hai",0],["weeks.","n","tuần",0]]]]},
+{"i":7,"vi":"Hỗ trợ tốt thì tỉ lệ khách rời bỏ sẽ thấp.","g":[
+ ["S",[["Good","adj","tốt",0],["support","n","hỗ trợ",0]]],
+ ["V",[["keeps","v","giữ",0]]],
+ ["O",[["churn","n","tỉ lệ khách rời bỏ",1]]],
+ ["C",[["low.","adj","thấp",0]]]]},
+{"i":8,"vi":"Là một công ty SaaS, sprint nào chúng tôi cũng ra mắt cải tiến.","g":[
+ ["A",[["As","prep","là",0],["a","det","",0],["SaaS","n","phần mềm dạng dịch vụ",1],["company,","n","công ty",0]]],
+ ["S",[["we","pron","chúng tôi",0]]],
+ ["V",[["ship","v","phát hành",0]]],
+ ["O",[["improvements","n","cải tiến",0]]],
+ ["A",[["every","det","mỗi",0],["sprint.","n","sprint",0]]]]},
+{"i":9,"vi":"Khách hàng doanh nghiệp lớn thường yêu cầu đăng nhập một lần (SSO) và báo cáo tùy chỉnh.","g":[
+ ["S",[["Enterprise","n","doanh nghiệp",1],["customers","n","khách hàng",1]]],
+ ["A",[["often","adv","thường",0]]],
+ ["V",[["ask","v","yêu cầu",0]]],
+ ["A",[["for","prep","(xin)",0],["single","adj","một lần",0],["sign-on","n","đăng nhập",0],["and","conj","và",0],["custom","adj","tùy chỉnh",0],["reports.","n","báo cáo",0]]]]},
+{"i":10,"vi":"Chúng tôi cá nhân hoá câu trả lời dựa trên hồ sơ người dùng.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["personalise","v","cá nhân hoá",1]]],
+ ["O",[["answers","n","câu trả lời",0]]],
+ ["A",[["using","v","dùng",0],["the","det","",0],["user's","n","của người dùng",0],["profile.","n","hồ sơ",0]]]]},
+{"i":11,"vi":"Tôi từng xây một hệ thống gợi ý cho nội dung ngành dược.","g":[
+ ["S",[["I","pron","tôi",0]]],
+ ["V",[["built","v","xây dựng",0]]],
+ ["O",[["a","det","",0],["recommendation","n","gợi ý",1],["system","n","hệ thống",1]]],
+ ["A",[["for","prep","cho",0],["pharma","n","ngành dược",0],["content.","n","nội dung",0]]]]},
+{"i":12,"vi":"Model next-best-action chọn ra kênh và nội dung phù hợp.","g":[
+ ["S",[["The","det","",0],["next-best-action","adj","hành động tốt nhất tiếp theo",1],["model","n","mô hình",0]]],
+ ["V",[["chose","v","đã chọn",0]]],
+ ["O",[["the","det","",0],["channel","n","kênh",0],["and","conj","và",0],["the","det","",0],["content.","n","nội dung",0]]]]}
+]

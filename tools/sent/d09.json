@@ -1,0 +1,60 @@
+[
+{"i":0,"vi":"Người dùng tìm trong catalogue bằng ngôn ngữ đời thường.","g":[
+ ["S",[["Users","n","người dùng",0]]],
+ ["V",[["search","v","tìm kiếm",1]]],
+ ["O",[["the","det","",0],["catalogue","n","danh mục sản phẩm",0]]],
+ ["A",[["in","prep","bằng",0],["plain","adj","đơn giản",0],["language.","n","ngôn ngữ",0]]]]},
+{"i":1,"vi":"Bọn mình đã index toàn bộ tài liệu style guide.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["indexed","v","đã lập chỉ mục",0]]],
+ ["O",[["every","det","mọi",0],["style","n","phong cách",0],["guide","n","hướng dẫn",0],["document.","n","tài liệu",1]]]]},
+{"i":2,"vi":"Câu truy vấn là 'váy hè màu đỏ dưới 100 euro'.","g":[
+ ["S",[["The","det","",0],["query","n","câu truy vấn",1]]],
+ ["V",[["was","v","là",0]]],
+ ["C",[["'red","adj","đỏ",0],["summer","n","mùa hè",0],["dress","n","váy",0],["under","prep","dưới",0],["100","num","100",0],["euros'.","n","euro",0]]]]},
+{"i":3,"vi":"Bọn mình chia tài liệu dài thành các chunk khoảng 500 token.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["split","v","chia",0]]],
+ ["O",[["long","adj","dài",0],["documents","n","tài liệu",0]]],
+ ["A",[["into","prep","thành",0],["chunks","n","đoạn nhỏ",1],["of","prep","gồm",0],["about","adv","khoảng",0],["500","num","500",0],["tokens.","n","token",0]]]]},
+{"i":4,"vi":"Với mỗi ảnh sản phẩm, bọn mình lưu một embedding.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["store","v","lưu",0]]],
+ ["O",[["an","det","",0],["embedding","n","vector biểu diễn",1]]],
+ ["A",[["for","prep","cho",0],["each","det","mỗi",0],["product","n","sản phẩm",0],["image.","n","ảnh",0]]]]},
+{"i":5,"vi":"Vector database trả về các sản phẩm gần nhất chỉ trong vài mili giây.","g":[
+ ["S",[["The","det","",0],["vector","n","vector",1],["database","n","cơ sở dữ liệu",1]]],
+ ["V",[["returns","v","trả về",0]]],
+ ["O",[["the","det","",0],["closest","adj","gần nhất",0],["products","n","sản phẩm",0]]],
+ ["A",[["in","prep","trong",0],["milliseconds.","n","mili giây",0]]]]},
+{"i":6,"vi":"Phần lớn câu trả lời tệ là do bước retrieval kém, chứ không phải do model.","g":[
+ ["S",[["Most","det","phần lớn",0],["bad","adj","tệ",0],["answers","n","câu trả lời",0]]],
+ ["V",[["came","v","xuất phát",0]]],
+ ["A",[["from","prep","từ",0],["bad","adj","kém",0],["retrieval,","n","truy xuất",1],["not","part","không phải",0],["from","prep","từ",0],["the","det","",0],["model.","n","mô hình",0]]]]},
+{"i":7,"vi":"Bọn mình rerank 20 kết quả đầu trước khi trả lời.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["rerank","v","sắp xếp lại",1]]],
+ ["O",[["the","det","",0],["top","adj","đầu",0],["twenty","num","hai mươi",0],["results","n","kết quả",0]]],
+ ["A",[["before","prep","trước khi",0],["answering.","v","trả lời",0]]]]},
+{"i":8,"vi":"Recall@10 tăng từ 70 lên 85 phần trăm.","g":[
+ ["S",[["Recall","n","độ bao phủ",1],["at","prep","tại",0],["ten","num","mười",0]]],
+ ["V",[["went","v","đã tăng",0]]],
+ ["A",[["from","prep","từ",0],["70","num","70",0],["to","prep","lên",0],["85","num","85",0],["percent.","n","phần trăm",0]]]]},
+{"i":9,"vi":"Lọc theo metadata giúp loại bỏ sản phẩm của các brand khác.","g":[
+ ["S",[["Metadata","n","metadata",1],["filtering","n","lọc",1]]],
+ ["V",[["keeps","v","giữ",0],["out","adv","ra ngoài",0]]],
+ ["O",[["products","n","sản phẩm",0],["from","prep","của",0],["other","adj","khác",0],["brands.","n","thương hiệu",0]]]]},
+{"i":10,"vi":"Tối nào bọn mình cũng index tài liệu mới.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["index","v","lập chỉ mục",1]]],
+ ["O",[["new","adj","mới",0],["documents","n","tài liệu",0]]],
+ ["A",[["every","det","mỗi",0],["night.","n","đêm",0]]]]},
+{"i":11,"vi":"Pipeline ingestion xử lý được cả PDF lẫn URL.","g":[
+ ["S",[["The","det","",0],["ingestion","n","nạp dữ liệu",1],["pipeline","n","pipeline",0]]],
+ ["V",[["handles","v","xử lý",0]]],
+ ["O",[["PDFs","n","file PDF",0],["and","conj","và",0],["URLs.","n","đường dẫn",0]]]]},
+{"i":12,"vi":"Hybrid search tìm được cả SKU chính xác lẫn các mẫu có kiểu dáng tương tự.","g":[
+ ["S",[["Hybrid","adj","kết hợp",1],["search","n","tìm kiếm",1]]],
+ ["V",[["finds","v","tìm thấy",0]]],
+ ["O",[["exact","adj","chính xác",0],["SKUs","n","mã SKU",0],["and","conj","và",0],["similar","adj","tương tự",0],["styles.","n","kiểu dáng",0]]]]}
+]

@@ -1,0 +1,62 @@
+[
+{"i":0,"vi":"Hàng đợi giúp hứng các đợt traffic tăng đột biến.","g":[
+ ["S",[["The","det","",0],["queue","n","hàng đợi",1]]],
+ ["V",[["absorbs","v","hấp thụ, hứng",0]]],
+ ["O",[["traffic","n","lưu lượng",0],["spikes.","n","đợt tăng vọt",0]]]]},
+{"i":1,"vi":"Khi ảnh đã sẵn sàng thì một event sẽ được phát đi.","g":[
+ ["S",[["An","det","",0],["event","n","sự kiện",1]]],
+ ["V",[["is","aux","được",0],["published","v","phát đi",0]]],
+ ["A",[["when","conj","khi",0],["the","det","",0],["image","n","ảnh",0],["is","v","thì",0],["ready.","adj","sẵn sàng",0]]]]},
+{"i":2,"vi":"Mỗi message đều chứa job ID.","g":[
+ ["S",[["Each","det","mỗi",0],["message","n","tin nhắn",1]]],
+ ["V",[["contains","v","chứa",0]]],
+ ["O",[["the","det","",0],["job","n","job",0],["ID.","n","mã",0]]]]},
+{"i":3,"vi":"Service QC luôn chờ để nhận ảnh mới.","g":[
+ ["S",[["The","det","",0],["QC","n","QC",0],["service","n","dịch vụ",1]]],
+ ["V",[["listens","v","lắng nghe",0]]],
+ ["A",[["for","prep","chờ",0],["new","adj","mới",0],["images.","n","ảnh",0]]]]},
+{"i":4,"vi":"Việc này đâu cần tới mười cái microservice.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["don't","aux","không",0],["need","v","cần",0]]],
+ ["O",[["ten","num","mười",0],["microservices","n","microservice",1]]],
+ ["A",[["for","prep","cho",0],["this.","pron","việc này",0]]]]},
+{"i":5,"vi":"Job bị lỗi sẽ được retry ba lần.","g":[
+ ["S",[["Failed","adj","bị lỗi",0],["jobs","n","job",0]]],
+ ["V",[["retry","v","thử lại",1]]],
+ ["A",[["three","num","ba",0],["times.","n","lần",0]]]]},
+{"i":6,"vi":"Handler phải idempotent, vì một message có thể đến hai lần.","g":[
+ ["S",[["The","det","",0],["handler","n","hàm xử lý",0]]],
+ ["V",[["must","aux","phải",0],["be","v","là",0]]],
+ ["C",[["idempotent","adj","idempotent",1]]],
+ ["A",[["because","conj","vì",0],["messages","n","tin nhắn",0],["can","aux","có thể",0],["arrive","v","đến",0],["twice.","adv","hai lần",0]]]]},
+{"i":7,"vi":"Sau ba lần lỗi, job sẽ bị chuyển vào dead-letter queue.","g":[
+ ["A",[["After","prep","sau",0],["three","num","ba",0],["failures,","n","lần lỗi",0]]],
+ ["S",[["the","det","",0],["job","n","job",0]]],
+ ["V",[["goes","v","đi, chuyển",0]]],
+ ["A",[["to","prep","vào",0],["the","det","",0],["dead-letter","n","thư lỗi",1],["queue.","n","hàng đợi",1]]]]},
+{"i":8,"vi":"Dashboard có tính eventual consistency: vài giây sau là dữ liệu cập nhật.","g":[
+ ["S",[["The","det","",0],["dashboard","n","dashboard",0]]],
+ ["V",[["has","v","có",0]]],
+ ["O",[["eventual","adj","sau cùng",1],["consistency:","n","tính nhất quán",1]]],
+ ["S",[["it","pron","nó",0]]],
+ ["V",[["updates","v","cập nhật",0]]],
+ ["A",[["within","prep","trong vòng",0],["seconds.","n","vài giây",0]]]]},
+{"i":9,"vi":"Mình cần có back-pressure để GPU không bị dồn quá tải.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["need","v","cần",0]]],
+ ["O",[["back-pressure","n","cơ chế giảm tải",1]]],
+ ["A",[["so","conj","để",0],["the","det","",0],["GPUs","n","GPU",0],["aren't","aux","không bị",0],["flooded.","v","ngập, quá tải",0]]]]},
+{"i":10,"vi":"Liệu nó có scale lên được một triệu ảnh mỗi ngày không?","g":[
+ ["V",[["Will","aux","liệu có",0]]],
+ ["S",[["it","pron","nó",0]]],
+ ["V",[["scale","v","mở rộng",1]]],
+ ["A",[["to","prep","lên",0],["a","det","",0],["million","num","một triệu",0],["images","n","ảnh",0],["a","det","mỗi",0],["day?","n","ngày",0]]]]},
+{"i":11,"vi":"Data pipeline chạy mỗi tiếng một lần.","g":[
+ ["S",[["The","det","",0],["data","n","dữ liệu",1],["pipeline","n","pipeline",1]]],
+ ["V",[["runs","v","chạy",0]]],
+ ["A",[["every","det","mỗi",0],["hour.","n","giờ",0]]]]},
+{"i":12,"vi":"Bọn mình dùng Airflow làm công cụ điều phối workflow.","g":[
+ ["S",[["Airflow","n","Airflow",1]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["our","det","của chúng tôi",0],["workflow","n","luồng công việc",1],["orchestrator.","n","công cụ điều phối",1]]]]}
+]

@@ -1,0 +1,60 @@
+[
+{"i":0,"vi":"Tuần này việc gì ưu tiên số một?","g":[
+ ["C",[["What's","pron","là gì",0]]],
+ ["S",[["the","det","",0],["top","adj","hàng đầu",0],["priority","n","ưu tiên",1]]],
+ ["A",[["this","det","này",0],["week?","n","tuần",0]]]]},
+{"i":1,"vi":"Mục tiêu là có bản demo chạy được trước thứ Sáu.","g":[
+ ["S",[["The","det","",0],["goal","n","mục tiêu",1]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["a","det","",0],["working","adj","chạy được",0],["demo","n","bản demo",0]]],
+ ["A",[["by","prep","trước",0],["Friday.","n","thứ Sáu",0]]]]},
+{"i":2,"vi":"Rủi ro lớn nhất là có kiếm được đủ GPU hay không.","g":[
+ ["S",[["The","det","",0],["biggest","adj","lớn nhất",0],["risk","n","rủi ro",1]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["GPU","n","GPU",0],["availability.","n","sự sẵn có",0]]]]},
+{"i":3,"vi":"Tháng Ba bọn mình sẽ launch cho toàn bộ khách hàng.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["launch","v","ra mắt",1]]],
+ ["A",[["to","prep","cho",0],["all","det","tất cả",0],["customers","n","khách hàng",0]]],
+ ["A",[["in","prep","vào",0],["March.","n","tháng Ba",0]]]]},
+{"i":4,"vi":"Tính năng này nằm trong roadmap quý 2.","g":[
+ ["S",[["This","det","này",0],["feature","n","tính năng",0]]],
+ ["V",[["is","v","nằm",0]]],
+ ["A",[["on","prep","trong",0],["the","det","",0],["Q2","n","quý 2",0],["roadmap.","n","lộ trình",1]]]]},
+{"i":5,"vi":"Cột mốc đầu tiên là một buổi demo nội bộ.","g":[
+ ["S",[["The","det","",0],["first","adj","đầu tiên",0],["milestone","n","cột mốc",1]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["an","det","",0],["internal","adj","nội bộ",0],["demo.","n","buổi demo",0]]]]},
+{"i":6,"vi":"Bản MVP chỉ hỗ trợ áo thôi, chưa làm giày.","g":[
+ ["S",[["The","det","",0],["MVP","n","MVP",1]]],
+ ["V",[["only","adv","chỉ",0],["supports","v","hỗ trợ",0]]],
+ ["O",[["tops,","n","áo",0],["not","part","không",0],["shoes.","n","giày",0]]]]},
+{"i":7,"vi":"Bọn mình đang phụ thuộc vào team platform.","g":[
+ ["S",[["We","pron","chúng tôi",0]]],
+ ["V",[["have","v","có",0]]],
+ ["O",[["a","det","",0],["dependency","n","sự phụ thuộc",1],["on","prep","vào",0],["the","det","",0],["platform","n","platform",0],["team.","n","team",0]]]]},
+{"i":8,"vi":"Export theo batch là bắt buộc phải có; còn dark mode thì có cũng tốt.","g":[
+ ["S",[["Batch","n","hàng loạt",0],["export","n","xuất file",0]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["a","det","",0],["must-have;","n","thứ bắt buộc có",1]]],
+ ["S",[["dark","adj","tối",0],["mode","n","chế độ",0]]],
+ ["V",[["is","v","là",0]]],
+ ["C",[["a","det","",0],["nice-to-have.","n","thứ có thì tốt",1]]]]},
+{"i":9,"vi":"Nếu bị trễ thì mình cắt phần video ra.","g":[
+ ["A",[["If","conj","nếu",0],["we're","pron","chúng tôi bị",0],["late,","adj","trễ",0]]],
+ ["S",[["we","pron","chúng tôi",0]]],
+ ["V",[["de-scope","v","cắt bớt",1]]],
+ ["O",[["the","det","",0],["video","n","video",0],["part.","n","phần",0]]]]},
+{"i":10,"vi":"Cho mình hai ngày tìm hiểu rồi hẵng quyết nhé.","g":[
+ ["V",[["Give","v","cho",0]]],
+ ["O",[["me","pron","tôi",0]]],
+ ["O",[["two","num","hai",0],["days","n","ngày",0],["of","prep","để",0],["research","n","nghiên cứu",1]]],
+ ["A",[["before","conj","trước khi",0],["we","pron","chúng ta",0],["decide.","v","quyết định",0]]]]},
+{"i":11,"vi":"Mình làm một spike hai ngày về model mới đi.","g":[
+ ["V",[["Let's","v","mình hãy",0],["do","v","làm",0]]],
+ ["O",[["a","det","",0],["two-day","adj","hai ngày",0],["spike","n","spike",1],["on","prep","về",0],["the","det","",0],["new","adj","mới",0],["model.","n","model",0]]]]},
+{"i":12,"vi":"SOTA cứ vài tháng lại thay đổi một lần.","g":[
+ ["S",[["The","det","",0],["state","n","trạng thái",1],["of","prep","của",1],["the","det","",1],["art","n","kỹ thuật",1]]],
+ ["V",[["changes","v","thay đổi",0]]],
+ ["A",[["every","det","mỗi",0],["few","adj","vài",0],["months.","n","tháng",0]]]]}
+]
