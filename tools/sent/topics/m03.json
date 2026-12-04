@@ -1,0 +1,66 @@
+{"id": "m03", "title": "Asking for clarification", "vi": "Hỏi lại cho rõ",
+ "items": [
+{"en": "Sorry, could you repeat that last part?", "vi": "Xin lỗi, bạn nhắc lại đoạn cuối được không?", "g": [
+ ["X", [["Sorry,", "intj", "xin lỗi", 0]]],
+ ["V", [["could", "aux", "có thể", 1]]],
+ ["S", [["you", "pron", "bạn", 1]]],
+ ["V", [["repeat", "v", "nhắc lại", 1]]],
+ ["O", [["that", "det", "đó", 0], ["last", "adj", "cuối", 0], ["part?", "n", "phần", 0]]]]},
+{"en": "What do you mean by 'production-ready'?", "vi": "'Production-ready' ở đây ý bạn là thế nào?", "g": [
+ ["O", [["What", "pron", "gì", 1]]],
+ ["V", [["do", "aux", "(trợ động từ)", 1]]],
+ ["S", [["you", "pron", "bạn", 1]]],
+ ["V", [["mean", "v", "ý là", 1]]],
+ ["A", [["by", "prep", "khi nói", 1], ["'production-ready'?", "adj", "sẵn sàng chạy thật", 0]]]]},
+{"en": "Just to confirm, you want the model to run on CPU only?", "vi": "Mình xác nhận lại chút, bạn muốn model chỉ chạy trên CPU thôi đúng không?", "g": [
+ ["X", [["Just", "adv", "chỉ", 1], ["to", "part", "để", 1], ["confirm,", "v", "xác nhận", 1]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["want", "v", "muốn", 0]]],
+ ["O", [["the", "det", "", 0], ["model", "n", "model", 0], ["to", "part", "(để)", 0], ["run", "v", "chạy", 0], ["on", "prep", "trên", 0], ["CPU", "n", "CPU", 0], ["only?", "adv", "chỉ", 0]]]]},
+{"en": "So you're saying we should drop the old dataset?", "vi": "Vậy ý bạn là mình nên bỏ bộ dữ liệu cũ à?", "g": [
+ ["X", [["So", "conj", "vậy", 1]]],
+ ["S", [["you're", "pron", "bạn đang", 1]]],
+ ["V", [["saying", "v", "nói", 1]]],
+ ["O", [["we", "pron", "chúng ta", 0], ["should", "aux", "nên", 0], ["drop", "v", "bỏ", 0], ["the", "det", "", 0], ["old", "adj", "cũ", 0], ["dataset?", "n", "bộ dữ liệu", 0]]]]},
+{"en": "Could you walk me through the new labeling process?", "vi": "Bạn có thể hướng dẫn tôi từng bước quy trình gán nhãn mới không?", "g": [
+ ["V", [["Could", "aux", "có thể", 1]]],
+ ["S", [["you", "pron", "bạn", 1]]],
+ ["V", [["walk", "v", "dẫn", 1]]],
+ ["O", [["me", "pron", "tôi", 1]]],
+ ["A", [["through", "prep", "đi qua", 1], ["the", "det", "", 0], ["new", "adj", "mới", 0], ["labeling", "n", "gán nhãn", 0], ["process?", "n", "quy trình", 0]]]]},
+{"en": "Sorry, I didn't quite catch the number you mentioned.", "vi": "Xin lỗi, tôi nghe chưa rõ con số bạn vừa nói.", "g": [
+ ["X", [["Sorry,", "intj", "xin lỗi", 0]]],
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["didn't", "aux", "không", 1], ["quite", "adv", "hoàn toàn", 1], ["catch", "v", "nghe kịp", 1]]],
+ ["O", [["the", "det", "", 0], ["number", "n", "con số", 0], ["you", "pron", "bạn", 0], ["mentioned.", "v", "đã nhắc", 0]]]]},
+{"en": "When you say 'soon', do you mean this week or next week?", "vi": "Khi bạn nói 'sớm', ý bạn là tuần này hay tuần sau?", "g": [
+ ["A", [["When", "conj", "khi", 1], ["you", "pron", "bạn", 1], ["say", "v", "nói", 1], ["'soon',", "adv", "'sớm'", 0]]],
+ ["V", [["do", "aux", "(trợ động từ)", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["mean", "v", "ý là", 0]]],
+ ["O", [["this", "det", "này", 0], ["week", "n", "tuần", 0], ["or", "conj", "hay", 0], ["next", "adj", "sau", 0], ["week?", "n", "tuần", 0]]]]},
+{"en": "Can you give me an example of what a good output looks like?", "vi": "Bạn cho tôi một ví dụ về output thế nào là tốt được không?", "g": [
+ ["V", [["Can", "aux", "có thể", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["give", "v", "cho", 1]]],
+ ["O", [["me", "pron", "tôi", 1]]],
+ ["O", [["an", "det", "một", 1], ["example", "n", "ví dụ", 1], ["of", "prep", "về", 0], ["what", "pron", "điều gì", 0], ["a", "det", "một", 0], ["good", "adj", "tốt", 0], ["output", "n", "output", 0], ["looks", "v", "trông", 0], ["like?", "prep", "như", 0]]]]},
+{"en": "Let me make sure I understand the requirements correctly.", "vi": "Để tôi chắc là mình hiểu đúng yêu cầu nhé.", "g": [
+ ["V", [["Let", "v", "để", 1]]],
+ ["O", [["me", "pron", "tôi", 1], ["make", "v", "làm", 1], ["sure", "adj", "chắc chắn", 1], ["I", "pron", "tôi", 0], ["understand", "v", "hiểu", 0], ["the", "det", "", 0], ["requirements", "n", "yêu cầu", 0], ["correctly.", "adv", "đúng", 0]]]]},
+{"en": "Are you asking for a full report or just a summary?", "vi": "Bạn cần một báo cáo đầy đủ hay chỉ cần bản tóm tắt thôi?", "g": [
+ ["V", [["Are", "aux", "(đang)", 1]]],
+ ["S", [["you", "pron", "bạn", 1]]],
+ ["V", [["asking", "v", "yêu cầu", 1], ["for", "prep", "(cần)", 1]]],
+ ["O", [["a", "det", "một", 0], ["full", "adj", "đầy đủ", 0], ["report", "n", "báo cáo", 0], ["or", "conj", "hay", 0], ["just", "adv", "chỉ", 0], ["a", "det", "một", 0], ["summary?", "n", "bản tóm tắt", 0]]]]},
+{"en": "Which version of the dataset are you referring to?", "vi": "Bạn đang nói tới phiên bản nào của bộ dữ liệu?", "g": [
+ ["O", [["Which", "det", "nào", 0], ["version", "n", "phiên bản", 0], ["of", "prep", "của", 0], ["the", "det", "", 0], ["dataset", "n", "bộ dữ liệu", 0]]],
+ ["V", [["are", "aux", "đang", 1]]],
+ ["S", [["you", "pron", "bạn", 1]]],
+ ["V", [["referring", "v", "nhắc tới", 1], ["to?", "prep", "(tới)", 1]]]]},
+{"en": "If I understood correctly, the client wants faster responses rather than higher accuracy.", "vi": "Nếu tôi hiểu đúng thì khách hàng cần phản hồi nhanh hơn chứ không phải độ chính xác cao hơn.", "g": [
+ ["A", [["If", "conj", "nếu", 1], ["I", "pron", "tôi", 1], ["understood", "v", "hiểu", 1], ["correctly,", "adv", "đúng", 1]]],
+ ["S", [["the", "det", "", 0], ["client", "n", "khách hàng", 0]]],
+ ["V", [["wants", "v", "muốn", 0]]],
+ ["O", [["faster", "adj", "nhanh hơn", 0], ["responses", "n", "phản hồi", 0], ["rather", "adv", "chứ", 0], ["than", "conj", "không phải", 0], ["higher", "adj", "cao hơn", 0], ["accuracy.", "n", "độ chính xác", 0]]]]}
+]}

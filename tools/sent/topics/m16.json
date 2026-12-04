@@ -1,0 +1,69 @@
+{"id": "m16", "title": "Slack and email phrases", "vi": "Câu thường dùng trên Slack và email",
+"items": [
+{"en": "Just following up on my message from yesterday.", "vi": "Mình nhắn lại để hỏi tiếp về tin nhắn hôm qua.", "g": [
+ ["V", [["Just", "adv", "chỉ", 1], ["following", "v", "theo dõi", 1], ["up", "adv", "tiếp", 1]]],
+ ["A", [["on", "prep", "về", 1], ["my", "det", "của tôi", 0], ["message", "n", "tin nhắn", 0], ["from", "prep", "từ", 0], ["yesterday.", "n", "hôm qua", 0]]]]},
+{"en": "Quick question: which dataset should I use for the test?", "vi": "Cho mình hỏi nhanh: mình nên dùng dataset nào để test?", "g": [
+ ["X", [["Quick", "adj", "nhanh", 1], ["question:", "n", "câu hỏi", 1]]],
+ ["O", [["which", "det", "nào", 0], ["dataset", "n", "dataset", 0]]],
+ ["V", [["should", "aux", "nên", 0]]],
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["use", "v", "dùng", 0]]],
+ ["A", [["for", "prep", "cho", 0], ["the", "det", "", 0], ["test?", "n", "bài test", 0]]]]},
+{"en": "FYI, the training job will finish around 6 pm.", "vi": "Báo để mọi người biết, job training sẽ xong khoảng 6 giờ tối.", "g": [
+ ["X", [["FYI,", "adv", "để bạn biết", 1]]],
+ ["S", [["the", "det", "", 0], ["training", "n", "training", 0], ["job", "n", "job", 0]]],
+ ["V", [["will", "aux", "sẽ", 0], ["finish", "v", "xong", 0]]],
+ ["A", [["around", "prep", "khoảng", 0], ["6", "num", "6 giờ", 0], ["pm.", "n", "chiều/tối", 0]]]]},
+{"en": "Please find attached the evaluation report for this sprint.", "vi": "Gửi bạn file báo cáo đánh giá của sprint này trong tệp đính kèm.", "g": [
+ ["X", [["Please", "adv", "vui lòng", 1]]],
+ ["V", [["find", "v", "xem", 1]]],
+ ["C", [["attached", "adj", "đính kèm", 1]]],
+ ["O", [["the", "det", "", 0], ["evaluation", "n", "đánh giá", 0], ["report", "n", "báo cáo", 0], ["for", "prep", "của", 0], ["this", "det", "này", 0], ["sprint.", "n", "sprint", 0]]]]},
+{"en": "Let me know if you have any questions.", "vi": "Có câu hỏi gì thì cứ báo mình nhé.", "g": [
+ ["V", [["Let", "v", "để", 1]]],
+ ["O", [["me", "pron", "tôi", 1], ["know", "v", "biết", 1]]],
+ ["A", [["if", "conj", "nếu", 1], ["you", "pron", "bạn", 0], ["have", "v", "có", 0], ["any", "det", "nào", 0], ["questions.", "n", "câu hỏi", 0]]]]},
+{"en": "Sorry for the late reply, I was in meetings all day.", "vi": "Xin lỗi mình trả lời muộn, cả ngày nay mình ngồi họp.", "g": [
+ ["X", [["Sorry", "adj", "xin lỗi", 1], ["for", "prep", "vì", 1], ["the", "det", "", 1], ["late", "adj", "muộn", 1], ["reply,", "n", "trả lời", 1]]],
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["was", "v", "đã ở", 0]]],
+ ["A", [["in", "prep", "trong", 0], ["meetings", "n", "cuộc họp", 0]]],
+ ["A", [["all", "det", "cả", 0], ["day.", "n", "ngày", 0]]]]},
+{"en": "Looping in Sarah, since she owns the labeling pipeline.", "vi": "Mình thêm Sarah vào đây vì chị ấy phụ trách pipeline gán nhãn.", "g": [
+ ["V", [["Looping", "v", "thêm", 1], ["in", "adv", "vào", 1]]],
+ ["O", [["Sarah,", "n", "Sarah", 0]]],
+ ["X", [["since", "conj", "vì", 0]]],
+ ["S", [["she", "pron", "chị ấy", 0]]],
+ ["V", [["owns", "v", "phụ trách", 0]]],
+ ["O", [["the", "det", "", 0], ["labeling", "n", "gán nhãn", 0], ["pipeline.", "n", "pipeline", 0]]]]},
+{"en": "Could you take a look when you have a moment?", "vi": "Khi nào rảnh bạn xem qua giúp mình được không?", "g": [
+ ["V", [["Could", "aux", "có thể", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["take", "v", "xem", 1]]],
+ ["O", [["a", "det", "một", 1], ["look", "n", "cái nhìn", 1]]],
+ ["A", [["when", "conj", "khi", 0], ["you", "pron", "bạn", 0], ["have", "v", "có", 0], ["a", "det", "một", 0], ["moment?", "n", "chút thời gian", 0]]]]},
+{"en": "Thanks for the heads-up, I'll update the config today.", "vi": "Cảm ơn đã báo trước nhé, hôm nay mình sẽ cập nhật config.", "g": [
+ ["X", [["Thanks", "n", "cảm ơn", 1], ["for", "prep", "vì", 1], ["the", "det", "", 1], ["heads-up,", "n", "báo trước", 1]]],
+ ["S", [["I'll", "pron", "tôi sẽ", 0]]],
+ ["V", [["update", "v", "cập nhật", 0]]],
+ ["O", [["the", "det", "", 0], ["config", "n", "config", 0]]],
+ ["A", [["today.", "adv", "hôm nay", 0]]]]},
+{"en": "Gentle reminder that the demo is tomorrow at 10.", "vi": "Nhắc nhẹ mọi người là buổi demo diễn ra lúc 10 giờ ngày mai.", "g": [
+ ["X", [["Gentle", "adj", "nhẹ nhàng", 1], ["reminder", "n", "lời nhắc", 1], ["that", "conj", "rằng", 0]]],
+ ["S", [["the", "det", "", 0], ["demo", "n", "buổi demo", 0]]],
+ ["V", [["is", "v", "diễn ra", 0]]],
+ ["A", [["tomorrow", "adv", "ngày mai", 0]]],
+ ["A", [["at", "prep", "lúc", 0], ["10.", "num", "10 giờ", 0]]]]},
+{"en": "I'll get back to you by end of day.", "vi": "Cuối ngày hôm nay mình sẽ phản hồi lại bạn.", "g": [
+ ["S", [["I'll", "pron", "tôi sẽ", 0]]],
+ ["V", [["get", "v", "trả lời", 1], ["back", "adv", "lại", 1]]],
+ ["A", [["to", "prep", "cho", 1], ["you", "pron", "bạn", 1]]],
+ ["A", [["by", "prep", "trước", 0], ["end", "n", "cuối", 0], ["of", "prep", "của", 0], ["day.", "n", "ngày", 0]]]]},
+{"en": "As discussed in the call, I've moved the deadline to next Wednesday.", "vi": "Như đã trao đổi trong cuộc gọi, mình đã dời deadline sang thứ Tư tuần sau.", "g": [
+ ["A", [["As", "conj", "như", 1], ["discussed", "v", "đã trao đổi", 1], ["in", "prep", "trong", 0], ["the", "det", "", 0], ["call,", "n", "cuộc gọi", 0]]],
+ ["S", [["I've", "pron", "tôi đã", 0]]],
+ ["V", [["moved", "v", "dời", 0]]],
+ ["O", [["the", "det", "", 0], ["deadline", "n", "deadline", 0]]],
+ ["A", [["to", "prep", "sang", 0], ["next", "adj", "tuần sau", 0], ["Wednesday.", "n", "thứ Tư", 0]]]]}
+]}

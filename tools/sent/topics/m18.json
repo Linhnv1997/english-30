@@ -1,0 +1,67 @@
+{"id": "m18", "title": "Requirements and scope with PM/client", "vi": "Yêu cầu và phạm vi với PM/khách hàng",
+"items": [
+{"en": "What's the main goal of this feature?", "vi": "Mục tiêu chính của tính năng này là gì?", "g": [
+ ["C", [["What's", "pron", "là gì", 1]]],
+ ["S", [["the", "det", "", 0], ["main", "adj", "chính", 1], ["goal", "n", "mục tiêu", 1], ["of", "prep", "của", 0], ["this", "det", "này", 0], ["feature?", "n", "tính năng", 0]]]]},
+{"en": "Is this a must-have or a nice-to-have?", "vi": "Cái này là bắt buộc phải có hay chỉ là có thì tốt?", "g": [
+ ["V", [["Is", "v", "là", 0]]],
+ ["S", [["this", "pron", "cái này", 0]]],
+ ["C", [["a", "det", "một", 0], ["must-have", "n", "bắt buộc phải có", 1], ["or", "conj", "hay", 1], ["a", "det", "một", 0], ["nice-to-have?", "n", "có thì tốt", 1]]]]},
+{"en": "Let's keep the first version simple and focus on the core use case.", "vi": "Mình giữ phiên bản đầu đơn giản và tập trung vào use case chính thôi.", "g": [
+ ["V", [["Let's", "v", "hãy cùng", 0], ["keep", "v", "giữ", 1]]],
+ ["O", [["the", "det", "", 0], ["first", "adj", "đầu tiên", 0], ["version", "n", "phiên bản", 0]]],
+ ["C", [["simple", "adj", "đơn giản", 1]]],
+ ["X", [["and", "conj", "và", 0]]],
+ ["V", [["focus", "v", "tập trung", 1], ["on", "prep", "vào", 1]]],
+ ["O", [["the", "det", "", 0], ["core", "adj", "cốt lõi", 0], ["use", "n", "sử dụng", 0], ["case.", "n", "tình huống", 0]]]]},
+{"en": "Multi-language support is out of scope for this sprint.", "vi": "Hỗ trợ đa ngôn ngữ nằm ngoài phạm vi của sprint này.", "g": [
+ ["S", [["Multi-language", "adj", "đa ngôn ngữ", 0], ["support", "n", "hỗ trợ", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["out", "adv", "ngoài", 1], ["of", "prep", "(của)", 1], ["scope", "n", "phạm vi", 1]]],
+ ["A", [["for", "prep", "cho", 0], ["this", "det", "này", 0], ["sprint.", "n", "sprint", 0]]]]},
+{"en": "What are the acceptance criteria for this task?", "vi": "Tiêu chí nghiệm thu của task này là gì?", "g": [
+ ["C", [["What", "pron", "gì", 0]]],
+ ["V", [["are", "v", "là", 0]]],
+ ["S", [["the", "det", "", 0], ["acceptance", "n", "nghiệm thu", 1], ["criteria", "n", "tiêu chí", 1], ["for", "prep", "cho", 0], ["this", "det", "này", 0], ["task?", "n", "task", 0]]]]},
+{"en": "Could you give me an example of a correct output?", "vi": "Bạn có thể cho mình một ví dụ về output đúng không?", "g": [
+ ["V", [["Could", "aux", "có thể", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["give", "v", "cho", 1]]],
+ ["O", [["me", "pron", "tôi", 1]]],
+ ["O", [["an", "det", "một", 1], ["example", "n", "ví dụ", 1], ["of", "prep", "về", 0], ["a", "det", "một", 0], ["correct", "adj", "đúng", 0], ["output?", "n", "output", 0]]]]},
+{"en": "We need at least 90% precision before we can go live.", "vi": "Mình cần precision ít nhất 90% thì mới go live được.", "g": [
+ ["S", [["We", "pron", "chúng ta", 0]]],
+ ["V", [["need", "v", "cần", 0]]],
+ ["O", [["at", "prep", "(ở)", 1], ["least", "adj", "ít nhất", 1], ["90%", "num", "90%", 0], ["precision", "n", "precision", 0]]],
+ ["A", [["before", "conj", "trước khi", 0], ["we", "pron", "chúng ta", 0], ["can", "aux", "có thể", 0], ["go", "v", "đi", 1], ["live.", "adj", "chạy thật", 1]]]]},
+{"en": "If we add this now, it will push the deadline by a week.", "vi": "Nếu thêm cái này bây giờ thì deadline sẽ bị lùi một tuần.", "g": [
+ ["A", [["If", "conj", "nếu", 0], ["we", "pron", "chúng ta", 0], ["add", "v", "thêm", 0], ["this", "pron", "cái này", 0], ["now,", "adv", "bây giờ", 0]]],
+ ["S", [["it", "pron", "nó", 0]]],
+ ["V", [["will", "aux", "sẽ", 0], ["push", "v", "đẩy lùi", 1]]],
+ ["O", [["the", "det", "", 0], ["deadline", "n", "deadline", 1]]],
+ ["A", [["by", "prep", "thêm", 1], ["a", "det", "một", 0], ["week.", "n", "tuần", 0]]]]},
+{"en": "Is this a change request, or was it part of the original scope?", "vi": "Đây là change request hay vốn đã nằm trong phạm vi ban đầu?", "g": [
+ ["V", [["Is", "v", "là", 0]]],
+ ["S", [["this", "pron", "cái này", 0]]],
+ ["C", [["a", "det", "một", 0], ["change", "n", "thay đổi", 1], ["request,", "n", "yêu cầu", 1]]],
+ ["X", [["or", "conj", "hay", 0]]],
+ ["V", [["was", "v", "là", 0]]],
+ ["S", [["it", "pron", "nó", 0]]],
+ ["C", [["part", "n", "một phần", 0], ["of", "prep", "của", 0], ["the", "det", "", 0], ["original", "adj", "ban đầu", 1], ["scope?", "n", "phạm vi", 1]]]]},
+{"en": "Can we move the export feature to phase two?", "vi": "Mình chuyển tính năng export sang giai đoạn hai được không?", "g": [
+ ["V", [["Can", "aux", "có thể", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["move", "v", "chuyển", 1]]],
+ ["O", [["the", "det", "", 0], ["export", "n", "export", 0], ["feature", "n", "tính năng", 0]]],
+ ["A", [["to", "prep", "sang", 1], ["phase", "n", "giai đoạn", 1], ["two?", "num", "hai", 1]]]]},
+{"en": "I'd like to confirm the requirements in writing before we start.", "vi": "Tôi muốn xác nhận các yêu cầu bằng văn bản trước khi bắt đầu.", "g": [
+ ["S", [["I'd", "pron", "tôi muốn", 0]]],
+ ["V", [["like", "v", "thích", 0]]],
+ ["O", [["to", "part", "(để)", 0], ["confirm", "v", "xác nhận", 1], ["the", "det", "", 0], ["requirements", "n", "yêu cầu", 0]]],
+ ["A", [["in", "prep", "bằng", 1], ["writing", "n", "văn bản", 1]]],
+ ["A", [["before", "conj", "trước khi", 0], ["we", "pron", "chúng ta", 0], ["start.", "v", "bắt đầu", 0]]]]},
+{"en": "What happens if the model can't reach the target accuracy?", "vi": "Nếu model không đạt được độ chính xác mục tiêu thì sao?", "g": [
+ ["S", [["What", "pron", "chuyện gì", 1]]],
+ ["V", [["happens", "v", "xảy ra", 1]]],
+ ["A", [["if", "conj", "nếu", 1], ["the", "det", "", 0], ["model", "n", "model", 0], ["can't", "aux", "không thể", 0], ["reach", "v", "đạt", 0], ["the", "det", "", 0], ["target", "n", "mục tiêu", 0], ["accuracy?", "n", "độ chính xác", 0]]]]}
+]}

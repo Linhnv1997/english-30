@@ -1,0 +1,81 @@
+{"id": "m20", "title": "Explaining tech to non-technical people", "vi": "Giải thích kỹ thuật cho người không chuyên",
+"items": [
+{"en": "In simple terms, the model learns from examples.", "vi": "Nói đơn giản thì model học từ các ví dụ.", "g": [
+ ["X", [["In", "prep", "theo", 1], ["simple", "adj", "đơn giản", 1], ["terms,", "n", "cách nói", 1]]],
+ ["S", [["the", "det", "", 0], ["model", "n", "model", 0]]],
+ ["V", [["learns", "v", "học", 1]]],
+ ["A", [["from", "prep", "từ", 1], ["examples.", "n", "ví dụ", 0]]]]},
+{"en": "Basically, we show it thousands of labeled images.", "vi": "Về cơ bản, mình cho nó xem hàng nghìn ảnh đã gán nhãn.", "g": [
+ ["X", [["Basically,", "adv", "về cơ bản", 1]]],
+ ["S", [["we", "pron", "chúng tôi", 0]]],
+ ["V", [["show", "v", "cho xem", 0]]],
+ ["O", [["it", "pron", "nó", 0]]],
+ ["O", [["thousands", "n", "hàng nghìn", 0], ["of", "prep", "(của)", 0], ["labeled", "adj", "đã gán nhãn", 1], ["images.", "n", "ảnh", 1]]]]},
+{"en": "Think of it like a very fast intern who never gets tired.", "vi": "Cứ hình dung nó giống như một bạn thực tập rất nhanh và không bao giờ mệt.", "g": [
+ ["V", [["Think", "v", "nghĩ", 1], ["of", "prep", "về", 1]]],
+ ["O", [["it", "pron", "nó", 1]]],
+ ["A", [["like", "prep", "giống như", 1], ["a", "det", "một", 0], ["very", "adv", "rất", 0], ["fast", "adj", "nhanh", 0], ["intern", "n", "thực tập sinh", 0], ["who", "pron", "người mà", 0], ["never", "adv", "không bao giờ", 0], ["gets", "v", "bị", 0], ["tired.", "adj", "mệt", 0]]]]},
+{"en": "It's not 100% accurate, so a person still needs to check the results.", "vi": "Nó không chính xác 100%, nên vẫn cần người kiểm tra lại kết quả.", "g": [
+ ["S", [["It's", "pron", "nó thì", 0]]],
+ ["V", [["not", "part", "không", 1]]],
+ ["C", [["100%", "num", "100%", 1], ["accurate,", "adj", "chính xác", 1]]],
+ ["X", [["so", "conj", "nên", 0]]],
+ ["S", [["a", "det", "một", 0], ["person", "n", "người", 0]]],
+ ["A", [["still", "adv", "vẫn", 0]]],
+ ["V", [["needs", "v", "cần", 0]]],
+ ["O", [["to", "part", "(để)", 0], ["check", "v", "kiểm tra", 0], ["the", "det", "", 0], ["results.", "n", "kết quả", 0]]]]},
+{"en": "The more good data we have, the better the model gets.", "vi": "Có càng nhiều dữ liệu tốt thì model càng tốt hơn.", "g": [
+ ["A", [["The", "det", "càng", 1], ["more", "adj", "nhiều", 1], ["good", "adj", "tốt", 0], ["data", "n", "dữ liệu", 0], ["we", "pron", "chúng ta", 0], ["have,", "v", "có", 0]]],
+ ["C", [["the", "det", "càng", 1], ["better", "adj", "tốt hơn", 1]]],
+ ["S", [["the", "det", "", 0], ["model", "n", "model", 0]]],
+ ["V", [["gets.", "v", "trở nên", 0]]]]},
+{"en": "Training is like studying for an exam, and inference is like taking it.", "vi": "Training giống như ôn thi, còn inference giống như làm bài thi.", "g": [
+ ["S", [["Training", "n", "huấn luyện", 0]]],
+ ["V", [["is", "v", "là", 1]]],
+ ["C", [["like", "prep", "giống như", 1], ["studying", "v", "ôn", 0], ["for", "prep", "cho", 0], ["an", "det", "một", 0], ["exam,", "n", "kỳ thi", 0]]],
+ ["X", [["and", "conj", "còn", 0]]],
+ ["S", [["inference", "n", "suy luận", 0]]],
+ ["V", [["is", "v", "là", 1]]],
+ ["C", [["like", "prep", "giống như", 1], ["taking", "v", "làm", 0], ["it.", "pron", "nó", 0]]]]},
+{"en": "The model doesn't really understand the image, but it's good at finding patterns.", "vi": "Model không thực sự hiểu bức ảnh, nhưng nó giỏi tìm ra các pattern.", "g": [
+ ["S", [["The", "det", "", 0], ["model", "n", "model", 0]]],
+ ["V", [["doesn't", "aux", "không", 0], ["really", "adv", "thực sự", 0], ["understand", "v", "hiểu", 0]]],
+ ["O", [["the", "det", "", 0], ["image,", "n", "bức ảnh", 0]]],
+ ["X", [["but", "conj", "nhưng", 0]]],
+ ["S", [["it's", "pron", "nó thì", 0]]],
+ ["C", [["good", "adj", "giỏi", 1], ["at", "prep", "về", 1], ["finding", "v", "tìm ra", 1], ["patterns.", "n", "pattern", 1]]]]},
+{"en": "Let me use a real example from our studio to explain.", "vi": "Để tôi lấy một ví dụ thực tế ở studio mình để giải thích.", "g": [
+ ["V", [["Let", "v", "để", 1]]],
+ ["O", [["me", "pron", "tôi", 1], ["use", "v", "dùng", 1], ["a", "det", "một", 0], ["real", "adj", "thực tế", 1], ["example", "n", "ví dụ", 1], ["from", "prep", "từ", 0], ["our", "det", "của chúng ta", 0], ["studio", "n", "studio", 0]]],
+ ["A", [["to", "part", "để", 0], ["explain.", "v", "giải thích", 0]]]]},
+{"en": "In other words, it saves the team about two hours a day.", "vi": "Nói cách khác, nó giúp team tiết kiệm khoảng hai tiếng mỗi ngày.", "g": [
+ ["X", [["In", "prep", "theo", 1], ["other", "adj", "khác", 1], ["words,", "n", "cách nói", 1]]],
+ ["S", [["it", "pron", "nó", 0]]],
+ ["V", [["saves", "v", "tiết kiệm", 0]]],
+ ["O", [["the", "det", "", 0], ["team", "n", "team", 0]]],
+ ["O", [["about", "adv", "khoảng", 0], ["two", "num", "hai", 0], ["hours", "n", "tiếng", 0]]],
+ ["A", [["a", "det", "mỗi", 0], ["day.", "n", "ngày", 0]]]]},
+{"en": "Sometimes it makes mistakes, especially with images it hasn't seen before.", "vi": "Đôi khi nó vẫn mắc lỗi, nhất là với những ảnh nó chưa từng thấy.", "g": [
+ ["A", [["Sometimes", "adv", "đôi khi", 0]]],
+ ["S", [["it", "pron", "nó", 0]]],
+ ["V", [["makes", "v", "mắc", 1]]],
+ ["O", [["mistakes,", "n", "lỗi", 1]]],
+ ["A", [["especially", "adv", "nhất là", 1], ["with", "prep", "với", 0], ["images", "n", "ảnh", 0], ["it", "pron", "nó", 0], ["hasn't", "aux", "chưa", 0], ["seen", "v", "thấy", 0], ["before.", "adv", "trước đây", 0]]]]},
+{"en": "Does that make sense so far, or should I explain it differently?", "vi": "Tới đây bạn thấy hợp lý không, hay để tôi giải thích theo cách khác?", "g": [
+ ["V", [["Does", "aux", "có", 1]]],
+ ["S", [["that", "pron", "điều đó", 1]]],
+ ["V", [["make", "v", "có", 1]]],
+ ["O", [["sense", "n", "lý", 1]]],
+ ["A", [["so", "adv", "tới", 0], ["far,", "adv", "giờ", 0]]],
+ ["X", [["or", "conj", "hay", 0]]],
+ ["V", [["should", "aux", "nên", 0]]],
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["explain", "v", "giải thích", 0]]],
+ ["O", [["it", "pron", "nó", 0]]],
+ ["A", [["differently?", "adv", "theo cách khác", 0]]]]},
+{"en": "Without going into too much detail, the system works in three steps.", "vi": "Không đi sâu vào chi tiết quá, hệ thống hoạt động theo ba bước.", "g": [
+ ["A", [["Without", "prep", "không", 1], ["going", "v", "đi", 1], ["into", "prep", "vào", 1], ["too", "adv", "quá", 0], ["much", "det", "nhiều", 0], ["detail,", "n", "chi tiết", 1]]],
+ ["S", [["the", "det", "", 0], ["system", "n", "hệ thống", 0]]],
+ ["V", [["works", "v", "hoạt động", 0]]],
+ ["A", [["in", "prep", "theo", 0], ["three", "num", "ba", 0], ["steps.", "n", "bước", 0]]]]}
+]}

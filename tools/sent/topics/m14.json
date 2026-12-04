@@ -1,0 +1,65 @@
+{"id": "m14", "title": "1:1 with your manager", "vi": "Họp 1:1 với quản lý",
+"items": [
+{"en": "Do you have any feedback on my work this month?", "vi": "Anh/chị có góp ý gì về công việc của em tháng này không?", "g": [
+ ["V", [["Do", "aux", "có", 0]]],
+ ["S", [["you", "pron", "anh/chị", 0]]],
+ ["V", [["have", "v", "có", 0]]],
+ ["O", [["any", "det", "nào", 1], ["feedback", "n", "góp ý", 1], ["on", "prep", "về", 1], ["my", "det", "của em", 0], ["work", "n", "công việc", 0]]],
+ ["A", [["this", "det", "này", 0], ["month?", "n", "tháng", 0]]]]},
+{"en": "I'd like to grow in system design and MLOps.", "vi": "Em muốn phát triển thêm về system design và MLOps.", "g": [
+ ["S", [["I'd", "pron", "em muốn", 1]]],
+ ["V", [["like", "v", "thích", 1]]],
+ ["O", [["to", "part", "để", 1], ["grow", "v", "phát triển", 1], ["in", "prep", "về", 1], ["system", "n", "hệ thống", 0], ["design", "n", "thiết kế", 0], ["and", "conj", "và", 0], ["MLOps.", "n", "MLOps", 0]]]]},
+{"en": "My goal is to lead a small ML project next year.", "vi": "Mục tiêu của em là năm sau được dẫn dắt một dự án ML nhỏ.", "g": [
+ ["S", [["My", "det", "của em", 1], ["goal", "n", "mục tiêu", 1]]],
+ ["V", [["is", "v", "là", 1]]],
+ ["C", [["to", "part", "để", 1], ["lead", "v", "dẫn dắt", 0], ["a", "det", "", 0], ["small", "adj", "nhỏ", 0], ["ML", "n", "ML", 0], ["project", "n", "dự án", 0]]],
+ ["A", [["next", "adj", "sau", 0], ["year.", "n", "năm", 0]]]]},
+{"en": "Honestly, my workload has been quite heavy lately.", "vi": "Nói thật là dạo này khối lượng công việc của em khá nặng.", "g": [
+ ["X", [["Honestly,", "adv", "nói thật", 0]]],
+ ["S", [["my", "det", "của em", 0], ["workload", "n", "khối lượng việc", 1]]],
+ ["V", [["has", "aux", "đã", 0], ["been", "v", "là", 0]]],
+ ["C", [["quite", "adv", "khá", 1], ["heavy", "adj", "nặng", 1]]],
+ ["A", [["lately.", "adv", "dạo này", 0]]]]},
+{"en": "I appreciate you giving me time to explore new tools.", "vi": "Em rất cảm ơn anh/chị đã cho em thời gian tìm hiểu công cụ mới.", "g": [
+ ["S", [["I", "pron", "em", 1]]],
+ ["V", [["appreciate", "v", "trân trọng", 1]]],
+ ["O", [["you", "pron", "anh/chị", 0], ["giving", "v", "cho", 0], ["me", "pron", "em", 0], ["time", "n", "thời gian", 0], ["to", "part", "để", 0], ["explore", "v", "tìm hiểu", 0], ["new", "adj", "mới", 0], ["tools.", "n", "công cụ", 0]]]]},
+{"en": "When is the next salary review for our team?", "vi": "Khi nào thì đến đợt xét lương tiếp theo của team mình?", "g": [
+ ["A", [["When", "adv", "khi nào", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["S", [["the", "det", "", 0], ["next", "adj", "tiếp theo", 0], ["salary", "n", "lương", 1], ["review", "n", "đợt xét", 1], ["for", "prep", "của", 0], ["our", "det", "chúng ta", 0], ["team?", "n", "team", 0]]]]},
+{"en": "Could we talk about a raise at my next review?", "vi": "Mình có thể nói chuyện về việc tăng lương trong buổi đánh giá tới của em không?", "g": [
+ ["V", [["Could", "aux", "có thể", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["talk", "v", "nói chuyện", 1]]],
+ ["A", [["about", "prep", "về", 1], ["a", "det", "", 1], ["raise", "n", "tăng lương", 1]]],
+ ["A", [["at", "prep", "vào", 0], ["my", "det", "của em", 0], ["next", "adj", "tới", 0], ["review?", "n", "buổi đánh giá", 0]]]]},
+{"en": "What should I improve to reach the senior level?", "vi": "Em nên cải thiện điều gì để lên được level senior?", "g": [
+ ["O", [["What", "pron", "điều gì", 1]]],
+ ["V", [["should", "aux", "nên", 1]]],
+ ["S", [["I", "pron", "em", 1]]],
+ ["V", [["improve", "v", "cải thiện", 1]]],
+ ["A", [["to", "part", "để", 0], ["reach", "v", "đạt tới", 0], ["the", "det", "", 0], ["senior", "adj", "senior", 0], ["level?", "n", "level", 0]]]]},
+{"en": "I'm happy to take on more responsibility for the data pipeline.", "vi": "Em sẵn sàng nhận thêm trách nhiệm cho data pipeline.", "g": [
+ ["S", [["I'm", "pron", "em", 0]]],
+ ["C", [["happy", "adj", "sẵn lòng", 0], ["to", "part", "để", 0], ["take", "v", "nhận", 1], ["on", "adv", "lấy", 1], ["more", "det", "thêm", 1], ["responsibility", "n", "trách nhiệm", 1]]],
+ ["A", [["for", "prep", "cho", 0], ["the", "det", "", 0], ["data", "n", "dữ liệu", 0], ["pipeline.", "n", "pipeline", 0]]]]},
+{"en": "To be honest, I feel a bit stuck in my current tasks.", "vi": "Nói thật thì em thấy hơi bị bế tắc với các task hiện tại.", "g": [
+ ["X", [["To", "part", "để", 0], ["be", "v", "thì", 0], ["honest,", "adj", "thành thật", 0]]],
+ ["S", [["I", "pron", "em", 0]]],
+ ["V", [["feel", "v", "cảm thấy", 1]]],
+ ["C", [["a", "det", "", 1], ["bit", "n", "hơi", 1], ["stuck", "adj", "bế tắc", 1]]],
+ ["A", [["in", "prep", "trong", 0], ["my", "det", "của em", 0], ["current", "adj", "hiện tại", 0], ["tasks.", "n", "task", 0]]]]},
+{"en": "Thanks for the feedback, I'll work on my communication skills.", "vi": "Cảm ơn anh/chị đã góp ý, em sẽ cải thiện kỹ năng giao tiếp.", "g": [
+ ["X", [["Thanks", "n", "cảm ơn", 0], ["for", "prep", "vì", 0], ["the", "det", "", 0], ["feedback,", "n", "góp ý", 0]]],
+ ["S", [["I'll", "pron", "em sẽ", 1]]],
+ ["V", [["work", "v", "làm", 1], ["on", "adv", "cải thiện", 1]]],
+ ["O", [["my", "det", "của em", 0], ["communication", "n", "giao tiếp", 0], ["skills.", "n", "kỹ năng", 0]]]]},
+{"en": "If my workload stays this high, I may need help from another engineer.", "vi": "Nếu khối lượng việc cứ cao thế này, em có thể sẽ cần thêm một kỹ sư hỗ trợ.", "g": [
+ ["A", [["If", "conj", "nếu", 0], ["my", "det", "của em", 0], ["workload", "n", "khối lượng việc", 0], ["stays", "v", "vẫn", 0], ["this", "adv", "thế này", 0], ["high,", "adj", "cao", 0]]],
+ ["S", [["I", "pron", "em", 0]]],
+ ["V", [["may", "aux", "có thể", 1], ["need", "v", "cần", 1]]],
+ ["O", [["help", "n", "giúp đỡ", 1]]],
+ ["A", [["from", "prep", "từ", 0], ["another", "det", "một ... khác", 0], ["engineer.", "n", "kỹ sư", 0]]]]}
+]}

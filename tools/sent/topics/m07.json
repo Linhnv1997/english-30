@@ -1,0 +1,76 @@
+{"id": "m07", "title": "Incidents in production", "vi": "Sự cố trên production",
+ "items": [
+{"en": "The inference service is down right now.", "vi": "Service inference hiện đang bị sập.", "g": [
+ ["S", [["The", "det", "", 0], ["inference", "n", "suy luận", 0], ["service", "n", "dịch vụ", 0]]],
+ ["V", [["is", "v", "đang", 1]]],
+ ["C", [["down", "adv", "bị sập", 1]]],
+ ["A", [["right", "adv", "ngay", 0], ["now.", "adv", "bây giờ", 0]]]]},
+{"en": "Users are getting 500 errors from the API.", "vi": "Người dùng đang gặp lỗi 500 từ API.", "g": [
+ ["S", [["Users", "n", "người dùng", 0]]],
+ ["V", [["are", "aux", "đang", 1], ["getting", "v", "gặp", 1]]],
+ ["O", [["500", "num", "500", 1], ["errors", "n", "lỗi", 1]]],
+ ["A", [["from", "prep", "từ", 0], ["the", "det", "", 0], ["API.", "n", "API", 0]]]]},
+{"en": "We got a monitoring alert at 2 a.m.", "vi": "Mình nhận được cảnh báo từ hệ thống monitoring lúc 2 giờ sáng.", "g": [
+ ["S", [["We", "pron", "chúng tôi", 0]]],
+ ["V", [["got", "v", "nhận được", 0]]],
+ ["O", [["a", "det", "", 0], ["monitoring", "n", "giám sát", 1], ["alert", "n", "cảnh báo", 1]]],
+ ["A", [["at", "prep", "lúc", 0], ["2", "num", "2", 0], ["a.m.", "n", "giờ sáng", 0]]]]},
+{"en": "Let's roll back to the previous model version.", "vi": "Mình rollback về phiên bản model trước nhé.", "g": [
+ ["V", [["Let's", "v", "hãy cùng", 0], ["roll", "v", "quay", 1], ["back", "adv", "lại", 1]]],
+ ["A", [["to", "prep", "về", 1], ["the", "det", "", 0], ["previous", "adj", "trước", 0], ["model", "n", "model", 0], ["version.", "n", "phiên bản", 0]]]]},
+{"en": "How many users are affected by the outage?", "vi": "Có bao nhiêu người dùng bị ảnh hưởng bởi sự cố?", "g": [
+ ["S", [["How", "adv", "bao", 0], ["many", "det", "nhiêu", 0], ["users", "n", "người dùng", 0]]],
+ ["V", [["are", "aux", "bị", 1], ["affected", "v", "ảnh hưởng", 1]]],
+ ["A", [["by", "prep", "bởi", 1], ["the", "det", "", 0], ["outage?", "n", "sự cố ngừng chạy", 0]]]]},
+{"en": "I'm checking the logs and will update you in 30 minutes.", "vi": "Tôi đang kiểm tra log và sẽ cập nhật cho anh trong 30 phút nữa.", "g": [
+ ["S", [["I'm", "pron", "tôi đang", 0]]],
+ ["V", [["checking", "v", "kiểm tra", 0]]],
+ ["O", [["the", "det", "", 0], ["logs", "n", "log", 0]]],
+ ["X", [["and", "conj", "và", 0]]],
+ ["V", [["will", "aux", "sẽ", 1], ["update", "v", "cập nhật", 1]]],
+ ["O", [["you", "pron", "anh", 1]]],
+ ["A", [["in", "prep", "trong", 0], ["30", "num", "30", 0], ["minutes.", "n", "phút", 0]]]]},
+{"en": "We're deploying a hotfix to production now.", "vi": "Bọn tôi đang deploy bản hotfix lên production.", "g": [
+ ["S", [["We're", "pron", "chúng tôi đang", 0]]],
+ ["V", [["deploying", "v", "triển khai", 1]]],
+ ["O", [["a", "det", "", 1], ["hotfix", "n", "bản sửa nóng", 1]]],
+ ["A", [["to", "prep", "lên", 0], ["production", "n", "production", 0]]],
+ ["A", [["now.", "adv", "bây giờ", 0]]]]},
+{"en": "It looks like a bad config change caused the crash.", "vi": "Có vẻ như một thay đổi config sai đã gây ra crash.", "g": [
+ ["S", [["It", "pron", "nó", 1]]],
+ ["V", [["looks", "v", "trông", 1]]],
+ ["C", [["like", "prep", "như là", 1], ["a", "det", "", 0], ["bad", "adj", "sai", 0], ["config", "n", "cấu hình", 0], ["change", "n", "thay đổi", 0], ["caused", "v", "gây ra", 0], ["the", "det", "", 0], ["crash.", "n", "sự sập", 0]]]]},
+{"en": "The impact on users is small because only the search feature failed.", "vi": "Ảnh hưởng tới người dùng không lớn vì chỉ có tính năng search bị lỗi.", "g": [
+ ["S", [["The", "det", "", 0], ["impact", "n", "ảnh hưởng", 1], ["on", "prep", "lên", 1], ["users", "n", "người dùng", 1]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["small", "adj", "nhỏ", 0]]],
+ ["X", [["because", "conj", "vì", 0]]],
+ ["S", [["only", "adv", "chỉ", 0], ["the", "det", "", 0], ["search", "n", "tìm kiếm", 0], ["feature", "n", "tính năng", 0]]],
+ ["V", [["failed.", "v", "bị lỗi", 0]]]]},
+{"en": "The service is back up, but we're still monitoring it closely.", "vi": "Service đã chạy lại rồi, nhưng bọn tôi vẫn đang theo dõi sát.", "g": [
+ ["S", [["The", "det", "", 0], ["service", "n", "dịch vụ", 0]]],
+ ["V", [["is", "v", "đã", 1]]],
+ ["C", [["back", "adv", "trở lại", 1], ["up,", "adv", "hoạt động", 1]]],
+ ["X", [["but", "conj", "nhưng", 0]]],
+ ["S", [["we're", "pron", "chúng tôi đang", 0]]],
+ ["V", [["still", "adv", "vẫn", 0], ["monitoring", "v", "theo dõi", 0]]],
+ ["O", [["it", "pron", "nó", 0]]],
+ ["A", [["closely.", "adv", "sát sao", 0]]]]},
+{"en": "Should we tell the client now or wait for the fix?", "vi": "Mình có nên báo khách hàng ngay bây giờ hay đợi sửa xong?", "g": [
+ ["V", [["Should", "aux", "có nên", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["tell", "v", "báo", 1]]],
+ ["O", [["the", "det", "", 1], ["client", "n", "khách hàng", 1]]],
+ ["A", [["now", "adv", "bây giờ", 0]]],
+ ["X", [["or", "conj", "hay", 0]]],
+ ["V", [["wait", "v", "đợi", 0]]],
+ ["A", [["for", "prep", "cho", 0], ["the", "det", "", 0], ["fix?", "n", "bản sửa", 0]]]]},
+{"en": "I'll write a postmortem so we don't repeat the same mistake.", "vi": "Tôi sẽ viết báo cáo postmortem để mình không lặp lại lỗi tương tự.", "g": [
+ ["S", [["I'll", "pron", "tôi sẽ", 0]]],
+ ["V", [["write", "v", "viết", 1]]],
+ ["O", [["a", "det", "", 1], ["postmortem", "n", "báo cáo sau sự cố", 1]]],
+ ["X", [["so", "conj", "để", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["don't", "aux", "không", 0], ["repeat", "v", "lặp lại", 0]]],
+ ["O", [["the", "det", "", 0], ["same", "adj", "giống", 0], ["mistake.", "n", "lỗi", 0]]]]}
+]}

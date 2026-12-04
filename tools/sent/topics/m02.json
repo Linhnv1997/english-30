@@ -1,0 +1,67 @@
+{"id": "m02", "title": "Progress updates", "vi": "Báo cáo tiến độ",
+ "items": [
+{"en": "The data pipeline is about eighty percent done.", "vi": "Pipeline dữ liệu đã xong khoảng tám mươi phần trăm.", "g": [
+ ["S", [["The", "det", "", 0], ["data", "n", "dữ liệu", 0], ["pipeline", "n", "pipeline", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["about", "adv", "khoảng", 0], ["eighty", "num", "tám mươi", 1], ["percent", "n", "phần trăm", 1], ["done.", "adj", "xong", 1]]]]},
+{"en": "We're two days ahead of schedule on the chatbot project.", "vi": "Dự án chatbot đang sớm hơn kế hoạch hai ngày.", "g": [
+ ["S", [["We're", "pron", "chúng tôi đang", 0]]],
+ ["C", [["two", "num", "hai", 0], ["days", "n", "ngày", 0], ["ahead", "adv", "sớm hơn", 1], ["of", "prep", "(so với)", 1], ["schedule", "n", "kế hoạch", 1]]],
+ ["A", [["on", "prep", "ở", 0], ["the", "det", "", 0], ["chatbot", "n", "chatbot", 0], ["project.", "n", "dự án", 0]]]]},
+{"en": "The search feature is a little behind schedule because of data issues.", "vi": "Tính năng tìm kiếm đang hơi chậm so với kế hoạch vì vấn đề dữ liệu.", "g": [
+ ["S", [["The", "det", "", 0], ["search", "n", "tìm kiếm", 0], ["feature", "n", "tính năng", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["a", "det", "một", 0], ["little", "adj", "chút", 0], ["behind", "prep", "chậm hơn", 1], ["schedule", "n", "kế hoạch", 1]]],
+ ["A", [["because", "prep", "vì", 0], ["of", "prep", "(vì)", 0], ["data", "n", "dữ liệu", 0], ["issues.", "n", "vấn đề", 0]]]]},
+{"en": "What's the ETA on the API integration?", "vi": "Phần tích hợp API dự kiến khi nào xong?", "g": [
+ ["C", [["What's", "pron", "là khi nào", 1]]],
+ ["S", [["the", "det", "", 1], ["ETA", "n", "thời gian dự kiến xong", 1], ["on", "prep", "cho", 0], ["the", "det", "", 0], ["API", "n", "API", 0], ["integration?", "n", "tích hợp", 0]]]]},
+{"en": "The main thing left is testing the model on real customer data.", "vi": "Việc chính còn lại là test model trên dữ liệu thật của khách hàng.", "g": [
+ ["S", [["The", "det", "", 0], ["main", "adj", "chính", 1], ["thing", "n", "việc", 1], ["left", "adj", "còn lại", 1]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["testing", "v", "test", 0], ["the", "det", "", 0], ["model", "n", "model", 0], ["on", "prep", "trên", 0], ["real", "adj", "thật", 0], ["customer", "n", "khách hàng", 0], ["data.", "n", "dữ liệu", 0]]]]},
+{"en": "I expect to finish the evaluation report by end of day tomorrow.", "vi": "Tôi dự kiến sẽ xong báo cáo đánh giá trước cuối ngày mai.", "g": [
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["expect", "v", "dự kiến", 0], ["to", "part", "(để)", 0], ["finish", "v", "hoàn thành", 0]]],
+ ["O", [["the", "det", "", 0], ["evaluation", "n", "đánh giá", 0], ["report", "n", "báo cáo", 0]]],
+ ["A", [["by", "prep", "trước", 1], ["end", "n", "cuối", 1], ["of", "prep", "(của)", 1], ["day", "n", "ngày", 1], ["tomorrow.", "adv", "ngày mai", 0]]]]},
+{"en": "One risk is that the GPU budget might run out before the deadline.", "vi": "Một rủi ro là ngân sách GPU có thể hết trước deadline.", "g": [
+ ["S", [["One", "num", "một", 1], ["risk", "n", "rủi ro", 1]]],
+ ["V", [["is", "v", "là", 1]]],
+ ["C", [["that", "conj", "rằng", 0], ["the", "det", "", 0], ["GPU", "n", "GPU", 0], ["budget", "n", "ngân sách", 0], ["might", "aux", "có thể", 0], ["run", "v", "hết", 1], ["out", "adv", "(hết)", 1], ["before", "prep", "trước", 0], ["the", "det", "", 0], ["deadline.", "n", "deadline", 0]]]]},
+{"en": "So far, we've labeled about half of the images.", "vi": "Tính đến giờ, bọn mình đã gán nhãn được khoảng một nửa số ảnh.", "g": [
+ ["A", [["So", "adv", "cho", 1], ["far,", "adv", "đến giờ", 1]]],
+ ["S", [["we've", "pron", "chúng tôi đã", 0]]],
+ ["V", [["labeled", "v", "gán nhãn", 0]]],
+ ["O", [["about", "adv", "khoảng", 0], ["half", "n", "một nửa", 1], ["of", "prep", "(của)", 1], ["the", "det", "", 0], ["images.", "n", "ảnh", 0]]]]},
+{"en": "Can you give me a quick update on the accuracy numbers?", "vi": "Bạn cập nhật nhanh cho mình về số liệu accuracy được không?", "g": [
+ ["V", [["Can", "aux", "có thể", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["give", "v", "cho", 1]]],
+ ["O", [["me", "pron", "tôi", 0]]],
+ ["O", [["a", "det", "một", 0], ["quick", "adj", "nhanh", 1], ["update", "n", "cập nhật", 1]]],
+ ["A", [["on", "prep", "về", 1], ["the", "det", "", 0], ["accuracy", "n", "accuracy", 0], ["numbers?", "n", "số liệu", 0]]]]},
+{"en": "We hit ninety-two percent accuracy, so we're above our target.", "vi": "Bọn mình đạt độ chính xác 92%, nên đã vượt mục tiêu.", "g": [
+ ["S", [["We", "pron", "chúng tôi", 0]]],
+ ["V", [["hit", "v", "đạt", 1]]],
+ ["O", [["ninety-two", "num", "chín mươi hai", 0], ["percent", "n", "phần trăm", 0], ["accuracy,", "n", "độ chính xác", 0]]],
+ ["X", [["so", "conj", "nên", 0]]],
+ ["S", [["we're", "pron", "chúng tôi đang", 0]]],
+ ["C", [["above", "prep", "vượt trên", 1], ["our", "det", "của chúng tôi", 1], ["target.", "n", "mục tiêu", 1]]]]},
+{"en": "We're at risk of missing the demo date unless we cut some features.", "vi": "Bọn mình có nguy cơ trễ ngày demo nếu không cắt bớt vài tính năng.", "g": [
+ ["S", [["We're", "pron", "chúng tôi đang", 0]]],
+ ["C", [["at", "prep", "có", 1], ["risk", "n", "nguy cơ", 1], ["of", "prep", "(về)", 1], ["missing", "v", "lỡ", 0], ["the", "det", "", 0], ["demo", "n", "demo", 0], ["date", "n", "ngày", 0]]],
+ ["X", [["unless", "conj", "trừ khi", 0]]],
+ ["S", [["we", "pron", "chúng tôi", 0]]],
+ ["V", [["cut", "v", "cắt bớt", 0]]],
+ ["O", [["some", "det", "vài", 0], ["features.", "n", "tính năng", 0]]]]},
+{"en": "I'll keep you posted if anything changes with the timeline.", "vi": "Nếu timeline có gì thay đổi, tôi sẽ báo bạn ngay.", "g": [
+ ["S", [["I'll", "pron", "tôi sẽ", 0]]],
+ ["V", [["keep", "v", "giữ", 1]]],
+ ["O", [["you", "pron", "bạn", 1]]],
+ ["C", [["posted", "adj", "được cập nhật", 1]]],
+ ["X", [["if", "conj", "nếu", 0]]],
+ ["S", [["anything", "pron", "có gì", 0]]],
+ ["V", [["changes", "v", "thay đổi", 0]]],
+ ["A", [["with", "prep", "về", 0], ["the", "det", "", 0], ["timeline.", "n", "timeline", 0]]]]}
+]}

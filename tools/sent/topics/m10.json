@@ -1,0 +1,72 @@
+{"id": "m10", "title": "Demo and presenting results", "vi": "Demo và trình bày kết quả",
+"items": [
+{"en": "Can everyone see my screen now?", "vi": "Giờ mọi người thấy màn hình của tôi chưa?", "g": [
+ ["V", [["Can", "aux", "có thể", 1]]],
+ ["S", [["everyone", "pron", "mọi người", 1]]],
+ ["V", [["see", "v", "thấy", 1]]],
+ ["O", [["my", "det", "của tôi", 0], ["screen", "n", "màn hình", 0]]],
+ ["A", [["now?", "adv", "bây giờ", 0]]]]},
+{"en": "Let me share my screen and walk you through the demo.", "vi": "Để tôi share màn hình rồi đi qua bản demo cho mọi người nhé.", "g": [
+ ["V", [["Let", "v", "để", 0]]],
+ ["O", [["me", "pron", "tôi", 0], ["share", "v", "chia sẻ", 1], ["my", "det", "của tôi", 1], ["screen", "n", "màn hình", 1]]],
+ ["X", [["and", "conj", "và", 0]]],
+ ["V", [["walk", "v", "dẫn", 1]]],
+ ["O", [["you", "pron", "mọi người", 0]]],
+ ["A", [["through", "prep", "đi qua", 1], ["the", "det", "", 0], ["demo.", "n", "bản demo", 0]]]]},
+{"en": "As you can see, the new model detects small defects much better.", "vi": "Như mọi người thấy, model mới phát hiện lỗi nhỏ tốt hơn hẳn.", "g": [
+ ["X", [["As", "conj", "như", 1], ["you", "pron", "mọi người", 1], ["can", "aux", "có thể", 1], ["see,", "v", "thấy", 1]]],
+ ["S", [["the", "det", "", 0], ["new", "adj", "mới", 0], ["model", "n", "model", 0]]],
+ ["V", [["detects", "v", "phát hiện", 0]]],
+ ["O", [["small", "adj", "nhỏ", 0], ["defects", "n", "lỗi", 0]]],
+ ["A", [["much", "adv", "hơn hẳn", 0], ["better.", "adv", "tốt hơn", 0]]]]},
+{"en": "Compared to the baseline, accuracy went up by about five percent.", "vi": "So với baseline, accuracy tăng khoảng năm phần trăm.", "g": [
+ ["A", [["Compared", "v", "so sánh", 1], ["to", "prep", "với", 1], ["the", "det", "", 1], ["baseline,", "n", "mốc cơ sở", 1]]],
+ ["S", [["accuracy", "n", "độ chính xác", 0]]],
+ ["V", [["went", "v", "đi", 0], ["up", "adv", "lên", 0]]],
+ ["A", [["by", "prep", "thêm", 0], ["about", "adv", "khoảng", 0], ["five", "num", "năm", 0], ["percent.", "n", "phần trăm", 0]]]]},
+{"en": "On this slide, you'll find the results for each product category.", "vi": "Ở slide này, mọi người sẽ thấy kết quả cho từng loại sản phẩm.", "g": [
+ ["A", [["On", "prep", "ở", 1], ["this", "det", "này", 1], ["slide,", "n", "slide", 1]]],
+ ["S", [["you'll", "pron", "mọi người sẽ", 0]]],
+ ["V", [["find", "v", "thấy", 0]]],
+ ["O", [["the", "det", "", 0], ["results", "n", "kết quả", 0], ["for", "prep", "cho", 0], ["each", "det", "từng", 0], ["product", "n", "sản phẩm", 0], ["category.", "n", "loại", 0]]]]},
+{"en": "This chart shows the latency before and after the optimization.", "vi": "Biểu đồ này cho thấy latency trước và sau khi tối ưu.", "g": [
+ ["S", [["This", "det", "này", 0], ["chart", "n", "biểu đồ", 0]]],
+ ["V", [["shows", "v", "cho thấy", 1]]],
+ ["O", [["the", "det", "", 0], ["latency", "n", "độ trễ", 0]]],
+ ["A", [["before", "prep", "trước", 1], ["and", "conj", "và", 1], ["after", "prep", "sau", 1], ["the", "det", "", 0], ["optimization.", "n", "tối ưu", 0]]]]},
+{"en": "The key takeaway is that the model still struggles with dark images.", "vi": "Điểm chính rút ra là model vẫn gặp khó với ảnh tối.", "g": [
+ ["S", [["The", "det", "", 1], ["key", "adj", "chính", 1], ["takeaway", "n", "điều rút ra", 1]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["that", "conj", "rằng", 0], ["the", "det", "", 0], ["model", "n", "model", 0], ["still", "adv", "vẫn", 0], ["struggles", "v", "gặp khó", 1], ["with", "prep", "với", 1], ["dark", "adj", "tối", 0], ["images.", "n", "ảnh", 0]]]]},
+{"en": "Let me zoom in so you can see the numbers more clearly.", "vi": "Để tôi phóng to cho mọi người nhìn số rõ hơn.", "g": [
+ ["V", [["Let", "v", "để", 0]]],
+ ["O", [["me", "pron", "tôi", 0], ["zoom", "v", "phóng", 1], ["in", "adv", "to", 1]]],
+ ["X", [["so", "conj", "để", 0]]],
+ ["S", [["you", "pron", "mọi người", 0]]],
+ ["V", [["can", "aux", "có thể", 0], ["see", "v", "thấy", 0]]],
+ ["O", [["the", "det", "", 0], ["numbers", "n", "con số", 0]]],
+ ["A", [["more", "adv", "hơn", 0], ["clearly.", "adv", "rõ", 0]]]]},
+{"en": "To be honest, the demo is still a bit rough.", "vi": "Thật lòng mà nói, bản demo vẫn còn hơi thô.", "g": [
+ ["X", [["To", "part", "(để)", 1], ["be", "v", "thì", 1], ["honest,", "adj", "thật lòng", 1]]],
+ ["S", [["the", "det", "", 0], ["demo", "n", "bản demo", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["A", [["still", "adv", "vẫn", 0]]],
+ ["C", [["a", "det", "một", 0], ["bit", "n", "chút", 0], ["rough.", "adj", "thô", 0]]]]},
+{"en": "If we have more time, I can show you a live example.", "vi": "Nếu còn thời gian, tôi có thể cho mọi người xem một ví dụ chạy thật.", "g": [
+ ["A", [["If", "conj", "nếu", 0], ["we", "pron", "chúng ta", 0], ["have", "v", "có", 0], ["more", "det", "thêm", 0], ["time,", "n", "thời gian", 0]]],
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["can", "aux", "có thể", 0], ["show", "v", "cho xem", 1]]],
+ ["O", [["you", "pron", "mọi người", 1]]],
+ ["O", [["a", "det", "một", 0], ["live", "adj", "chạy thật", 1], ["example.", "n", "ví dụ", 1]]]]},
+{"en": "Does anyone have any questions before I move on to the next part?", "vi": "Mọi người có câu hỏi gì không trước khi tôi chuyển sang phần tiếp theo?", "g": [
+ ["V", [["Does", "aux", "(có)", 0]]],
+ ["S", [["anyone", "pron", "ai", 0]]],
+ ["V", [["have", "v", "có", 0]]],
+ ["O", [["any", "det", "nào", 1], ["questions", "n", "câu hỏi", 1]]],
+ ["A", [["before", "conj", "trước khi", 0], ["I", "pron", "tôi", 0], ["move", "v", "chuyển", 1], ["on", "adv", "tiếp", 1], ["to", "prep", "sang", 0], ["the", "det", "", 0], ["next", "adj", "tiếp theo", 0], ["part?", "n", "phần", 0]]]]},
+{"en": "To sum up, the new version is faster and cheaper to run.", "vi": "Tóm lại, phiên bản mới chạy nhanh hơn và rẻ hơn.", "g": [
+ ["X", [["To", "part", "(để)", 1], ["sum", "v", "tóm", 1], ["up,", "adv", "lại", 1]]],
+ ["S", [["the", "det", "", 0], ["new", "adj", "mới", 0], ["version", "n", "phiên bản", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["faster", "adj", "nhanh hơn", 0], ["and", "conj", "và", 0], ["cheaper", "adj", "rẻ hơn", 0], ["to", "part", "(để)", 0], ["run.", "v", "chạy", 0]]]]}
+]}

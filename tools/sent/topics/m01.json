@@ -1,0 +1,78 @@
+{"id": "m01", "title": "Daily stand-up", "vi": "Họp stand-up hằng ngày",
+ "items": [
+{"en": "Yesterday I finished cleaning the training dataset.", "vi": "Hôm qua tôi đã làm sạch xong bộ dữ liệu huấn luyện.", "g": [
+ ["A", [["Yesterday", "adv", "hôm qua", 1]]],
+ ["S", [["I", "pron", "tôi", 1]]],
+ ["V", [["finished", "v", "đã xong", 1]]],
+ ["O", [["cleaning", "v", "làm sạch", 0], ["the", "det", "", 0], ["training", "n", "huấn luyện", 0], ["dataset.", "n", "bộ dữ liệu", 0]]]]},
+{"en": "Today I'm going to work on the evaluation script.", "vi": "Hôm nay tôi sẽ làm script đánh giá.", "g": [
+ ["A", [["Today", "adv", "hôm nay", 1]]],
+ ["S", [["I'm", "pron", "tôi", 1]]],
+ ["V", [["going", "v", "định", 1], ["to", "part", "(để)", 1], ["work", "v", "làm", 0], ["on", "adv", "(làm)", 0]]],
+ ["O", [["the", "det", "", 0], ["evaluation", "n", "đánh giá", 0], ["script.", "n", "script", 0]]]]},
+{"en": "I'm blocked by the API access issue.", "vi": "Tôi đang bị kẹt vì vấn đề quyền truy cập API.", "g": [
+ ["S", [["I'm", "pron", "tôi đang", 1]]],
+ ["V", [["blocked", "v", "bị kẹt", 1]]],
+ ["A", [["by", "prep", "bởi", 1], ["the", "det", "", 0], ["API", "n", "API", 0], ["access", "n", "quyền truy cập", 0], ["issue.", "n", "vấn đề", 0]]]]},
+{"en": "I have no blockers, and the model training is on track.", "vi": "Tôi không có vướng mắc gì, và việc train model vẫn đúng tiến độ.", "g": [
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["have", "v", "có", 0]]],
+ ["O", [["no", "det", "không", 1], ["blockers,", "n", "vướng mắc", 1]]],
+ ["X", [["and", "conj", "và", 0]]],
+ ["S", [["the", "det", "", 0], ["model", "n", "model", 0], ["training", "n", "việc train", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["on", "prep", "đúng", 1], ["track.", "n", "tiến độ", 1]]]]},
+{"en": "I'll pair with Minh this afternoon to debug the GPU error.", "vi": "Chiều nay tôi sẽ làm cùng Minh để debug lỗi GPU.", "g": [
+ ["S", [["I'll", "pron", "tôi sẽ", 0]]],
+ ["V", [["pair", "v", "làm cặp", 1]]],
+ ["A", [["with", "prep", "cùng với", 1], ["Minh", "n", "Minh", 0]]],
+ ["A", [["this", "det", "này", 0], ["afternoon", "n", "buổi chiều", 0]]],
+ ["A", [["to", "part", "để", 0], ["debug", "v", "debug", 0], ["the", "det", "", 0], ["GPU", "n", "GPU", 0], ["error.", "n", "lỗi", 0]]]]},
+{"en": "Is anyone blocked, or can we wrap up the stand-up?", "vi": "Có ai đang bị kẹt không, hay mình kết thúc stand-up nhé?", "g": [
+ ["V", [["Is", "v", "có", 1]]],
+ ["S", [["anyone", "pron", "ai", 1]]],
+ ["C", [["blocked,", "adj", "bị kẹt", 1]]],
+ ["X", [["or", "conj", "hay", 0]]],
+ ["V", [["can", "aux", "có thể", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["wrap", "v", "kết thúc", 1], ["up", "adv", "(kết thúc)", 1]]],
+ ["O", [["the", "det", "", 0], ["stand-up?", "n", "buổi stand-up", 0]]]]},
+{"en": "I'm still waiting for the labeling team to send the new data.", "vi": "Tôi vẫn đang chờ team gán nhãn gửi dữ liệu mới.", "g": [
+ ["S", [["I'm", "pron", "tôi đang", 0]]],
+ ["V", [["still", "adv", "vẫn", 1], ["waiting", "v", "chờ", 1]]],
+ ["A", [["for", "prep", "(chờ)", 1], ["the", "det", "", 0], ["labeling", "n", "gán nhãn", 0], ["team", "n", "team", 0], ["to", "part", "(để)", 0], ["send", "v", "gửi", 0], ["the", "det", "", 0], ["new", "adj", "mới", 0], ["data.", "n", "dữ liệu", 0]]]]},
+{"en": "My plan for today is to fix the failing unit tests.", "vi": "Kế hoạch hôm nay của tôi là sửa mấy unit test đang fail.", "g": [
+ ["S", [["My", "det", "của tôi", 1], ["plan", "n", "kế hoạch", 1], ["for", "prep", "cho", 1], ["today", "n", "hôm nay", 1]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["to", "part", "(để)", 0], ["fix", "v", "sửa", 0], ["the", "det", "", 0], ["failing", "adj", "đang lỗi", 0], ["unit", "n", "unit", 0], ["tests.", "n", "test", 0]]]]},
+{"en": "Could someone help me with the Docker setup after this call?", "vi": "Sau cuộc gọi này có ai giúp tôi phần cài đặt Docker được không?", "g": [
+ ["V", [["Could", "aux", "có thể", 0]]],
+ ["S", [["someone", "pron", "ai đó", 0]]],
+ ["V", [["help", "v", "giúp", 1]]],
+ ["O", [["me", "pron", "tôi", 1]]],
+ ["A", [["with", "prep", "với", 1], ["the", "det", "", 0], ["Docker", "n", "Docker", 0], ["setup", "n", "cài đặt", 0]]],
+ ["A", [["after", "prep", "sau", 0], ["this", "det", "này", 0], ["call?", "n", "cuộc gọi", 0]]]]},
+{"en": "I made good progress on the fine-tuning, but the results aren't stable yet.", "vi": "Tôi đã làm được khá nhiều phần fine-tuning, nhưng kết quả vẫn chưa ổn định.", "g": [
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["made", "v", "đã đạt", 1]]],
+ ["O", [["good", "adj", "tốt", 1], ["progress", "n", "tiến triển", 1]]],
+ ["A", [["on", "prep", "về", 1], ["the", "det", "", 0], ["fine-tuning,", "n", "fine-tuning", 0]]],
+ ["X", [["but", "conj", "nhưng", 0]]],
+ ["S", [["the", "det", "", 0], ["results", "n", "kết quả", 0]]],
+ ["V", [["aren't", "v", "không", 0]]],
+ ["C", [["stable", "adj", "ổn định", 0]]],
+ ["A", [["yet.", "adv", "vẫn chưa", 0]]]]},
+{"en": "Let's take this discussion offline so we don't hold up the whole team.", "vi": "Mình bàn riêng chuyện này sau nhé, để không làm mất thời gian cả team.", "g": [
+ ["V", [["Let's", "v", "hãy cùng", 0], ["take", "v", "đem", 1]]],
+ ["O", [["this", "det", "này", 0], ["discussion", "n", "cuộc thảo luận", 0]]],
+ ["A", [["offline", "adv", "ra bàn riêng", 1]]],
+ ["X", [["so", "conj", "để", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["don't", "aux", "không", 0], ["hold", "v", "làm chậm", 1], ["up", "adv", "(làm chậm)", 1]]],
+ ["O", [["the", "det", "", 0], ["whole", "adj", "cả", 0], ["team.", "n", "team", 0]]]]},
+{"en": "If the GPU quota isn't approved by Wednesday, training will slip by two days.", "vi": "Nếu quota GPU không được duyệt trước thứ Tư thì việc train sẽ trễ hai ngày.", "g": [
+ ["A", [["If", "conj", "nếu", 0], ["the", "det", "", 0], ["GPU", "n", "GPU", 0], ["quota", "n", "quota", 0], ["isn't", "aux", "không được", 0], ["approved", "v", "duyệt", 0], ["by", "prep", "trước", 0], ["Wednesday,", "n", "thứ Tư", 0]]],
+ ["S", [["training", "n", "việc train", 0]]],
+ ["V", [["will", "aux", "sẽ", 0], ["slip", "v", "bị trễ", 1]]],
+ ["A", [["by", "prep", "(thêm)", 1], ["two", "num", "hai", 1], ["days.", "n", "ngày", 1]]]]}
+]}

@@ -1,0 +1,79 @@
+{"id": "m04", "title": "Agreeing and disagreeing politely", "vi": "Đồng ý và phản đối lịch sự",
+ "items": [
+{"en": "That makes a lot of sense to me.", "vi": "Tôi thấy điều đó rất hợp lý.", "g": [
+ ["S", [["That", "pron", "điều đó", 0]]],
+ ["V", [["makes", "v", "tạo ra", 1]]],
+ ["O", [["a", "det", "", 1], ["lot", "n", "nhiều", 1], ["of", "prep", "(của)", 1], ["sense", "n", "sự hợp lý", 1]]],
+ ["A", [["to", "prep", "với", 0], ["me.", "pron", "tôi", 0]]]]},
+{"en": "Fair enough, let's go with the simpler model then.", "vi": "Cũng đúng, vậy mình chọn model đơn giản hơn nhé.", "g": [
+ ["X", [["Fair", "adj", "hợp lý", 1], ["enough,", "adv", "đủ", 1]]],
+ ["V", [["let's", "v", "hãy cùng", 0], ["go", "v", "chọn", 0], ["with", "adv", "(theo)", 0]]],
+ ["O", [["the", "det", "", 0], ["simpler", "adj", "đơn giản hơn", 0], ["model", "n", "model", 0]]],
+ ["A", [["then.", "adv", "vậy thì", 0]]]]},
+{"en": "I see your point, but the latency is still too high.", "vi": "Tôi hiểu ý bạn, nhưng độ trễ vẫn còn quá cao.", "g": [
+ ["S", [["I", "pron", "tôi", 1]]],
+ ["V", [["see", "v", "hiểu", 1]]],
+ ["O", [["your", "det", "của bạn", 1], ["point,", "n", "ý", 1]]],
+ ["X", [["but", "conj", "nhưng", 1]]],
+ ["S", [["the", "det", "", 0], ["latency", "n", "độ trễ", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["still", "adv", "vẫn", 0], ["too", "adv", "quá", 0], ["high.", "adj", "cao", 0]]]]},
+{"en": "I'm not sure that adding more data will fix the problem.", "vi": "Tôi không chắc là thêm dữ liệu sẽ giải quyết được vấn đề.", "g": [
+ ["S", [["I'm", "pron", "tôi", 1]]],
+ ["V", [["not", "part", "không", 1]]],
+ ["C", [["sure", "adj", "chắc chắn", 1], ["that", "conj", "rằng", 1], ["adding", "v", "thêm", 0], ["more", "det", "nhiều hơn", 0], ["data", "n", "dữ liệu", 0], ["will", "aux", "sẽ", 0], ["fix", "v", "giải quyết", 0], ["the", "det", "", 0], ["problem.", "n", "vấn đề", 0]]]]},
+{"en": "Have we considered using a smaller model to save GPU costs?", "vi": "Mình đã tính đến việc dùng model nhỏ hơn để tiết kiệm chi phí GPU chưa?", "g": [
+ ["V", [["Have", "aux", "đã", 1]]],
+ ["S", [["we", "pron", "chúng ta", 1]]],
+ ["V", [["considered", "v", "cân nhắc", 1]]],
+ ["O", [["using", "v", "dùng", 0], ["a", "det", "một", 0], ["smaller", "adj", "nhỏ hơn", 0], ["model", "n", "model", 0]]],
+ ["A", [["to", "part", "để", 0], ["save", "v", "tiết kiệm", 0], ["GPU", "n", "GPU", 0], ["costs?", "n", "chi phí", 0]]]]},
+{"en": "I'd push back on launching next week without more testing.", "vi": "Tôi không đồng ý lắm với việc launch tuần sau khi chưa test kỹ hơn.", "g": [
+ ["S", [["I'd", "pron", "tôi muốn", 1]]],
+ ["V", [["push", "v", "phản đối", 1], ["back", "adv", "(phản đối)", 1]]],
+ ["A", [["on", "prep", "về", 1], ["launching", "v", "ra mắt", 0], ["next", "adj", "sau", 0], ["week", "n", "tuần", 0]]],
+ ["A", [["without", "prep", "mà không có", 0], ["more", "det", "thêm", 0], ["testing.", "n", "việc test", 0]]]]},
+{"en": "You're right, I hadn't thought about the privacy issue.", "vi": "Bạn nói đúng, tôi chưa nghĩ tới vấn đề quyền riêng tư.", "g": [
+ ["S", [["You're", "pron", "bạn", 1]]],
+ ["C", [["right,", "adj", "đúng", 1]]],
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["hadn't", "aux", "chưa", 0], ["thought", "v", "nghĩ", 0]]],
+ ["A", [["about", "prep", "về", 0], ["the", "det", "", 0], ["privacy", "n", "quyền riêng tư", 0], ["issue.", "n", "vấn đề", 0]]]]},
+{"en": "I agree to some extent, but the deadline is a real concern.", "vi": "Tôi đồng ý ở một mức độ nào đó, nhưng deadline thật sự là điều đáng lo.", "g": [
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["agree", "v", "đồng ý", 1]]],
+ ["A", [["to", "prep", "ở", 1], ["some", "det", "một", 1], ["extent,", "n", "mức độ", 1]]],
+ ["X", [["but", "conj", "nhưng", 0]]],
+ ["S", [["the", "det", "", 0], ["deadline", "n", "deadline", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["a", "det", "một", 0], ["real", "adj", "thật sự", 0], ["concern.", "n", "mối lo", 0]]]]},
+{"en": "That's a good point, and we should add it to the roadmap.", "vi": "Ý hay đấy, mình nên đưa nó vào roadmap.", "g": [
+ ["S", [["That's", "pron", "đó là", 1]]],
+ ["C", [["a", "det", "một", 1], ["good", "adj", "hay", 1], ["point,", "n", "ý", 1]]],
+ ["X", [["and", "conj", "và", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["should", "aux", "nên", 0], ["add", "v", "thêm", 0]]],
+ ["O", [["it", "pron", "nó", 0]]],
+ ["A", [["to", "prep", "vào", 0], ["the", "det", "", 0], ["roadmap.", "n", "roadmap", 0]]]]},
+{"en": "I'm afraid I don't agree with removing the human review step.", "vi": "Tôi e là tôi không đồng ý bỏ bước người kiểm tra lại.", "g": [
+ ["S", [["I'm", "pron", "tôi", 1]]],
+ ["C", [["afraid", "adj", "e là", 1], ["I", "pron", "tôi", 0], ["don't", "aux", "không", 1], ["agree", "v", "đồng ý", 1], ["with", "prep", "với", 0], ["removing", "v", "bỏ", 0], ["the", "det", "", 0], ["human", "adj", "do người làm", 0], ["review", "n", "kiểm tra", 0], ["step.", "n", "bước", 0]]]]},
+{"en": "Could we look at the numbers before we make a final decision?", "vi": "Mình xem số liệu trước rồi hẵng quyết định cuối cùng được không?", "g": [
+ ["V", [["Could", "aux", "có thể", 1]]],
+ ["S", [["we", "pron", "chúng ta", 1]]],
+ ["V", [["look", "v", "xem", 1], ["at", "adv", "(xem)", 1]]],
+ ["O", [["the", "det", "", 0], ["numbers", "n", "số liệu", 0]]],
+ ["X", [["before", "conj", "trước khi", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["make", "v", "đưa ra", 0]]],
+ ["O", [["a", "det", "một", 0], ["final", "adj", "cuối cùng", 0], ["decision?", "n", "quyết định", 0]]]]},
+{"en": "I understand your concern, but I'd rather ship a smaller version on time.", "vi": "Tôi hiểu nỗi lo của bạn, nhưng tôi muốn ra một bản nhỏ hơn cho đúng hạn thì hơn.", "g": [
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["understand", "v", "hiểu", 1]]],
+ ["O", [["your", "det", "của bạn", 1], ["concern,", "n", "nỗi lo", 1]]],
+ ["X", [["but", "conj", "nhưng", 0]]],
+ ["S", [["I'd", "pron", "tôi", 1]]],
+ ["V", [["rather", "adv", "thà", 1], ["ship", "v", "release", 0]]],
+ ["O", [["a", "det", "một", 0], ["smaller", "adj", "nhỏ hơn", 0], ["version", "n", "phiên bản", 0]]],
+ ["A", [["on", "prep", "đúng", 0], ["time.", "n", "hạn", 0]]]]}
+]}

@@ -1,0 +1,68 @@
+{"id": "m13", "title": "Deployment, latency and cost", "vi": "Triển khai, độ trễ và chi phí",
+"items": [
+{"en": "We deployed the new model to staging this morning.", "vi": "Sáng nay bọn mình đã deploy model mới lên staging.", "g": [
+ ["S", [["We", "pron", "chúng tôi", 0]]],
+ ["V", [["deployed", "v", "đã deploy", 1]]],
+ ["O", [["the", "det", "", 0], ["new", "adj", "mới", 0], ["model", "n", "model", 0]]],
+ ["A", [["to", "prep", "lên", 1], ["staging", "n", "staging", 1]]],
+ ["A", [["this", "det", "này", 0], ["morning.", "n", "sáng", 0]]]]},
+{"en": "The average response time is now under 300 milliseconds.", "vi": "Thời gian phản hồi trung bình giờ đã dưới 300 mili giây.", "g": [
+ ["S", [["The", "det", "", 0], ["average", "adj", "trung bình", 0], ["response", "n", "phản hồi", 1], ["time", "n", "thời gian", 1]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["A", [["now", "adv", "bây giờ", 0]]],
+ ["C", [["under", "prep", "dưới", 1], ["300", "num", "300", 0], ["milliseconds.", "n", "mili giây", 0]]]]},
+{"en": "Latency goes up a lot when traffic is high.", "vi": "Khi lưu lượng truy cập cao thì độ trễ tăng lên rất nhiều.", "g": [
+ ["S", [["Latency", "n", "độ trễ", 1]]],
+ ["V", [["goes", "v", "đi", 1], ["up", "adv", "lên", 1]]],
+ ["A", [["a", "det", "", 0], ["lot", "n", "rất nhiều", 0]]],
+ ["A", [["when", "conj", "khi", 0], ["traffic", "n", "lưu lượng", 0], ["is", "v", "thì", 0], ["high.", "adj", "cao", 0]]]]},
+{"en": "Can we scale up to four GPUs before the launch?", "vi": "Mình có thể scale lên bốn GPU trước khi ra mắt không?", "g": [
+ ["V", [["Can", "aux", "có thể", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["scale", "v", "mở rộng", 1], ["up", "adv", "lên", 1]]],
+ ["A", [["to", "prep", "đến", 1], ["four", "num", "bốn", 0], ["GPUs", "n", "GPU", 0]]],
+ ["A", [["before", "prep", "trước", 0], ["the", "det", "", 0], ["launch?", "n", "ra mắt", 0]]]]},
+{"en": "The GPU cost is about two thousand dollars per month.", "vi": "Chi phí GPU khoảng hai nghìn đô mỗi tháng.", "g": [
+ ["S", [["The", "det", "", 0], ["GPU", "n", "GPU", 1], ["cost", "n", "chi phí", 1]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["about", "adv", "khoảng", 0], ["two", "num", "hai", 0], ["thousand", "num", "nghìn", 0], ["dollars", "n", "đô la", 0], ["per", "prep", "mỗi", 1], ["month.", "n", "tháng", 1]]]]},
+{"en": "If we add a cache, repeated requests will be much faster.", "vi": "Nếu mình thêm cache thì các request lặp lại sẽ nhanh hơn nhiều.", "g": [
+ ["A", [["If", "conj", "nếu", 0], ["we", "pron", "chúng ta", 0], ["add", "v", "thêm", 1], ["a", "det", "", 1], ["cache,", "n", "cache", 1]]],
+ ["S", [["repeated", "adj", "lặp lại", 0], ["requests", "n", "request", 0]]],
+ ["V", [["will", "aux", "sẽ", 0], ["be", "v", "là", 0]]],
+ ["C", [["much", "adv", "nhiều", 0], ["faster.", "adj", "nhanh hơn", 0]]]]},
+{"en": "Good news: the new setup is still within budget.", "vi": "Tin vui là cấu hình mới vẫn nằm trong ngân sách.", "g": [
+ ["X", [["Good", "adj", "tốt", 0], ["news:", "n", "tin", 0]]],
+ ["S", [["the", "det", "", 0], ["new", "adj", "mới", 0], ["setup", "n", "cấu hình", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["A", [["still", "adv", "vẫn", 0]]],
+ ["C", [["within", "prep", "trong", 1], ["budget.", "n", "ngân sách", 1]]]]},
+{"en": "I'd suggest we roll back if the error rate increases.", "vi": "Tôi đề xuất mình rollback nếu tỉ lệ lỗi tăng lên.", "g": [
+ ["S", [["I'd", "pron", "tôi muốn", 0]]],
+ ["V", [["suggest", "v", "đề xuất", 0]]],
+ ["O", [["we", "pron", "chúng ta", 0], ["roll", "v", "quay", 1], ["back", "adv", "lại", 1]]],
+ ["A", [["if", "conj", "nếu", 0], ["the", "det", "", 0], ["error", "n", "lỗi", 1], ["rate", "n", "tỉ lệ", 1], ["increases.", "v", "tăng lên", 0]]]]},
+{"en": "Could you check the logs before we push this to production?", "vi": "Bạn kiểm tra log giúp mình trước khi đẩy cái này lên production được không?", "g": [
+ ["V", [["Could", "aux", "có thể", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["check", "v", "kiểm tra", 0]]],
+ ["O", [["the", "det", "", 0], ["logs", "n", "log", 0]]],
+ ["A", [["before", "conj", "trước khi", 0], ["we", "pron", "chúng ta", 0], ["push", "v", "đẩy", 1], ["this", "pron", "cái này", 0], ["to", "prep", "lên", 1], ["production?", "n", "production", 1]]]]},
+{"en": "We can cut costs by switching to a smaller model.", "vi": "Mình có thể cắt giảm chi phí bằng cách chuyển sang model nhỏ hơn.", "g": [
+ ["S", [["We", "pron", "chúng ta", 0]]],
+ ["V", [["can", "aux", "có thể", 0], ["cut", "v", "cắt giảm", 1]]],
+ ["O", [["costs", "n", "chi phí", 1]]],
+ ["A", [["by", "prep", "bằng cách", 0], ["switching", "v", "chuyển", 0], ["to", "prep", "sang", 0], ["a", "det", "", 0], ["smaller", "adj", "nhỏ hơn", 0], ["model.", "n", "model", 0]]]]},
+{"en": "The bottleneck is the database, not the model itself.", "vi": "Điểm nghẽn là ở database, chứ không phải bản thân model.", "g": [
+ ["S", [["The", "det", "", 1], ["bottleneck", "n", "điểm nghẽn", 1]]],
+ ["V", [["is", "v", "là", 1]]],
+ ["C", [["the", "det", "", 0], ["database,", "n", "database", 0], ["not", "part", "không phải", 0], ["the", "det", "", 0], ["model", "n", "model", 0], ["itself.", "pron", "bản thân", 0]]]]},
+{"en": "Running on CPU is cheaper, but the latency is too high.", "vi": "Chạy trên CPU thì rẻ hơn, nhưng độ trễ lại quá cao.", "g": [
+ ["S", [["Running", "v", "chạy", 0], ["on", "prep", "trên", 0], ["CPU", "n", "CPU", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["cheaper,", "adj", "rẻ hơn", 1]]],
+ ["X", [["but", "conj", "nhưng", 1]]],
+ ["S", [["the", "det", "", 0], ["latency", "n", "độ trễ", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["too", "adv", "quá", 1], ["high.", "adj", "cao", 1]]]]}
+]}

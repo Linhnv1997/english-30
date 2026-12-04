@@ -1,0 +1,81 @@
+{"id": "m17", "title": "Small talk at work", "vi": "Nói chuyện xã giao ở công ty",
+"items": [
+{"en": "Hi Sarah, how was your weekend?", "vi": "Chào Sarah, cuối tuần của bạn thế nào?", "g": [
+ ["X", [["Hi", "intj", "chào", 0], ["Sarah,", "n", "Sarah", 0]]],
+ ["C", [["how", "adv", "thế nào", 1]]],
+ ["V", [["was", "v", "là", 1]]],
+ ["S", [["your", "det", "của bạn", 1], ["weekend?", "n", "cuối tuần", 1]]]]},
+{"en": "Nice to meet you, I'm Minh from the AI team.", "vi": "Rất vui được gặp bạn, mình là Minh ở team AI.", "g": [
+ ["X", [["Nice", "adj", "vui", 1], ["to", "part", "được", 1], ["meet", "v", "gặp", 1], ["you,", "pron", "bạn", 1]]],
+ ["S", [["I'm", "pron", "tôi là", 0]]],
+ ["C", [["Minh", "n", "Minh", 0], ["from", "prep", "từ", 0], ["the", "det", "", 0], ["AI", "n", "AI", 0], ["team.", "n", "team", 0]]]]},
+{"en": "Not bad, I mostly stayed home and caught up on some sleep.", "vi": "Cũng ổn, mình chủ yếu ở nhà và ngủ bù một chút.", "g": [
+ ["X", [["Not", "adv", "không", 1], ["bad,", "adj", "tệ", 1]]],
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["A", [["mostly", "adv", "chủ yếu", 0]]],
+ ["V", [["stayed", "v", "ở", 0]]],
+ ["A", [["home", "adv", "nhà", 0]]],
+ ["X", [["and", "conj", "và", 0]]],
+ ["V", [["caught", "v", "bù", 1], ["up", "adv", "(bù lại)", 1], ["on", "prep", "(về)", 1]]],
+ ["O", [["some", "det", "một chút", 0], ["sleep.", "n", "giấc ngủ", 0]]]]},
+{"en": "Has it been a busy week for you so far?", "vi": "Tuần này tới giờ bạn có bận không?", "g": [
+ ["V", [["Has", "aux", "đã", 0]]],
+ ["S", [["it", "pron", "nó", 0]]],
+ ["V", [["been", "v", "là", 0]]],
+ ["C", [["a", "det", "một", 0], ["busy", "adj", "bận", 1], ["week", "n", "tuần", 1]]],
+ ["A", [["for", "prep", "với", 0], ["you", "pron", "bạn", 0]]],
+ ["A", [["so", "adv", "tới", 1], ["far?", "adv", "giờ", 1]]]]},
+{"en": "Yeah, it's been pretty hectic with the release coming up.", "vi": "Ừ, khá bận rộn vì sắp tới đợt release.", "g": [
+ ["X", [["Yeah,", "intj", "ừ", 0]]],
+ ["S", [["it's", "pron", "nó đã", 0]]],
+ ["V", [["been", "v", "là", 0]]],
+ ["C", [["pretty", "adv", "khá", 1], ["hectic", "adj", "bận rộn", 1]]],
+ ["A", [["with", "prep", "vì", 0], ["the", "det", "", 0], ["release", "n", "release", 0], ["coming", "v", "đến", 1], ["up.", "adv", "sắp", 1]]]]},
+{"en": "I'm going to grab a coffee, do you want anything?", "vi": "Mình đi mua cà phê đây, bạn có muốn uống gì không?", "g": [
+ ["S", [["I'm", "pron", "tôi sẽ", 0]]],
+ ["V", [["going", "v", "đi", 0], ["to", "part", "để", 0], ["grab", "v", "lấy", 1]]],
+ ["O", [["a", "det", "một", 1], ["coffee,", "n", "cà phê", 1]]],
+ ["V", [["do", "aux", "có", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["want", "v", "muốn", 1]]],
+ ["O", [["anything?", "pron", "gì không", 1]]]]},
+{"en": "The weather has been really nice lately, hasn't it?", "vi": "Dạo này thời tiết đẹp thật, nhỉ?", "g": [
+ ["S", [["The", "det", "", 0], ["weather", "n", "thời tiết", 0]]],
+ ["V", [["has", "aux", "đã", 0], ["been", "v", "là", 0]]],
+ ["C", [["really", "adv", "thật", 0], ["nice", "adj", "đẹp", 0]]],
+ ["A", [["lately,", "adv", "dạo này", 1]]],
+ ["X", [["hasn't", "aux", "phải không", 1], ["it?", "pron", "nhỉ", 1]]]]},
+{"en": "Did you get caught in the rain this morning?", "vi": "Sáng nay bạn có bị mắc mưa không?", "g": [
+ ["V", [["Did", "aux", "có", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["get", "v", "bị", 1], ["caught", "v", "mắc", 1]]],
+ ["A", [["in", "prep", "trong", 1], ["the", "det", "", 0], ["rain", "n", "mưa", 1]]],
+ ["A", [["this", "det", "này", 0], ["morning?", "n", "buổi sáng", 0]]]]},
+{"en": "Do you have any plans for the holidays?", "vi": "Bạn có kế hoạch gì cho kỳ nghỉ lễ chưa?", "g": [
+ ["V", [["Do", "aux", "có", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["have", "v", "có", 0]]],
+ ["O", [["any", "det", "nào", 1], ["plans", "n", "kế hoạch", 1], ["for", "prep", "cho", 1], ["the", "det", "", 0], ["holidays?", "n", "kỳ nghỉ lễ", 1]]]]},
+{"en": "I'm taking a few days off to visit my family back home.", "vi": "Mình nghỉ vài ngày để về quê thăm gia đình.", "g": [
+ ["S", [["I'm", "pron", "tôi sẽ", 0]]],
+ ["V", [["taking", "v", "lấy", 1]]],
+ ["O", [["a", "det", "một", 0], ["few", "det", "vài", 1], ["days", "n", "ngày", 1], ["off", "adv", "nghỉ", 1]]],
+ ["A", [["to", "part", "để", 0], ["visit", "v", "thăm", 0], ["my", "det", "của tôi", 0], ["family", "n", "gia đình", 0], ["back", "adv", "về", 0], ["home.", "adv", "quê nhà", 0]]]]},
+{"en": "Sorry, I didn't catch your name, could you say it again?", "vi": "Xin lỗi, mình chưa nghe rõ tên bạn, bạn nói lại được không?", "g": [
+ ["X", [["Sorry,", "intj", "xin lỗi", 0]]],
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["didn't", "aux", "không", 1], ["catch", "v", "nghe kịp", 1]]],
+ ["O", [["your", "det", "của bạn", 1], ["name,", "n", "tên", 1]]],
+ ["V", [["could", "aux", "có thể", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["say", "v", "nói", 0]]],
+ ["O", [["it", "pron", "nó", 0]]],
+ ["A", [["again?", "adv", "lại", 0]]]]},
+{"en": "How long have you been working here, if you don't mind me asking?", "vi": "Bạn làm ở đây được bao lâu rồi, nếu bạn không phiền mình hỏi?", "g": [
+ ["A", [["How", "adv", "bao", 0], ["long", "adv", "lâu", 0]]],
+ ["V", [["have", "aux", "đã", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["been", "aux", "đang", 0], ["working", "v", "làm việc", 0]]],
+ ["A", [["here,", "adv", "ở đây", 0]]],
+ ["A", [["if", "conj", "nếu", 1], ["you", "pron", "bạn", 0], ["don't", "aux", "không", 1], ["mind", "v", "phiền", 1], ["me", "pron", "tôi", 1], ["asking?", "v", "hỏi", 1]]]]}
+]}

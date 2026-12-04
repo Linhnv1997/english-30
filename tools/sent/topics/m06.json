@@ -1,0 +1,62 @@
+{"id": "m06", "title": "Reporting bugs and blockers", "vi": "Báo lỗi và vướng mắc",
+ "items": [
+{"en": "I found a bug in the data loader.", "vi": "Tôi phát hiện một lỗi trong data loader.", "g": [
+ ["S", [["I", "pron", "tôi", 1]]],
+ ["V", [["found", "v", "tìm thấy", 1]]],
+ ["O", [["a", "det", "", 1], ["bug", "n", "lỗi", 1]]],
+ ["A", [["in", "prep", "trong", 0], ["the", "det", "", 0], ["data", "n", "dữ liệu", 0], ["loader.", "n", "bộ nạp", 0]]]]},
+{"en": "I'm stuck on a CUDA memory error.", "vi": "Tôi đang bị kẹt ở một lỗi bộ nhớ CUDA.", "g": [
+ ["S", [["I'm", "pron", "tôi đang", 1]]],
+ ["C", [["stuck", "adj", "bị kẹt", 1]]],
+ ["A", [["on", "prep", "ở", 1], ["a", "det", "", 0], ["CUDA", "n", "CUDA", 0], ["memory", "n", "bộ nhớ", 0], ["error.", "n", "lỗi", 0]]]]},
+{"en": "Here are the steps to reproduce the issue.", "vi": "Đây là các bước để tái hiện lỗi.", "g": [
+ ["A", [["Here", "adv", "đây", 0]]],
+ ["V", [["are", "v", "là", 0]]],
+ ["S", [["the", "det", "", 0], ["steps", "n", "các bước", 1], ["to", "part", "để", 1], ["reproduce", "v", "tái hiện", 1], ["the", "det", "", 0], ["issue.", "n", "lỗi", 0]]]]},
+{"en": "It only happens when the batch size is larger than 64.", "vi": "Lỗi chỉ xảy ra khi batch size lớn hơn 64.", "g": [
+ ["S", [["It", "pron", "nó", 0]]],
+ ["V", [["only", "adv", "chỉ", 1], ["happens", "v", "xảy ra", 1]]],
+ ["A", [["when", "conj", "khi", 1], ["the", "det", "", 0], ["batch", "n", "batch", 0], ["size", "n", "kích thước", 0], ["is", "v", "là", 0], ["larger", "adj", "lớn hơn", 0], ["than", "prep", "so với", 0], ["64.", "num", "64", 0]]]]},
+{"en": "The API returns an empty response for some images.", "vi": "API trả về response rỗng với một số ảnh.", "g": [
+ ["S", [["The", "det", "", 0], ["API", "n", "API", 0]]],
+ ["V", [["returns", "v", "trả về", 1]]],
+ ["O", [["an", "det", "", 0], ["empty", "adj", "rỗng", 1], ["response", "n", "phản hồi", 1]]],
+ ["A", [["for", "prep", "với", 0], ["some", "det", "một số", 0], ["images.", "n", "ảnh", 0]]]]},
+{"en": "Has anyone seen this error before?", "vi": "Có ai từng gặp lỗi này chưa?", "g": [
+ ["V", [["Has", "aux", "đã", 1]]],
+ ["S", [["anyone", "pron", "ai đó", 1]]],
+ ["V", [["seen", "v", "thấy", 1]]],
+ ["O", [["this", "det", "này", 0], ["error", "n", "lỗi", 0]]],
+ ["A", [["before?", "adv", "trước đây", 1]]]]},
+{"en": "I'm blocked until I get access to the GPU server.", "vi": "Tôi không làm tiếp được cho đến khi có quyền truy cập server GPU.", "g": [
+ ["S", [["I'm", "pron", "tôi đang", 1]]],
+ ["C", [["blocked", "adj", "bị chặn", 1]]],
+ ["A", [["until", "conj", "cho đến khi", 1], ["I", "pron", "tôi", 0], ["get", "v", "có được", 0], ["access", "n", "quyền truy cập", 0], ["to", "prep", "vào", 0], ["the", "det", "", 0], ["GPU", "n", "GPU", 0], ["server.", "n", "máy chủ", 0]]]]},
+{"en": "I think the root cause is a mismatch in image sizes.", "vi": "Tôi nghĩ nguyên nhân gốc là do kích thước ảnh không khớp nhau.", "g": [
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["think", "v", "nghĩ", 0]]],
+ ["O", [["the", "det", "", 1], ["root", "adj", "gốc", 1], ["cause", "n", "nguyên nhân", 1], ["is", "v", "là", 0], ["a", "det", "", 0], ["mismatch", "n", "sự không khớp", 0], ["in", "prep", "về", 0], ["image", "n", "ảnh", 0], ["sizes.", "n", "kích thước", 0]]]]},
+{"en": "I've logged a ticket with screenshots and the full error log.", "vi": "Tôi đã tạo ticket, kèm ảnh chụp màn hình và toàn bộ log lỗi.", "g": [
+ ["S", [["I've", "pron", "tôi đã", 0]]],
+ ["V", [["logged", "v", "ghi lại, tạo", 1]]],
+ ["O", [["a", "det", "", 1], ["ticket", "n", "ticket", 1]]],
+ ["A", [["with", "prep", "kèm", 0], ["screenshots", "n", "ảnh chụp màn hình", 0], ["and", "conj", "và", 0], ["the", "det", "", 0], ["full", "adj", "đầy đủ", 0], ["error", "n", "lỗi", 0], ["log.", "n", "log", 0]]]]},
+{"en": "We have a workaround for now, but it's quite slow.", "vi": "Tạm thời mình có cách xử lý tạm, nhưng nó khá chậm.", "g": [
+ ["S", [["We", "pron", "chúng ta", 0]]],
+ ["V", [["have", "v", "có", 0]]],
+ ["O", [["a", "det", "", 1], ["workaround", "n", "cách xử lý tạm", 1]]],
+ ["A", [["for", "prep", "cho", 1], ["now,", "adv", "bây giờ", 1]]],
+ ["X", [["but", "conj", "nhưng", 0]]],
+ ["S", [["it's", "pron", "nó", 0]]],
+ ["C", [["quite", "adv", "khá", 0], ["slow.", "adj", "chậm", 0]]]]},
+{"en": "I'm not sure if it's a data issue or a code issue.", "vi": "Tôi không chắc đây là lỗi dữ liệu hay lỗi code.", "g": [
+ ["S", [["I'm", "pron", "tôi", 0]]],
+ ["C", [["not", "part", "không", 1], ["sure", "adj", "chắc chắn", 1]]],
+ ["O", [["if", "conj", "liệu", 1], ["it's", "pron", "nó là", 0], ["a", "det", "", 0], ["data", "n", "dữ liệu", 0], ["issue", "n", "lỗi", 0], ["or", "conj", "hay", 0], ["a", "det", "", 0], ["code", "n", "code", 0], ["issue.", "n", "lỗi", 0]]]]},
+{"en": "I'll need some help from the backend team to unblock this.", "vi": "Tôi sẽ cần team backend hỗ trợ để gỡ vướng việc này.", "g": [
+ ["S", [["I'll", "pron", "tôi sẽ", 0]]],
+ ["V", [["need", "v", "cần", 0]]],
+ ["O", [["some", "det", "một chút", 0], ["help", "n", "sự giúp đỡ", 0]]],
+ ["A", [["from", "prep", "từ", 0], ["the", "det", "", 0], ["backend", "n", "backend", 0], ["team", "n", "team", 0]]],
+ ["A", [["to", "part", "để", 1], ["unblock", "v", "gỡ vướng", 1], ["this.", "pron", "việc này", 1]]]]}
+]}

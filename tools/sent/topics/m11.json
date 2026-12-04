@@ -1,0 +1,68 @@
+{"id": "m11", "title": "Data and labeling", "vi": "Dữ liệu và gán nhãn",
+"items": [
+{"en": "Our dataset is quite imbalanced right now.", "vi": "Dataset của mình hiện đang khá mất cân bằng.", "g": [
+ ["S", [["Our", "det", "của chúng ta", 0], ["dataset", "n", "bộ dữ liệu", 0]]],
+ ["V", [["is", "v", "là", 1]]],
+ ["C", [["quite", "adv", "khá", 1], ["imbalanced", "adj", "mất cân bằng", 1]]],
+ ["A", [["right", "adv", "ngay", 0], ["now.", "adv", "bây giờ", 0]]]]},
+{"en": "We need to collect more samples for the scratch class.", "vi": "Mình cần thu thập thêm mẫu cho class vết xước.", "g": [
+ ["S", [["We", "pron", "chúng ta", 0]]],
+ ["V", [["need", "v", "cần", 0]]],
+ ["O", [["to", "part", "(để)", 0], ["collect", "v", "thu thập", 1], ["more", "det", "thêm", 1], ["samples", "n", "mẫu", 1]]],
+ ["A", [["for", "prep", "cho", 0], ["the", "det", "", 0], ["scratch", "n", "vết xước", 0], ["class.", "n", "class", 0]]]]},
+{"en": "I found about three hundred images with wrong labels.", "vi": "Tôi phát hiện khoảng ba trăm ảnh bị gán nhãn sai.", "g": [
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["found", "v", "phát hiện", 0]]],
+ ["O", [["about", "adv", "khoảng", 0], ["three", "num", "ba", 0], ["hundred", "num", "trăm", 0], ["images", "n", "ảnh", 0], ["with", "prep", "có", 0], ["wrong", "adj", "sai", 1], ["labels.", "n", "nhãn", 1]]]]},
+{"en": "The label quality from the new vendor is not good enough.", "vi": "Chất lượng nhãn từ bên vendor mới chưa đủ tốt.", "g": [
+ ["S", [["The", "det", "", 0], ["label", "n", "nhãn", 1], ["quality", "n", "chất lượng", 1], ["from", "prep", "từ", 0], ["the", "det", "", 0], ["new", "adj", "mới", 0], ["vendor", "n", "nhà cung cấp", 0]]],
+ ["V", [["is", "v", "là", 0], ["not", "part", "không", 0]]],
+ ["C", [["good", "adj", "tốt", 1], ["enough.", "adv", "đủ", 1]]]]},
+{"en": "How should we handle edge cases like blurry or cropped images?", "vi": "Mình nên xử lý các edge case như ảnh mờ hoặc bị cắt thế nào?", "g": [
+ ["A", [["How", "adv", "thế nào", 0]]],
+ ["V", [["should", "aux", "nên", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["handle", "v", "xử lý", 1]]],
+ ["O", [["edge", "n", "biên", 1], ["cases", "n", "trường hợp", 1], ["like", "prep", "như", 0], ["blurry", "adj", "mờ", 0], ["or", "conj", "hoặc", 0], ["cropped", "adj", "bị cắt", 0], ["images?", "n", "ảnh", 0]]]]},
+{"en": "Could you update the annotation guideline for transparent products?", "vi": "Bạn cập nhật giúp annotation guideline cho sản phẩm trong suốt được không?", "g": [
+ ["V", [["Could", "aux", "có thể", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["update", "v", "cập nhật", 1]]],
+ ["O", [["the", "det", "", 0], ["annotation", "n", "gán nhãn", 1], ["guideline", "n", "hướng dẫn", 1]]],
+ ["A", [["for", "prep", "cho", 0], ["transparent", "adj", "trong suốt", 0], ["products?", "n", "sản phẩm", 0]]]]},
+{"en": "Let's oversample the minority class to balance the data.", "vi": "Mình oversample class thiểu số để cân bằng dữ liệu nhé.", "g": [
+ ["V", [["Let's", "v", "hãy cùng", 0], ["oversample", "v", "lấy mẫu thêm", 1]]],
+ ["O", [["the", "det", "", 0], ["minority", "n", "thiểu số", 1], ["class", "n", "class", 1]]],
+ ["A", [["to", "part", "để", 0], ["balance", "v", "cân bằng", 0], ["the", "det", "", 0], ["data.", "n", "dữ liệu", 0]]]]},
+{"en": "I think we have data leakage between the train and test sets.", "vi": "Tôi nghĩ đang có data leakage giữa tập train và tập test.", "g": [
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["think", "v", "nghĩ", 0]]],
+ ["O", [["we", "pron", "chúng ta", 0], ["have", "v", "có", 0], ["data", "n", "dữ liệu", 1], ["leakage", "n", "rò rỉ", 1], ["between", "prep", "giữa", 0], ["the", "det", "", 0], ["train", "n", "train", 0], ["and", "conj", "và", 0], ["test", "n", "test", 0], ["sets.", "n", "tập", 0]]]]},
+{"en": "The same product appears in both splits, so the score is too high.", "vi": "Cùng một sản phẩm xuất hiện ở cả hai tập nên điểm số cao bất thường.", "g": [
+ ["S", [["The", "det", "", 0], ["same", "adj", "cùng", 0], ["product", "n", "sản phẩm", 0]]],
+ ["V", [["appears", "v", "xuất hiện", 1]]],
+ ["A", [["in", "prep", "ở", 1], ["both", "det", "cả hai", 1], ["splits,", "n", "tập", 1]]],
+ ["X", [["so", "conj", "nên", 0]]],
+ ["S", [["the", "det", "", 0], ["score", "n", "điểm số", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["too", "adv", "quá", 0], ["high.", "adj", "cao", 0]]]]},
+{"en": "Two annotators labeled the same images, and they disagreed on fifteen percent.", "vi": "Hai người gán nhãn cùng làm một bộ ảnh và họ không thống nhất ở mười lăm phần trăm.", "g": [
+ ["S", [["Two", "num", "hai", 0], ["annotators", "n", "người gán nhãn", 0]]],
+ ["V", [["labeled", "v", "gán nhãn", 0]]],
+ ["O", [["the", "det", "", 0], ["same", "adj", "cùng", 0], ["images,", "n", "ảnh", 0]]],
+ ["X", [["and", "conj", "và", 0]]],
+ ["S", [["they", "pron", "họ", 0]]],
+ ["V", [["disagreed", "v", "không thống nhất", 1]]],
+ ["A", [["on", "prep", "ở", 1], ["fifteen", "num", "mười lăm", 0], ["percent.", "n", "phần trăm", 0]]]]},
+{"en": "Before we label everything, can we run a small pilot batch first?", "vi": "Trước khi gán nhãn toàn bộ, mình chạy thử một batch nhỏ trước được không?", "g": [
+ ["A", [["Before", "conj", "trước khi", 0], ["we", "pron", "chúng ta", 0], ["label", "v", "gán nhãn", 0], ["everything,", "pron", "tất cả", 0]]],
+ ["V", [["can", "aux", "có thể", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["run", "v", "chạy", 0]]],
+ ["O", [["a", "det", "một", 0], ["small", "adj", "nhỏ", 1], ["pilot", "n", "thử nghiệm", 1], ["batch", "n", "batch", 1]]],
+ ["A", [["first?", "adv", "trước", 0]]]]},
+{"en": "Most of the errors come from images that the guideline doesn't cover.", "vi": "Phần lớn lỗi đến từ những ảnh mà guideline chưa đề cập tới.", "g": [
+ ["S", [["Most", "pron", "phần lớn", 0], ["of", "prep", "(của)", 0], ["the", "det", "", 0], ["errors", "n", "lỗi", 0]]],
+ ["V", [["come", "v", "đến", 1]]],
+ ["A", [["from", "prep", "từ", 1], ["images", "n", "ảnh", 0], ["that", "pron", "mà", 0], ["the", "det", "", 0], ["guideline", "n", "hướng dẫn", 0], ["doesn't", "aux", "không", 1], ["cover.", "v", "bao quát", 1]]]]}
+]}

@@ -1,0 +1,78 @@
+{"id": "m12", "title": "Training and experiments", "vi": "Huấn luyện và thí nghiệm",
+"items": [
+{"en": "The loss is going down steadily.", "vi": "Loss đang giảm đều.", "g": [
+ ["S", [["The", "det", "", 0], ["loss", "n", "loss", 1]]],
+ ["V", [["is", "aux", "đang", 0], ["going", "v", "đi", 1], ["down", "adv", "xuống", 1]]],
+ ["A", [["steadily.", "adv", "đều đặn", 0]]]]},
+{"en": "I started a new training run last night.", "vi": "Tối qua tôi đã chạy một lượt training mới.", "g": [
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["started", "v", "bắt đầu", 1]]],
+ ["O", [["a", "det", "một", 0], ["new", "adj", "mới", 0], ["training", "n", "huấn luyện", 1], ["run", "n", "lượt chạy", 1]]],
+ ["A", [["last", "adj", "qua", 0], ["night.", "n", "tối", 0]]]]},
+{"en": "Maybe we should try a smaller learning rate.", "vi": "Có lẽ mình nên thử learning rate nhỏ hơn.", "g": [
+ ["A", [["Maybe", "adv", "có lẽ", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["should", "aux", "nên", 0], ["try", "v", "thử", 1]]],
+ ["O", [["a", "det", "một", 0], ["smaller", "adj", "nhỏ hơn", 1], ["learning", "n", "learning", 1], ["rate.", "n", "rate", 1]]]]},
+{"en": "The results look promising, but the sample size is small.", "vi": "Kết quả trông khả quan, nhưng cỡ mẫu còn nhỏ.", "g": [
+ ["S", [["The", "det", "", 0], ["results", "n", "kết quả", 0]]],
+ ["V", [["look", "v", "trông", 1]]],
+ ["C", [["promising,", "adj", "khả quan", 1]]],
+ ["X", [["but", "conj", "nhưng", 0]]],
+ ["S", [["the", "det", "", 0], ["sample", "n", "mẫu", 0], ["size", "n", "cỡ", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["small.", "adj", "nhỏ", 0]]]]},
+{"en": "How long does one experiment take on a single GPU?", "vi": "Một thí nghiệm chạy trên một GPU mất bao lâu?", "g": [
+ ["A", [["How", "adv", "bao", 1], ["long", "adv", "lâu", 1]]],
+ ["V", [["does", "aux", "(có)", 0]]],
+ ["S", [["one", "num", "một", 0], ["experiment", "n", "thí nghiệm", 0]]],
+ ["V", [["take", "v", "mất", 1]]],
+ ["A", [["on", "prep", "trên", 0], ["a", "det", "một", 0], ["single", "adj", "đơn lẻ", 0], ["GPU?", "n", "GPU", 0]]]]},
+{"en": "I'll run an ablation to see which feature matters most.", "vi": "Tôi sẽ chạy ablation để xem feature nào quan trọng nhất.", "g": [
+ ["S", [["I'll", "pron", "tôi sẽ", 0]]],
+ ["V", [["run", "v", "chạy", 1]]],
+ ["O", [["an", "det", "một", 1], ["ablation", "n", "thí nghiệm loại bỏ", 1]]],
+ ["A", [["to", "part", "để", 0], ["see", "v", "xem", 0], ["which", "det", "nào", 0], ["feature", "n", "feature", 0], ["matters", "v", "quan trọng", 0], ["most.", "adv", "nhất", 0]]]]},
+{"en": "The validation loss goes up after epoch ten, so the model is overfitting.", "vi": "Validation loss tăng lên sau epoch thứ mười, nên model đang bị overfitting.", "g": [
+ ["S", [["The", "det", "", 0], ["validation", "n", "validation", 0], ["loss", "n", "loss", 0]]],
+ ["V", [["goes", "v", "đi", 1], ["up", "adv", "lên", 1]]],
+ ["A", [["after", "prep", "sau", 0], ["epoch", "n", "epoch", 0], ["ten,", "num", "thứ mười", 0]]],
+ ["X", [["so", "conj", "nên", 0]]],
+ ["S", [["the", "det", "", 0], ["model", "n", "model", 0]]],
+ ["V", [["is", "aux", "đang", 1], ["overfitting.", "v", "bị overfit", 1]]]]},
+{"en": "We got out-of-memory errors, so I reduced the batch size.", "vi": "Bị lỗi hết bộ nhớ nên tôi đã giảm batch size.", "g": [
+ ["S", [["We", "pron", "chúng tôi", 0]]],
+ ["V", [["got", "v", "bị", 0]]],
+ ["O", [["out-of-memory", "adj", "hết bộ nhớ", 0], ["errors,", "n", "lỗi", 0]]],
+ ["X", [["so", "conj", "nên", 0]]],
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["reduced", "v", "giảm", 1]]],
+ ["O", [["the", "det", "", 0], ["batch", "n", "batch", 1], ["size.", "n", "kích thước", 1]]]]},
+{"en": "I'm tracking all the runs in a shared dashboard.", "vi": "Tôi đang theo dõi tất cả các lần chạy trên một dashboard chung.", "g": [
+ ["S", [["I'm", "pron", "tôi đang", 0]]],
+ ["V", [["tracking", "v", "theo dõi", 1]]],
+ ["O", [["all", "det", "tất cả", 1], ["the", "det", "", 1], ["runs", "n", "lần chạy", 1]]],
+ ["A", [["in", "prep", "trên", 0], ["a", "det", "một", 0], ["shared", "adj", "chung", 0], ["dashboard.", "n", "dashboard", 0]]]]},
+{"en": "Did you fix the random seed so we can reproduce the result?", "vi": "Bạn đã cố định random seed để mình tái hiện được kết quả chưa?", "g": [
+ ["V", [["Did", "aux", "(đã)", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["fix", "v", "cố định", 1]]],
+ ["O", [["the", "det", "", 0], ["random", "adj", "ngẫu nhiên", 1], ["seed", "n", "seed", 1]]],
+ ["X", [["so", "conj", "để", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["can", "aux", "có thể", 0], ["reproduce", "v", "tái hiện", 1]]],
+ ["O", [["the", "det", "", 0], ["result?", "n", "kết quả", 0]]]]},
+{"en": "The new augmentation didn't make a big difference on the test set.", "vi": "Augmentation mới không tạo ra khác biệt lớn trên tập test.", "g": [
+ ["S", [["The", "det", "", 0], ["new", "adj", "mới", 0], ["augmentation", "n", "tăng cường dữ liệu", 0]]],
+ ["V", [["didn't", "aux", "không", 0], ["make", "v", "tạo ra", 1]]],
+ ["O", [["a", "det", "một", 1], ["big", "adj", "lớn", 1], ["difference", "n", "khác biệt", 1]]],
+ ["A", [["on", "prep", "trên", 0], ["the", "det", "", 0], ["test", "n", "test", 0], ["set.", "n", "tập", 0]]]]},
+{"en": "If the accuracy stays flat, we should stop early and save GPU hours.", "vi": "Nếu accuracy cứ đứng yên thì mình nên dừng sớm để tiết kiệm giờ GPU.", "g": [
+ ["A", [["If", "conj", "nếu", 0], ["the", "det", "", 0], ["accuracy", "n", "độ chính xác", 0], ["stays", "v", "giữ", 1], ["flat,", "adj", "đứng yên", 1]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["should", "aux", "nên", 0], ["stop", "v", "dừng", 1]]],
+ ["A", [["early", "adv", "sớm", 1]]],
+ ["X", [["and", "conj", "và", 0]]],
+ ["V", [["save", "v", "tiết kiệm", 0]]],
+ ["O", [["GPU", "n", "GPU", 0], ["hours.", "n", "giờ", 0]]]]}
+]}

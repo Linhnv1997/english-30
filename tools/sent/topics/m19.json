@@ -1,0 +1,82 @@
+{"id": "m19", "title": "Running a meeting", "vi": "Điều phối cuộc họp",
+"items": [
+{"en": "Okay everyone, let's get started with today's meeting.", "vi": "Được rồi mọi người, mình bắt đầu cuộc họp hôm nay nhé.", "g": [
+ ["X", [["Okay", "intj", "được rồi", 0], ["everyone,", "pron", "mọi người", 0]]],
+ ["V", [["let's", "v", "hãy cùng", 1], ["get", "v", "bắt", 1], ["started", "v", "đầu", 1]]],
+ ["A", [["with", "prep", "với", 0], ["today's", "n", "hôm nay", 0], ["meeting.", "n", "cuộc họp", 0]]]]},
+{"en": "There are three items on the agenda today.", "vi": "Hôm nay có ba mục trong chương trình họp.", "g": [
+ ["S", [["There", "pron", "(có)", 0]]],
+ ["V", [["are", "v", "có", 0]]],
+ ["C", [["three", "num", "ba", 0], ["items", "n", "mục", 1]]],
+ ["A", [["on", "prep", "trong", 1], ["the", "det", "", 1], ["agenda", "n", "chương trình họp", 1]]],
+ ["A", [["today.", "adv", "hôm nay", 0]]]]},
+{"en": "Minh, could you give us a quick update on the data pipeline?", "vi": "Minh, bạn cập nhật nhanh về pipeline dữ liệu được không?", "g": [
+ ["X", [["Minh,", "n", "Minh", 0]]],
+ ["V", [["could", "aux", "có thể", 0]]],
+ ["S", [["you", "pron", "bạn", 0]]],
+ ["V", [["give", "v", "đưa", 0]]],
+ ["O", [["us", "pron", "chúng tôi", 0]]],
+ ["O", [["a", "det", "một", 0], ["quick", "adj", "nhanh", 1], ["update", "n", "cập nhật", 1], ["on", "prep", "về", 1], ["the", "det", "", 0], ["data", "n", "dữ liệu", 0], ["pipeline?", "n", "pipeline", 0]]]]},
+{"en": "Let's hear from Sarah first, then we'll move to the next topic.", "vi": "Mình nghe Sarah trước, rồi chuyển sang chủ đề tiếp theo.", "g": [
+ ["V", [["Let's", "v", "hãy cùng", 0], ["hear", "v", "nghe", 0]]],
+ ["A", [["from", "prep", "từ", 0], ["Sarah", "n", "Sarah", 0]]],
+ ["A", [["first,", "adv", "trước", 0]]],
+ ["X", [["then", "adv", "rồi", 0]]],
+ ["S", [["we'll", "pron", "chúng ta sẽ", 0]]],
+ ["V", [["move", "v", "chuyển", 1]]],
+ ["A", [["to", "prep", "sang", 1], ["the", "det", "", 0], ["next", "adj", "tiếp theo", 1], ["topic.", "n", "chủ đề", 1]]]]},
+{"en": "We're running out of time, so let's keep it short.", "vi": "Mình sắp hết giờ rồi, nên nói ngắn gọn thôi nhé.", "g": [
+ ["S", [["We're", "pron", "chúng ta đang", 0]]],
+ ["V", [["running", "v", "(sắp)", 1], ["out", "adv", "hết", 1], ["of", "prep", "(của)", 1]]],
+ ["O", [["time,", "n", "thời gian", 1]]],
+ ["X", [["so", "conj", "nên", 0]]],
+ ["V", [["let's", "v", "hãy cùng", 0], ["keep", "v", "giữ", 0]]],
+ ["O", [["it", "pron", "nó", 0]]],
+ ["C", [["short.", "adj", "ngắn", 0]]]]},
+{"en": "This is a great discussion, but let's take it offline.", "vi": "Thảo luận này hay đấy, nhưng mình bàn riêng sau nhé.", "g": [
+ ["S", [["This", "pron", "đây", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["a", "det", "một", 0], ["great", "adj", "hay", 0], ["discussion,", "n", "thảo luận", 0]]],
+ ["X", [["but", "conj", "nhưng", 0]]],
+ ["V", [["let's", "v", "hãy cùng", 0], ["take", "v", "đưa", 1]]],
+ ["O", [["it", "pron", "nó", 1]]],
+ ["A", [["offline.", "adv", "ra ngoài cuộc họp", 1]]]]},
+{"en": "Can we park this topic and come back to it next week?", "vi": "Mình tạm gác chủ đề này lại và quay lại vào tuần sau được không?", "g": [
+ ["V", [["Can", "aux", "có thể", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["park", "v", "tạm gác", 1]]],
+ ["O", [["this", "det", "này", 0], ["topic", "n", "chủ đề", 0]]],
+ ["X", [["and", "conj", "và", 0]]],
+ ["V", [["come", "v", "quay", 1], ["back", "adv", "lại", 1]]],
+ ["A", [["to", "prep", "với", 0], ["it", "pron", "nó", 0]]],
+ ["A", [["next", "adj", "sau", 0], ["week?", "n", "tuần", 0]]]]},
+{"en": "Does anyone have any questions before we move on?", "vi": "Có ai có câu hỏi gì trước khi mình chuyển tiếp không?", "g": [
+ ["V", [["Does", "aux", "có", 0]]],
+ ["S", [["anyone", "pron", "ai", 0]]],
+ ["V", [["have", "v", "có", 0]]],
+ ["O", [["any", "det", "nào", 1], ["questions", "n", "câu hỏi", 1]]],
+ ["A", [["before", "conj", "trước khi", 0], ["we", "pron", "chúng ta", 0], ["move", "v", "chuyển", 1], ["on?", "adv", "tiếp", 1]]]]},
+{"en": "Sorry to interrupt, but I think we're getting off track.", "vi": "Xin lỗi chen ngang, nhưng tôi nghĩ mình đang lạc đề rồi.", "g": [
+ ["X", [["Sorry", "adj", "xin lỗi", 1], ["to", "part", "vì", 1], ["interrupt,", "v", "chen ngang", 1]]],
+ ["X", [["but", "conj", "nhưng", 0]]],
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["think", "v", "nghĩ", 0]]],
+ ["O", [["we're", "pron", "chúng ta đang", 0], ["getting", "v", "bị", 0], ["off", "prep", "lệch", 1], ["track.", "n", "hướng", 1]]]]},
+{"en": "To sum up, we agreed to ship the first version on Friday.", "vi": "Tóm lại, mình đã thống nhất ship phiên bản đầu tiên vào thứ Sáu.", "g": [
+ ["X", [["To", "part", "để", 1], ["sum", "v", "tóm", 1], ["up,", "adv", "lại", 1]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["agreed", "v", "đã thống nhất", 0]]],
+ ["O", [["to", "part", "(để)", 0], ["ship", "v", "ship", 0], ["the", "det", "", 0], ["first", "adj", "đầu tiên", 0], ["version", "n", "phiên bản", 0]]],
+ ["A", [["on", "prep", "vào", 0], ["Friday.", "n", "thứ Sáu", 0]]]]},
+{"en": "Let's go over the action items and who owns each one.", "vi": "Mình điểm lại các action item và ai phụ trách từng việc nhé.", "g": [
+ ["V", [["Let's", "v", "hãy cùng", 0], ["go", "v", "đi", 1], ["over", "adv", "qua", 1]]],
+ ["O", [["the", "det", "", 0], ["action", "n", "hành động", 1], ["items", "n", "mục", 1], ["and", "conj", "và", 0], ["who", "pron", "ai", 0], ["owns", "v", "phụ trách", 0], ["each", "det", "mỗi", 0], ["one.", "pron", "việc", 0]]]]},
+{"en": "Let's wrap up here, and I'll send out the notes after the call.", "vi": "Mình kết thúc ở đây nhé, sau cuộc gọi tôi sẽ gửi biên bản.", "g": [
+ ["V", [["Let's", "v", "hãy cùng", 0], ["wrap", "v", "kết thúc", 1], ["up", "adv", "(lại)", 1]]],
+ ["A", [["here,", "adv", "ở đây", 1]]],
+ ["X", [["and", "conj", "và", 0]]],
+ ["S", [["I'll", "pron", "tôi sẽ", 0]]],
+ ["V", [["send", "v", "gửi", 1], ["out", "adv", "đi", 1]]],
+ ["O", [["the", "det", "", 0], ["notes", "n", "biên bản", 0]]],
+ ["A", [["after", "prep", "sau", 0], ["the", "det", "", 0], ["call.", "n", "cuộc gọi", 0]]]]}
+]}

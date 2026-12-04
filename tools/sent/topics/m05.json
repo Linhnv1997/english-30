@@ -1,0 +1,73 @@
+{"id": "m05", "title": "Estimates, deadlines and priorities", "vi": "Ước lượng, deadline và ưu tiên",
+ "items": [
+{"en": "It'll take about three days to finish the data labeling.", "vi": "Việc gán nhãn dữ liệu sẽ mất khoảng ba ngày nữa mới xong.", "g": [
+ ["S", [["It'll", "pron", "nó sẽ", 1]]],
+ ["V", [["take", "v", "mất", 1]]],
+ ["O", [["about", "adv", "khoảng", 1], ["three", "num", "ba", 0], ["days", "n", "ngày", 0]]],
+ ["A", [["to", "part", "để", 0], ["finish", "v", "hoàn thành", 0], ["the", "det", "", 0], ["data", "n", "dữ liệu", 0], ["labeling.", "n", "việc gán nhãn", 0]]]]},
+{"en": "I can send you the report by end of day.", "vi": "Tôi có thể gửi anh báo cáo trước cuối ngày.", "g": [
+ ["S", [["I", "pron", "tôi", 0]]],
+ ["V", [["can", "aux", "có thể", 0], ["send", "v", "gửi", 0]]],
+ ["O", [["you", "pron", "anh", 0]]],
+ ["O", [["the", "det", "", 0], ["report", "n", "báo cáo", 0]]],
+ ["A", [["by", "prep", "trước", 1], ["end", "n", "cuối", 1], ["of", "prep", "của", 1], ["day.", "n", "ngày", 1]]]]},
+{"en": "Is Friday a realistic deadline for the new model?", "vi": "Thứ Sáu có phải là deadline khả thi cho model mới không?", "g": [
+ ["V", [["Is", "v", "có phải là", 0]]],
+ ["S", [["Friday", "n", "thứ Sáu", 0]]],
+ ["C", [["a", "det", "", 0], ["realistic", "adj", "thực tế, khả thi", 1], ["deadline", "n", "hạn chót", 1]]],
+ ["A", [["for", "prep", "cho", 0], ["the", "det", "", 0], ["new", "adj", "mới", 0], ["model?", "n", "model", 0]]]]},
+{"en": "Fixing the API timeout is our top priority this week.", "vi": "Sửa lỗi timeout của API là ưu tiên hàng đầu của mình tuần này.", "g": [
+ ["S", [["Fixing", "v", "việc sửa", 0], ["the", "det", "", 0], ["API", "n", "API", 0], ["timeout", "n", "lỗi timeout", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["our", "det", "của chúng ta", 0], ["top", "adj", "hàng đầu", 1], ["priority", "n", "ưu tiên", 1]]],
+ ["A", [["this", "det", "này", 0], ["week.", "n", "tuần", 0]]]]},
+{"en": "My rough estimate is two weeks, including testing.", "vi": "Ước lượng sơ bộ của tôi là hai tuần, tính cả phần test.", "g": [
+ ["S", [["My", "det", "của tôi", 0], ["rough", "adj", "sơ bộ", 1], ["estimate", "n", "ước lượng", 1]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["two", "num", "hai", 0], ["weeks,", "n", "tuần", 0]]],
+ ["A", [["including", "prep", "bao gồm", 0], ["testing.", "n", "việc test", 0]]]]},
+{"en": "Could you help me prioritize these three tasks?", "vi": "Anh có thể giúp tôi sắp xếp thứ tự ưu tiên cho ba task này không?", "g": [
+ ["V", [["Could", "aux", "có thể", 0]]],
+ ["S", [["you", "pron", "anh", 0]]],
+ ["V", [["help", "v", "giúp", 1]]],
+ ["O", [["me", "pron", "tôi", 1], ["prioritize", "v", "xếp ưu tiên", 1], ["these", "det", "này", 0], ["three", "num", "ba", 0], ["tasks?", "n", "task", 0]]]]},
+{"en": "Can it wait until next sprint, or is it urgent?", "vi": "Việc này để sang sprint sau được không, hay là gấp?", "g": [
+ ["V", [["Can", "aux", "có thể", 1]]],
+ ["S", [["it", "pron", "việc này", 1]]],
+ ["V", [["wait", "v", "chờ", 1]]],
+ ["A", [["until", "prep", "đến", 0], ["next", "adj", "sau", 0], ["sprint,", "n", "sprint", 0]]],
+ ["X", [["or", "conj", "hay", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["S", [["it", "pron", "nó", 0]]],
+ ["C", [["urgent?", "adj", "gấp", 0]]]]},
+{"en": "To be honest, the timeline feels a bit tight to me.", "vi": "Thật lòng mà nói, tôi thấy timeline này hơi gấp.", "g": [
+ ["X", [["To", "part", "để", 0], ["be", "v", "mà", 0], ["honest,", "adj", "thật lòng", 0]]],
+ ["S", [["the", "det", "", 0], ["timeline", "n", "timeline", 0]]],
+ ["V", [["feels", "v", "có vẻ", 0]]],
+ ["C", [["a", "det", "", 1], ["bit", "n", "hơi", 1], ["tight", "adj", "gấp, sát", 1]]],
+ ["A", [["to", "prep", "với", 0], ["me.", "pron", "tôi", 0]]]]},
+{"en": "We have to accept a trade-off between accuracy and speed.", "vi": "Mình phải chấp nhận đánh đổi giữa độ chính xác và tốc độ.", "g": [
+ ["S", [["We", "pron", "chúng ta", 0]]],
+ ["V", [["have", "v", "phải", 0], ["to", "part", "(phải)", 0], ["accept", "v", "chấp nhận", 0]]],
+ ["O", [["a", "det", "", 0], ["trade-off", "n", "sự đánh đổi", 1], ["between", "prep", "giữa", 1], ["accuracy", "n", "độ chính xác", 0], ["and", "conj", "và", 0], ["speed.", "n", "tốc độ", 0]]]]},
+{"en": "If we add this feature, the demo might slip by a week.", "vi": "Nếu thêm tính năng này thì buổi demo có thể bị lùi một tuần.", "g": [
+ ["A", [["If", "conj", "nếu", 0], ["we", "pron", "chúng ta", 0], ["add", "v", "thêm", 0], ["this", "det", "này", 0], ["feature,", "n", "tính năng", 0]]],
+ ["S", [["the", "det", "", 0], ["demo", "n", "buổi demo", 0]]],
+ ["V", [["might", "aux", "có thể", 0], ["slip", "v", "bị lùi", 1]]],
+ ["A", [["by", "prep", "khoảng", 1], ["a", "det", "", 1], ["week.", "n", "tuần", 1]]]]},
+{"en": "I'd rather ship a simple version first and improve it later.", "vi": "Tôi muốn ra một bản đơn giản trước rồi cải thiện sau.", "g": [
+ ["S", [["I'd", "pron", "tôi muốn", 1]]],
+ ["V", [["rather", "adv", "thà", 1], ["ship", "v", "phát hành", 1]]],
+ ["O", [["a", "det", "", 0], ["simple", "adj", "đơn giản", 0], ["version", "n", "phiên bản", 0]]],
+ ["A", [["first", "adv", "trước", 0]]],
+ ["X", [["and", "conj", "và", 0]]],
+ ["V", [["improve", "v", "cải thiện", 0]]],
+ ["O", [["it", "pron", "nó", 0]]],
+ ["A", [["later.", "adv", "sau", 0]]]]},
+{"en": "If we drop the dashboard, we can still meet the deadline for the demo.", "vi": "Nếu bỏ phần dashboard thì mình vẫn kịp deadline cho buổi demo.", "g": [
+ ["A", [["If", "conj", "nếu", 0], ["we", "pron", "chúng ta", 0], ["drop", "v", "bỏ", 0], ["the", "det", "", 0], ["dashboard,", "n", "dashboard", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["can", "aux", "có thể", 0], ["still", "adv", "vẫn", 0], ["meet", "v", "kịp", 1]]],
+ ["O", [["the", "det", "", 1], ["deadline", "n", "hạn chót", 1]]],
+ ["A", [["for", "prep", "cho", 0], ["the", "det", "", 0], ["demo.", "n", "buổi demo", 0]]]]}
+]}

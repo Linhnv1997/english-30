@@ -1,0 +1,81 @@
+{"id": "m15", "title": "Time off and schedules", "vi": "Xin nghỉ và sắp xếp lịch",
+"items": [
+{"en": "Could I take a day off next Friday?", "vi": "Em xin nghỉ một ngày vào thứ Sáu tuần sau được không?", "g": [
+ ["V", [["Could", "aux", "có thể", 0]]],
+ ["S", [["I", "pron", "em", 0]]],
+ ["V", [["take", "v", "lấy", 1]]],
+ ["O", [["a", "det", "một", 1], ["day", "n", "ngày", 1], ["off", "adv", "nghỉ", 1]]],
+ ["A", [["next", "adj", "tuần sau", 0], ["Friday?", "n", "thứ Sáu", 0]]]]},
+{"en": "I'm not feeling well, so I'll take sick leave today.", "vi": "Em thấy không khỏe nên hôm nay em xin nghỉ ốm.", "g": [
+ ["S", [["I'm", "pron", "em", 0]]],
+ ["V", [["not", "part", "không", 1], ["feeling", "v", "cảm thấy", 1]]],
+ ["C", [["well,", "adj", "khỏe", 1]]],
+ ["X", [["so", "conj", "nên", 0]]],
+ ["S", [["I'll", "pron", "em sẽ", 0]]],
+ ["V", [["take", "v", "xin", 0]]],
+ ["O", [["sick", "adj", "ốm", 1], ["leave", "n", "nghỉ phép", 1]]],
+ ["A", [["today.", "adv", "hôm nay", 0]]]]},
+{"en": "Is it okay if I work from home tomorrow?", "vi": "Mai em làm việc ở nhà có được không?", "g": [
+ ["V", [["Is", "v", "có", 0]]],
+ ["S", [["it", "pron", "việc đó", 0]]],
+ ["C", [["okay", "adj", "ổn", 0]]],
+ ["A", [["if", "conj", "nếu", 0], ["I", "pron", "em", 0], ["work", "v", "làm việc", 1], ["from", "prep", "ở", 1], ["home", "n", "nhà", 1]]],
+ ["A", [["tomorrow?", "adv", "ngày mai", 0]]]]},
+{"en": "Can we reschedule our 1:1 to Thursday afternoon?", "vi": "Mình dời buổi 1:1 sang chiều thứ Năm được không?", "g": [
+ ["V", [["Can", "aux", "có thể", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["reschedule", "v", "dời lịch", 1]]],
+ ["O", [["our", "det", "của chúng ta", 0], ["1:1", "n", "buổi 1:1", 0]]],
+ ["A", [["to", "prep", "sang", 1], ["Thursday", "n", "thứ Năm", 0], ["afternoon?", "n", "chiều", 0]]]]},
+{"en": "I'll be offline from 2 to 4 for a doctor's appointment.", "vi": "Từ 2 đến 4 giờ em sẽ offline vì có lịch hẹn bác sĩ.", "g": [
+ ["S", [["I'll", "pron", "em sẽ", 1]]],
+ ["V", [["be", "v", "là", 1]]],
+ ["C", [["offline", "adj", "offline", 1]]],
+ ["A", [["from", "prep", "từ", 0], ["2", "num", "2 giờ", 0], ["to", "prep", "đến", 0], ["4", "num", "4 giờ", 0]]],
+ ["A", [["for", "prep", "vì", 0], ["a", "det", "", 0], ["doctor's", "n", "bác sĩ", 0], ["appointment.", "n", "lịch hẹn", 0]]]]},
+{"en": "Minh will cover for me while I'm on leave.", "vi": "Minh sẽ làm thay em trong thời gian em nghỉ phép.", "g": [
+ ["S", [["Minh", "n", "Minh", 0]]],
+ ["V", [["will", "aux", "sẽ", 0], ["cover", "v", "làm thay", 1]]],
+ ["A", [["for", "prep", "cho", 1], ["me", "pron", "em", 1]]],
+ ["A", [["while", "conj", "trong khi", 0], ["I'm", "pron", "em", 0], ["on", "prep", "đang", 1], ["leave.", "n", "nghỉ phép", 1]]]]},
+{"en": "I'll be out of office next week, back on Monday.", "vi": "Tuần sau em không ở văn phòng, thứ Hai em quay lại.", "g": [
+ ["S", [["I'll", "pron", "em sẽ", 0]]],
+ ["V", [["be", "v", "ở", 0]]],
+ ["C", [["out", "adv", "ngoài", 1], ["of", "prep", "khỏi", 1], ["office", "n", "văn phòng", 1]]],
+ ["A", [["next", "adj", "sau", 0], ["week,", "n", "tuần", 0]]],
+ ["A", [["back", "adv", "quay lại", 0], ["on", "prep", "vào", 0], ["Monday.", "n", "thứ Hai", 0]]]]},
+{"en": "Something came up, so I need to push our call to tomorrow.", "vi": "Em có việc đột xuất nên cần dời cuộc gọi của mình sang mai.", "g": [
+ ["S", [["Something", "pron", "có việc", 1]]],
+ ["V", [["came", "v", "xảy ra", 1], ["up,", "adv", "đột xuất", 1]]],
+ ["X", [["so", "conj", "nên", 0]]],
+ ["S", [["I", "pron", "em", 0]]],
+ ["V", [["need", "v", "cần", 0]]],
+ ["O", [["to", "part", "để", 0], ["push", "v", "dời", 1], ["our", "det", "của chúng ta", 0], ["call", "n", "cuộc gọi", 0], ["to", "prep", "sang", 0], ["tomorrow.", "n", "ngày mai", 0]]]]},
+{"en": "Please ping me on my phone if anything urgent comes up.", "vi": "Nếu có gì gấp thì cứ nhắn em qua điện thoại nhé.", "g": [
+ ["X", [["Please", "adv", "làm ơn", 0]]],
+ ["V", [["ping", "v", "nhắn", 1]]],
+ ["O", [["me", "pron", "em", 1]]],
+ ["A", [["on", "prep", "qua", 0], ["my", "det", "của em", 0], ["phone", "n", "điện thoại", 0]]],
+ ["A", [["if", "conj", "nếu", 0], ["anything", "pron", "việc gì", 0], ["urgent", "adj", "gấp", 1], ["comes", "v", "xảy", 0], ["up.", "adv", "ra", 0]]]]},
+{"en": "What time works best for you next week?", "vi": "Tuần sau giờ nào tiện nhất cho anh/chị?", "g": [
+ ["S", [["What", "det", "nào", 0], ["time", "n", "giờ", 0]]],
+ ["V", [["works", "v", "hợp", 1]]],
+ ["A", [["best", "adv", "nhất", 1]]],
+ ["A", [["for", "prep", "cho", 1], ["you", "pron", "anh/chị", 1]]],
+ ["A", [["next", "adj", "sau", 0], ["week?", "n", "tuần", 0]]]]},
+{"en": "I'll share my status in the channel before I go on leave.", "vi": "Trước khi nghỉ phép em sẽ cập nhật tình hình công việc lên channel.", "g": [
+ ["S", [["I'll", "pron", "em sẽ", 0]]],
+ ["V", [["share", "v", "chia sẻ", 0]]],
+ ["O", [["my", "det", "của em", 0], ["status", "n", "tình hình", 0]]],
+ ["A", [["in", "prep", "trong", 0], ["the", "det", "", 0], ["channel", "n", "channel", 0]]],
+ ["A", [["before", "conj", "trước khi", 0], ["I", "pron", "em", 0], ["go", "v", "đi", 1], ["on", "prep", "vào", 1], ["leave.", "n", "nghỉ phép", 1]]]]},
+{"en": "I have a dentist appointment at 3, so I'll leave a bit early.", "vi": "3 giờ em có hẹn nha sĩ, nên em sẽ về sớm một chút.", "g": [
+ ["S", [["I", "pron", "em", 0]]],
+ ["V", [["have", "v", "có", 0]]],
+ ["O", [["a", "det", "một", 0], ["dentist", "n", "nha sĩ", 0], ["appointment", "n", "lịch hẹn", 0]]],
+ ["A", [["at", "prep", "lúc", 0], ["3,", "num", "3 giờ", 0]]],
+ ["X", [["so", "conj", "nên", 0]]],
+ ["S", [["I'll", "pron", "em sẽ", 0]]],
+ ["V", [["leave", "v", "về", 1]]],
+ ["A", [["a", "det", "", 1], ["bit", "n", "một chút", 1], ["early.", "adv", "sớm", 1]]]]}
+]}

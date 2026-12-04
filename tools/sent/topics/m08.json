@@ -1,0 +1,64 @@
+{"id": "m08", "title": "Proposing ideas and solutions", "vi": "Đề xuất ý tưởng và giải pháp",
+ "items": [
+{"en": "What if we use a smaller model for this task?", "vi": "Hay là mình dùng model nhỏ hơn cho task này?", "g": [
+ ["X", [["What", "pron", "sẽ ra sao", 1], ["if", "conj", "nếu", 1]]],
+ ["S", [["we", "pron", "chúng ta", 1]]],
+ ["V", [["use", "v", "dùng", 0]]],
+ ["O", [["a", "det", "", 0], ["smaller", "adj", "nhỏ hơn", 0], ["model", "n", "model", 0]]],
+ ["A", [["for", "prep", "cho", 0], ["this", "det", "này", 0], ["task?", "n", "task", 0]]]]},
+{"en": "One option is to fine-tune the model on our own data.", "vi": "Một phương án là fine-tune model trên dữ liệu của mình.", "g": [
+ ["S", [["One", "num", "một", 1], ["option", "n", "phương án", 1]]],
+ ["V", [["is", "v", "là", 1]]],
+ ["C", [["to", "part", "(để)", 0], ["fine-tune", "v", "tinh chỉnh", 0], ["the", "det", "", 0], ["model", "n", "model", 0], ["on", "prep", "trên", 0], ["our", "det", "của chúng ta", 0], ["own", "adj", "riêng", 0], ["data.", "n", "dữ liệu", 0]]]]},
+{"en": "I'd suggest caching the results to reduce API costs.", "vi": "Tôi đề xuất cache kết quả để giảm chi phí gọi API.", "g": [
+ ["S", [["I'd", "pron", "tôi muốn", 1]]],
+ ["V", [["suggest", "v", "đề xuất", 1]]],
+ ["O", [["caching", "v", "lưu cache", 0], ["the", "det", "", 0], ["results", "n", "kết quả", 0]]],
+ ["A", [["to", "part", "để", 0], ["reduce", "v", "giảm", 0], ["API", "n", "API", 0], ["costs.", "n", "chi phí", 0]]]]},
+{"en": "How about using an open-source model instead?", "vi": "Hay mình dùng một model open-source thay thế thì sao?", "g": [
+ ["X", [["How", "adv", "thế nào", 1], ["about", "prep", "về", 1]]],
+ ["O", [["using", "v", "việc dùng", 1], ["an", "det", "", 0], ["open-source", "adj", "mã nguồn mở", 0], ["model", "n", "model", 0]]],
+ ["A", [["instead?", "adv", "thay vào đó", 0]]]]},
+{"en": "Let's run a quick experiment before we decide.", "vi": "Mình chạy thử nhanh một thí nghiệm trước khi quyết định nhé.", "g": [
+ ["V", [["Let's", "v", "hãy cùng", 0], ["run", "v", "chạy", 1]]],
+ ["O", [["a", "det", "", 1], ["quick", "adj", "nhanh", 1], ["experiment", "n", "thí nghiệm", 1]]],
+ ["A", [["before", "conj", "trước khi", 0], ["we", "pron", "chúng ta", 0], ["decide.", "v", "quyết định", 0]]]]},
+{"en": "I have an idea that could save us a lot of time.", "vi": "Tôi có một ý tưởng có thể giúp mình tiết kiệm nhiều thời gian.", "g": [
+ ["S", [["I", "pron", "tôi", 1]]],
+ ["V", [["have", "v", "có", 1]]],
+ ["O", [["an", "det", "", 1], ["idea", "n", "ý tưởng", 1], ["that", "pron", "mà", 0], ["could", "aux", "có thể", 0], ["save", "v", "tiết kiệm", 0], ["us", "pron", "cho chúng ta", 0], ["a", "det", "", 0], ["lot", "n", "nhiều", 0], ["of", "prep", "của", 0], ["time.", "n", "thời gian", 0]]]]},
+{"en": "What are the pros and cons of each approach?", "vi": "Mỗi cách làm có ưu và nhược điểm gì?", "g": [
+ ["C", [["What", "pron", "gì", 0]]],
+ ["V", [["are", "v", "là", 0]]],
+ ["S", [["the", "det", "", 0], ["pros", "n", "ưu điểm", 1], ["and", "conj", "và", 1], ["cons", "n", "nhược điểm", 1], ["of", "prep", "của", 0], ["each", "det", "mỗi", 0], ["approach?", "n", "cách tiếp cận", 0]]]]},
+{"en": "It might be worth trying data augmentation first.", "vi": "Có lẽ nên thử data augmentation trước.", "g": [
+ ["S", [["It", "pron", "điều đó", 0]]],
+ ["V", [["might", "aux", "có lẽ", 0], ["be", "v", "là", 0]]],
+ ["C", [["worth", "adj", "đáng", 1], ["trying", "v", "thử", 1], ["data", "n", "dữ liệu", 0], ["augmentation", "n", "tăng cường", 0]]],
+ ["A", [["first.", "adv", "trước", 0]]]]},
+{"en": "Would it make sense to test this with one client first?", "vi": "Thử trước với một khách hàng thì có hợp lý không?", "g": [
+ ["V", [["Would", "aux", "liệu có", 1]]],
+ ["S", [["it", "pron", "điều đó", 1]]],
+ ["V", [["make", "v", "tạo ra", 1]]],
+ ["O", [["sense", "n", "hợp lý", 1]]],
+ ["A", [["to", "part", "để", 0], ["test", "v", "thử", 0], ["this", "pron", "cái này", 0], ["with", "prep", "với", 0], ["one", "num", "một", 0], ["client", "n", "khách hàng", 0], ["first?", "adv", "trước", 0]]]]},
+{"en": "The main benefit is faster training, but it needs more GPU memory.", "vi": "Lợi ích chính là train nhanh hơn, nhưng lại cần nhiều bộ nhớ GPU hơn.", "g": [
+ ["S", [["The", "det", "", 0], ["main", "adj", "chính", 1], ["benefit", "n", "lợi ích", 1]]],
+ ["V", [["is", "v", "là", 1]]],
+ ["C", [["faster", "adj", "nhanh hơn", 0], ["training,", "n", "việc train", 0]]],
+ ["X", [["but", "conj", "nhưng", 0]]],
+ ["S", [["it", "pron", "nó", 0]]],
+ ["V", [["needs", "v", "cần", 0]]],
+ ["O", [["more", "det", "nhiều hơn", 0], ["GPU", "n", "GPU", 0], ["memory.", "n", "bộ nhớ", 0]]]]},
+{"en": "If the results look good, we can roll out the change to all users.", "vi": "Nếu kết quả tốt thì mình có thể triển khai thay đổi này cho toàn bộ người dùng.", "g": [
+ ["A", [["If", "conj", "nếu", 0], ["the", "det", "", 0], ["results", "n", "kết quả", 0], ["look", "v", "trông", 0], ["good,", "adj", "tốt", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["can", "aux", "có thể", 0], ["roll", "v", "triển khai", 1], ["out", "adv", "ra", 1]]],
+ ["O", [["the", "det", "", 0], ["change", "n", "thay đổi", 0]]],
+ ["A", [["to", "prep", "cho", 0], ["all", "det", "tất cả", 0], ["users.", "n", "người dùng", 0]]]]},
+{"en": "I'm open to other ideas if you think there's a better way.", "vi": "Tôi sẵn sàng nghe ý tưởng khác nếu anh thấy có cách tốt hơn.", "g": [
+ ["S", [["I'm", "pron", "tôi", 1]]],
+ ["C", [["open", "adj", "cởi mở", 1]]],
+ ["A", [["to", "prep", "với", 1], ["other", "adj", "khác", 0], ["ideas", "n", "ý tưởng", 0]]],
+ ["A", [["if", "conj", "nếu", 0], ["you", "pron", "anh", 0], ["think", "v", "nghĩ", 0], ["there's", "pron", "có", 0], ["a", "det", "", 0], ["better", "adj", "tốt hơn", 0], ["way.", "n", "cách", 0]]]]}
+]}

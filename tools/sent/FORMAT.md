@@ -41,3 +41,23 @@ Each object annotates that word's example sentence `w[4]` (do NOT change the Eng
       (any inflection: batch → "batches"), else `0`. Every sentence has ≥ 1 key token.
 
 Validate: `python3 tools/sent/check.py tools/sent/d05.json` (no args = validate all and build `sent.js`).
+
+## Topic packs (`tools/sent/topics/mNN.json`)
+
+Office / meeting English for an AI engineer, CEFR **B1**. One file per topic:
+
+```json
+{"id": "m01", "title": "Daily stand-up", "vi": "Họp stand-up hằng ngày",
+ "items": [ {"en": "Yesterday I finished the data cleaning script.", "vi": "Hôm qua tôi đã xong script làm sạch dữ liệu.", "g": [...]}, ... ]}
+```
+
+- Exactly **12** items. `en`: one natural sentence that people really say in meetings, Slack or
+  1:1s; 6–15 words; B1 grammar and vocabulary (tech terms an AI engineer uses are fine).
+  Go from simple to a bit harder. Mix statements, questions and polite requests. No names of
+  real companies or people (use "the client", "Minh", "Sarah", …).
+- `vi`, `g`: exactly as for the day files above (token join must equal `en`).
+- `key` = 1 marks the **useful phrase** of the sentence, the part worth learning
+  (e.g. "I'm blocked by", "Could you walk me through", "on track", "push back"),
+  2–5 tokens, not the whole sentence.
+
+Validate one file: `python3 tools/sent/check.py tools/sent/topics/m01.json`.
