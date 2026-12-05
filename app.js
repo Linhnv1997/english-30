@@ -854,12 +854,19 @@ const sxMissed = () => { const r = [];
   (SXD.t || []).forEach(t => t.items.forEach((_, i) => { const x = sxrec(t.id, i); if (x.n && !x.ok) r.push([t.id, i]); }));
   return r; };
 const sxTopicDone = t => t.items.filter((_, i) => sxrec(t.id, i).ok).length;
-function sxBuild(){
+// position + first-try results of each day/topic are remembered on this device, so a reload continues where you were
+const sxKey = () => sxSrc === "topic" ? sxTopic : sxSrc === "day" ? "d" + cur() : "";
+function sxSave(){ const k = sxKey(); if (!k) return; cfg.sxPos = cfg.sxPos || {}; cfg.sxPos[k] = {qi: sxQi, s: sxSess}; saveCfg(); }
+function sxBuild(fresh){
   sxQ = sxSrc === "miss" ? sxMissed().slice(0, 30)
       : sxSrc === "topic" ? (SXT[sxTopic] ? SXT[sxTopic].items.map((_, i) => [sxTopic, i]) : [])
       : Array.from({length: 13}, (_, i) => [cur(), i]);
   sxQd = cur(); sxQi = 0; sxRes = null; sxVals = {}; sxSess = []; sxFocus = true;
+  const p = (cfg.sxPos || {})[sxKey()];
+  if (fresh) sxSave();
+  else if (p && p.qi <= sxQ.length){ sxQi = p.qi; sxSess = p.s || []; }
 }
+function sxGo(n){ player.pause(); sxQi = Math.max(0, Math.min(sxQ.length, n)); sxRes = null; sxVals = {}; sxFocus = true; sxSave(); render(); }
 function sxItem(){
   const [d, i] = sxQ[sxQi], tp = typeof d === "string" ? SXT[d] : null;
   const x = tp ? tp.items[i] : SXD[d][i], w = tp ? null : K.days[d - 1].w[i];
@@ -885,7 +892,7 @@ function vSent(){
     <div class="seg" role="group" aria-label="Kiểu luyện">${[["key","Điền chỗ trống"],["full","Gõ cả câu"]].map(([k, l]) => `<button data-sxm="${k}" aria-pressed="${sxMode === k}">${l}</button>`).join("")}</div>
     <div class="seg" role="group" aria-label="Nguồn câu">${[["day",`Từ vựng ngày ${cur()}`],["topic","Chủ đề"],["miss",`Câu sai (${nMiss})`]].map(([k, l]) => `<button data-sxs="${k}" aria-pressed="${sxSrc === k}">${l}</button>`).join("")}</div>
     ${sxSrc === "topic" ? `<select id="sxtopic" class="btn sm" style="width:100%;max-width:100%" aria-label="Chủ đề">${sxTopicOpts()}</select>` : ""}
-    ${sxQ.length ? `<div class="row"><span class="mute">Câu ${Math.min(sxQi + 1, sxQ.length)}/${sxQ.length}</span><div class="bar grow"><i style="width:${Math.round(100 * sxQi / sxQ.length)}%"></i></div><span class="mute">✓ ${sxSess.filter(Boolean).length}</span></div>` : ""}
+    ${sxQ.length ? `<div class="row"><button class="btn sm sxnav" id="sxprev" aria-label="Câu trước" ${sxQi ? "" : "disabled"}>‹</button><span class="mute">Câu ${Math.min(sxQi + 1, sxQ.length)}/${sxQ.length}</span><div class="bar grow"><i style="width:${Math.round(100 * sxQi / sxQ.length)}%"></i></div><span class="mute">✓ ${sxSess.filter(Boolean).length}</span><button class="btn sm sxnav" id="sxskip" aria-label="Câu sau" ${sxQi < sxQ.length ? "" : "disabled"}>›</button></div>` : ""}
   </div>`;
   if (!sxQ.length) return head + `<div class="card"><p class="mute">${sxSrc === "miss" ? "Chưa có câu nào làm sai. Luyện theo ngày hoặc chủ đề trước nhé." : "Chưa có dữ liệu."}</p></div>`;
   if (sxQi >= sxQ.length){
@@ -929,7 +936,8 @@ function sxCheck(gave){
   const marks = cores.map((c, k) => !gave && sxNorm(sxVals[k] || "") === sxNorm(c));
   const ok = marks.every(Boolean);
   sxRes = {marks, ok, gave};
-  if (sxSess.length <= sxQi) sxSess[sxQi] = ok;                 // first try counts for the session
+  if (sxSess[sxQi] == null) sxSess[sxQi] = ok;                  // first try counts for the session
+  sxSave();
   const rec = sxrec(d, i); put(`sx:${d}-${i}`, {ok, n: (rec.n || 0) + 1, c: (rec.c || 0) + (ok ? 1 : 0)});
   render();
   const nb = $("#sxnext"); if (nb) nb.focus({preventScroll: true});
@@ -946,7 +954,7 @@ function sxErrHtml(x){                   // the wrong sentence, with words that 
   return x.err.split(" ").map(w => ok.has(sxNorm(w)) ? esc(w) : `<span class="sxerr">${esc(w)}</span>`).join(" ");
 }
 function sxNextTopic(){ const t = SXD.t || [], n = t.findIndex(x => x.id === sxTopic); return t[n + 1]; }
-function sxNext(){ player.pause(); sxQi++; sxRes = null; sxVals = {}; sxFocus = true; render(); scrollTo(0, 0); }
+function sxNext(){ sxGo(sxQi + 1); scrollTo(0, 0); }
 function bindSent(on){
   if (tab !== "sent" || !SXD) return;
   on("[data-sxm]", b => b.onclick = () => { sxMode = cfg.sxMode = b.dataset.sxm; saveCfg(); sxRes = null; sxVals = {}; sxFocus = true; render(); });
@@ -975,7 +983,9 @@ function bindSent(on){
   };
   const nx = $("#sxnext"); if (nx) nx.onclick = sxNext;
   const ag = $("#sxagain"); if (ag) ag.onclick = () => { sxRes = null; sxVals = {}; sxFocus = true; render(); };
-  const rd = $("#sxredo"); if (rd) rd.onclick = () => { sxBuild(); render(); };
+  const rd = $("#sxredo"); if (rd) rd.onclick = () => { sxBuild(true); render(); };
+  const pv = $("#sxprev"); if (pv) pv.onclick = () => sxGo(sxQi - 1);
+  const sk = $("#sxskip"); if (sk) sk.onclick = () => sxGo(sxQi + 1);
   const nd = $("#sxnextday"); if (nd) nd.onclick = () => setDay(cur() + 1);
 }
 
