@@ -1,0 +1,83 @@
+{"id": "m21", "title": "Noun or adjective?", "vi": "Danh từ hay tính từ?", "grp": "Ngữ pháp: Tính từ",
+ "items": [
+{"en": "This feature is difficult to implement in one sprint.", "vi": "Tính năng này khó làm xong trong một sprint.",
+ "err": "This feature is difficulty to implement in one sprint.",
+ "why": "Sau 'to be' cần tính từ (difficult), không dùng danh từ (difficulty).", "g": [
+ ["S", [["This", "det", "này", 0], ["feature", "n", "tính năng", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["difficult", "adj", "khó", 1], ["to", "part", "để", 0], ["implement", "v", "triển khai", 0]]],
+ ["A", [["in", "prep", "trong", 0], ["one", "num", "một", 0], ["sprint.", "n", "sprint", 0]]]]},
+{"en": "The GPU server is not available until Thursday.", "vi": "Server GPU chưa dùng được cho đến thứ Năm.",
+ "err": "The GPU server is not availability until Thursday.",
+ "why": "Sau 'is not' cần tính từ (available) để mô tả chủ ngữ; 'availability' là danh từ.", "g": [
+ ["S", [["The", "det", "", 0], ["GPU", "n", "GPU", 0], ["server", "n", "server", 0]]],
+ ["V", [["is", "v", "thì", 0], ["not", "part", "không", 0]]],
+ ["C", [["available", "adj", "sẵn sàng dùng", 1]]],
+ ["A", [["until", "prep", "cho đến", 0], ["Thursday.", "n", "thứ Năm", 0]]]]},
+{"en": "Minh is responsible for the model evaluation this sprint.", "vi": "Minh phụ trách việc đánh giá model trong sprint này.",
+ "err": "Minh is responsibility for the model evaluation this sprint.",
+ "why": "'be responsible for' (tính từ) mới đúng; 'responsibility' là danh từ, không đứng sau 'is' theo cách này.", "g": [
+ ["S", [["Minh", "n", "Minh", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["responsible", "adj", "chịu trách nhiệm", 1], ["for", "prep", "về", 0], ["the", "det", "", 0], ["model", "n", "model", 0], ["evaluation", "n", "việc đánh giá", 0]]],
+ ["A", [["this", "det", "này", 0], ["sprint.", "n", "sprint", 0]]]]},
+{"en": "This dataset is not suitable for object detection.", "vi": "Dataset này không phù hợp cho bài toán object detection.",
+ "err": "This dataset is not suitability for object detection.",
+ "why": "Sau 'is not' cần tính từ (suitable), không dùng danh từ (suitability).", "g": [
+ ["S", [["This", "det", "này", 0], ["dataset", "n", "dataset", 0]]],
+ ["V", [["is", "v", "thì", 0], ["not", "part", "không", 0]]],
+ ["C", [["suitable", "adj", "phù hợp", 1], ["for", "prep", "cho", 0], ["object", "n", "đối tượng", 0], ["detection.", "n", "phát hiện", 0]]]]},
+{"en": "Your explanation of the architecture was very clear.", "vi": "Phần giải thích kiến trúc của anh rất rõ ràng.",
+ "err": "Your explanation of the architecture was very clarity.",
+ "why": "Sau 'very' và 'was' cần tính từ (clear); 'clarity' là danh từ (sự rõ ràng).", "g": [
+ ["S", [["Your", "det", "của anh", 0], ["explanation", "n", "phần giải thích", 0], ["of", "prep", "về", 0], ["the", "det", "", 0], ["architecture", "n", "kiến trúc", 0]]],
+ ["V", [["was", "v", "thì", 0]]],
+ ["C", [["very", "adv", "rất", 0], ["clear.", "adj", "rõ ràng", 1]]]]},
+{"en": "Is the new API reliable enough for production?", "vi": "API mới đã đủ ổn định, tin cậy để lên production chưa?",
+ "err": "Is the new API reliability enough for production?",
+ "why": "Sau 'Is + chủ ngữ' cần tính từ (reliable); 'reliability' là danh từ (độ tin cậy).", "g": [
+ ["V", [["Is", "v", "có", 0]]],
+ ["S", [["the", "det", "", 0], ["new", "adj", "mới", 0], ["API", "n", "API", 0]]],
+ ["C", [["reliable", "adj", "đáng tin cậy", 1], ["enough", "adv", "đủ", 0]]],
+ ["A", [["for", "prep", "cho", 0], ["production?", "n", "production", 0]]]]},
+{"en": "Data augmentation was very effective for the small dataset.", "vi": "Data augmentation rất hiệu quả với dataset nhỏ.",
+ "err": "Data augmentation was very effectiveness for the small dataset.",
+ "why": "Sau 'was very' cần tính từ (effective); 'effectiveness' là danh từ.", "g": [
+ ["S", [["Data", "n", "dữ liệu", 0], ["augmentation", "n", "tăng cường", 0]]],
+ ["V", [["was", "v", "thì", 0]]],
+ ["C", [["very", "adv", "rất", 0], ["effective", "adj", "hiệu quả", 1]]],
+ ["A", [["for", "prep", "với", 0], ["the", "det", "", 0], ["small", "adj", "nhỏ", 0], ["dataset.", "n", "dataset", 0]]]]},
+{"en": "The training loss became stable after the fifth epoch.", "vi": "Loss khi train trở nên ổn định sau epoch thứ năm.",
+ "err": "The training loss became stability after the fifth epoch.",
+ "why": "Sau 'become' cần tính từ (stable) để chỉ trạng thái; 'stability' là danh từ.", "g": [
+ ["S", [["The", "det", "", 0], ["training", "n", "train", 0], ["loss", "n", "loss", 0]]],
+ ["V", [["became", "v", "trở nên", 0]]],
+ ["C", [["stable", "adj", "ổn định", 1]]],
+ ["A", [["after", "prep", "sau", 0], ["the", "det", "", 0], ["fifth", "num", "thứ năm", 0], ["epoch.", "n", "epoch", 0]]]]},
+{"en": "We need to improve the efficiency of the data pipeline.", "vi": "Mình cần cải thiện hiệu suất của data pipeline.",
+ "err": "We need to improve the efficient of the data pipeline.",
+ "why": "Sau 'the' và trước 'of' cần danh từ (efficiency); 'efficient' là tính từ.", "g": [
+ ["S", [["We", "pron", "chúng ta", 0]]],
+ ["V", [["need", "v", "cần", 0], ["to", "part", "(để)", 0], ["improve", "v", "cải thiện", 0]]],
+ ["O", [["the", "det", "", 0], ["efficiency", "n", "hiệu suất", 1], ["of", "prep", "của", 0], ["the", "det", "", 0], ["data", "n", "dữ liệu", 0], ["pipeline.", "n", "pipeline", 0]]]]},
+{"en": "I'm fairly confident that we can finish the API by Friday.", "vi": "Tôi khá tự tin là mình làm xong API trước thứ Sáu.",
+ "err": "I'm fairly confidence that we can finish the API by Friday.",
+ "why": "Sau 'I'm' cần tính từ (confident) để nói cảm giác; 'confidence' là danh từ.", "g": [
+ ["S", [["I'm", "pron", "tôi thì", 0]]],
+ ["C", [["fairly", "adv", "khá", 0], ["confident", "adj", "tự tin", 1]]],
+ ["O", [["that", "conj", "rằng", 0], ["we", "pron", "chúng ta", 0], ["can", "aux", "có thể", 0], ["finish", "v", "hoàn thành", 0], ["the", "det", "", 0], ["API", "n", "API", 0], ["by", "prep", "trước", 0], ["Friday.", "n", "thứ Sáu", 0]]]]},
+{"en": "Before the demo, we should check the accuracy of the new model.", "vi": "Trước buổi demo, mình nên kiểm tra độ chính xác của model mới.",
+ "err": "Before the demo, we should check the accurate of the new model.",
+ "why": "Sau 'the' và trước 'of' cần danh từ (accuracy), không dùng tính từ (accurate).", "g": [
+ ["A", [["Before", "prep", "trước", 0], ["the", "det", "", 0], ["demo,", "n", "buổi demo", 0]]],
+ ["S", [["we", "pron", "chúng ta", 0]]],
+ ["V", [["should", "aux", "nên", 0], ["check", "v", "kiểm tra", 0]]],
+ ["O", [["the", "det", "", 0], ["accuracy", "n", "độ chính xác", 1], ["of", "prep", "của", 0], ["the", "det", "", 0], ["new", "adj", "mới", 0], ["model.", "n", "model", 0]]]]},
+{"en": "Is it possible to get two more GPUs next month?", "vi": "Tháng sau có thể xin thêm hai GPU nữa không?",
+ "err": "Is it possibility to get two more GPUs next month?",
+ "why": "Cấu trúc 'It is + tính từ + to V': dùng possible (tính từ), không dùng possibility (danh từ).", "g": [
+ ["V", [["Is", "v", "có", 0]]],
+ ["S", [["it", "pron", "việc đó", 0]]],
+ ["C", [["possible", "adj", "có thể", 1], ["to", "part", "để", 0], ["get", "v", "có được", 0], ["two", "num", "hai", 0], ["more", "det", "thêm", 0], ["GPUs", "n", "GPU", 0]]],
+ ["A", [["next", "adj", "sau", 0], ["month?", "n", "tháng", 0]]]]}
+]}

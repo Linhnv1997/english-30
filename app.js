@@ -883,8 +883,8 @@ function vSent(){
   const nMiss = sxMissed().length;
   const head = `<div class="card">
     <div class="seg" role="group" aria-label="Kiểu luyện">${[["key","Điền chỗ trống"],["full","Gõ cả câu"]].map(([k, l]) => `<button data-sxm="${k}" aria-pressed="${sxMode === k}">${l}</button>`).join("")}</div>
-    <div class="seg" role="group" aria-label="Nguồn câu">${[["day",`Từ vựng ngày ${cur()}`],["topic","Chủ đề công sở"],["miss",`Câu sai (${nMiss})`]].map(([k, l]) => `<button data-sxs="${k}" aria-pressed="${sxSrc === k}">${l}</button>`).join("")}</div>
-    ${sxSrc === "topic" ? `<select id="sxtopic" class="btn sm" style="width:100%;max-width:100%" aria-label="Chủ đề">${(SXD.t || []).map((t, n) => `<option value="${t.id}" ${t.id === sxTopic ? "selected" : ""}>${n + 1}. ${esc(t.vi)} · ${esc(t.title)} (${sxTopicDone(t)}/${t.items.length})</option>`).join("")}</select>` : ""}
+    <div class="seg" role="group" aria-label="Nguồn câu">${[["day",`Từ vựng ngày ${cur()}`],["topic","Chủ đề"],["miss",`Câu sai (${nMiss})`]].map(([k, l]) => `<button data-sxs="${k}" aria-pressed="${sxSrc === k}">${l}</button>`).join("")}</div>
+    ${sxSrc === "topic" ? `<select id="sxtopic" class="btn sm" style="width:100%;max-width:100%" aria-label="Chủ đề">${sxTopicOpts()}</select>` : ""}
     ${sxQ.length ? `<div class="row"><span class="mute">Câu ${Math.min(sxQi + 1, sxQ.length)}/${sxQ.length}</span><div class="bar grow"><i style="width:${Math.round(100 * sxQi / sxQ.length)}%"></i></div><span class="mute">✓ ${sxSess.filter(Boolean).length}</span></div>` : ""}
   </div>`;
   if (!sxQ.length) return head + `<div class="card"><p class="mute">${sxSrc === "miss" ? "Chưa có câu nào làm sai. Luyện theo ngày hoặc chủ đề trước nhé." : "Chưa có dữ liệu."}</p></div>`;
@@ -905,8 +905,10 @@ function vSent(){
     return `<span class="sxin">${esc(a)}<span class="sxbox"><input data-sxk="${k}" class="${st.trim()}" value="${esc(v)}" style="width:${Math.max(3, core.length + 1.5)}ch" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" ${r ? "disabled" : ""} aria-label="Từ ${k + 1}">${r && !r.marks[k] ? `<em>${esc(core)}</em>` : ""}</span>${esc(z)}</span>`;
   }).join(" ");
   return head + `<div class="card">
-    <div class="mute">Dịch sang tiếng Anh:</div>
-    <p class="sxvi">${esc(x.vi)}</p>
+    ${x.err ? `<div class="mute">Câu này có lỗi sai. Sửa lại cho đúng:</div>
+    <p class="sxvi">${sxErrHtml(x)}</p>
+    <div class="mute">Nghĩa: ${esc(x.vi)}</div>` : `<div class="mute">Dịch sang tiếng Anh:</div>
+    <p class="sxvi">${esc(x.vi)}</p>`}
     <div class="mute">${tp ? `Chủ đề: <b class="sxkw">${esc(tp.vi)}</b>${sxMode === "full" || r ? "" : ` · mẫu câu ${nKey} từ`}`
       : `Từ vựng: <b class="sxkw">${esc(w[3])}</b>${sxMode === "full" || r ? "" : ` · ${w[1].split(" ").length} từ`}${d !== cur() ? ` · ngày ${d}` : ""}`}</div>
     <div class="row"><button class="play" id="sxplay" aria-label="Nghe câu">${PLAY}</button><button class="btn sm" id="sxslow">Nghe chậm 0.75×</button></div>
@@ -915,6 +917,7 @@ function vSent(){
   </div>
   ${r ? `<div class="card sxres ${r.ok ? "good" : "bad"}">
     <div class="sxverdict">${r.ok ? "✓ Chính xác" : r.gave ? "Đáp án" : `✗ Sai ${r.marks.filter(m => !m).length} từ, đáp án ở dưới ô đỏ`}</div>
+    ${x.why ? `<div class="sxwhy">${x.err ? `<s>${esc(x.err)}</s><br>` : ""}<b>Vì sao:</b> ${esc(x.why)}</div>` : ""}
     ${sxAnalysis(x)}
     <p class="mute" style="margin:0">${esc(x.vi)}</p>
     <div class="row"><button class="btn" id="sxagain">Làm lại câu này</button><button class="btn pri grow" id="sxnext">Tiếp theo (Enter)</button></div>
@@ -931,6 +934,16 @@ function sxCheck(gave){
   render();
   const nb = $("#sxnext"); if (nb) nb.focus({preventScroll: true});
   const rs = document.querySelector(".sxres"); if (rs && rs.getBoundingClientRect().top > innerHeight - 120) rs.scrollIntoView({behavior: "smooth", block: "start"});
+}
+function sxTopicOpts(){                 // topics grouped: office conversation first, then grammar packs ("grp")
+  const groups = {};
+  (SXD.t || []).forEach(t => (groups[t.grp || "Giao tiếp công sở"] = groups[t.grp || "Giao tiếp công sở"] || []).push(t));
+  let n = 0;
+  return Object.entries(groups).map(([g, ts]) => `<optgroup label="${esc(g)}">${ts.map(t => `<option value="${t.id}" ${t.id === sxTopic ? "selected" : ""}>${++n}. ${esc(t.vi)} · ${esc(t.title)} (${sxTopicDone(t)}/${t.items.length})</option>`).join("")}</optgroup>`).join("");
+}
+function sxErrHtml(x){                   // the wrong sentence, with words that are not in the right one struck through
+  const ok = new Set(x.en.split(" ").map(sxNorm));
+  return x.err.split(" ").map(w => ok.has(sxNorm(w)) ? esc(w) : `<span class="sxerr">${esc(w)}</span>`).join(" ");
 }
 function sxNextTopic(){ const t = SXD.t || [], n = t.findIndex(x => x.id === sxTopic); return t[n + 1]; }
 function sxNext(){ player.pause(); sxQi++; sxRes = null; sxVals = {}; sxFocus = true; render(); scrollTo(0, 0); }

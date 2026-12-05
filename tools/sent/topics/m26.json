@@ -1,0 +1,78 @@
+{"id": "m26", "title": "Comparisons", "vi": "So sánh hơn và nhất", "grp": "Ngữ pháp: Tính từ",
+ "items": [
+{"en": "The new model is faster than the old one.", "vi": "Model mới nhanh hơn model cũ.",
+ "err": "The new model is more faster than the old one.",
+ "why": "Tính từ ngắn chỉ thêm -er (faster); không dùng thêm more trước faster.", "g": [
+ ["S", [["The", "det", "", 0], ["new", "adj", "mới", 0], ["model", "n", "model", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["faster", "adj", "nhanh hơn", 1], ["than", "conj", "so với", 1], ["the", "det", "", 0], ["old", "adj", "cũ", 0], ["one.", "pron", "cái", 0]]]]},
+{"en": "This library is more reliable than the open-source version.", "vi": "Thư viện này ổn định hơn bản open-source.",
+ "err": "This library is more reliable that the open-source version.",
+ "why": "So sánh hơn dùng than, không dùng that: more reliable than.", "g": [
+ ["S", [["This", "det", "này", 0], ["library", "n", "thư viện", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["more", "adv", "hơn", 1], ["reliable", "adj", "đáng tin cậy", 1], ["than", "conj", "so với", 1], ["the", "det", "", 0], ["open-source", "adj", "mã nguồn mở", 0], ["version.", "n", "phiên bản", 0]]]]},
+{"en": "This is the fastest GPU we have in the lab.", "vi": "Đây là GPU nhanh nhất mà phòng lab mình có.",
+ "err": "This is the most fastest GPU we have in the lab.",
+ "why": "So sánh nhất của tính từ ngắn là the + -est (the fastest); không thêm most.", "g": [
+ ["S", [["This", "pron", "đây", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["the", "det", "", 1], ["fastest", "adj", "nhanh nhất", 1], ["GPU", "n", "GPU", 0], ["we", "pron", "chúng tôi", 0], ["have", "v", "có", 0], ["in", "prep", "trong", 0], ["the", "det", "", 0], ["lab.", "n", "phòng lab", 0]]]]},
+{"en": "The API latency today is worse than yesterday.", "vi": "Độ trễ API hôm nay tệ hơn hôm qua.",
+ "err": "The API latency today is badder than yesterday.",
+ "why": "Bad là tính từ bất quy tắc: bad – worse – worst; không có 'badder'.", "g": [
+ ["S", [["The", "det", "", 0], ["API", "n", "API", 0], ["latency", "n", "độ trễ", 0], ["today", "adv", "hôm nay", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["worse", "adj", "tệ hơn", 1], ["than", "conj", "so với", 1], ["yesterday.", "n", "hôm qua", 0]]]]},
+{"en": "Our accuracy is now better than the baseline.", "vi": "Độ chính xác của mình giờ đã tốt hơn baseline.",
+ "err": "Our accuracy is now more better than the baseline.",
+ "why": "Good – better – best là bất quy tắc; better đã là so sánh hơn, không thêm more.", "g": [
+ ["S", [["Our", "det", "của chúng ta", 0], ["accuracy", "n", "độ chính xác", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["A", [["now", "adv", "bây giờ", 0]]],
+ ["C", [["better", "adj", "tốt hơn", 1], ["than", "conj", "so với", 1], ["the", "det", "", 0], ["baseline.", "n", "baseline", 0]]]]},
+{"en": "Option B is the most suitable choice for this client.", "vi": "Phương án B là lựa chọn phù hợp nhất cho khách hàng này.",
+ "err": "Option B is the more suitable choice for this client.",
+ "why": "So sánh nhất với tính từ dài dùng the most (the most suitable), không dùng the more.", "g": [
+ ["S", [["Option", "n", "phương án", 0], ["B", "n", "B", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["the", "det", "", 1], ["most", "adv", "nhất", 1], ["suitable", "adj", "phù hợp", 1], ["choice", "n", "lựa chọn", 0]]],
+ ["A", [["for", "prep", "cho", 0], ["this", "det", "này", 0], ["client.", "n", "khách hàng", 0]]]]},
+{"en": "The new version is simpler to use than the old one.", "vi": "Phiên bản mới dễ dùng hơn bản cũ.",
+ "err": "The new version is more simple to use than the old one.",
+ "why": "Simple là tính từ ngắn (tận cùng -le), nên tự nhiên hơn khi dùng simpler thay vì more simple.", "g": [
+ ["S", [["The", "det", "", 0], ["new", "adj", "mới", 0], ["version", "n", "phiên bản", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["simpler", "adj", "đơn giản hơn", 1], ["to", "part", "để", 0], ["use", "v", "dùng", 0], ["than", "conj", "so với", 0], ["the", "det", "", 0], ["old", "adj", "cũ", 0], ["one.", "pron", "bản", 0]]]]},
+{"en": "The training data is less noisy than last month.", "vi": "Dữ liệu huấn luyện ít nhiễu hơn tháng trước.",
+ "err": "The training data is less noisier than last month.",
+ "why": "Sau less dùng tính từ nguyên mẫu (less noisy), không thêm -er.", "g": [
+ ["S", [["The", "det", "", 0], ["training", "n", "huấn luyện", 0], ["data", "n", "dữ liệu", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["less", "adv", "ít hơn", 1], ["noisy", "adj", "nhiễu", 1], ["than", "conj", "so với", 1], ["last", "adj", "trước", 0], ["month.", "n", "tháng", 0]]]]},
+{"en": "Is the new dataset larger than the old one?", "vi": "Dataset mới có lớn hơn dataset cũ không?",
+ "err": "Is the new dataset more large than the old one?",
+ "why": "Large là tính từ ngắn, so sánh hơn là larger, không dùng more large.", "g": [
+ ["V", [["Is", "v", "có ... không", 0]]],
+ ["S", [["the", "det", "", 0], ["new", "adj", "mới", 0], ["dataset", "n", "dataset", 0]]],
+ ["C", [["larger", "adj", "lớn hơn", 1], ["than", "conj", "so với", 1], ["the", "det", "", 0], ["old", "adj", "cũ", 0], ["one?", "pron", "cái", 0]]]]},
+{"en": "This is the least expensive option of all three.", "vi": "Đây là phương án rẻ nhất trong cả ba.",
+ "err": "This is the less expensive option of all three.",
+ "why": "So sánh trong nhóm từ ba trở lên dùng so sánh nhất: the least expensive.", "g": [
+ ["S", [["This", "pron", "đây", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["the", "det", "", 1], ["least", "adv", "ít nhất", 1], ["expensive", "adj", "đắt", 1], ["option", "n", "phương án", 0], ["of", "prep", "trong", 0], ["all", "det", "tất cả", 0], ["three.", "num", "ba", 0]]]]},
+{"en": "This is the best result we've had so far.", "vi": "Đây là kết quả tốt nhất mình có được tới giờ.",
+ "err": "This is the most good result we've had so far.",
+ "why": "Good là bất quy tắc: good – better – best; không nói the most good.", "g": [
+ ["S", [["This", "pron", "đây", 0]]],
+ ["V", [["is", "v", "là", 0]]],
+ ["C", [["the", "det", "", 1], ["best", "adj", "tốt nhất", 1], ["result", "n", "kết quả", 0], ["we've", "pron", "chúng ta đã", 0], ["had", "v", "có", 0], ["so", "adv", "cho", 0], ["far.", "adv", "đến giờ", 0]]]]},
+{"en": "Let's discuss this further in tomorrow's meeting.", "vi": "Mình bàn thêm chuyện này trong buổi họp ngày mai nhé.",
+ "err": "Let's discuss this more far in tomorrow's meeting.",
+ "why": "Far là bất quy tắc: far – further – furthest; further còn nghĩa là 'thêm, sâu hơn'.", "g": [
+ ["V", [["Let's", "v", "chúng ta hãy", 0], ["discuss", "v", "thảo luận", 0]]],
+ ["O", [["this", "pron", "việc này", 0]]],
+ ["A", [["further", "adv", "thêm", 1]]],
+ ["A", [["in", "prep", "trong", 0], ["tomorrow's", "n", "ngày mai", 0], ["meeting.", "n", "buổi họp", 0]]]]}
+]}

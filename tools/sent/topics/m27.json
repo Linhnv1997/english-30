@@ -1,0 +1,81 @@
+{"id": "m27", "title": "Professional adjectives 1", "vi": "Tính từ công sở 1", "grp": "Ngữ pháp: Tính từ",
+ "items": [
+{"en": "The client's requirements aren't clear yet.", "vi": "Yêu cầu của khách hàng vẫn chưa rõ ràng.",
+ "err": "The client's requirements aren't clearly yet.",
+ "why": "Sau to be (aren't) dùng tính từ clear, không dùng trạng từ clearly.", "g": [
+ ["S", [["The", "det", "", 0], ["client's", "n", "của khách hàng", 0], ["requirements", "n", "yêu cầu", 0]]],
+ ["V", [["aren't", "aux", "không phải là", 0]]],
+ ["C", [["clear", "adj", "rõ ràng", 1]]],
+ ["A", [["yet.", "adv", "vẫn chưa", 0]]]]},
+{"en": "The cause of the memory error is still unclear.", "vi": "Nguyên nhân lỗi bộ nhớ vẫn chưa rõ.",
+ "err": "The cause of the memory error is still not clearly.",
+ "why": "Sau to be cần tính từ; unclear (= not clear) là tính từ, không dùng clearly.", "g": [
+ ["S", [["The", "det", "", 0], ["cause", "n", "nguyên nhân", 0], ["of", "prep", "của", 0], ["the", "det", "", 0], ["memory", "n", "bộ nhớ", 0], ["error", "n", "lỗi", 0]]],
+ ["V", [["is", "v", "thì", 0], ["still", "adv", "vẫn", 0]]],
+ ["C", [["unclear.", "adj", "chưa rõ", 1]]]]},
+{"en": "This feature is difficult to implement in one week.", "vi": "Tính năng này khó làm xong trong một tuần.",
+ "err": "This feature is difficulty to implement in one week.",
+ "why": "Sau to be cần tính từ (difficult), không dùng danh từ (difficulty).", "g": [
+ ["S", [["This", "det", "này", 0], ["feature", "n", "tính năng", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["difficult", "adj", "khó", 1], ["to", "part", "để", 1], ["implement", "v", "triển khai", 0]]],
+ ["A", [["in", "prep", "trong", 0], ["one", "num", "một", 0], ["week.", "n", "tuần", 0]]]]},
+{"en": "Let's start with a simple baseline model.", "vi": "Mình bắt đầu với một model baseline đơn giản nhé.",
+ "err": "Let's start with a simply baseline model.",
+ "why": "Trước cụm danh từ (baseline model) dùng tính từ simple, không dùng trạng từ simply.", "g": [
+ ["V", [["Let's", "v", "chúng ta hãy", 0], ["start", "v", "bắt đầu", 0]]],
+ ["A", [["with", "prep", "với", 0], ["a", "det", "một", 0], ["simple", "adj", "đơn giản", 1], ["baseline", "n", "baseline", 1], ["model.", "n", "model", 0]]]]},
+{"en": "The data pipeline is quite complex for new team members.", "vi": "Pipeline dữ liệu khá phức tạp với thành viên mới.",
+ "err": "The data pipeline is quite complexity for new team members.",
+ "why": "Sau to be + quite cần tính từ (complex), không dùng danh từ (complexity).", "g": [
+ ["S", [["The", "det", "", 0], ["data", "n", "dữ liệu", 0], ["pipeline", "n", "pipeline", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["quite", "adv", "khá", 1], ["complex", "adj", "phức tạp", 1]]],
+ ["A", [["for", "prep", "với", 0], ["new", "adj", "mới", 0], ["team", "n", "nhóm", 0], ["members.", "n", "thành viên", 0]]]]},
+{"en": "Is this API reliable enough for production?", "vi": "API này có đủ ổn định để chạy production không?",
+ "err": "Is this API enough reliable for production?",
+ "why": "Enough đứng sau tính từ: reliable enough, không nói enough reliable.", "g": [
+ ["V", [["Is", "v", "có ... không", 0]]],
+ ["S", [["this", "det", "này", 0], ["API", "n", "API", 0]]],
+ ["C", [["reliable", "adj", "đáng tin cậy", 1], ["enough", "adv", "đủ", 1]]],
+ ["A", [["for", "prep", "cho", 0], ["production?", "n", "production", 0]]]]},
+{"en": "We need an efficient way to label the data.", "vi": "Mình cần một cách hiệu quả để gán nhãn dữ liệu.",
+ "err": "We need an efficiency way to label the data.",
+ "why": "Trước danh từ (way) dùng tính từ efficient, không dùng danh từ efficiency.", "g": [
+ ["S", [["We", "pron", "chúng ta", 0]]],
+ ["V", [["need", "v", "cần", 0]]],
+ ["O", [["an", "det", "một", 0], ["efficient", "adj", "hiệu quả", 1], ["way", "n", "cách", 1], ["to", "part", "để", 0], ["label", "v", "gán nhãn", 0], ["the", "det", "", 0], ["data.", "n", "dữ liệu", 0]]]]},
+{"en": "Data augmentation was very effective for this task.", "vi": "Tăng cường dữ liệu rất hiệu quả với bài toán này.",
+ "err": "Data augmentation was very effect for this task.",
+ "why": "Effect là danh từ; sau was very cần tính từ effective.", "g": [
+ ["S", [["Data", "n", "dữ liệu", 0], ["augmentation", "n", "sự tăng cường", 0]]],
+ ["V", [["was", "v", "thì", 0]]],
+ ["C", [["very", "adv", "rất", 1], ["effective", "adj", "hiệu quả", 1]]],
+ ["A", [["for", "prep", "với", 0], ["this", "det", "này", 0], ["task.", "n", "bài toán", 0]]]]},
+{"en": "This option may not be suitable for the client.", "vi": "Phương án này có thể không phù hợp với khách hàng.",
+ "err": "This option may not be suit for the client.",
+ "why": "Suit là động từ; sau be cần tính từ suitable, đi với giới từ for.", "g": [
+ ["S", [["This", "det", "này", 0], ["option", "n", "phương án", 0]]],
+ ["V", [["may", "aux", "có thể", 0], ["not", "part", "không", 0], ["be", "v", "là", 0]]],
+ ["C", [["suitable", "adj", "phù hợp", 1], ["for", "prep", "với", 1], ["the", "det", "", 0], ["client.", "n", "khách hàng", 0]]]]},
+{"en": "Are you available for a quick call this afternoon?", "vi": "Chiều nay anh có rảnh gọi nhanh một chút không?",
+ "err": "Do you available for a quick call this afternoon?",
+ "why": "Available là tính từ, câu hỏi phải dùng be (Are you available?), không dùng do.", "g": [
+ ["V", [["Are", "v", "có ... không", 1]]],
+ ["S", [["you", "pron", "anh", 0]]],
+ ["C", [["available", "adj", "rảnh", 1]]],
+ ["A", [["for", "prep", "cho", 0], ["a", "det", "một", 0], ["quick", "adj", "nhanh", 0], ["call", "n", "cuộc gọi", 0]]],
+ ["A", [["this", "det", "này", 0], ["afternoon?", "n", "buổi chiều", 0]]]]},
+{"en": "Some labels in this dataset are not accurate.", "vi": "Một số nhãn trong dataset này không chính xác.",
+ "err": "Some labels in this dataset are not accuracy.",
+ "why": "Accuracy là danh từ; sau are not cần tính từ accurate.", "g": [
+ ["S", [["Some", "det", "một số", 0], ["labels", "n", "nhãn", 0], ["in", "prep", "trong", 0], ["this", "det", "này", 0], ["dataset", "n", "dataset", 0]]],
+ ["V", [["are", "v", "thì", 0], ["not", "part", "không", 0]]],
+ ["C", [["accurate.", "adj", "chính xác", 1]]]]},
+{"en": "Minh is responsible for the deployment pipeline.", "vi": "Minh chịu trách nhiệm pipeline deploy.",
+ "err": "Minh is responsible of the deployment pipeline.",
+ "why": "Responsible luôn đi với giới từ for: be responsible for something.", "g": [
+ ["S", [["Minh", "n", "Minh", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["responsible", "adj", "chịu trách nhiệm", 1], ["for", "prep", "về", 1], ["the", "det", "", 0], ["deployment", "n", "deploy", 0], ["pipeline.", "n", "pipeline", 0]]]]}
+]}

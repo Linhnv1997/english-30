@@ -61,3 +61,13 @@ Office / meeting English for an AI engineer, CEFR **B1**. One file per topic:
   2–5 tokens, not the whole sentence.
 
 Validate one file: `python3 tools/sent/check.py tools/sent/topics/m01.json`.
+
+## Grammar packs with mistakes (optional fields)
+
+A topic may have `"grp": "Ngữ pháp: Tính từ"` (shown as a group in the topic list).
+Each item may also have:
+- `err`: the same sentence with ONE typical learner mistake (what a Vietnamese B1 learner
+  really writes), e.g. `"The feature is difficulty to implement."`. Must differ from `en`.
+  Change only the part that the `key` tokens cover, so fixing the key tokens fixes the sentence.
+- `why`: one short Vietnamese explanation of the rule (≤ 25 words), e.g.
+  `"Sau động từ to be cần tính từ (difficult), không dùng danh từ (difficulty)."`

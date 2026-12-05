@@ -1,0 +1,74 @@
+{"id": "m24", "title": "Adjective + preposition", "vi": "Tính từ + giới từ", "grp": "Ngữ pháp: Tính từ",
+ "items": [
+{"en": "Minh is responsible for testing the new API.", "vi": "Minh phụ trách việc test API mới.",
+ "err": "Minh is responsible to testing the new API.",
+ "why": "Cụm cố định: 'responsible for + V-ing/danh từ', không dùng 'to'.", "g": [
+ ["S", [["Minh", "n", "Minh", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["responsible", "adj", "chịu trách nhiệm", 1], ["for", "prep", "về", 1], ["testing", "v", "việc test", 0], ["the", "det", "", 0], ["new", "adj", "mới", 0], ["API.", "n", "API", 0]]]]},
+{"en": "This model is not suitable for real-time inference.", "vi": "Model này không phù hợp để chạy inference thời gian thực.",
+ "err": "This model is not suitable to real-time inference.",
+ "why": "'suitable for + danh từ' (phù hợp cho); không nói 'suitable to'.", "g": [
+ ["S", [["This", "det", "này", 0], ["model", "n", "model", 0]]],
+ ["V", [["is", "v", "thì", 0], ["not", "part", "không", 0]]],
+ ["C", [["suitable", "adj", "phù hợp", 1], ["for", "prep", "cho", 1], ["real-time", "adj", "thời gian thực", 0], ["inference.", "n", "inference", 0]]]]},
+{"en": "Are you familiar with this data pipeline?", "vi": "Anh có quen với data pipeline này không?",
+ "err": "Are you familiar to this data pipeline?",
+ "why": "Người nói quen với cái gì: 'familiar with + danh từ'.", "g": [
+ ["V", [["Are", "v", "có", 0]]],
+ ["S", [["you", "pron", "anh", 0]]],
+ ["C", [["familiar", "adj", "quen thuộc", 1], ["with", "prep", "với", 1], ["this", "det", "này", 0], ["data", "n", "dữ liệu", 0], ["pipeline?", "n", "pipeline", 0]]]]},
+{"en": "The test set is quite different from the training data.", "vi": "Tập test khá khác so với dữ liệu train.",
+ "err": "The test set is quite different with the training data.",
+ "why": "'different from' (khác với); không dịch thẳng 'khác với' thành 'different with'.", "g": [
+ ["S", [["The", "det", "", 0], ["test", "n", "test", 0], ["set", "n", "tập", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["quite", "adv", "khá", 0], ["different", "adj", "khác", 1], ["from", "prep", "so với", 1], ["the", "det", "", 0], ["training", "n", "train", 0], ["data.", "n", "dữ liệu", 0]]]]},
+{"en": "The new API is very similar to the old version.", "vi": "API mới rất giống bản cũ.",
+ "err": "The new API is very similar with the old version.",
+ "why": "'similar to' (giống với); không dùng 'similar with'.", "g": [
+ ["S", [["The", "det", "", 0], ["new", "adj", "mới", 0], ["API", "n", "API", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["very", "adv", "rất", 0], ["similar", "adj", "giống", 1], ["to", "prep", "với", 1], ["the", "det", "", 0], ["old", "adj", "cũ", 0], ["version.", "n", "phiên bản", 0]]]]},
+{"en": "Are you aware of the GPU quota limit this month?", "vi": "Anh có biết giới hạn quota GPU tháng này không?",
+ "err": "Are you aware about the GPU quota limit this month?",
+ "why": "'aware of + danh từ' (biết về); không dùng 'aware about'.", "g": [
+ ["V", [["Are", "v", "có", 0]]],
+ ["S", [["you", "pron", "anh", 0]]],
+ ["C", [["aware", "adj", "biết", 1], ["of", "prep", "về", 1], ["the", "det", "", 0], ["GPU", "n", "GPU", 0], ["quota", "n", "quota", 0], ["limit", "n", "giới hạn", 0]]],
+ ["A", [["this", "det", "này", 0], ["month?", "n", "tháng", 0]]]]},
+{"en": "I'm interested in working on the recommendation model.", "vi": "Tôi muốn được làm phần model gợi ý.",
+ "err": "I'm interested about working on the recommendation model.",
+ "why": "'interested in + V-ing/danh từ' (quan tâm, muốn làm); không dùng 'about'.", "g": [
+ ["S", [["I'm", "pron", "tôi thì", 0]]],
+ ["C", [["interested", "adj", "quan tâm", 1], ["in", "prep", "đến", 1], ["working", "v", "làm", 0], ["on", "prep", "về", 0], ["the", "det", "", 0], ["recommendation", "n", "gợi ý", 0], ["model.", "n", "model", 0]]]]},
+{"en": "The client wasn't satisfied with the first prototype.", "vi": "Khách hàng chưa hài lòng với bản prototype đầu tiên.",
+ "err": "The client wasn't satisfied about the first prototype.",
+ "why": "'satisfied with + danh từ' (hài lòng với); không dùng 'about'.", "g": [
+ ["S", [["The", "det", "", 0], ["client", "n", "khách hàng", 0]]],
+ ["V", [["wasn't", "v", "đã không", 0]]],
+ ["C", [["satisfied", "adj", "hài lòng", 1], ["with", "prep", "với", 1], ["the", "det", "", 0], ["first", "adj", "đầu tiên", 0], ["prototype.", "n", "bản prototype", 0]]]]},
+{"en": "The model's accuracy is highly dependent on data quality.", "vi": "Độ chính xác của model phụ thuộc rất nhiều vào chất lượng dữ liệu.",
+ "err": "The model's accuracy is highly dependent of data quality.",
+ "why": "'dependent on' / 'depend on' (phụ thuộc vào); không dùng 'of'.", "g": [
+ ["S", [["The", "det", "", 0], ["model's", "n", "của model", 0], ["accuracy", "n", "độ chính xác", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["highly", "adv", "rất", 0], ["dependent", "adj", "phụ thuộc", 1], ["on", "prep", "vào", 1], ["data", "n", "dữ liệu", 0], ["quality.", "n", "chất lượng", 0]]]]},
+{"en": "We're confident in the results of the new evaluation.", "vi": "Mình tin tưởng vào kết quả của đợt đánh giá mới.",
+ "err": "We're confident on the results of the new evaluation.",
+ "why": "'confident in + danh từ' (tin tưởng vào); không dùng 'on'.", "g": [
+ ["S", [["We're", "pron", "chúng tôi", 0]]],
+ ["C", [["confident", "adj", "tin tưởng", 1], ["in", "prep", "vào", 1], ["the", "det", "", 0], ["results", "n", "kết quả", 0], ["of", "prep", "của", 0], ["the", "det", "", 0], ["new", "adj", "mới", 0], ["evaluation.", "n", "đợt đánh giá", 0]]]]},
+{"en": "The client is concerned about the delay in delivery.", "vi": "Khách hàng đang lo về việc giao hàng bị trễ.",
+ "err": "The client is concerned of the delay in delivery.",
+ "why": "'concerned about' (lo lắng về); không dùng 'concerned of'.", "g": [
+ ["S", [["The", "det", "", 0], ["client", "n", "khách hàng", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["concerned", "adj", "lo lắng", 1], ["about", "prep", "về", 1], ["the", "det", "", 0], ["delay", "n", "sự chậm trễ", 0], ["in", "prep", "trong", 0], ["delivery.", "n", "việc bàn giao", 0]]]]},
+{"en": "This GPU cluster is capable of training much larger models.", "vi": "Cụm GPU này có khả năng train các model lớn hơn nhiều.",
+ "err": "This GPU cluster is capable to train much larger models.",
+ "why": "'capable of + V-ing' (có khả năng làm gì); không dùng 'capable to + động từ'.", "g": [
+ ["S", [["This", "det", "này", 0], ["GPU", "n", "GPU", 0], ["cluster", "n", "cụm", 0]]],
+ ["V", [["is", "v", "thì", 0]]],
+ ["C", [["capable", "adj", "có khả năng", 1], ["of", "prep", "về", 1], ["training", "v", "train", 1], ["much", "adv", "nhiều", 0], ["larger", "adj", "lớn hơn", 0], ["models.", "n", "model", 0]]]]}
+]}

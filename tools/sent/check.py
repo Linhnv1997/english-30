@@ -55,6 +55,11 @@ def check_topic(p):
         if not 5 <= len(en.split()) <= 17:
             errs.append(f"{tag}: en should be 6-15 words: {en!r}")
         errs += check_groups(it.get("g"), en, tag)
+        if "err" in it or "why" in it:
+            if not isinstance(it.get("err"), str) or it["err"] == en or len(it["err"].split()) < 3:
+                errs.append(f"{tag}: err must be a wrong version of en")
+            if not isinstance(it.get("why"), str) or len(it["why"]) < 10:
+                errs.append(f"{tag}: why (Vietnamese explanation) missing")
         k = sum(t[3] for grp in it.get("g") or [] if isinstance(grp, list) and len(grp) == 2 for t in grp[1] if isinstance(t, list) and len(t) == 4)
         if k > 6:
             errs.append(f"{tag}: too many key tokens ({k}); mark only the useful phrase")
