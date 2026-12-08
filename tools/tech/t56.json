@@ -1,179 +1,571 @@
 [
-{
+ {
   "id": "t56",
   "track": "train",
   "level": 3,
   "title": "From RLHF to reasoning models",
   "title_vi": "Từ RLHF đến các model suy luận",
-  "tldr": ["Models learn to follow human taste with RLHF, reward models and PPO, DPO makes this simpler, and GRPO with verifiable rewards teaches models to reason step by step.", "Model học theo sở thích của con người nhờ RLHF, reward model và PPO, DPO làm việc này đơn giản hơn, còn GRPO với verifiable reward dạy model suy luận từng bước."],
+  "tldr": [
+   "Models learn to follow human taste with RLHF, reward models and PPO, DPO makes this simpler, and GRPO with verifiable rewards teaches models to reason step by step.",
+   "Model học theo sở thích của con người nhờ RLHF, reward model và PPO, DPO làm việc này đơn giản hơn, còn GRPO với verifiable reward dạy model suy luận từng bước."
+  ],
   "sections": [
-    {
-      "h": ["A model that knows a lot but helps little", "Một model biết nhiều nhưng giúp được ít"],
-      "blocks": [
-        {"t": "p", "s": [
-          ["A pre-trained LLM has read a huge part of the internet.", "Một LLM đã pre-train đã đọc một phần rất lớn của internet."],
-          ["Ask it \"How do I reset my password?\" and it may continue with three more similar questions.", "Hỏi nó \"Làm sao đổi mật khẩu?\" và nó có thể viết tiếp ba câu hỏi tương tự."],
-          ["It is good at continuing text, not at being a helpful assistant.", "Nó giỏi viết tiếp văn bản, chứ không giỏi làm trợ lý hữu ích."],
-          ["Supervised fine-tuning on good examples helps, but writing perfect answers by hand is slow and costly.", "Supervised fine-tuning trên các ví dụ tốt có giúp ích, nhưng viết câu trả lời hoàn hảo bằng tay thì chậm và tốn kém."],
-          ["It is much easier for people to compare two answers and pick the better one.", "Con người so sánh hai câu trả lời và chọn câu tốt hơn thì dễ hơn nhiều."],
-          ["This simple idea is the start of RLHF, and later of today's reasoning models.", "Ý tưởng đơn giản này là khởi đầu của RLHF, và sau đó là các model suy luận ngày nay."]
-        ]}
+   {
+    "h": [
+     "A model that knows a lot but helps little",
+     "Một model biết nhiều nhưng giúp được ít"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A pre-trained LLM has read a huge part of the internet.",
+        "Một LLM đã pre-train đã đọc một phần rất lớn của internet."
+       ],
+       [
+        "Ask it \"How do I reset my password?\" and it may continue with three more similar questions.",
+        "Hỏi nó \"Làm sao đổi mật khẩu?\" và nó có thể viết tiếp ba câu hỏi tương tự."
+       ],
+       [
+        "It is good at continuing text, not at being a helpful assistant.",
+        "Nó giỏi viết tiếp văn bản, chứ không giỏi làm trợ lý hữu ích."
+       ],
+       [
+        "Supervised fine-tuning on good examples helps, but writing perfect answers by hand is slow and costly.",
+        "Supervised fine-tuning trên các ví dụ tốt có giúp ích, nhưng viết câu trả lời hoàn hảo bằng tay thì chậm và tốn kém."
+       ],
+       [
+        "It is much easier for people to compare two answers and pick the better one.",
+        "Con người so sánh hai câu trả lời và chọn câu tốt hơn thì dễ hơn nhiều."
+       ],
+       [
+        "This simple idea is the start of RLHF, and later of today's reasoning models.",
+        "Ý tưởng đơn giản này là khởi đầu của RLHF, và sau đó là các model suy luận ngày nay."
+       ]
       ]
-    },
-    {
-      "h": ["RLHF in three steps", "RLHF qua ba bước"],
-      "blocks": [
-        {"t": "p", "s": [
-          ["RLHF means reinforcement learning from human feedback.", "RLHF nghĩa là học tăng cường từ phản hồi của con người."],
-          ["Reinforcement learning is a way of training where a model tries actions and learns from a score, called a reward.", "Reinforcement learning là cách train mà model thử các hành động và học từ một điểm số, gọi là reward."]
-        ]},
-        {"t": "list", "s": [
-          ["Step one: start with a pre-trained model, usually after some supervised fine-tuning.", "Bước một: bắt đầu từ một model đã pre-train, thường sau một ít supervised fine-tuning."],
-          ["Step two: people rank several answers to the same prompt, and you train a reward model on these rankings.", "Bước hai: con người xếp hạng vài câu trả lời cho cùng một prompt, và bạn train một reward model trên các xếp hạng này."],
-          ["Step three: the LLM writes answers, the reward model scores them, and an algorithm called PPO updates the LLM.", "Bước ba: LLM viết câu trả lời, reward model chấm điểm, và một thuật toán gọi là PPO cập nhật LLM."]
-        ]},
-        {"t": "p", "s": [
-          ["The reward model gives one number for each answer, which shows how much people would like it.", "Reward model cho mỗi câu trả lời một con số, thể hiện con người sẽ thích nó đến mức nào."],
-          ["For InstructGPT, OpenAI used a 175B model with a much smaller 6B reward model.", "Với InstructGPT, OpenAI dùng một model 175B cùng một reward model nhỏ hơn nhiều, chỉ 6B."],
-          ["PPO, or Proximal Policy Optimization, changes the model in small, safe steps.", "PPO, hay Proximal Policy Optimization, thay đổi model theo từng bước nhỏ và an toàn."],
-          ["A KL penalty is also added to the reward.", "Một KL penalty cũng được cộng vào reward."],
-          ["It punishes the model when its outputs move too far from the original model.", "Nó phạt model khi output đi quá xa so với model ban đầu."],
-          ["Without it, the model can learn strange text that tricks the reward model into high scores.", "Không có nó, model có thể học ra văn bản kỳ lạ để lừa reward model cho điểm cao."],
-          ["This trick is called reward hacking.", "Mẹo này được gọi là reward hacking."]
-        ]},
-        {"t": "note", "s": [
-          ["Analogy: RLHF is like training a new chef.", "Ví von: RLHF giống như đào tạo một đầu bếp mới."],
-          ["Customers taste two dishes and point to the better one, and a head chef learns their taste.", "Khách nếm hai món và chỉ ra món ngon hơn, và bếp trưởng học được khẩu vị của họ."],
-          ["The new chef then cooks many dishes, gets scores from the head chef, and slowly improves.", "Sau đó đầu bếp mới nấu nhiều món, được bếp trưởng chấm điểm, và dần dần tiến bộ."]
-        ]}
+     }
+    ]
+   },
+   {
+    "h": [
+     "RLHF in three steps",
+     "RLHF qua ba bước"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "RLHF means reinforcement learning from human feedback.",
+        "RLHF nghĩa là học tăng cường từ phản hồi của con người."
+       ],
+       [
+        "Reinforcement learning is a way of training where a model tries actions and learns from a score, called a reward.",
+        "Reinforcement learning là cách train mà model thử các hành động và học từ một điểm số, gọi là reward."
+       ]
       ]
-    },
-    {
-      "h": ["DPO: skip the reward model", "DPO: bỏ qua reward model"],
-      "blocks": [
-        {"t": "p", "s": [
-          ["PPO works, but it is hard to run.", "PPO hiệu quả, nhưng khó chạy."],
-          ["You need several models in memory at once: the LLM, a reference copy, the reward model and a value model.", "Bạn cần nhiều model trong bộ nhớ cùng lúc: LLM, một bản sao tham chiếu, reward model và một value model."],
-          ["Training is also unstable and needs careful tuning.", "Việc train cũng không ổn định và cần chỉnh rất cẩn thận."],
-          ["DPO, or Direct Preference Optimization, was published in 2023 as a simpler option.", "DPO, hay Direct Preference Optimization, được công bố năm 2023 như một lựa chọn đơn giản hơn."],
-          ["It trains directly on pairs of a chosen answer and a rejected answer.", "Nó train trực tiếp trên các cặp gồm một câu trả lời được chọn và một câu bị loại."],
-          ["The loss pushes up the chance of the chosen answer and pushes down the rejected one.", "Hàm loss tăng xác suất của câu được chọn và giảm xác suất của câu bị loại."],
-          ["There is no separate reward model and no sampling loop, so it feels like normal fine-tuning.", "Không có reward model riêng và không có vòng lấy mẫu, nên nó giống như fine-tune bình thường."],
-          ["Many open models use DPO or one of its variants after supervised fine-tuning.", "Nhiều model mở dùng DPO hoặc một biến thể của nó sau supervised fine-tuning."]
-        ]}
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Step one: start with a pre-trained model, usually after some supervised fine-tuning.",
+        "Bước một: bắt đầu từ một model đã pre-train, thường sau một ít supervised fine-tuning."
+       ],
+       [
+        "Step two: people rank several answers to the same prompt, and you train a reward model on these rankings.",
+        "Bước hai: con người xếp hạng vài câu trả lời cho cùng một prompt, và bạn train một reward model trên các xếp hạng này."
+       ],
+       [
+        "Step three: the LLM writes answers, the reward model scores them, and an algorithm called PPO updates the LLM.",
+        "Bước ba: LLM viết câu trả lời, reward model chấm điểm, và một thuật toán gọi là PPO cập nhật LLM."
+       ]
       ]
-    },
-    {
-      "h": ["Reasoning models: GRPO and verifiable rewards", "Model suy luận: GRPO và verifiable reward"],
-      "blocks": [
-        {"t": "p", "s": [
-          ["Human preference is useful for tone and safety, but it is weak for math and code.", "Sở thích của con người hữu ích cho giọng văn và an toàn, nhưng yếu với toán và code."],
-          ["For these tasks, a program can check the answer.", "Với các tác vụ này, một chương trình có thể kiểm tra đáp án."],
-          ["A math result is right or wrong, and code either passes the unit tests or fails.", "Kết quả toán thì đúng hoặc sai, còn code thì qua unit test hoặc không."],
-          ["A score from such a check is called a verifiable reward.", "Điểm từ một bước kiểm tra như vậy được gọi là verifiable reward."],
-          ["It is cheap, fast and hard to cheat.", "Nó rẻ, nhanh và khó gian lận."]
-        ]},
-        {"t": "p", "s": [
-          ["DeepSeek-R1 made this approach famous with an algorithm called GRPO, or Group Relative Policy Optimization.", "DeepSeek-R1 làm cách tiếp cận này nổi tiếng với một thuật toán gọi là GRPO, hay Group Relative Policy Optimization."],
-          ["For each prompt, the model writes a group of answers, usually 4 to 16.", "Với mỗi prompt, model viết một nhóm câu trả lời, thường từ 4 đến 16."],
-          ["Each answer gets a reward, and GRPO compares it with the average of its group.", "Mỗi câu trả lời nhận một reward, và GRPO so sánh nó với trung bình của nhóm."],
-          ["This comparison is called the advantage: reward minus the group mean, divided by the group standard deviation.", "Phép so sánh này gọi là advantage: reward trừ trung bình nhóm, chia cho độ lệch chuẩn của nhóm."],
-          ["Because the group gives the baseline, GRPO does not need a separate value model like PPO.", "Vì nhóm đã cho mốc so sánh, GRPO không cần value model riêng như PPO."],
-          ["This saves a lot of GPU memory.", "Điều này tiết kiệm rất nhiều bộ nhớ GPU."]
-        ]},
-        {"t": "p", "s": [
-          ["Here is a small example with a group of four answers to one math question.", "Đây là một ví dụ nhỏ với một nhóm bốn câu trả lời cho một câu hỏi toán."],
-          ["The rewards are 1, 0, 0 and 1.", "Các reward là 1, 0, 0 và 1."],
-          ["So the mean is 0.5, and the standard deviation is also 0.5.", "Vậy trung bình là 0,5, và độ lệch chuẩn cũng là 0,5."],
-          ["The two correct answers get an advantage of +1, and the two wrong ones get -1.", "Hai câu đúng nhận advantage +1, còn hai câu sai nhận -1."],
-          ["The model then makes the correct reasoning paths more likely and the wrong ones less likely.", "Sau đó model làm cho các hướng suy luận đúng dễ xảy ra hơn và các hướng sai ít xảy ra hơn."],
-          ["If all four answers are wrong, every advantage is zero, so that prompt teaches nothing.", "Nếu cả bốn câu đều sai, mọi advantage bằng không, nên prompt đó không dạy được gì."]
-        ]},
-        {"t": "code", "lang": "python", "code": "from trl import GRPOConfig, GRPOTrainer\n\ndef correct_reward(completions, answer, **kwargs):\n    # 1.0 if the text after \"Answer:\" matches the true answer\n    outs = [c.split(\"Answer:\")[-1].strip() for c in completions]\n    return [1.0 if o == a else 0.0 for o, a in zip(outs, answer)]\n\ndef format_reward(completions, **kwargs):\n    # small bonus for thinking inside <think> tags\n    return [0.2 if \"<think>\" in c and \"</think>\" in c else 0.0 for c in completions]\n\nconfig = GRPOConfig(output_dir=\"grpo-math\", num_generations=8, beta=0.04)\ntrainer = GRPOTrainer(model=\"Qwen/Qwen2.5-1.5B-Instruct\",\n                      reward_funcs=[correct_reward, format_reward],\n                      args=config, train_dataset=math_ds)\ntrainer.train()",
-         "cap": ["GRPO in Hugging Face TRL: two simple reward functions, a group of 8 answers per prompt, and a small KL weight (beta).", "GRPO trong Hugging Face TRL: hai hàm reward đơn giản, nhóm 8 câu trả lời cho mỗi prompt, và trọng số KL nhỏ (beta)."]}
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "The reward model gives one number for each answer, which shows how much people would like it.",
+        "Reward model cho mỗi câu trả lời một con số, thể hiện con người sẽ thích nó đến mức nào."
+       ],
+       [
+        "For InstructGPT, OpenAI used a 175B model with a much smaller 6B reward model.",
+        "Với InstructGPT, OpenAI dùng một model 175B cùng một reward model nhỏ hơn nhiều, chỉ 6B."
+       ],
+       [
+        "PPO, or Proximal Policy Optimization, changes the model in small, safe steps.",
+        "PPO, hay Proximal Policy Optimization, thay đổi model theo từng bước nhỏ và an toàn."
+       ],
+       [
+        "A KL penalty is also added to the reward.",
+        "Một KL penalty cũng được cộng vào reward."
+       ],
+       [
+        "It punishes the model when its outputs move too far from the original model.",
+        "Nó phạt model khi output đi quá xa so với model ban đầu."
+       ],
+       [
+        "Without it, the model can learn strange text that tricks the reward model into high scores.",
+        "Không có nó, model có thể học ra văn bản kỳ lạ để lừa reward model cho điểm cao."
+       ],
+       [
+        "This trick is called reward hacking.",
+        "Mẹo này được gọi là reward hacking."
+       ]
       ]
-    },
-    {
-      "h": ["Why chain of thought appears", "Vì sao chain of thought xuất hiện"],
-      "blocks": [
-        {"t": "p", "s": [
-          ["Chain of thought is the step-by-step reasoning a model writes before its final answer.", "Chain of thought là phần suy luận từng bước mà model viết trước đáp án cuối cùng."],
-          ["With verifiable rewards, nobody tells the model how to think.", "Với verifiable reward, không ai bảo model phải suy nghĩ thế nào."],
-          ["Only the final answer is scored.", "Chỉ có đáp án cuối cùng được chấm điểm."],
-          ["Still, the model learns that longer, careful reasoning leads to more correct answers.", "Dù vậy, model học được rằng suy luận dài hơn, cẩn thận hơn dẫn đến nhiều đáp án đúng hơn."],
-          ["In DeepSeek's R1-Zero experiment, answers became longer over training, and the model started to check and fix its own steps.", "Trong thí nghiệm R1-Zero của DeepSeek, câu trả lời dài dần trong quá trình train, và model bắt đầu tự kiểm tra và sửa các bước của mình."]
-        ]}
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: RLHF is like training a new chef.",
+        "Ví von: RLHF giống như đào tạo một đầu bếp mới."
+       ],
+       [
+        "Customers taste two dishes and point to the better one, and a head chef learns their taste.",
+        "Khách nếm hai món và chỉ ra món ngon hơn, và bếp trưởng học được khẩu vị của họ."
+       ],
+       [
+        "The new chef then cooks many dishes, gets scores from the head chef, and slowly improves.",
+        "Sau đó đầu bếp mới nấu nhiều món, được bếp trưởng chấm điểm, và dần dần tiến bộ."
+       ]
       ]
-    },
-    {
-      "h": ["Pitfalls", "Những cái bẫy"],
-      "blocks": [
-        {"t": "list", "s": [
-          ["Reward hacking is the main danger, so read real samples, not only the reward curve.", "Reward hacking là nguy cơ chính, nên hãy đọc mẫu thật, không chỉ nhìn đường cong reward."],
-          ["A weak answer checker can accept wrong formats, and the model will quickly learn to use that hole.", "Một bộ kiểm tra đáp án yếu có thể chấp nhận định dạng sai, và model sẽ nhanh chóng học cách lợi dụng lỗ hổng đó."],
-          ["If the KL weight is too high, the model barely learns; if it is too low, the model drifts.", "Nếu trọng số KL quá cao, model gần như không học; nếu quá thấp, model bị trôi đi."],
-          ["Prompts that are too hard or too easy give zero advantage, so choose tasks the model solves sometimes.", "Prompt quá khó hoặc quá dễ cho advantage bằng không, nên hãy chọn bài mà model đôi khi giải được."],
-          ["Long reasoning costs tokens, so reasoning models are slower and more expensive to serve.", "Suy luận dài tốn token, nên model suy luận chạy chậm hơn và tốn chi phí phục vụ hơn."]
-        ]}
+     }
+    ]
+   },
+   {
+    "h": [
+     "DPO: skip the reward model",
+     "DPO: bỏ qua reward model"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "PPO works, but it is hard to run.",
+        "PPO hiệu quả, nhưng khó chạy."
+       ],
+       [
+        "You need several models in memory at once: the LLM, a reference copy, the reward model and a value model.",
+        "Bạn cần nhiều model trong bộ nhớ cùng lúc: LLM, một bản sao tham chiếu, reward model và một value model."
+       ],
+       [
+        "Training is also unstable and needs careful tuning.",
+        "Việc train cũng không ổn định và cần chỉnh rất cẩn thận."
+       ],
+       [
+        "DPO, or Direct Preference Optimization, was published in 2023 as a simpler option.",
+        "DPO, hay Direct Preference Optimization, được công bố năm 2023 như một lựa chọn đơn giản hơn."
+       ],
+       [
+        "It trains directly on pairs of a chosen answer and a rejected answer.",
+        "Nó train trực tiếp trên các cặp gồm một câu trả lời được chọn và một câu bị loại."
+       ],
+       [
+        "The loss pushes up the chance of the chosen answer and pushes down the rejected one.",
+        "Hàm loss tăng xác suất của câu được chọn và giảm xác suất của câu bị loại."
+       ],
+       [
+        "There is no separate reward model and no sampling loop, so it feels like normal fine-tuning.",
+        "Không có reward model riêng và không có vòng lấy mẫu, nên nó giống như fine-tune bình thường."
+       ],
+       [
+        "Many open models use DPO or one of its variants after supervised fine-tuning.",
+        "Nhiều model mở dùng DPO hoặc một biến thể của nó sau supervised fine-tuning."
+       ]
       ]
-    },
-    {
-      "h": ["Wrap-up", "Tổng kết"],
-      "blocks": [
-        {"t": "p", "s": [
-          ["RLHF taught models to follow human taste using a reward model and PPO.", "RLHF dạy model theo sở thích của con người bằng reward model và PPO."],
-          ["DPO made preference training simple enough for small teams.", "DPO làm việc train theo sở thích đủ đơn giản cho các team nhỏ."],
-          ["GRPO with verifiable rewards taught models to reason, because a program can grade math and code.", "GRPO với verifiable reward dạy model suy luận, vì một chương trình có thể chấm toán và code."],
-          ["As an AI engineer, pick the method that matches the signal you have: human preference or a checkable answer.", "Là AI engineer, hãy chọn phương pháp phù hợp với tín hiệu bạn có: sở thích của con người hoặc đáp án kiểm tra được."]
-        ]}
+     }
+    ]
+   },
+   {
+    "h": [
+     "Reasoning models: GRPO and verifiable rewards",
+     "Model suy luận: GRPO và verifiable reward"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Human preference is useful for tone and safety, but it is weak for math and code.",
+        "Sở thích của con người hữu ích cho giọng văn và an toàn, nhưng yếu với toán và code."
+       ],
+       [
+        "For these tasks, a program can check the answer.",
+        "Với các tác vụ này, một chương trình có thể kiểm tra đáp án."
+       ],
+       [
+        "A math result is right or wrong, and code either passes the unit tests or fails.",
+        "Kết quả toán thì đúng hoặc sai, còn code thì qua unit test hoặc không."
+       ],
+       [
+        "A score from such a check is called a verifiable reward.",
+        "Điểm từ một bước kiểm tra như vậy được gọi là verifiable reward."
+       ],
+       [
+        "It is cheap, fast and hard to cheat.",
+        "Nó rẻ, nhanh và khó gian lận."
+       ]
       ]
-    }
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "DeepSeek-R1 made this approach famous with an algorithm called GRPO, or Group Relative Policy Optimization.",
+        "DeepSeek-R1 làm cách tiếp cận này nổi tiếng với một thuật toán gọi là GRPO, hay Group Relative Policy Optimization."
+       ],
+       [
+        "For each prompt, the model writes a group of answers, usually 4 to 16.",
+        "Với mỗi prompt, model viết một nhóm câu trả lời, thường từ 4 đến 16."
+       ],
+       [
+        "Each answer gets a reward, and GRPO compares it with the average of its group.",
+        "Mỗi câu trả lời nhận một reward, và GRPO so sánh nó với trung bình của nhóm."
+       ],
+       [
+        "This comparison is called the advantage: reward minus the group mean, divided by the group standard deviation.",
+        "Phép so sánh này gọi là advantage: reward trừ trung bình nhóm, chia cho độ lệch chuẩn của nhóm."
+       ],
+       [
+        "Because the group gives the baseline, GRPO does not need a separate value model like PPO.",
+        "Vì nhóm đã cho mốc so sánh, GRPO không cần value model riêng như PPO."
+       ],
+       [
+        "This saves a lot of GPU memory.",
+        "Điều này tiết kiệm rất nhiều bộ nhớ GPU."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Here is a small example with a group of four answers to one math question.",
+        "Đây là một ví dụ nhỏ với một nhóm bốn câu trả lời cho một câu hỏi toán."
+       ],
+       [
+        "The rewards are 1, 0, 0 and 1.",
+        "Các reward là 1, 0, 0 và 1."
+       ],
+       [
+        "So the mean is 0.5, and the standard deviation is also 0.5.",
+        "Vậy trung bình là 0,5, và độ lệch chuẩn cũng là 0,5."
+       ],
+       [
+        "The two correct answers get an advantage of +1, and the two wrong ones get -1.",
+        "Hai câu đúng nhận advantage +1, còn hai câu sai nhận -1."
+       ],
+       [
+        "The model then makes the correct reasoning paths more likely and the wrong ones less likely.",
+        "Sau đó model làm cho các hướng suy luận đúng dễ xảy ra hơn và các hướng sai ít xảy ra hơn."
+       ],
+       [
+        "If all four answers are wrong, every advantage is zero, so that prompt teaches nothing.",
+        "Nếu cả bốn câu đều sai, mọi advantage bằng không, nên prompt đó không dạy được gì."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "from trl import GRPOConfig, GRPOTrainer\n\ndef correct_reward(completions, answer, **kwargs):\n    # 1.0 if the text after \"Answer:\" matches the true answer\n    outs = [c.split(\"Answer:\")[-1].strip() for c in completions]\n    return [1.0 if o == a else 0.0 for o, a in zip(outs, answer)]\n\ndef format_reward(completions, **kwargs):\n    # small bonus for thinking inside <think> tags\n    return [0.2 if \"<think>\" in c and \"</think>\" in c else 0.0 for c in completions]\n\nconfig = GRPOConfig(output_dir=\"grpo-math\", num_generations=8, beta=0.04)\ntrainer = GRPOTrainer(model=\"Qwen/Qwen2.5-1.5B-Instruct\",\n                      reward_funcs=[correct_reward, format_reward],\n                      args=config, train_dataset=math_ds)\ntrainer.train()",
+      "cap": [
+       "GRPO in Hugging Face TRL: two simple reward functions, a group of 8 answers per prompt, and a small KL weight (beta).",
+       "GRPO trong Hugging Face TRL: hai hàm reward đơn giản, nhóm 8 câu trả lời cho mỗi prompt, và trọng số KL nhỏ (beta)."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Why chain of thought appears",
+     "Vì sao chain of thought xuất hiện"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Chain of thought is the step-by-step reasoning a model writes before its final answer.",
+        "Chain of thought là phần suy luận từng bước mà model viết trước đáp án cuối cùng."
+       ],
+       [
+        "With verifiable rewards, nobody tells the model how to think.",
+        "Với verifiable reward, không ai bảo model phải suy nghĩ thế nào."
+       ],
+       [
+        "Only the final answer is scored.",
+        "Chỉ có đáp án cuối cùng được chấm điểm."
+       ],
+       [
+        "Still, the model learns that longer, careful reasoning leads to more correct answers.",
+        "Dù vậy, model học được rằng suy luận dài hơn, cẩn thận hơn dẫn đến nhiều đáp án đúng hơn."
+       ],
+       [
+        "In DeepSeek's R1-Zero experiment, answers became longer over training, and the model started to check and fix its own steps.",
+        "Trong thí nghiệm R1-Zero của DeepSeek, câu trả lời dài dần trong quá trình train, và model bắt đầu tự kiểm tra và sửa các bước của mình."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Pitfalls",
+     "Những cái bẫy"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Reward hacking is the main danger, so read real samples, not only the reward curve.",
+        "Reward hacking là nguy cơ chính, nên hãy đọc mẫu thật, không chỉ nhìn đường cong reward."
+       ],
+       [
+        "A weak answer checker can accept wrong formats, and the model will quickly learn to use that hole.",
+        "Một bộ kiểm tra đáp án yếu có thể chấp nhận định dạng sai, và model sẽ nhanh chóng học cách lợi dụng lỗ hổng đó."
+       ],
+       [
+        "If the KL weight is too high, the model barely learns; if it is too low, the model drifts.",
+        "Nếu trọng số KL quá cao, model gần như không học; nếu quá thấp, model bị trôi đi."
+       ],
+       [
+        "Prompts that are too hard or too easy give zero advantage, so choose tasks the model solves sometimes.",
+        "Prompt quá khó hoặc quá dễ cho advantage bằng không, nên hãy chọn bài mà model đôi khi giải được."
+       ],
+       [
+        "Long reasoning costs tokens, so reasoning models are slower and more expensive to serve.",
+        "Suy luận dài tốn token, nên model suy luận chạy chậm hơn và tốn chi phí phục vụ hơn."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "RLHF taught models to follow human taste using a reward model and PPO.",
+        "RLHF dạy model theo sở thích của con người bằng reward model và PPO."
+       ],
+       [
+        "DPO made preference training simple enough for small teams.",
+        "DPO làm việc train theo sở thích đủ đơn giản cho các team nhỏ."
+       ],
+       [
+        "GRPO with verifiable rewards taught models to reason, because a program can grade math and code.",
+        "GRPO với verifiable reward dạy model suy luận, vì một chương trình có thể chấm toán và code."
+       ],
+       [
+        "As an AI engineer, pick the method that matches the signal you have: human preference or a checkable answer.",
+        "Là AI engineer, hãy chọn phương pháp phù hợp với tín hiệu bạn có: sở thích của con người hoặc đáp án kiểm tra được."
+       ]
+      ]
+     }
+    ]
+   }
   ],
   "takeaways": [
-    ["RLHF has three steps: a pre-trained model, a reward model from human rankings, and PPO fine-tuning.", "RLHF có ba bước: model đã pre-train, reward model từ xếp hạng của con người, và fine-tune bằng PPO."],
-    ["A KL penalty keeps the model close to the original and limits reward hacking.", "KL penalty giữ model gần với bản gốc và hạn chế reward hacking."],
-    ["DPO trains directly on chosen and rejected pairs, with no reward model or sampling loop.", "DPO train trực tiếp trên cặp câu được chọn và bị loại, không cần reward model hay vòng lấy mẫu."],
-    ["GRPO compares each answer with its group average, so it needs no value model.", "GRPO so sánh mỗi câu trả lời với trung bình nhóm, nên không cần value model."],
-    ["Verifiable rewards for math and code made long chain-of-thought reasoning appear.", "Verifiable reward cho toán và code đã làm xuất hiện khả năng suy luận chain of thought dài."]
+   [
+    "RLHF has three steps: a pre-trained model, a reward model from human rankings, and PPO fine-tuning.",
+    "RLHF có ba bước: model đã pre-train, reward model từ xếp hạng của con người, và fine-tune bằng PPO."
+   ],
+   [
+    "A KL penalty keeps the model close to the original and limits reward hacking.",
+    "KL penalty giữ model gần với bản gốc và hạn chế reward hacking."
+   ],
+   [
+    "DPO trains directly on chosen and rejected pairs, with no reward model or sampling loop.",
+    "DPO train trực tiếp trên cặp câu được chọn và bị loại, không cần reward model hay vòng lấy mẫu."
+   ],
+   [
+    "GRPO compares each answer with its group average, so it needs no value model.",
+    "GRPO so sánh mỗi câu trả lời với trung bình nhóm, nên không cần value model."
+   ],
+   [
+    "Verifiable rewards for math and code made long chain-of-thought reasoning appear.",
+    "Verifiable reward cho toán và code đã làm xuất hiện khả năng suy luận chain of thought dài."
+   ]
   ],
   "terms": [
-    {"w": "RLHF", "pos": "n", "ipa": "/ˌɑːr el eɪtʃ ˈef/", "en": "Reinforcement learning from human feedback: training a model with scores based on human preferences.", "vi": "học tăng cường từ phản hồi của con người"},
-    {"w": "reinforcement learning", "pos": "n", "ipa": "/ˌriːɪnˈfɔːrsmənt ˈlɜːrnɪŋ/", "en": "Training where a model tries actions and learns from a reward score.", "vi": "cách train mà model thử hành động và học từ điểm thưởng"},
-    {"w": "reward model", "pos": "n", "ipa": "/rɪˈwɔːrd ˈmɒdəl/", "en": "A model that gives one score showing how much people would like an answer.", "vi": "model chấm điểm mức con người thích một câu trả lời"},
-    {"w": "PPO", "pos": "n", "ipa": "/ˌpiː piː ˈoʊ/", "en": "Proximal Policy Optimization: an RL algorithm that updates the model in small, safe steps.", "vi": "thuật toán RL cập nhật model theo bước nhỏ, an toàn"},
-    {"w": "KL penalty", "pos": "n", "ipa": "/ˌkeɪ ˈel ˈpenəlti/", "en": "A cost added when the model's outputs move too far from the original model.", "vi": "khoản phạt khi output đi quá xa so với model gốc"},
-    {"w": "reward hacking", "pos": "n", "ipa": "/rɪˈwɔːrd ˈhækɪŋ/", "en": "When a model finds a trick to get high reward without really doing the task well.", "vi": "khi model tìm mẹo để được điểm cao mà không thật sự làm tốt"},
-    {"w": "DPO", "pos": "n", "ipa": "/ˌdiː piː ˈoʊ/", "en": "Direct Preference Optimization: training on chosen and rejected answer pairs without a reward model.", "vi": "train trực tiếp trên cặp câu chọn/loại, không cần reward model"},
-    {"w": "value model", "pos": "n", "ipa": "/ˈvæljuː ˈmɒdəl/", "en": "An extra model in PPO that predicts the expected reward, used as a baseline.", "vi": "model phụ trong PPO dự đoán reward kỳ vọng để làm mốc"},
-    {"w": "GRPO", "pos": "n", "ipa": "/ˌdʒiː ɑːr piː ˈoʊ/", "en": "Group Relative Policy Optimization: RL that compares each answer with its group of answers.", "vi": "thuật toán RL so sánh mỗi câu trả lời với nhóm của nó"},
-    {"w": "advantage", "pos": "n", "ipa": "/ədˈvæntɪdʒ/", "en": "How much better an answer is than the baseline, such as the group average.", "vi": "mức một câu trả lời tốt hơn mốc so sánh, như trung bình nhóm"},
-    {"w": "verifiable reward", "pos": "n", "ipa": "/ˈverɪfaɪəbəl rɪˈwɔːrd/", "en": "A reward from a program that checks the answer, like a math checker or unit tests.", "vi": "reward do chương trình kiểm tra đáp án, như bộ chấm toán hay unit test"},
-    {"w": "chain of thought", "pos": "n", "ipa": "/tʃeɪn əv θɔːt/", "en": "Step-by-step reasoning that a model writes before its final answer.", "vi": "phần suy luận từng bước model viết trước đáp án"}
+   {
+    "w": "RLHF",
+    "pos": "n",
+    "ipa": "/ˌɑːr el eɪtʃ ˈef/",
+    "en": "Reinforcement learning from human feedback: training a model with scores based on human preferences.",
+    "vi": "học tăng cường từ phản hồi của con người"
+   },
+   {
+    "w": "reinforcement learning",
+    "pos": "n",
+    "ipa": "/ˌriːɪnˈfɔːrsmənt ˈlɜːrnɪŋ/",
+    "en": "Training where a model tries actions and learns from a reward score.",
+    "vi": "cách train mà model thử hành động và học từ điểm thưởng"
+   },
+   {
+    "w": "reward model",
+    "pos": "n",
+    "ipa": "/rɪˈwɔːrd ˈmɒdəl/",
+    "en": "A model that gives one score showing how much people would like an answer.",
+    "vi": "model chấm điểm mức con người thích một câu trả lời"
+   },
+   {
+    "w": "PPO",
+    "pos": "n",
+    "ipa": "/ˌpiː piː ˈoʊ/",
+    "en": "Proximal Policy Optimization: an RL algorithm that updates the model in small, safe steps.",
+    "vi": "thuật toán RL cập nhật model theo bước nhỏ, an toàn"
+   },
+   {
+    "w": "KL penalty",
+    "pos": "n",
+    "ipa": "/ˌkeɪ ˈel ˈpenəlti/",
+    "en": "A cost added when the model's outputs move too far from the original model.",
+    "vi": "khoản phạt khi output đi quá xa so với model gốc"
+   },
+   {
+    "w": "reward hacking",
+    "pos": "n",
+    "ipa": "/rɪˈwɔːrd ˈhækɪŋ/",
+    "en": "When a model finds a trick to get high reward without really doing the task well.",
+    "vi": "khi model tìm mẹo để được điểm cao mà không thật sự làm tốt"
+   },
+   {
+    "w": "DPO",
+    "pos": "n",
+    "ipa": "/ˌdiː piː ˈoʊ/",
+    "en": "Direct Preference Optimization: training on chosen and rejected answer pairs without a reward model.",
+    "vi": "train trực tiếp trên cặp câu chọn/loại, không cần reward model"
+   },
+   {
+    "w": "value model",
+    "pos": "n",
+    "ipa": "/ˈvæljuː ˈmɒdəl/",
+    "en": "An extra model in PPO that predicts the expected reward, used as a baseline.",
+    "vi": "model phụ trong PPO dự đoán reward kỳ vọng để làm mốc"
+   },
+   {
+    "w": "GRPO",
+    "pos": "n",
+    "ipa": "/ˌdʒiː ɑːr piː ˈoʊ/",
+    "en": "Group Relative Policy Optimization: RL that compares each answer with its group of answers.",
+    "vi": "thuật toán RL so sánh mỗi câu trả lời với nhóm của nó"
+   },
+   {
+    "w": "advantage",
+    "pos": "n",
+    "ipa": "/ədˈvæntɪdʒ/",
+    "en": "How much better an answer is than the baseline, such as the group average.",
+    "vi": "mức một câu trả lời tốt hơn mốc so sánh, như trung bình nhóm"
+   },
+   {
+    "w": "verifiable reward",
+    "pos": "n",
+    "ipa": "/ˈverɪfaɪəbəl rɪˈwɔːrd/",
+    "en": "A reward from a program that checks the answer, like a math checker or unit tests.",
+    "vi": "reward do chương trình kiểm tra đáp án, như bộ chấm toán hay unit test"
+   },
+   {
+    "w": "chain of thought",
+    "pos": "n",
+    "ipa": "/tʃeɪn əv θɔːt/",
+    "en": "Step-by-step reasoning that a model writes before its final answer.",
+    "vi": "phần suy luận từng bước model viết trước đáp án"
+   }
   ],
   "questions": [
-    {"q": "Why is a KL penalty added to the reward during RLHF?",
-     "o": ["To make training faster on GPUs", "To stop the model from drifting into strange text that tricks the reward model", "To remove the need for human rankings", "To make answers longer"], "a": 1,
-     "vi": "KL penalty phạt model khi đi quá xa model gốc, nhờ đó hạn chế reward hacking. Nó không thay thế dữ liệu xếp hạng và không nhằm tăng tốc."},
-    {"q": "What is the main practical benefit of DPO over PPO-based RLHF?",
-     "o": ["It needs no preference data", "It always gives a smarter model", "It works only for math", "It trains directly on preference pairs with no reward model or sampling loop"], "a": 3,
-     "vi": "DPO vẫn cần dữ liệu cặp chọn/loại, nhưng bỏ reward model và vòng RL, nên đơn giản như fine-tune thường."},
-    {"q": "In a GRPO group, the rewards are 0, 0, 0 and 0. What does the model learn from this prompt?",
-     "o": ["Almost nothing, because every advantage is zero", "It learns that all answers are good", "It learns the most, because all answers are wrong", "It stops training"], "a": 0,
-     "vi": "Advantage là reward trừ trung bình nhóm; khi tất cả bằng nhau thì advantage bằng không, nên không có tín hiệu học. Vì vậy cần bài mà model đôi khi giải được."},
-    {"q": "Why do verifiable rewards work well for training reasoning in math and code?",
-     "o": ["They need a very large reward model", "They score the style of the text", "A program can check the final answer cheaply and reliably", "They remove the need for a pre-trained model"], "a": 2,
-     "vi": "Đáp án toán và code có thể kiểm tra bằng chương trình, nên reward rẻ, nhanh và khó gian lận. Không cần reward model lớn."}
+   {
+    "q": "Why is a KL penalty added to the reward during RLHF?",
+    "o": [
+     "To make training faster on GPUs",
+     "To stop the model from drifting into strange text that tricks the reward model",
+     "To remove the need for human rankings",
+     "To make answers longer"
+    ],
+    "a": 1,
+    "vi": "KL penalty phạt model khi đi quá xa model gốc, nhờ đó hạn chế reward hacking. Nó không thay thế dữ liệu xếp hạng và không nhằm tăng tốc."
+   },
+   {
+    "q": "What is the main practical benefit of DPO over PPO-based RLHF?",
+    "o": [
+     "It needs no preference data",
+     "It always gives a smarter model",
+     "It works only for math",
+     "It trains directly on preference pairs with no reward model or sampling loop"
+    ],
+    "a": 3,
+    "vi": "DPO vẫn cần dữ liệu cặp chọn/loại, nhưng bỏ reward model và vòng RL, nên đơn giản như fine-tune thường."
+   },
+   {
+    "q": "In a GRPO group, the rewards are 0, 0, 0 and 0. What does the model learn from this prompt?",
+    "o": [
+     "Almost nothing, because every advantage is zero",
+     "It learns that all answers are good",
+     "It learns the most, because all answers are wrong",
+     "It stops training"
+    ],
+    "a": 0,
+    "vi": "Advantage là reward trừ trung bình nhóm; khi tất cả bằng nhau thì advantage bằng không, nên không có tín hiệu học. Vì vậy cần bài mà model đôi khi giải được."
+   },
+   {
+    "q": "Why do verifiable rewards work well for training reasoning in math and code?",
+    "o": [
+     "They need a very large reward model",
+     "They score the style of the text",
+     "A program can check the final answer cheaply and reliably",
+     "They remove the need for a pre-trained model"
+    ],
+    "a": 2,
+    "vi": "Đáp án toán và code có thể kiểm tra bằng chương trình, nên reward rẻ, nhanh và khó gian lận. Không cần reward model lớn."
+   }
   ],
   "interview": [
-    {"q": ["What is the difference between PPO-based RLHF and DPO?", "Khác biệt giữa RLHF dùng PPO và DPO là gì?"],
-     "a": ["Both use human preference data, but they use it in different ways. In PPO-based RLHF, I first train a reward model on rankings, then run an RL loop where the model samples answers and PPO updates it, with a KL penalty to stay close to the reference. DPO skips the reward model and the sampling loop and trains directly on chosen and rejected pairs. In practice, DPO is cheaper and more stable, so I would try it first, and use PPO or GRPO when I need online sampling or a programmatic reward.", "Cả hai đều dùng dữ liệu sở thích của con người, nhưng theo cách khác nhau. Với RLHF dùng PPO, tôi train reward model trên các xếp hạng trước, rồi chạy vòng RL trong đó model lấy mẫu câu trả lời và PPO cập nhật nó, với KL penalty để giữ gần model tham chiếu. DPO bỏ qua reward model và vòng lấy mẫu, train trực tiếp trên cặp câu được chọn và bị loại. Thực tế, DPO rẻ hơn và ổn định hơn, nên tôi thử nó trước, và dùng PPO hay GRPO khi cần lấy mẫu online hoặc reward bằng chương trình."]},
-    {"q": ["How would you train a small model to solve math problems better with GRPO?", "Bạn sẽ train một model nhỏ giải toán tốt hơn bằng GRPO như thế nào?"],
-     "a": ["First, I would collect math problems with known final answers and pick problems the model solves sometimes, not never or always. Then I would write reward functions: one that checks the final answer, and a small one for the output format. I would train with TRL's GRPOTrainer, with about 8 answers per prompt and a small KL weight. During training, I would read samples regularly to catch reward hacking, and I would evaluate on a held-out test set.", "Đầu tiên, tôi thu thập các bài toán có đáp án cuối cùng biết trước và chọn bài mà model đôi khi giải được, không phải không bao giờ hay luôn luôn. Sau đó tôi viết các hàm reward: một hàm kiểm tra đáp án cuối, và một hàm nhỏ cho định dạng output. Tôi train bằng GRPOTrainer của TRL, khoảng 8 câu trả lời mỗi prompt và trọng số KL nhỏ. Trong lúc train, tôi đọc mẫu thường xuyên để phát hiện reward hacking, và đánh giá trên một bộ test riêng."]}
+   {
+    "q": [
+     "What is the difference between PPO-based RLHF and DPO?",
+     "Khác biệt giữa RLHF dùng PPO và DPO là gì?"
+    ],
+    "a": [
+     "Both use human preference data, but they use it in different ways. In PPO-based RLHF, I first train a reward model on rankings, then run an RL loop where the model samples answers and PPO updates it, with a KL penalty to stay close to the reference. DPO skips the reward model and the sampling loop and trains directly on chosen and rejected pairs. In practice, DPO is cheaper and more stable, so I would try it first, and use PPO or GRPO when I need online sampling or a programmatic reward.",
+     "Cả hai đều dùng dữ liệu sở thích của con người, nhưng theo cách khác nhau. Với RLHF dùng PPO, tôi train reward model trên các xếp hạng trước, rồi chạy vòng RL trong đó model lấy mẫu câu trả lời và PPO cập nhật nó, với KL penalty để giữ gần model tham chiếu. DPO bỏ qua reward model và vòng lấy mẫu, train trực tiếp trên cặp câu được chọn và bị loại. Thực tế, DPO rẻ hơn và ổn định hơn, nên tôi thử nó trước, và dùng PPO hay GRPO khi cần lấy mẫu online hoặc reward bằng chương trình."
+    ]
+   },
+   {
+    "q": [
+     "How would you train a small model to solve math problems better with GRPO?",
+     "Bạn sẽ train một model nhỏ giải toán tốt hơn bằng GRPO như thế nào?"
+    ],
+    "a": [
+     "First, I would collect math problems with known final answers and pick problems the model solves sometimes, not never or always. Then I would write reward functions: one that checks the final answer, and a small one for the output format. I would train with TRL's GRPOTrainer, with about 8 answers per prompt and a small KL weight. During training, I would read samples regularly to catch reward hacking, and I would evaluate on a held-out test set.",
+     "Đầu tiên, tôi thu thập các bài toán có đáp án cuối cùng biết trước và chọn bài mà model đôi khi giải được, không phải không bao giờ hay luôn luôn. Sau đó tôi viết các hàm reward: một hàm kiểm tra đáp án cuối, và một hàm nhỏ cho định dạng output. Tôi train bằng GRPOTrainer của TRL, khoảng 8 câu trả lời mỗi prompt và trọng số KL nhỏ. Trong lúc train, tôi đọc mẫu thường xuyên để phát hiện reward hacking, và đánh giá trên một bộ test riêng."
+    ]
+   }
   ],
   "ref": [
-    ["Illustrating Reinforcement Learning from Human Feedback (RLHF) — Hugging Face", "https://huggingface.co/blog/rlhf"],
-    ["Open R1 for students: Introduction — Hugging Face LLM Course", "https://huggingface.co/learn/llm-course/chapter12/1"],
-    ["Advanced understanding of GRPO — Hugging Face LLM Course", "https://huggingface.co/learn/llm-course/chapter12/3"]
-  ]
-}
+   [
+    "Illustrating Reinforcement Learning from Human Feedback (RLHF) — Hugging Face",
+    "https://huggingface.co/blog/rlhf"
+   ],
+   [
+    "Open R1 for students: Introduction — Hugging Face LLM Course",
+    "https://huggingface.co/learn/llm-course/chapter12/1"
+   ],
+   [
+    "Advanced understanding of GRPO — Hugging Face LLM Course",
+    "https://huggingface.co/learn/llm-course/chapter12/3"
+   ]
+  ],
+  "added": "2026-12-08"
+ }
 ]

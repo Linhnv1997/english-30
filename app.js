@@ -714,6 +714,7 @@ const TTRACK = {basics:["Nền tảng ML & Deep Learning","Machine learning foun
   aws:["AWS cloud","Amazon Web Services"], github:["Git & GitHub","Version control"]};
 const TORDER = Object.keys(TTRACK);
 const tkrec = id => get("tk:" + id) || {};
+const tkFresh = x => x.added && Date.now() - Date.parse(x.added) < 30 * 864e5;     // added in the last 30 days
 const tkMin = x => Math.max(3, Math.round(x.words / 170));
 function loadTK(){
   if (TKD || tkLoading) return; tkLoading = true;
@@ -738,19 +739,23 @@ function vTech(){
   const read = TKD.filter(x => tkrec(x.id).read).length, qd = TKD.filter(x => tkrec(x.id).best != null);
   const pts = qd.reduce((a, x) => a + tkrec(x.id).best, 0);
   const tracks = Object.keys(TTRACK).filter(t => TKD.some(x => x.track === t));
-  const next = TKD.find(x => !tkrec(x.id).read);
+  const next = TKD.find(x => !tkrec(x.id).read), fresh = TKD.filter(tkFresh);
+  if (tktr === "new" && !fresh.length) tktr = "all";
+  const li = x => { const r = tkrec(x.id);
+    return `<button class="li" data-tk="${x.id}"><span class="num">${TKD.indexOf(x) + 1}</span>
+    <span class="t"><b>${esc(x.title)}</b><small>${esc(x.title_vi)} · ${tkMin(x)} phút · <span class="tag ${LLVC[x.level]}">${LLV[x.level]}</span>${tkFresh(x) && !r.read ? ` <span class="tag new">Mới</span>` : ""}${tktr === "new" ? ` · ${esc(TTRACK[x.track][0])}` : ""}</small></span>
+    <span class="sc ${r.best != null ? (r.best === 4 ? "k" : r.best >= 3 ? "l" : "n") : r.read ? "k" : ""}">${r.best != null ? r.best + "/4" : r.read ? "✓" : ""}</span></button>`; };
   return `<div class="card">
     <h2>${WORK ? "AI Engineering Notes" : "Kiến thức AI Engineer"}</h2>
     <p class="mute">Đọc bài kỹ thuật bằng tiếng Anh, sắp theo lộ trình từ nền tảng tới deploy. Chạm vào câu để xem nghĩa, chạm vào thuật ngữ tô màu để xem giải thích. Cuối bài có câu hỏi kiểm tra và câu hỏi phỏng vấn mẫu.</p>
     <div class="stats"><div class="stat"><b>${read}</b><span>/${TKD.length} bài đã đọc</span></div><div class="stat"><b>${qd.length ? Math.round(pts / qd.length / 4 * 100) + "%" : "–"}</b><span>đúng ở quiz</span></div><div class="stat"><b>${TKD.reduce((a, x) => a + x.terms.length, 0)}</b><span>thuật ngữ</span></div></div>
     <div class="bar" aria-label="Tiến độ đọc"><i style="width:${(read / TKD.length * 100).toFixed(1)}%"></i></div>
-    <div class="row"><select id="tktr" class="btn sm grow" aria-label="Chủ đề"><option value="all">Toàn bộ lộ trình</option>${tracks.map(t => `<option value="${t}" ${tktr === t ? "selected" : ""}>${TTRACK[t][0]}</option>`).join("")}</select>
+    <div class="row"><select id="tktr" class="btn sm grow" aria-label="Chủ đề"><option value="all">Toàn bộ lộ trình</option>${fresh.length ? `<option value="new" ${tktr === "new" ? "selected" : ""}>★ Bài mới thêm (${fresh.length})</option>` : ""}${tracks.map(t => `<option value="${t}" ${tktr === t ? "selected" : ""}>${TTRACK[t][0]}</option>`).join("")}</select>
     ${next ? `<button class="btn sm pri" data-tk="${next.id}">Đọc tiếp: bài ${TKD.indexOf(next) + 1}</button>` : ""}</div>
   </div>
-  ${tracks.filter(t => tktr === "all" || tktr === t).map(t => `<div class="card"><h3>${TTRACK[t][0]}</h3><div class="wl">${TKD.filter(x => x.track === t).map(x => { const r = tkrec(x.id);
-    return `<button class="li" data-tk="${x.id}"><span class="num">${TKD.indexOf(x) + 1}</span>
-    <span class="t"><b>${esc(x.title)}</b><small>${esc(x.title_vi)} · ${tkMin(x)} phút · <span class="tag ${LLVC[x.level]}">${LLV[x.level]}</span></small></span>
-    <span class="sc ${r.best != null ? (r.best === 4 ? "k" : r.best >= 3 ? "l" : "n") : r.read ? "k" : ""}">${r.best != null ? r.best + "/4" : r.read ? "✓" : ""}</span></button>`; }).join("")}</div></div>`).join("")}`;
+  ${fresh.length && tktr === "all" ? `<div class="card"><p class="mute" style="margin:0">Có <b>${fresh.length}</b> bài mới thêm, gắn nhãn <span class="tag new">Mới</span>. <button class="btn sm" id="tknew">Xem riêng bài mới</button></p></div>` : ""}
+  ${tktr === "new" ? `<div class="card"><h3>Bài mới thêm</h3><div class="wl">${fresh.map(li).join("")}</div></div>`
+  : tracks.filter(t => tktr === "all" || tktr === t).map(t => `<div class="card"><h3>${TTRACK[t][0]}</h3><div class="wl">${TKD.filter(x => x.track === t).map(li).join("")}</div></div>`).join("")}`;
 }
 function tkMark(html, x, seen){            // highlight the first use of each glossary term in the article
   const forms = x.terms.map((v, i) => [v.f, i]).filter(f => !seen.has(f[1])).sort((a, b) => b[0].length - a[0].length);
@@ -799,6 +804,7 @@ function vArticle(x){
 }
 function bindTech(on){
   const sel = $("#tktr"); if (sel) sel.onchange = () => { tktr = sel.value; render(); };
+  const tn = $("#tknew"); if (tn) tn.onclick = () => { tktr = "new"; render(); };
   on("[data-tk]", b => b.onclick = () => { tkcur = b.dataset.tk; tkans = {}; tksub = false; tkOpen = new Set(); if ("speechSynthesis" in window) speechSynthesis.cancel(); render(); scrollTo(0, 0); });
   const bk = $("#tkback"); if (bk) bk.onclick = () => { tkcur = null; if ("speechSynthesis" in window) speechSynthesis.cancel(); render(); scrollTo(0, 0); };
   if (!tkcur || !TKD || tab !== "tech") return;

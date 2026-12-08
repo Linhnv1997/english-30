@@ -1,153 +1,494 @@
 [
-{
+ {
   "id": "t50",
   "track": "eval",
   "level": 2,
   "title": "Making LLM apps cheaper and faster",
   "title_vi": "Làm ứng dụng LLM rẻ hơn và nhanh hơn",
-  "tldr": ["Measure cost and latency per request first, then cut them with prompt caching, careful semantic caching, model routing, streaming and batch APIs.", "Hãy đo chi phí và latency cho từng request trước, rồi giảm chúng bằng prompt caching, semantic caching cẩn thận, model routing, streaming và batch API."],
+  "tldr": [
+   "Measure cost and latency per request first, then cut them with prompt caching, careful semantic caching, model routing, streaming and batch APIs.",
+   "Hãy đo chi phí và latency cho từng request trước, rồi giảm chúng bằng prompt caching, semantic caching cẩn thận, model routing, streaming và batch API."
+  ],
   "sections": [
-    {
-      "h": ["The bill arrives", "Hóa đơn đã tới"],
-      "blocks": [
-        {"t": "p", "s": [
-          ["Your chatbot launched last month, and users love it.", "Chatbot của bạn ra mắt tháng trước, và người dùng rất thích nó."],
-          ["Then the finance team shows you the API bill, and it is five times higher than planned.", "Rồi team tài chính đưa bạn hóa đơn API, và nó cao gấp năm lần dự kiến."],
-          ["At the same time, users complain that answers take eight seconds to appear.", "Cùng lúc đó, người dùng phàn nàn câu trả lời mất tám giây mới hiện ra."],
-          ["The good news is that most LLM apps waste a lot of tokens and time.", "Tin tốt là phần lớn ứng dụng LLM lãng phí rất nhiều token và thời gian."],
-          ["A few standard techniques can often cut the cost by half or more.", "Một vài kỹ thuật tiêu chuẩn thường có thể cắt chi phí một nửa hoặc hơn."]
-        ]}
+   {
+    "h": [
+     "The bill arrives",
+     "Hóa đơn đã tới"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Your chatbot launched last month, and users love it.",
+        "Chatbot của bạn ra mắt tháng trước, và người dùng rất thích nó."
+       ],
+       [
+        "Then the finance team shows you the API bill, and it is five times higher than planned.",
+        "Rồi team tài chính đưa bạn hóa đơn API, và nó cao gấp năm lần dự kiến."
+       ],
+       [
+        "At the same time, users complain that answers take eight seconds to appear.",
+        "Cùng lúc đó, người dùng phàn nàn câu trả lời mất tám giây mới hiện ra."
+       ],
+       [
+        "The good news is that most LLM apps waste a lot of tokens and time.",
+        "Tin tốt là phần lớn ứng dụng LLM lãng phí rất nhiều token và thời gian."
+       ],
+       [
+        "A few standard techniques can often cut the cost by half or more.",
+        "Một vài kỹ thuật tiêu chuẩn thường có thể cắt chi phí một nửa hoặc hơn."
+       ]
       ]
-    },
-    {
-      "h": ["Step 0: measure cost per request", "Bước 0: đo chi phí mỗi request"],
-      "blocks": [
-        {"t": "p", "s": [
-          ["You cannot improve what you do not measure.", "Bạn không thể cải thiện thứ mình không đo."],
-          ["For every request, log the input tokens, output tokens, model name, and total latency.", "Với mỗi request, hãy log số token input, token output, tên model và tổng latency."],
-          ["Latency is the time the user waits.", "Latency là thời gian người dùng phải chờ."],
-          ["Also log time to first token, or TTFT, which is how long until the first word appears.", "Cũng log time to first token, hay TTFT, tức thời gian đến khi chữ đầu tiên hiện ra."],
-          ["Then multiply tokens by the price per million tokens to get the cost per request.", "Sau đó nhân số token với giá mỗi triệu token để ra chi phí mỗi request."],
-          ["Break these numbers down by feature and prompt version.", "Hãy chia nhỏ các con số này theo tính năng và phiên bản prompt."],
-          ["Often one feature with a huge prompt uses most of the budget.", "Thường thì một tính năng với prompt khổng lồ ngốn phần lớn ngân sách."]
-        ]}
+     }
+    ]
+   },
+   {
+    "h": [
+     "Step 0: measure cost per request",
+     "Bước 0: đo chi phí mỗi request"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "You cannot improve what you do not measure.",
+        "Bạn không thể cải thiện thứ mình không đo."
+       ],
+       [
+        "For every request, log the input tokens, output tokens, model name, and total latency.",
+        "Với mỗi request, hãy log số token input, token output, tên model và tổng latency."
+       ],
+       [
+        "Latency is the time the user waits.",
+        "Latency là thời gian người dùng phải chờ."
+       ],
+       [
+        "Also log time to first token, or TTFT, which is how long until the first word appears.",
+        "Cũng log time to first token, hay TTFT, tức thời gian đến khi chữ đầu tiên hiện ra."
+       ],
+       [
+        "Then multiply tokens by the price per million tokens to get the cost per request.",
+        "Sau đó nhân số token với giá mỗi triệu token để ra chi phí mỗi request."
+       ],
+       [
+        "Break these numbers down by feature and prompt version.",
+        "Hãy chia nhỏ các con số này theo tính năng và phiên bản prompt."
+       ],
+       [
+        "Often one feature with a huge prompt uses most of the budget.",
+        "Thường thì một tính năng với prompt khổng lồ ngốn phần lớn ngân sách."
+       ]
       ]
-    },
-    {
-      "h": ["Prompt caching", "Prompt caching"],
-      "blocks": [
-        {"t": "p", "s": [
-          ["Many requests start with the same long text, such as a system prompt, tool definitions, or a document.", "Nhiều request bắt đầu bằng cùng một đoạn văn bản dài, như system prompt, định nghĩa tool, hoặc một tài liệu."],
-          ["Prompt caching lets the provider save the processed form of this shared beginning, called the prefix.", "Prompt caching cho phép nhà cung cấp lưu lại dạng đã xử lý của phần đầu chung này, gọi là prefix."],
-          ["The next request with the same prefix skips that work, so it is cheaper and starts faster.", "Request tiếp theo có cùng prefix sẽ bỏ qua phần việc đó, nên rẻ hơn và bắt đầu nhanh hơn."],
-          ["The output does not change at all.", "Output hoàn toàn không thay đổi."],
-          ["On the Claude API, writing to the cache costs 1.25 times the normal input price.", "Trên Claude API, ghi vào cache tốn 1,25 lần giá input bình thường."],
-          ["Reading from the cache usually costs only 0.1 times the normal price.", "Đọc từ cache thường chỉ tốn 0,1 lần giá bình thường."],
-          ["The default cache lives for five minutes, and each hit resets the timer.", "Cache mặc định tồn tại năm phút, và mỗi lần trúng cache sẽ đặt lại đồng hồ."],
-          ["The prefix must match exactly, so put fixed content first and changing content, like the user question, last.", "Prefix phải khớp chính xác, nên đặt nội dung cố định trước và nội dung thay đổi, như câu hỏi người dùng, sau cùng."]
-        ]},
-        {"t": "note", "s": [
-          ["Analogy: prompt caching is like a teacher who has already read the textbook.", "Ví von: prompt caching giống một giáo viên đã đọc sẵn giáo trình."],
-          ["Each new student only asks a short question, so the teacher does not need to read the whole book again.", "Mỗi học sinh mới chỉ hỏi một câu ngắn, nên giáo viên không cần đọc lại cả cuốn sách."]
-        ]},
-        {"t": "p", "s": [
-          ["Here is the math for a real case.", "Đây là phép tính cho một trường hợp thực tế."],
-          ["Your system prompt has 5,000 tokens, and you get 100,000 requests a day.", "System prompt của bạn có 5.000 token, và bạn nhận 100.000 request mỗi ngày."],
-          ["That is 500 million prompt tokens daily.", "Tức là 500 triệu token prompt mỗi ngày."],
-          ["At $3 per million input tokens, the prompt alone costs $1,500 per day.", "Với giá 3 đô mỗi triệu token input, riêng prompt đã tốn 1.500 đô mỗi ngày."],
-          ["With caching, most requests read the prefix at 0.1 times the price, so the cost drops to about $150.", "Với caching, phần lớn request đọc prefix với giá 0,1 lần, nên chi phí giảm còn khoảng 150 đô."],
-          ["A few cache writes add a little, but you still save about 90%.", "Một vài lần ghi cache cộng thêm chút ít, nhưng bạn vẫn tiết kiệm khoảng 90%."]
-        ]},
-        {"t": "code", "lang": "python", "code": "import anthropic\n\nclient = anthropic.Anthropic()\nresp = client.messages.create(\n    model=\"claude-opus-5-5\",\n    max_tokens=512,\n    system=[{\n        \"type\": \"text\",\n        \"text\": LONG_POLICY_TEXT,            # same for every request\n        \"cache_control\": {\"type\": \"ephemeral\"},\n    }],\n    messages=[{\"role\": \"user\", \"content\": question}],\n)\nu = resp.usage\nprint(u.cache_creation_input_tokens, u.cache_read_input_tokens, u.input_tokens)",
-         "cap": ["Mark the end of the fixed prefix with cache_control, then check the usage fields to confirm cache hits.", "Đánh dấu cuối prefix cố định bằng cache_control, rồi xem các trường usage để xác nhận trúng cache."]}
+     }
+    ]
+   },
+   {
+    "h": [
+     "Prompt caching",
+     "Prompt caching"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Many requests start with the same long text, such as a system prompt, tool definitions, or a document.",
+        "Nhiều request bắt đầu bằng cùng một đoạn văn bản dài, như system prompt, định nghĩa tool, hoặc một tài liệu."
+       ],
+       [
+        "Prompt caching lets the provider save the processed form of this shared beginning, called the prefix.",
+        "Prompt caching cho phép nhà cung cấp lưu lại dạng đã xử lý của phần đầu chung này, gọi là prefix."
+       ],
+       [
+        "The next request with the same prefix skips that work, so it is cheaper and starts faster.",
+        "Request tiếp theo có cùng prefix sẽ bỏ qua phần việc đó, nên rẻ hơn và bắt đầu nhanh hơn."
+       ],
+       [
+        "The output does not change at all.",
+        "Output hoàn toàn không thay đổi."
+       ],
+       [
+        "On the Claude API, writing to the cache costs 1.25 times the normal input price.",
+        "Trên Claude API, ghi vào cache tốn 1,25 lần giá input bình thường."
+       ],
+       [
+        "Reading from the cache usually costs only 0.1 times the normal price.",
+        "Đọc từ cache thường chỉ tốn 0,1 lần giá bình thường."
+       ],
+       [
+        "The default cache lives for five minutes, and each hit resets the timer.",
+        "Cache mặc định tồn tại năm phút, và mỗi lần trúng cache sẽ đặt lại đồng hồ."
+       ],
+       [
+        "The prefix must match exactly, so put fixed content first and changing content, like the user question, last.",
+        "Prefix phải khớp chính xác, nên đặt nội dung cố định trước và nội dung thay đổi, như câu hỏi người dùng, sau cùng."
+       ]
       ]
-    },
-    {
-      "h": ["Semantic caching, routing, streaming and batching", "Semantic caching, routing, streaming và batching"],
-      "blocks": [
-        {"t": "p", "s": [
-          ["An exact cache stores full answers for identical requests, like a product summary that many users ask for.", "Exact cache lưu câu trả lời đầy đủ cho các request giống hệt nhau, như bản tóm tắt sản phẩm mà nhiều người hỏi."],
-          ["A semantic cache goes further and reuses an answer when a new question has a similar meaning.", "Semantic cache đi xa hơn và dùng lại câu trả lời khi câu hỏi mới có ý nghĩa tương tự."],
-          ["It compares embeddings, which are number vectors that represent meaning, and uses a similarity threshold.", "Nó so sánh embedding, tức các vector số biểu diễn ý nghĩa, và dùng một ngưỡng tương đồng."],
-          ["Be careful, because a wrong match returns a wrong answer with full confidence.", "Hãy cẩn thận, vì một lần khớp sai sẽ trả về câu trả lời sai một cách đầy tự tin."],
-          ["Model routing sends each request to the cheapest model that can handle it.", "Model routing gửi mỗi request tới model rẻ nhất có thể xử lý nó."],
-          ["A small classifier can send easy questions to a small model and hard ones to a large model.", "Một classifier nhỏ có thể gửi câu hỏi dễ tới model nhỏ và câu khó tới model lớn."],
-          ["For example, a small model may cost ten times less than a large one.", "Ví dụ, một model nhỏ có thể rẻ hơn model lớn mười lần."],
-          ["If 70% of questions are easy, routing them to the small model cuts the total cost by about 63%.", "Nếu 70% câu hỏi là dễ, chuyển chúng sang model nhỏ sẽ giảm tổng chi phí khoảng 63%."],
-          ["Check with evals that the easy group really gets good answers.", "Hãy kiểm tra bằng eval rằng nhóm câu dễ thực sự nhận được câu trả lời tốt."],
-          ["Streaming sends tokens to the user as soon as they are ready.", "Streaming gửi token tới người dùng ngay khi chúng sẵn sàng."],
-          ["The total time stays the same, but the app feels much faster.", "Tổng thời gian vẫn vậy, nhưng ứng dụng có cảm giác nhanh hơn nhiều."],
-          ["For work that can wait, like nightly reports, batch APIs from major providers give about a 50% discount.", "Với việc có thể chờ, như báo cáo hằng đêm, batch API của các nhà cung cấp lớn giảm khoảng 50%."]
-        ]}
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: prompt caching is like a teacher who has already read the textbook.",
+        "Ví von: prompt caching giống một giáo viên đã đọc sẵn giáo trình."
+       ],
+       [
+        "Each new student only asks a short question, so the teacher does not need to read the whole book again.",
+        "Mỗi học sinh mới chỉ hỏi một câu ngắn, nên giáo viên không cần đọc lại cả cuốn sách."
+       ]
       ]
-    },
-    {
-      "h": ["Common pitfalls", "Những lỗi thường gặp"],
-      "blocks": [
-        {"t": "list", "s": [
-          ["Putting a timestamp at the start of the prompt breaks the cache on every request.", "Đặt timestamp ở đầu prompt làm hỏng cache ở mọi request."],
-          ["Prompts below the minimum length are not cached, and the API gives no error.", "Prompt ngắn hơn độ dài tối thiểu sẽ không được cache, và API không báo lỗi."],
-          ["Semantic caching of personal or time-sensitive answers can show one user's data to another.", "Semantic cache cho câu trả lời cá nhân hoặc phụ thuộc thời gian có thể hiện dữ liệu của người này cho người khác."],
-          ["Each retry doubles the calls for that request, so limit retries and watch them in your metrics.", "Mỗi lần retry nhân đôi số lần gọi cho request đó, nên giới hạn retry và theo dõi chúng trong metric."],
-          ["Routing to a cheaper model without evals can quietly lower answer quality.", "Chuyển sang model rẻ hơn mà không có eval có thể âm thầm làm giảm chất lượng câu trả lời."]
-        ]}
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Here is the math for a real case.",
+        "Đây là phép tính cho một trường hợp thực tế."
+       ],
+       [
+        "Your system prompt has 5,000 tokens, and you get 100,000 requests a day.",
+        "System prompt của bạn có 5.000 token, và bạn nhận 100.000 request mỗi ngày."
+       ],
+       [
+        "That is 500 million prompt tokens daily.",
+        "Tức là 500 triệu token prompt mỗi ngày."
+       ],
+       [
+        "At $3 per million input tokens, the prompt alone costs $1,500 per day.",
+        "Với giá 3 đô mỗi triệu token input, riêng prompt đã tốn 1.500 đô mỗi ngày."
+       ],
+       [
+        "With caching, most requests read the prefix at 0.1 times the price, so the cost drops to about $150.",
+        "Với caching, phần lớn request đọc prefix với giá 0,1 lần, nên chi phí giảm còn khoảng 150 đô."
+       ],
+       [
+        "A few cache writes add a little, but you still save about 90%.",
+        "Một vài lần ghi cache cộng thêm chút ít, nhưng bạn vẫn tiết kiệm khoảng 90%."
+       ]
       ]
-    },
-    {
-      "h": ["Wrap-up", "Tổng kết"],
-      "blocks": [
-        {"t": "p", "s": [
-          ["Start by logging tokens, cost and latency for each request.", "Hãy bắt đầu bằng việc log token, chi phí và latency cho mỗi request."],
-          ["Then turn on prompt caching for long fixed prefixes and stream every chat answer.", "Sau đó bật prompt caching cho prefix cố định dài và stream mọi câu trả lời chat."],
-          ["Send offline work to a batch API.", "Gửi việc offline sang batch API."],
-          ["Add routing and semantic caching only when your evals prove that quality stays the same.", "Chỉ thêm routing và semantic caching khi eval chứng minh chất lượng vẫn giữ nguyên."]
-        ]}
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "import anthropic\n\nclient = anthropic.Anthropic()\nresp = client.messages.create(\n    model=\"claude-opus-5-5\",\n    max_tokens=512,\n    system=[{\n        \"type\": \"text\",\n        \"text\": LONG_POLICY_TEXT,            # same for every request\n        \"cache_control\": {\"type\": \"ephemeral\"},\n    }],\n    messages=[{\"role\": \"user\", \"content\": question}],\n)\nu = resp.usage\nprint(u.cache_creation_input_tokens, u.cache_read_input_tokens, u.input_tokens)",
+      "cap": [
+       "Mark the end of the fixed prefix with cache_control, then check the usage fields to confirm cache hits.",
+       "Đánh dấu cuối prefix cố định bằng cache_control, rồi xem các trường usage để xác nhận trúng cache."
       ]
-    }
+     }
+    ]
+   },
+   {
+    "h": [
+     "Semantic caching, routing, streaming and batching",
+     "Semantic caching, routing, streaming và batching"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "An exact cache stores full answers for identical requests, like a product summary that many users ask for.",
+        "Exact cache lưu câu trả lời đầy đủ cho các request giống hệt nhau, như bản tóm tắt sản phẩm mà nhiều người hỏi."
+       ],
+       [
+        "A semantic cache goes further and reuses an answer when a new question has a similar meaning.",
+        "Semantic cache đi xa hơn và dùng lại câu trả lời khi câu hỏi mới có ý nghĩa tương tự."
+       ],
+       [
+        "It compares embeddings, which are number vectors that represent meaning, and uses a similarity threshold.",
+        "Nó so sánh embedding, tức các vector số biểu diễn ý nghĩa, và dùng một ngưỡng tương đồng."
+       ],
+       [
+        "Be careful, because a wrong match returns a wrong answer with full confidence.",
+        "Hãy cẩn thận, vì một lần khớp sai sẽ trả về câu trả lời sai một cách đầy tự tin."
+       ],
+       [
+        "Model routing sends each request to the cheapest model that can handle it.",
+        "Model routing gửi mỗi request tới model rẻ nhất có thể xử lý nó."
+       ],
+       [
+        "A small classifier can send easy questions to a small model and hard ones to a large model.",
+        "Một classifier nhỏ có thể gửi câu hỏi dễ tới model nhỏ và câu khó tới model lớn."
+       ],
+       [
+        "For example, a small model may cost ten times less than a large one.",
+        "Ví dụ, một model nhỏ có thể rẻ hơn model lớn mười lần."
+       ],
+       [
+        "If 70% of questions are easy, routing them to the small model cuts the total cost by about 63%.",
+        "Nếu 70% câu hỏi là dễ, chuyển chúng sang model nhỏ sẽ giảm tổng chi phí khoảng 63%."
+       ],
+       [
+        "Check with evals that the easy group really gets good answers.",
+        "Hãy kiểm tra bằng eval rằng nhóm câu dễ thực sự nhận được câu trả lời tốt."
+       ],
+       [
+        "Streaming sends tokens to the user as soon as they are ready.",
+        "Streaming gửi token tới người dùng ngay khi chúng sẵn sàng."
+       ],
+       [
+        "The total time stays the same, but the app feels much faster.",
+        "Tổng thời gian vẫn vậy, nhưng ứng dụng có cảm giác nhanh hơn nhiều."
+       ],
+       [
+        "For work that can wait, like nightly reports, batch APIs from major providers give about a 50% discount.",
+        "Với việc có thể chờ, như báo cáo hằng đêm, batch API của các nhà cung cấp lớn giảm khoảng 50%."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Common pitfalls",
+     "Những lỗi thường gặp"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Putting a timestamp at the start of the prompt breaks the cache on every request.",
+        "Đặt timestamp ở đầu prompt làm hỏng cache ở mọi request."
+       ],
+       [
+        "Prompts below the minimum length are not cached, and the API gives no error.",
+        "Prompt ngắn hơn độ dài tối thiểu sẽ không được cache, và API không báo lỗi."
+       ],
+       [
+        "Semantic caching of personal or time-sensitive answers can show one user's data to another.",
+        "Semantic cache cho câu trả lời cá nhân hoặc phụ thuộc thời gian có thể hiện dữ liệu của người này cho người khác."
+       ],
+       [
+        "Each retry doubles the calls for that request, so limit retries and watch them in your metrics.",
+        "Mỗi lần retry nhân đôi số lần gọi cho request đó, nên giới hạn retry và theo dõi chúng trong metric."
+       ],
+       [
+        "Routing to a cheaper model without evals can quietly lower answer quality.",
+        "Chuyển sang model rẻ hơn mà không có eval có thể âm thầm làm giảm chất lượng câu trả lời."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Start by logging tokens, cost and latency for each request.",
+        "Hãy bắt đầu bằng việc log token, chi phí và latency cho mỗi request."
+       ],
+       [
+        "Then turn on prompt caching for long fixed prefixes and stream every chat answer.",
+        "Sau đó bật prompt caching cho prefix cố định dài và stream mọi câu trả lời chat."
+       ],
+       [
+        "Send offline work to a batch API.",
+        "Gửi việc offline sang batch API."
+       ],
+       [
+        "Add routing and semantic caching only when your evals prove that quality stays the same.",
+        "Chỉ thêm routing và semantic caching khi eval chứng minh chất lượng vẫn giữ nguyên."
+       ]
+      ]
+     }
+    ]
+   }
   ],
   "takeaways": [
-    ["Log input tokens, output tokens, TTFT and cost for every request before you optimize.", "Log token input, token output, TTFT và chi phí cho mỗi request trước khi tối ưu."],
-    ["Prompt caching can cut the cost of a long fixed prefix by about 90% without changing the output.", "Prompt caching có thể cắt khoảng 90% chi phí của prefix cố định dài mà không đổi output."],
-    ["Semantic caching saves money but can return wrong answers, so use it with care.", "Semantic caching tiết kiệm tiền nhưng có thể trả về câu sai, nên dùng cẩn thận."],
-    ["Routing, streaming and batch APIs reduce cost or perceived latency in different ways.", "Routing, streaming và batch API giảm chi phí hoặc latency cảm nhận theo những cách khác nhau."]
+   [
+    "Log input tokens, output tokens, TTFT and cost for every request before you optimize.",
+    "Log token input, token output, TTFT và chi phí cho mỗi request trước khi tối ưu."
+   ],
+   [
+    "Prompt caching can cut the cost of a long fixed prefix by about 90% without changing the output.",
+    "Prompt caching có thể cắt khoảng 90% chi phí của prefix cố định dài mà không đổi output."
+   ],
+   [
+    "Semantic caching saves money but can return wrong answers, so use it with care.",
+    "Semantic caching tiết kiệm tiền nhưng có thể trả về câu sai, nên dùng cẩn thận."
+   ],
+   [
+    "Routing, streaming and batch APIs reduce cost or perceived latency in different ways.",
+    "Routing, streaming và batch API giảm chi phí hoặc latency cảm nhận theo những cách khác nhau."
+   ]
   ],
   "terms": [
-    {"w": "latency", "pos": "n", "ipa": "/ˈleɪtənsi/", "en": "The time a user waits for a response.", "vi": "thời gian người dùng chờ phản hồi"},
-    {"w": "TTFT", "pos": "n", "ipa": "/ˌtiː tiː ef ˈtiː/", "en": "Time to first token: how long until the first output token appears.", "vi": "thời gian đến khi token đầu tiên xuất hiện"},
-    {"w": "prompt caching", "pos": "n", "ipa": "/prɒmpt ˈkæʃɪŋ/", "en": "Reusing the processed form of a repeated prompt beginning to save cost and time.", "vi": "dùng lại phần đầu prompt đã xử lý để tiết kiệm chi phí và thời gian"},
-    {"w": "prefix", "pos": "n", "ipa": "/ˈpriːfɪks/", "en": "The fixed beginning of a prompt that is the same across requests.", "vi": "phần đầu cố định của prompt giống nhau giữa các request"},
-    {"w": "cache hit", "f": "hit", "pos": "n", "ipa": "/kæʃ hɪt/", "en": "A request that finds its data already stored in the cache.", "vi": "request tìm thấy dữ liệu đã có sẵn trong cache"},
-    {"w": "exact cache", "pos": "n", "ipa": "/ɪɡˈzækt kæʃ/", "en": "A cache that returns a stored answer only for an identical request.", "vi": "cache chỉ trả câu trả lời đã lưu cho request giống hệt"},
-    {"w": "semantic cache", "pos": "n", "ipa": "/sɪˈmæntɪk kæʃ/", "en": "A cache that reuses answers for questions with similar meaning.", "vi": "cache dùng lại câu trả lời cho câu hỏi có ý nghĩa tương tự"},
-    {"w": "embedding", "f": "embeddings", "pos": "n", "ipa": "/ɪmˈbedɪŋ/", "en": "A vector of numbers that represents the meaning of text.", "vi": "vector số biểu diễn ý nghĩa của văn bản"},
-    {"w": "similarity threshold", "pos": "n", "ipa": "/ˌsɪməˈlærəti ˈθreʃhoʊld/", "en": "The minimum similarity score needed to count two items as a match.", "vi": "điểm tương đồng tối thiểu để coi hai mục là khớp"},
-    {"w": "model routing", "pos": "n", "ipa": "/ˈmɒdəl ˈruːtɪŋ/", "en": "Sending each request to the most suitable, often cheapest, model.", "vi": "gửi mỗi request tới model phù hợp nhất, thường là rẻ nhất"},
-    {"w": "streaming", "pos": "n", "ipa": "/ˈstriːmɪŋ/", "en": "Sending output tokens to the user as they are generated.", "vi": "gửi token output tới người dùng ngay khi chúng được sinh ra"},
-    {"w": "batch API", "f": "batch APIs", "pos": "n", "ipa": "/bætʃ ˌeɪ piː ˈaɪ/", "en": "An API that processes many requests later, at a lower price.", "vi": "API xử lý nhiều request sau, với giá thấp hơn"}
+   {
+    "w": "latency",
+    "pos": "n",
+    "ipa": "/ˈleɪtənsi/",
+    "en": "The time a user waits for a response.",
+    "vi": "thời gian người dùng chờ phản hồi"
+   },
+   {
+    "w": "TTFT",
+    "pos": "n",
+    "ipa": "/ˌtiː tiː ef ˈtiː/",
+    "en": "Time to first token: how long until the first output token appears.",
+    "vi": "thời gian đến khi token đầu tiên xuất hiện"
+   },
+   {
+    "w": "prompt caching",
+    "pos": "n",
+    "ipa": "/prɒmpt ˈkæʃɪŋ/",
+    "en": "Reusing the processed form of a repeated prompt beginning to save cost and time.",
+    "vi": "dùng lại phần đầu prompt đã xử lý để tiết kiệm chi phí và thời gian"
+   },
+   {
+    "w": "prefix",
+    "pos": "n",
+    "ipa": "/ˈpriːfɪks/",
+    "en": "The fixed beginning of a prompt that is the same across requests.",
+    "vi": "phần đầu cố định của prompt giống nhau giữa các request"
+   },
+   {
+    "w": "cache hit",
+    "f": "hit",
+    "pos": "n",
+    "ipa": "/kæʃ hɪt/",
+    "en": "A request that finds its data already stored in the cache.",
+    "vi": "request tìm thấy dữ liệu đã có sẵn trong cache"
+   },
+   {
+    "w": "exact cache",
+    "pos": "n",
+    "ipa": "/ɪɡˈzækt kæʃ/",
+    "en": "A cache that returns a stored answer only for an identical request.",
+    "vi": "cache chỉ trả câu trả lời đã lưu cho request giống hệt"
+   },
+   {
+    "w": "semantic cache",
+    "pos": "n",
+    "ipa": "/sɪˈmæntɪk kæʃ/",
+    "en": "A cache that reuses answers for questions with similar meaning.",
+    "vi": "cache dùng lại câu trả lời cho câu hỏi có ý nghĩa tương tự"
+   },
+   {
+    "w": "embedding",
+    "f": "embeddings",
+    "pos": "n",
+    "ipa": "/ɪmˈbedɪŋ/",
+    "en": "A vector of numbers that represents the meaning of text.",
+    "vi": "vector số biểu diễn ý nghĩa của văn bản"
+   },
+   {
+    "w": "similarity threshold",
+    "pos": "n",
+    "ipa": "/ˌsɪməˈlærəti ˈθreʃhoʊld/",
+    "en": "The minimum similarity score needed to count two items as a match.",
+    "vi": "điểm tương đồng tối thiểu để coi hai mục là khớp"
+   },
+   {
+    "w": "model routing",
+    "pos": "n",
+    "ipa": "/ˈmɒdəl ˈruːtɪŋ/",
+    "en": "Sending each request to the most suitable, often cheapest, model.",
+    "vi": "gửi mỗi request tới model phù hợp nhất, thường là rẻ nhất"
+   },
+   {
+    "w": "streaming",
+    "pos": "n",
+    "ipa": "/ˈstriːmɪŋ/",
+    "en": "Sending output tokens to the user as they are generated.",
+    "vi": "gửi token output tới người dùng ngay khi chúng được sinh ra"
+   },
+   {
+    "w": "batch API",
+    "f": "batch APIs",
+    "pos": "n",
+    "ipa": "/bætʃ ˌeɪ piː ˈaɪ/",
+    "en": "An API that processes many requests later, at a lower price.",
+    "vi": "API xử lý nhiều request sau, với giá thấp hơn"
+   }
   ],
   "questions": [
-    {"q": "Your app puts the current time at the very start of the system prompt. What happens to prompt caching?",
-     "o": ["It works better", "The prefix changes on every request, so the cache is never hit", "The output becomes random", "The API returns an error"], "a": 1,
-     "vi": "Cache cần prefix khớp chính xác; timestamp ở đầu làm prefix khác mỗi lần nên không bao giờ trúng cache."},
-    {"q": "What is the main risk of a semantic cache?",
-     "o": ["It makes streaming impossible", "It uses too many output tokens", "It needs a GPU", "A wrong similarity match returns a confident but wrong answer"], "a": 3,
-     "vi": "Semantic cache dựa trên độ tương đồng; nếu khớp sai, nó trả câu trả lời của câu hỏi khác một cách tự tin."},
-    {"q": "What does streaming mainly improve?",
-     "o": ["How fast the app feels, because the first words appear early", "The total cost per request", "The accuracy of answers", "The size of the cache"], "a": 0,
-     "vi": "Streaming không giảm tổng thời gian hay chi phí, nhưng người dùng thấy chữ sớm nên cảm giác nhanh hơn."},
-    {"q": "You need to summarize 200,000 documents for a report due tomorrow. What is the cheapest good option?",
-     "o": ["Use a semantic cache", "Stream every answer", "Send the work to a batch API", "Increase the cache lifetime to one hour"], "a": 2,
-     "vi": "Việc không cần kết quả ngay nên batch API phù hợp, thường giảm khoảng 50% giá."}
+   {
+    "q": "Your app puts the current time at the very start of the system prompt. What happens to prompt caching?",
+    "o": [
+     "It works better",
+     "The prefix changes on every request, so the cache is never hit",
+     "The output becomes random",
+     "The API returns an error"
+    ],
+    "a": 1,
+    "vi": "Cache cần prefix khớp chính xác; timestamp ở đầu làm prefix khác mỗi lần nên không bao giờ trúng cache."
+   },
+   {
+    "q": "What is the main risk of a semantic cache?",
+    "o": [
+     "It makes streaming impossible",
+     "It uses too many output tokens",
+     "It needs a GPU",
+     "A wrong similarity match returns a confident but wrong answer"
+    ],
+    "a": 3,
+    "vi": "Semantic cache dựa trên độ tương đồng; nếu khớp sai, nó trả câu trả lời của câu hỏi khác một cách tự tin."
+   },
+   {
+    "q": "What does streaming mainly improve?",
+    "o": [
+     "How fast the app feels, because the first words appear early",
+     "The total cost per request",
+     "The accuracy of answers",
+     "The size of the cache"
+    ],
+    "a": 0,
+    "vi": "Streaming không giảm tổng thời gian hay chi phí, nhưng người dùng thấy chữ sớm nên cảm giác nhanh hơn."
+   },
+   {
+    "q": "You need to summarize 200,000 documents for a report due tomorrow. What is the cheapest good option?",
+    "o": [
+     "Use a semantic cache",
+     "Stream every answer",
+     "Send the work to a batch API",
+     "Increase the cache lifetime to one hour"
+    ],
+    "a": 2,
+    "vi": "Việc không cần kết quả ngay nên batch API phù hợp, thường giảm khoảng 50% giá."
+   }
   ],
   "interview": [
-    {"q": ["Our LLM feature costs too much. How would you reduce the cost?", "Tính năng LLM của chúng tôi tốn quá nhiều tiền. Bạn sẽ giảm chi phí thế nào?"],
-     "a": ["First, I would log tokens and cost per request, broken down by feature, to find where the money goes. If there is a long fixed system prompt or document, I would turn on prompt caching, which can save about 90% on that part. Then I would test a router that sends easy requests to a smaller model, and use evals to check that quality stays the same. For offline jobs, I would use a batch API for about half the price. I would also trim prompts and limit retries and output length.", "Đầu tiên, tôi log token và chi phí mỗi request, chia theo tính năng, để biết tiền đi đâu. Nếu có system prompt hoặc tài liệu cố định dài, tôi bật prompt caching, có thể tiết kiệm khoảng 90% cho phần đó. Sau đó tôi thử một router gửi request dễ tới model nhỏ hơn, và dùng eval để kiểm tra chất lượng vẫn như cũ. Với việc offline, tôi dùng batch API với giá khoảng một nửa. Tôi cũng rút gọn prompt và giới hạn retry cũng như độ dài output."]},
-    {"q": ["What is the difference between prompt caching and semantic caching?", "Khác biệt giữa prompt caching và semantic caching là gì?"],
-     "a": ["Prompt caching happens at the provider and reuses the processed form of an identical prompt prefix. The model still generates a fresh answer, so the output quality does not change. Semantic caching is in our own system and returns a stored answer when a new question looks similar in embedding space. It can skip the model call completely, but a wrong match gives a wrong answer. So I treat prompt caching as a safe default and semantic caching as a careful, measured choice.", "Prompt caching diễn ra phía nhà cung cấp và dùng lại dạng đã xử lý của một prefix prompt giống hệt. Model vẫn sinh câu trả lời mới, nên chất lượng output không đổi. Semantic caching nằm trong hệ thống của chúng ta và trả về câu trả lời đã lưu khi câu hỏi mới trông tương tự trong không gian embedding. Nó có thể bỏ qua hoàn toàn lần gọi model, nhưng khớp sai sẽ cho câu trả lời sai. Vì vậy tôi coi prompt caching là mặc định an toàn, còn semantic caching là lựa chọn cần cẩn thận và có đo lường."]}
+   {
+    "q": [
+     "Our LLM feature costs too much. How would you reduce the cost?",
+     "Tính năng LLM của chúng tôi tốn quá nhiều tiền. Bạn sẽ giảm chi phí thế nào?"
+    ],
+    "a": [
+     "First, I would log tokens and cost per request, broken down by feature, to find where the money goes. If there is a long fixed system prompt or document, I would turn on prompt caching, which can save about 90% on that part. Then I would test a router that sends easy requests to a smaller model, and use evals to check that quality stays the same. For offline jobs, I would use a batch API for about half the price. I would also trim prompts and limit retries and output length.",
+     "Đầu tiên, tôi log token và chi phí mỗi request, chia theo tính năng, để biết tiền đi đâu. Nếu có system prompt hoặc tài liệu cố định dài, tôi bật prompt caching, có thể tiết kiệm khoảng 90% cho phần đó. Sau đó tôi thử một router gửi request dễ tới model nhỏ hơn, và dùng eval để kiểm tra chất lượng vẫn như cũ. Với việc offline, tôi dùng batch API với giá khoảng một nửa. Tôi cũng rút gọn prompt và giới hạn retry cũng như độ dài output."
+    ]
+   },
+   {
+    "q": [
+     "What is the difference between prompt caching and semantic caching?",
+     "Khác biệt giữa prompt caching và semantic caching là gì?"
+    ],
+    "a": [
+     "Prompt caching happens at the provider and reuses the processed form of an identical prompt prefix. The model still generates a fresh answer, so the output quality does not change. Semantic caching is in our own system and returns a stored answer when a new question looks similar in embedding space. It can skip the model call completely, but a wrong match gives a wrong answer. So I treat prompt caching as a safe default and semantic caching as a careful, measured choice.",
+     "Prompt caching diễn ra phía nhà cung cấp và dùng lại dạng đã xử lý của một prefix prompt giống hệt. Model vẫn sinh câu trả lời mới, nên chất lượng output không đổi. Semantic caching nằm trong hệ thống của chúng ta và trả về câu trả lời đã lưu khi câu hỏi mới trông tương tự trong không gian embedding. Nó có thể bỏ qua hoàn toàn lần gọi model, nhưng khớp sai sẽ cho câu trả lời sai. Vì vậy tôi coi prompt caching là mặc định an toàn, còn semantic caching là lựa chọn cần cẩn thận và có đo lường."
+    ]
+   }
   ],
   "ref": [
-    ["Building A Generative AI Platform — Chip Huyen", "https://huyenchip.com/2024/07/25/genai-platform.html"],
-    ["Prompt caching — Claude API Docs", "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"]
-  ]
-}
+   [
+    "Building A Generative AI Platform — Chip Huyen",
+    "https://huyenchip.com/2024/07/25/genai-platform.html"
+   ],
+   [
+    "Prompt caching — Claude API Docs",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+   ]
+  ],
+  "added": "2026-12-08"
+ }
 ]
