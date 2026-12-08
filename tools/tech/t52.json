@@ -1,0 +1,153 @@
+[
+{
+  "id": "t52",
+  "track": "apply",
+  "level": 1,
+  "title": "What an AI engineer actually does",
+  "title_vi": "AI engineer thực sự làm gì",
+  "tldr": ["An AI engineer builds products on top of existing foundation models, working mostly on the application layer: context, guardrails, routing, caching, evals and monitoring.", "AI engineer xây sản phẩm dựa trên các foundation model có sẵn, chủ yếu làm ở tầng ứng dụng: context, guardrail, routing, caching, eval và giám sát."],
+  "sections": [
+    {
+      "h": ["A new job title", "Một chức danh mới"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A few years ago, building an AI feature needed a research team, lots of data and months of training.", "Vài năm trước, xây một tính năng AI cần một đội nghiên cứu, rất nhiều dữ liệu và nhiều tháng train."],
+          ["Today, a software engineer can call a model API and ship a working prototype in one day.", "Ngày nay, một kỹ sư phần mềm có thể gọi API của model và ra một prototype chạy được trong một ngày."],
+          ["This change created a new role: the AI engineer.", "Thay đổi này tạo ra một vai trò mới: AI engineer."],
+          ["In 2023, Shawn Wang (swyx) wrote a famous post that gave this role its name.", "Năm 2023, Shawn Wang (swyx) viết một bài nổi tiếng đặt tên cho vai trò này."],
+          ["He pointed out that there are only a few thousand LLM researchers, but tens of millions of software engineers.", "Anh ấy chỉ ra rằng chỉ có vài nghìn nhà nghiên cứu LLM, nhưng có hàng chục triệu kỹ sư phần mềm."],
+          ["Most AI products will be built by engineers in the middle of these two groups.", "Phần lớn sản phẩm AI sẽ được xây bởi các kỹ sư nằm giữa hai nhóm này."],
+          ["He also noted that a prompt-based prototype can be 10 to 100 times faster to build than classic ML.", "Anh ấy cũng nhận xét rằng một prototype dựa trên prompt có thể làm nhanh hơn 10 đến 100 lần so với ML truyền thống."],
+          ["In this article, we look at what this role does, and how it is different from older roles.", "Trong bài này, chúng ta xem vai trò này làm gì, và nó khác các vai trò cũ thế nào."]
+        ]}
+      ]
+    },
+    {
+      "h": ["AI engineer vs ML engineer", "AI engineer và ML engineer"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["An ML engineer usually trains models: they collect data, design features, train, and then deploy.", "ML engineer thường train model: họ thu thập dữ liệu, thiết kế feature, train, rồi deploy."],
+          ["An AI engineer usually starts from a foundation model, which is a large model already trained by someone else.", "AI engineer thường bắt đầu từ một foundation model, tức là một model lớn đã được người khác train sẵn."],
+          ["Examples are GPT, Claude, Llama and Qwen.", "Ví dụ là GPT, Claude, Llama và Qwen."],
+          ["The AI engineer adapts the model with prompts, RAG and sometimes fine-tuning.", "AI engineer điều chỉnh model bằng prompt, RAG và đôi khi là fine-tuning."],
+          ["So the order of work changes.", "Vì vậy thứ tự công việc thay đổi."],
+          ["The ML engineer collects data first and builds the product last.", "ML engineer thu thập dữ liệu trước và làm sản phẩm sau cùng."],
+          ["The AI engineer builds the product first, tests it with users, and collects data later.", "AI engineer làm sản phẩm trước, thử với người dùng, rồi mới thu thập dữ liệu sau."],
+          ["The line between the two roles is not fixed, and many people move across it.", "Ranh giới giữa hai vai trò không cố định, và nhiều người di chuyển qua lại."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: an ML engineer is like a car maker who designs and builds the engine.", "Ví von: ML engineer giống nhà sản xuất ô tô, người thiết kế và chế tạo động cơ."],
+          ["An AI engineer is like a company that buys strong engines and builds trucks, taxis and buses around them.", "AI engineer giống một công ty mua động cơ mạnh và đóng xe tải, taxi, xe buýt quanh chúng."],
+          ["Both need to understand engines, but they spend their days on different work.", "Cả hai đều cần hiểu động cơ, nhưng hằng ngày họ làm những việc khác nhau."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The three layers of the AI stack", "Ba tầng của AI stack"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["It helps to see AI engineering as a stack with three layers.", "Sẽ dễ hiểu hơn nếu xem AI engineering như một stack gồm ba tầng."]
+        ]},
+        {"t": "list", "s": [
+          ["The infrastructure layer covers GPUs, model serving, storage and monitoring.", "Tầng hạ tầng gồm GPU, serving model, lưu trữ và giám sát."],
+          ["The model layer covers training, fine-tuning, quantization and choosing which model to use.", "Tầng model gồm train, fine-tuning, quantization và chọn model nào để dùng."],
+          ["The application layer covers prompts, context, guardrails, evals and the user interface.", "Tầng ứng dụng gồm prompt, context, guardrail, eval và giao diện người dùng."]
+        ]},
+        {"t": "p", "s": [
+          ["Most AI engineers spend most of their time in the application layer.", "Phần lớn AI engineer dành phần lớn thời gian ở tầng ứng dụng."],
+          ["However, a good AI engineer still understands the layers below.", "Tuy nhiên, một AI engineer giỏi vẫn hiểu các tầng bên dưới."],
+          ["That knowledge helps when you must explain why a request is slow or expensive.", "Kiến thức đó giúp ích khi bạn phải giải thích vì sao một request chậm hoặc tốn tiền."]
+        ]}
+      ]
+    },
+    {
+      "h": ["What the application layer looks like", "Tầng ứng dụng trông như thế nào"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Chip Huyen describes a typical platform that grows step by step around the model.", "Chip Huyen mô tả một platform điển hình phát triển dần từng bước quanh model."],
+          ["First, you add context construction, such as RAG, so the model gets the right facts.", "Đầu tiên, bạn thêm phần dựng context, như RAG, để model nhận đúng thông tin."],
+          ["Next, you add guardrails on the input and the output.", "Tiếp theo, bạn thêm guardrail cho input và output."],
+          ["An input guardrail can hide private data, like phone numbers, before it goes to an outside API.", "Guardrail cho input có thể che dữ liệu riêng tư, như số điện thoại, trước khi gửi ra API bên ngoài."],
+          ["Then you add a router, which sends each request to the right model or path.", "Rồi bạn thêm router, thứ gửi mỗi request tới đúng model hoặc đúng luồng xử lý."],
+          ["Simple questions go to a small cheap model, and hard ones go to a big model.", "Câu hỏi đơn giản đi tới model nhỏ rẻ, câu khó đi tới model lớn."],
+          ["A gateway gives one interface to many model providers and handles keys, limits and fallbacks.", "Gateway cung cấp một giao diện chung cho nhiều nhà cung cấp model, và xử lý key, giới hạn và phương án dự phòng."],
+          ["A cache saves money on repeated requests.", "Cache giúp tiết kiệm tiền cho các request lặp lại."],
+          ["Finally, observability means logs, metrics and traces, so you can see what happened in each request.", "Cuối cùng, observability nghĩa là log, metric và trace, để bạn thấy điều gì đã xảy ra trong mỗi request."]
+        ]},
+        {"t": "code", "lang": "text", "code": "user -> input guardrail -> router --small--> cheap model --+\n                            |                               |\n                            +--hard--> RAG -> big model ----+\n                                                            v\n                               output guardrail -> cache -> user\n         (logs, metrics and traces recorded at every step)",
+         "cap": ["A simple request flow in the application layer.", "Một luồng request đơn giản ở tầng ứng dụng."]}
+      ]
+    },
+    {
+      "h": ["A day in numbers", "Một ngày làm việc qua các con số"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Imagine a support bot that gets 20,000 questions a day.", "Hãy tưởng tượng một bot hỗ trợ nhận 20.000 câu hỏi mỗi ngày."],
+          ["With one big model at $0.01 per request, the bill is $200 per day.", "Nếu dùng một model lớn với giá 0,01 đô mỗi request, hóa đơn là 200 đô mỗi ngày."],
+          ["You check the logs and see that 70% of questions are simple, like \"How do I reset my password?\"", "Bạn xem log và thấy 70% câu hỏi là đơn giản, như \"Làm sao để đặt lại mật khẩu?\""],
+          ["You route them to a small model at $0.001 per request.", "Bạn route chúng tới một model nhỏ với giá 0,001 đô mỗi request."],
+          ["Now 14,000 requests cost $14, and 6,000 requests cost $60.", "Giờ 14.000 request tốn 14 đô, và 6.000 request tốn 60 đô."],
+          ["The daily bill drops from $200 to $74.", "Hóa đơn mỗi ngày giảm từ 200 đô xuống 74 đô."],
+          ["You run your eval set to make sure answer quality did not drop.", "Bạn chạy bộ eval để chắc chắn chất lượng câu trả lời không bị giảm."],
+          ["This is typical AI engineering work: product, data, cost and quality together.", "Đây là công việc AI engineering điển hình: sản phẩm, dữ liệu, chi phí và chất lượng cùng lúc."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Common mistakes and wrap-up", "Lỗi thường gặp và tổng kết"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Some teams train their own model before they test a simple prompt.", "Một số team tự train model trước khi thử một prompt đơn giản."],
+          ["Some teams add a big framework too early, which makes debugging hard.", "Một số team thêm framework lớn quá sớm, khiến việc debug trở nên khó."],
+          ["Some teams skip evals and observability, so they cannot see why the product fails.", "Một số team bỏ qua eval và observability, nên không thấy được vì sao sản phẩm lỗi."]
+        ]},
+        {"t": "p", "s": [
+          ["An AI engineer is a software engineer who builds useful products with foundation models.", "AI engineer là kỹ sư phần mềm xây sản phẩm hữu ích bằng foundation model."],
+          ["The core skills are good code, clear evals, and careful thinking about cost and risk.", "Kỹ năng cốt lõi là code tốt, eval rõ ràng, và suy nghĩ cẩn thận về chi phí và rủi ro."],
+          ["You do not need to train a model on day one, but you should understand how models work.", "Bạn không cần train model ngay ngày đầu, nhưng bạn nên hiểu model hoạt động thế nào."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["An AI engineer builds products on top of foundation models instead of training models from zero.", "AI engineer xây sản phẩm trên foundation model thay vì train model từ đầu."],
+    ["The work order is product first, then data, which is the opposite of classic ML.", "Thứ tự công việc là sản phẩm trước, dữ liệu sau, ngược với ML truyền thống."],
+    ["The AI stack has three layers: application, model and infrastructure.", "AI stack có ba tầng: ứng dụng, model và hạ tầng."],
+    ["The application layer includes context, guardrails, router, gateway, cache and observability.", "Tầng ứng dụng gồm context, guardrail, router, gateway, cache và observability."]
+  ],
+  "terms": [
+    {"w": "AI engineer", "pos": "n", "ipa": "/ˌeɪ ˈaɪ ˌendʒɪˈnɪr/", "en": "A software engineer who builds products using existing AI models.", "vi": "kỹ sư xây sản phẩm từ model AI có sẵn"},
+    {"w": "ML engineer", "pos": "n", "ipa": "/ˌem ˈel ˌendʒɪˈnɪr/", "en": "An engineer who collects data and trains and deploys machine learning models.", "vi": "kỹ sư thu thập dữ liệu, train và deploy model ML"},
+    {"w": "foundation model", "pos": "n", "ipa": "/faʊnˈdeɪʃən ˈmɑːdl/", "en": "A large model trained on huge data that can be adapted to many tasks.", "vi": "model lớn train sẵn, dùng lại được cho nhiều task"},
+    {"w": "prototype", "pos": "n", "ipa": "/ˈproʊtətaɪp/", "en": "A first simple version of a product used to test an idea.", "vi": "phiên bản thử nghiệm đầu tiên"},
+    {"w": "stack", "pos": "n", "ipa": "/stæk/", "en": "The set of layers and tools that a system is built from.", "vi": "tập hợp các tầng/công cụ tạo nên hệ thống"},
+    {"w": "application layer", "pos": "n", "ipa": "/ˌæplɪˈkeɪʃən ˈleɪər/", "en": "The top layer, where prompts, context, guardrails and the user interface live.", "vi": "tầng trên cùng: prompt, context, guardrail, giao diện"},
+    {"w": "context construction", "pos": "n", "ipa": "/ˈkɑːntekst kənˈstrʌkʃən/", "en": "Adding the right extra information to a request before it reaches the model.", "vi": "dựng thêm thông tin phù hợp vào request trước khi gửi model"},
+    {"w": "guardrail", "f": "guardrails", "pos": "n", "ipa": "/ˈɡɑːrdreɪl/", "en": "A check on input or output that blocks unsafe or broken content.", "vi": "lớp kiểm tra chặn nội dung xấu hoặc lỗi"},
+    {"w": "router", "pos": "n", "ipa": "/ˈraʊtər/", "en": "A component that sends each request to the best model or path.", "vi": "thành phần điều hướng request tới model phù hợp"},
+    {"w": "gateway", "pos": "n", "ipa": "/ˈɡeɪtweɪ/", "en": "One shared entry point to many model providers, with keys, limits and fallbacks.", "vi": "cổng chung tới nhiều nhà cung cấp model"},
+    {"w": "fallback", "f": "fallbacks", "pos": "n", "ipa": "/ˈfɔːlbæk/", "en": "A backup option used when the main one fails.", "vi": "phương án dự phòng"},
+    {"w": "observability", "pos": "n", "ipa": "/əbˌzɜːrvəˈbɪləti/", "en": "Logs, metrics and traces that show what happens inside a system.", "vi": "khả năng quan sát hệ thống qua log, metric, trace"}
+  ],
+  "questions": [
+    {"q": "What is the main difference in work order between an ML engineer and an AI engineer?", "o": ["The AI engineer always trains a model first.", "Both always start by collecting data.", "The AI engineer builds the product first and collects data later.", "The ML engineer never deploys models."], "a": 2,
+     "vi": "AI engineer dùng foundation model có sẵn nên có thể làm sản phẩm trước, thử với user rồi mới thu dữ liệu; ML engineer truyền thống thu dữ liệu và train trước."},
+    {"q": "In the support bot example, why did the daily bill drop from $200 to $74?", "o": ["Simple questions were routed to a cheaper small model.", "The bot stopped answering 70% of questions.", "The big model became cheaper.", "All answers were served from the cache."], "a": 0,
+     "vi": "Router gửi 70% câu hỏi đơn giản tới model nhỏ giá 0,001 đô, nên 14.000 request chỉ tốn 14 đô, cộng 60 đô cho 6.000 câu khó."},
+    {"q": "What does a gateway do in the application layer?", "o": ["It trains the foundation model.", "It stores the GPU drivers.", "It replaces the eval set.", "It gives one interface to many model providers and handles keys and fallbacks."], "a": 3,
+     "vi": "Gateway là cổng chung tới nhiều nhà cung cấp model: quản lý key, giới hạn, chi phí và chuyển sang phương án dự phòng khi một API lỗi."},
+    {"q": "Why should an AI engineer still understand the model and infrastructure layers?", "o": ["Because they must train every model themselves.", "Because it helps explain why requests are slow or expensive.", "Because the application layer does not exist.", "Because GPUs are needed for prompts."], "a": 1,
+     "vi": "Dù làm chủ yếu ở tầng ứng dụng, hiểu tầng dưới giúp AI engineer giải thích và xử lý vấn đề về độ trễ và chi phí."}
+  ],
+  "interview": [
+    {"q": ["How do you see the difference between an AI engineer and an ML engineer?", "Bạn thấy AI engineer khác ML engineer thế nào?"],
+     "a": ["An ML engineer usually owns the full training process: data, features, training and deployment. An AI engineer usually starts from a foundation model and focuses on the product around it. My daily work is prompts, RAG, guardrails, evals, cost and latency. The line is not fixed, though. When prompts are not enough, I can fine-tune a small model, so I keep the ML basics strong.", "ML engineer thường phụ trách toàn bộ quá trình train: dữ liệu, feature, train và deploy. AI engineer thường bắt đầu từ foundation model và tập trung vào sản phẩm xung quanh nó. Công việc hằng ngày của tôi là prompt, RAG, guardrail, eval, chi phí và độ trễ. Tuy vậy ranh giới không cố định. Khi prompt không đủ, tôi có thể fine-tune một model nhỏ, nên tôi luôn giữ nền tảng ML vững."]},
+    {"q": ["You join a team with one LLM endpoint and no other parts. What would you add first?", "Bạn vào một team chỉ có một endpoint LLM và không có gì khác. Bạn sẽ thêm gì trước?"],
+     "a": ["First, I would add logging and simple tracing, because without data we cannot improve anything. Then I would build a small eval set from real requests. Next, I would add output guardrails, such as a JSON check with a retry. After that, depending on the logs, I would add RAG for missing facts or a router and cache to cut cost. I would avoid a big framework at the start, because it makes debugging harder.", "Đầu tiên, tôi thêm logging và tracing đơn giản, vì không có dữ liệu thì không cải thiện được gì. Sau đó tôi xây một bộ eval nhỏ từ request thật. Tiếp theo, tôi thêm guardrail cho output, ví dụ kiểm tra JSON kèm thử lại. Sau đó, tùy vào log, tôi thêm RAG nếu thiếu thông tin, hoặc router và cache để giảm chi phí. Tôi sẽ tránh dùng framework lớn ngay từ đầu, vì nó làm việc debug khó hơn."]}
+  ],
+  "ref": [
+    ["The Rise of the AI Engineer — swyx, Latent Space", "https://www.latent.space/p/ai-engineer"],
+    ["Building A Generative AI Platform — Chip Huyen", "https://huyenchip.com/2024/07/25/genai-platform.html"]
+  ]
+}
+]

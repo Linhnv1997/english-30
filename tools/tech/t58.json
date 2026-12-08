@@ -1,0 +1,168 @@
+[
+{
+  "id": "t58",
+  "track": "agent",
+  "level": 3,
+  "title": "Context engineering and tools for agents",
+  "title_vi": "Context engineering và tool cho agent",
+  "tldr": ["Treat the context window as a limited budget: keep only useful tokens, use compaction, notes and sub-agents for long tasks, and write tools that return short, clear results.", "Hãy coi context window là một ngân sách có hạn: chỉ giữ token có ích, dùng compaction, ghi chú và sub-agent cho tác vụ dài, và viết tool trả về kết quả ngắn gọn, rõ ràng."],
+  "sections": [
+    {
+      "h": ["The agent that forgot its goal", "Agent quên mất mục tiêu"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Your coding agent works well for the first twenty minutes.", "Coding agent của bạn chạy tốt trong hai mươi phút đầu."],
+          ["Then it starts to repeat old mistakes and forgets the rules you gave at the start.", "Sau đó nó bắt đầu lặp lại lỗi cũ và quên các quy tắc bạn đưa ra từ đầu."],
+          ["The prompt did not change, but the context did.", "Prompt không đổi, nhưng context thì đã thay đổi."],
+          ["It is now full of long logs, old file contents and tool results.", "Giờ nó đầy log dài, nội dung file cũ và kết quả từ tool."],
+          ["Prompt engineering is about writing good instructions.", "Prompt engineering là viết hướng dẫn tốt."],
+          ["Context engineering is the bigger job of choosing everything the model sees at each step.", "Context engineering là công việc lớn hơn: chọn mọi thứ model nhìn thấy ở mỗi bước."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The context window is a budget", "Context window là một ngân sách"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The context window is all the text the model can read in one call.", "Context window là toàn bộ văn bản model có thể đọc trong một lần gọi."],
+          ["Modern models accept hundreds of thousands of tokens, but more is not always better.", "Các model hiện đại nhận hàng trăm nghìn token, nhưng nhiều hơn không phải lúc nào cũng tốt hơn."],
+          ["As the window fills, the model becomes worse at finding and using the right details.", "Khi context đầy dần, model kém đi trong việc tìm và dùng đúng chi tiết."],
+          ["Anthropic calls this context rot.", "Anthropic gọi hiện tượng này là context rot."],
+          ["One reason is attention: with n tokens, the model must handle about n² pairs between them.", "Một lý do là attention: với n token, model phải xử lý khoảng n² cặp giữa chúng."],
+          ["So every token uses a little of a limited attention budget.", "Vì vậy mỗi token dùng một chút trong ngân sách attention có hạn."],
+          ["The goal is the smallest set of useful tokens that still leads to the right result.", "Mục tiêu là tập token có ích nhỏ nhất mà vẫn dẫn đến kết quả đúng."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: the context window is like a work desk.", "Ví von: context window giống như một bàn làm việc."],
+          ["A bigger desk helps, but if you pile every paper on it, you cannot find the one you need.", "Bàn lớn hơn thì tốt, nhưng nếu chồng mọi giấy tờ lên, bạn không tìm được tờ cần dùng."],
+          ["A good worker keeps only today's papers on the desk and the rest in a cabinet.", "Người làm việc giỏi chỉ để giấy tờ của hôm nay trên bàn và cất phần còn lại vào tủ."]
+        ]}
+      ]
+    },
+    {
+      "h": ["What to put in the context", "Nên đưa gì vào context"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Write the system prompt at the right level: not a long list of if-else rules, and not vague advice.", "Viết system prompt ở mức vừa phải: không phải danh sách dài các quy tắc if-else, cũng không mơ hồ."],
+          ["Start with a short prompt, test it, and add text only to fix failures you really saw.", "Bắt đầu với prompt ngắn, test nó, và chỉ thêm nội dung để sửa lỗi bạn thật sự gặp."],
+          ["Use a few clear, different examples instead of many edge-case rules.", "Dùng vài ví dụ rõ ràng, đa dạng thay vì nhiều quy tắc cho trường hợp đặc biệt."],
+          ["Load data just in time: keep file paths or links, and let the agent open a file only when needed.", "Nạp dữ liệu đúng lúc: giữ đường dẫn file hoặc link, và để agent chỉ mở file khi cần."]
+        ]},
+        {"t": "p", "s": [
+          ["Claude Code mixes both styles.", "Claude Code kết hợp cả hai cách."],
+          ["It loads the CLAUDE.md project file at the start, then searches other files with tools like grep.", "Nó nạp file dự án CLAUDE.md lúc bắt đầu, rồi tìm các file khác bằng tool như grep."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Three tools for long tasks", "Ba công cụ cho tác vụ dài"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Some tasks run for hours and need far more tokens than one window can hold.", "Có những tác vụ chạy hàng giờ và cần nhiều token hơn hẳn một context window chứa được."],
+          ["Compaction means summarizing the conversation when the window is almost full, then starting again with the summary.", "Compaction là tóm tắt cuộc hội thoại khi context gần đầy, rồi bắt đầu lại với bản tóm tắt."],
+          ["A good summary keeps decisions, open bugs and next steps, and drops old raw tool output.", "Bản tóm tắt tốt giữ lại các quyết định, lỗi chưa sửa và bước tiếp theo, và bỏ output thô cũ của tool."],
+          ["The lightest form is simply clearing old tool results that the agent no longer needs.", "Dạng nhẹ nhất đơn giản là xoá kết quả tool cũ mà agent không còn cần."],
+          ["Structured note-taking means the agent writes notes to a file outside the window, such as NOTES.md.", "Structured note-taking là agent ghi chú vào một file bên ngoài context, như NOTES.md."],
+          ["Later, it reads the notes back to remember its progress.", "Sau đó, nó đọc lại ghi chú để nhớ tiến độ."],
+          ["Sub-agents are helper agents that each work in a fresh, clean window.", "Sub-agent là các agent phụ, mỗi cái làm việc trong một context mới, sạch."],
+          ["A sub-agent may read 30,000 tokens of code.", "Một sub-agent có thể đọc 30.000 token code."],
+          ["But it returns a summary of only 1,000 to 2,000 tokens.", "Nhưng nó chỉ trả về bản tóm tắt 1.000 đến 2.000 token."],
+          ["The lead agent stays clean and focused.", "Agent chính vẫn gọn gàng và tập trung."]
+        ]},
+        {"t": "p", "s": [
+          ["Here is the budget in numbers.", "Đây là ngân sách tính bằng con số."],
+          ["Say a lead agent explores five parts of a codebase itself, at 30,000 tokens each.", "Giả sử agent chính tự khám phá năm phần của codebase, mỗi phần 30.000 token."],
+          ["That adds 150,000 tokens to its own context.", "Như vậy context của nó tăng thêm 150.000 token."],
+          ["With five sub-agents returning 1,500 tokens each, the lead agent receives only 7,500 tokens.", "Với năm sub-agent, mỗi cái trả về 1.500 token, agent chính chỉ nhận 7.500 token."],
+          ["That is twenty times less text to read on every following step.", "Tức là ít hơn hai mươi lần lượng văn bản phải đọc ở mỗi bước tiếp theo."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Writing good tools", "Viết tool tốt"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Tools are part of the context too, because their names, descriptions and results all use tokens.", "Tool cũng là một phần của context, vì tên, mô tả và kết quả của chúng đều tốn token."],
+          ["Do not just wrap every API endpoint as a tool.", "Đừng chỉ bọc mọi API endpoint thành tool."],
+          ["A list_contacts tool that returns 5,000 records wastes the budget; a search_contacts tool returns only matches.", "Tool list_contacts trả về 5.000 bản ghi sẽ phí ngân sách; tool search_contacts chỉ trả về kết quả khớp."],
+          ["Merge common steps into one tool, such as schedule_event, which checks free time and books the meeting.", "Gộp các bước hay đi cùng nhau vào một tool, như schedule_event, vừa kiểm tra giờ trống vừa đặt lịch họp."],
+          ["Use namespacing, which means a shared prefix, like jira_search and asana_search.", "Dùng namespacing, tức là tiền tố chung, như jira_search và asana_search."],
+          ["Then similar tools do not confuse the model.", "Nhờ vậy các tool giống nhau không làm model nhầm."],
+          ["Return names that people can read, not long UUIDs.", "Trả về tên mà con người đọc được, không phải các UUID dài."],
+          ["Add pagination and truncation, and tell the agent how to get more results.", "Thêm phân trang và cắt bớt, và cho agent biết cách lấy thêm kết quả."],
+          ["For example, Claude Code limits tool responses to 25,000 tokens by default.", "Ví dụ, Claude Code mặc định giới hạn response của tool ở 25.000 token."]
+        ]},
+        {"t": "code", "lang": "python", "code": "@mcp.tool()\ndef search_tickets(query: str, status: str = \"open\",\n                   limit: int = 10, format: str = \"concise\") -> str:\n    \"\"\"Search support tickets by keywords.\n    Use this instead of listing all tickets.\n    status: \"open\", \"closed\" or \"all\". limit: max 50.\n    format: \"concise\" (title + owner) or \"detailed\" (full text).\"\"\"\n    if limit > 50:\n        return \"Error: limit must be 50 or less. Try a narrower query.\"\n    rows = db.search(query, status=status)\n    shown = rows[:limit]\n    lines = [t.summary() if format == \"concise\" else t.full() for t in shown]\n    if len(rows) > limit:\n        lines.append(f\"{len(rows) - limit} more results. Add words to narrow the search.\")\n    return \"\\n\".join(lines)",
+         "cap": ["A token-friendly MCP tool: clear description, safe defaults, a concise format, a helpful error and a hint when results are cut.", "Một tool MCP tiết kiệm token: mô tả rõ, giá trị mặc định an toàn, định dạng ngắn gọn, thông báo lỗi hữu ích và gợi ý khi kết quả bị cắt."]}
+      ]
+    },
+    {
+      "h": ["Pitfalls", "Những cái bẫy"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Too many tools with overlapping jobs make the agent pick the wrong one.", "Quá nhiều tool có chức năng chồng chéo khiến agent chọn nhầm."],
+          ["Unclear parameter names like user cause errors; user_id is much clearer.", "Tên tham số không rõ như user gây lỗi; user_id rõ ràng hơn nhiều."],
+          ["Error messages with only a code or a stack trace do not help the agent fix its call.", "Thông báo lỗi chỉ có mã lỗi hoặc stack trace không giúp agent sửa lời gọi của mình."],
+          ["A summary that is too short loses key facts, so tune compaction on real long sessions.", "Bản tóm tắt quá ngắn làm mất thông tin quan trọng, nên hãy tinh chỉnh compaction trên các phiên dài thật."],
+          ["Test tools with real multi-step tasks, and read the agent's transcripts to see where it gets confused.", "Test tool bằng các tác vụ nhiều bước thật, và đọc transcript của agent để thấy chỗ nó bị nhầm lẫn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A smart model still fails if its context is full of noise.", "Một model thông minh vẫn thất bại nếu context đầy nhiễu."],
+          ["Treat every token as a cost, load data only when needed, and use compaction, notes and sub-agents for long work.", "Coi mỗi token là một chi phí, chỉ nạp dữ liệu khi cần, và dùng compaction, ghi chú và sub-agent cho công việc dài."],
+          ["Write tools like you would write docs for a new teammate: clear, short and hard to misuse.", "Viết tool như viết tài liệu cho một đồng nghiệp mới: rõ ràng, ngắn gọn và khó dùng sai."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Context engineering means choosing everything the model sees, not only the instructions.", "Context engineering là chọn mọi thứ model nhìn thấy, không chỉ phần hướng dẫn."],
+    ["Long contexts suffer from context rot, so keep the smallest set of useful tokens.", "Context dài bị context rot, nên hãy giữ tập token có ích nhỏ nhất."],
+    ["Compaction, structured notes and sub-agents let agents work on tasks longer than one window.", "Compaction, ghi chú có cấu trúc và sub-agent giúp agent làm những tác vụ dài hơn một context window."],
+    ["Good tools are few, clearly named, namespaced and return short, readable results.", "Tool tốt thì ít, đặt tên rõ ràng, có namespace và trả về kết quả ngắn, dễ đọc."],
+    ["Use pagination, truncation and helpful error messages to save tokens.", "Dùng phân trang, cắt bớt và thông báo lỗi hữu ích để tiết kiệm token."]
+  ],
+  "terms": [
+    {"w": "context engineering", "pos": "n", "ipa": "/ˈkɒntekst ˌendʒɪˈnɪərɪŋ/", "en": "Choosing and managing everything the model sees at each step.", "vi": "chọn và quản lý mọi thứ model nhìn thấy ở mỗi bước"},
+    {"w": "context window", "pos": "n", "ipa": "/ˈkɒntekst ˈwɪndoʊ/", "en": "All the text a model can read in one call.", "vi": "toàn bộ văn bản model đọc được trong một lần gọi"},
+    {"w": "context rot", "pos": "n", "ipa": "/ˈkɒntekst rɒt/", "en": "The drop in model quality as the context window fills up.", "vi": "chất lượng model giảm dần khi context đầy lên"},
+    {"w": "attention budget", "pos": "n", "ipa": "/əˈtenʃən ˈbʌdʒɪt/", "en": "The limited focus a model can spread across the tokens it reads.", "vi": "mức tập trung có hạn model chia cho các token"},
+    {"w": "just in time", "pos": "phr", "ipa": "/dʒʌst ɪn taɪm/", "en": "Loading data only at the moment the agent needs it.", "vi": "nạp dữ liệu đúng lúc agent cần"},
+    {"w": "compaction", "pos": "n", "ipa": "/kəmˈpækʃən/", "en": "Summarizing a nearly full context and starting again with the summary.", "vi": "tóm tắt context gần đầy rồi bắt đầu lại với bản tóm tắt"},
+    {"w": "structured note-taking", "pos": "n", "ipa": "/ˈstrʌktʃərd ˈnoʊt ˌteɪkɪŋ/", "en": "An agent writing notes to a file outside the context and reading them later.", "vi": "agent ghi chú vào file bên ngoài context và đọc lại sau"},
+    {"w": "sub-agent", "f": "sub-agents", "pos": "n", "ipa": "/ˈsʌb ˌeɪdʒənt/", "en": "A helper agent that works in a clean context and returns a short summary.", "vi": "agent phụ làm việc trong context sạch và trả về tóm tắt ngắn"},
+    {"w": "namespacing", "pos": "n", "ipa": "/ˈneɪmspeɪsɪŋ/", "en": "Giving related tools a shared name prefix so they are easy to tell apart.", "vi": "đặt tiền tố chung cho các tool liên quan để dễ phân biệt"},
+    {"w": "pagination", "pos": "n", "ipa": "/ˌpædʒɪˈneɪʃən/", "en": "Returning results in pages instead of all at once.", "vi": "phân trang, trả kết quả từng trang thay vì tất cả một lúc"},
+    {"w": "truncation", "pos": "n", "ipa": "/trʌŋˈkeɪʃən/", "en": "Cutting a long result to a fixed size.", "vi": "cắt bớt kết quả dài xuống kích thước cố định"},
+    {"w": "transcript", "f": "transcripts", "pos": "n", "ipa": "/ˈtrænskrɪpt/", "en": "The full record of an agent's messages, tool calls and results.", "vi": "bản ghi đầy đủ tin nhắn, lời gọi tool và kết quả của agent"}
+  ],
+  "questions": [
+    {"q": "What is context rot?",
+     "o": ["A bug that deletes files", "The drop in model quality as the context window fills up", "A tool that cleans logs", "A type of tokenizer"], "a": 1,
+     "vi": "Context rot là việc model kém dần khi context dài ra, vì ngân sách attention bị chia cho quá nhiều token."},
+    {"q": "Why does a lead agent benefit from sub-agents on a big research task?",
+     "o": ["Sub-agents are always cheaper models", "Sub-agents remove the need for tools", "Sub-agents use the same context, so nothing is lost", "Each sub-agent explores in its own window and returns only a short summary"], "a": 3,
+     "vi": "Sub-agent đọc nhiều trong context riêng và chỉ trả về 1.000-2.000 token, nên context của agent chính sạch và tập trung."},
+    {"q": "Which tool design is best for an agent with a limited context?",
+     "o": ["search_contacts(query) that returns only matching contacts", "list_contacts() that returns all 5,000 records", "A tool that returns raw UUIDs only", "Ten tools that all do almost the same thing"], "a": 0,
+     "vi": "Tool tìm kiếm chỉ trả kết quả khớp nên tiết kiệm token. Trả toàn bộ dữ liệu, UUID khó đọc hay tool chồng chéo đều làm agent kém hơn."},
+    {"q": "Your tool cut its results at 10 items. What should the response also include?",
+     "o": ["Nothing, the agent will guess", "The full stack trace", "A note that more results exist and how to narrow the search", "A random sample of other tickets"], "a": 2,
+     "vi": "Khi cắt bớt kết quả, hãy báo cho agent biết còn kết quả và cách thu hẹp tìm kiếm, để nó có hành động tiếp theo hợp lý."}
+  ],
+  "interview": [
+    {"q": ["Our agent gets worse during long sessions. How would you fix it?", "Agent của chúng tôi kém dần trong các phiên dài. Bạn sẽ sửa thế nào?"],
+     "a": ["First, I would read the transcripts and measure how the context grows, step by step. Usually old tool outputs take most of the space, so I would clear them or compact the history into a summary of decisions and next steps. For tasks with milestones, I would let the agent keep a notes file that it reads back after compaction. If the task needs a lot of exploration, I would move that work to sub-agents that return short summaries.", "Đầu tiên, tôi đọc transcript và đo xem context tăng thế nào qua từng bước. Thường thì output cũ của tool chiếm phần lớn chỗ, nên tôi xoá chúng hoặc compaction lịch sử thành bản tóm tắt các quyết định và bước tiếp theo. Với tác vụ có các mốc rõ ràng, tôi cho agent giữ một file ghi chú và đọc lại sau compaction. Nếu tác vụ cần khám phá nhiều, tôi chuyển phần đó cho sub-agent trả về tóm tắt ngắn."]},
+    {"q": ["What makes a good tool for an LLM agent?", "Thế nào là một tool tốt cho LLM agent?"],
+     "a": ["A good tool matches a real task, not just one API endpoint, so the agent needs fewer calls. It has a clear name, a namespace when there are many tools, and a description written like docs for a new teammate. Its output is short and readable, with pagination, truncation and a concise mode to save tokens. Errors explain what went wrong and how to fix the call. Finally, I test tools with realistic tasks and improve them by reading transcripts.", "Tool tốt khớp với một tác vụ thật, không chỉ một API endpoint, nên agent cần ít lần gọi hơn. Nó có tên rõ ràng, có namespace khi có nhiều tool, và mô tả viết như tài liệu cho đồng nghiệp mới. Output ngắn và dễ đọc, có phân trang, cắt bớt và chế độ ngắn gọn để tiết kiệm token. Thông báo lỗi giải thích sai ở đâu và cách sửa lời gọi. Cuối cùng, tôi test tool bằng tác vụ thực tế và cải thiện nó bằng cách đọc transcript."]}
+  ],
+  "ref": [
+    ["Effective context engineering for AI agents — Anthropic Engineering", "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"],
+    ["Writing effective tools for agents — with agents — Anthropic Engineering", "https://www.anthropic.com/engineering/writing-tools-for-agents"]
+  ]
+}
+]

@@ -707,7 +707,7 @@ let TKD = null, tkLoading = false, tktr = "all", tkcur = null, tkbi = false, tkO
 // Track order = learning path; the article list and "Đọc tiếp" follow it.
 const TTRACK = {basics:["Nền tảng ML & Deep Learning","Machine learning foundations"], python:["Python nâng cao","Advanced Python"],
   nlp:["NLP & LLM","Language models"], cv:["Computer Vision & VLM","Vision models"],
-  apply:["Xây ứng dụng LLM","Building LLM apps"], agent:["AI Agent: LangChain, LangGraph, MCP","Agent frameworks"],
+  apply:["Xây ứng dụng LLM","Building LLM apps"], rag:["RAG nâng cao","Advanced RAG"], eval:["Evals, an toàn & chi phí LLM","LLM evals, safety & cost"], agent:["AI Agent: LangChain, LangGraph, MCP","Agent frameworks"],
   vibe:["Code cùng AI: vibe coding, Claude Code, Skills","AI-assisted coding"],
   train:["Fine-tune & đánh giá","Fine-tuning & evaluation"], optimize:["Tối ưu model","Optimization"],
   deploy:["Deploy & MLOps","Serving models"], infra:["Hạ tầng: Docker, K8s, CI/CD, Kafka","Infrastructure"],
@@ -793,6 +793,7 @@ function vArticle(x){
     ${x.interview.map((q, i) => `<details class="tiv"><summary><b>${esc(q.q[0])}</b><span class="rvi">${esc(q.q[1])}</span></summary>
       <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><button class="play" data-tiv="${i}" aria-label="Nghe câu trả lời">${PLAY}</button><p class="grow">${esc(q.a[0])}</p></div><span class="rvi">${esc(q.a[1])}</span></details>`).join("")}
   </div>
+  ${x.ref && x.ref.length ? `<div class="card"><h3>Tham khảo</h3><p class="mute">Bài trên được viết lại bằng tiếng Anh B1–B2 dựa trên ý của các nguồn này. Đọc bản gốc khi bạn muốn đi sâu hơn.</p><ul class="tkey">${x.ref.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></div>` : ""}
   <div class="row"><button class="btn ${r.read ? "" : "pri"} grow" id="tkread">${r.read ? "✓ Đã đọc · bấm để bỏ" : "Đánh dấu đã đọc"}</button>${nx ? `<button class="btn grow" data-tk="${nx.id}">Bài tiếp ›</button>` : ""}</div>
   <div class="rpop" id="rpop" hidden></div>`;
 }

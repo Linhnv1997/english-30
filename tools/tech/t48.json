@@ -1,0 +1,161 @@
+[
+{
+  "id": "t48",
+  "track": "eval",
+  "level": 2,
+  "title": "LLM-as-a-judge done right",
+  "title_vi": "Dùng LLM làm giám khảo cho đúng cách",
+  "tldr": ["An LLM judge is only useful when it agrees with a real domain expert, so use pass/fail labels with written critiques, measure agreement on held-out data, and watch for judge biases.", "LLM judge chỉ hữu ích khi nó đồng ý với một chuyên gia thật, nên hãy dùng nhãn pass/fail kèm nhận xét, đo mức đồng ý trên dữ liệu để riêng, và để ý các thiên kiến của giám khảo."],
+  "sections": [
+    {
+      "h": ["A judge nobody trusts", "Một giám khảo không ai tin"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Your team builds a support chatbot and wants to measure answer quality every day.", "Team bạn xây một chatbot hỗ trợ khách hàng và muốn đo chất lượng câu trả lời mỗi ngày."],
+          ["Reading thousands of answers by hand is too slow.", "Đọc hàng nghìn câu trả lời bằng tay thì quá chậm."],
+          ["So you ask GPT-4 to rate each answer from 1 to 5 for helpfulness, tone, and accuracy.", "Vì vậy bạn nhờ GPT-4 chấm mỗi câu trả lời từ 1 đến 5 về độ hữu ích, giọng điệu và độ chính xác."],
+          ["The dashboard shows an average of 4.2, and it never changes much.", "Dashboard hiển thị điểm trung bình 4,2, và nó gần như không đổi."],
+          ["Meanwhile, the support director says many answers are still wrong.", "Trong khi đó, giám đốc hỗ trợ khách hàng nói nhiều câu trả lời vẫn sai."],
+          ["The judge is measuring something, but not what the business cares about.", "Giám khảo có đo một thứ gì đó, nhưng không phải thứ doanh nghiệp quan tâm."]
+        ]}
+      ]
+    },
+    {
+      "h": ["What an LLM judge is", "LLM judge là gì"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["An LLM judge is a language model that reads an output and decides if it is good.", "LLM judge là một language model đọc output và quyết định nó có tốt không."],
+          ["It is useful for things that code cannot check, like tone, helpfulness, or whether an answer follows the source.", "Nó hữu ích cho những thứ code không kiểm tra được, như giọng điệu, độ hữu ích, hay câu trả lời có bám nguồn không."],
+          ["There are three common styles.", "Có ba kiểu phổ biến."],
+          ["Direct scoring judges one answer alone.", "Direct scoring chấm từng câu trả lời riêng lẻ."],
+          ["Pairwise comparison shows two answers and asks which one is better.", "Pairwise comparison đưa ra hai câu trả lời và hỏi câu nào tốt hơn."],
+          ["Reference-based scoring compares the answer with a known correct answer.", "Reference-based scoring so câu trả lời với một đáp án đúng đã biết."],
+          ["Direct scoring fits clear criteria like faithfulness, while pairwise works better for taste, like tone.", "Direct scoring hợp với tiêu chí rõ ràng như faithfulness, còn pairwise tốt hơn cho chuyện cảm nhận, như giọng điệu."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: an LLM judge is like a new employee who checks work for a senior expert.", "Ví von: LLM judge giống một nhân viên mới kiểm tra công việc thay cho một chuyên gia lâu năm."],
+          ["You would not trust the new person on day one.", "Bạn sẽ không tin người mới ngay từ ngày đầu."],
+          ["First, they study the expert's decisions and reasons, and only then work alone.", "Trước tiên, họ học các quyết định và lý do của chuyên gia, rồi mới làm một mình."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Step by step: align the judge with an expert", "Từng bước: căn chỉnh giám khảo theo chuyên gia"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Hamel Husain calls this process critique shadowing.", "Hamel Husain gọi quy trình này là critique shadowing."],
+          ["First, find the one domain expert whose opinion really matters, such as the support director.", "Đầu tiên, tìm một chuyên gia lĩnh vực có ý kiến thật sự quan trọng, như giám đốc hỗ trợ khách hàng."],
+          ["Next, collect a varied set of real and synthetic user questions, and run them through your actual system.", "Tiếp theo, gom một bộ câu hỏi đa dạng, cả thật lẫn tổng hợp, và chạy chúng qua hệ thống thật."],
+          ["The expert then gives each answer a pass or fail, plus a short critique.", "Chuyên gia sau đó cho mỗi câu trả lời pass hoặc fail, kèm một đoạn nhận xét ngắn."],
+          ["A critique is a written reason, clear enough that a new employee could learn from it.", "Critique là lý do được viết ra, đủ rõ để một nhân viên mới có thể học theo."],
+          ["Then you write the judge prompt and include some of these labeled examples with their critiques.", "Sau đó bạn viết prompt cho giám khảo và đưa vào vài ví dụ đã gán nhãn kèm critique."],
+          ["You compare the judge with the expert, fix the prompt, and repeat.", "Bạn so giám khảo với chuyên gia, sửa prompt, và lặp lại."],
+          ["In one real project, the judge passed 90% agreement after only three rounds.", "Trong một dự án thật, giám khảo đạt hơn 90% mức đồng ý chỉ sau ba vòng."]
+        ]},
+        {"t": "p", "s": [
+          ["Why pass or fail instead of a 1 to 5 scale?", "Vì sao dùng pass hay fail thay vì thang 1 đến 5?"],
+          ["Nobody can say what the difference between a 3 and a 4 really means.", "Không ai nói được khác biệt giữa điểm 3 và điểm 4 thực sự là gì."],
+          ["A binary label with a reason tells you exactly what to fix.", "Một nhãn nhị phân kèm lý do cho bạn biết chính xác cần sửa gì."]
+        ]},
+        {"t": "code", "lang": "text", "code": "You are checking replies from our support bot.\nThe reply PASSES only if it solves the user's problem\nwith correct facts from the help center and a polite tone.\n\nExample 1\nUser: How do I reset my password?\nReply: Go to Settings > Security and click Reset.\nCritique: Correct steps and short. PASS.\n\nExample 2\nUser: Can I get a refund after 40 days?\nReply: Yes, refunds are always possible.\nCritique: Policy allows refunds only within 30 days. FAIL.\n\nNow judge the new reply. Write a critique first,\nthen output JSON: {\"critique\": \"...\", \"result\": \"PASS\" | \"FAIL\"}",
+         "cap": ["A judge prompt with expert examples and critiques, asking for reasoning before the final label.", "Prompt giám khảo có ví dụ và critique của chuyên gia, yêu cầu lập luận trước khi ra nhãn cuối."]}
+      ]
+    },
+    {
+      "h": ["Measuring agreement the right way", "Đo mức đồng ý cho đúng"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Treat the judge as a classifier and the expert labels as the truth.", "Hãy xem giám khảo như một classifier và nhãn của chuyên gia là sự thật."],
+          ["Raw agreement can fool you when failures are rare.", "Tỉ lệ đồng ý thô có thể đánh lừa bạn khi lỗi hiếm gặp."],
+          ["Say only 5% of answers are bad.", "Giả sử chỉ 5% câu trả lời là tệ."],
+          ["A lazy judge that always says pass gets 95% agreement but catches zero errors.", "Một giám khảo lười luôn nói pass sẽ đạt 95% đồng ý nhưng không bắt được lỗi nào."],
+          ["So report two numbers: the share of real fails it catches, and the share of real passes it accepts.", "Vì vậy hãy báo hai con số: tỉ lệ fail thật mà nó bắt được, và tỉ lệ pass thật mà nó chấp nhận."],
+          ["Cohen's kappa is another option, because it removes agreement that happens by chance.", "Cohen's kappa là một lựa chọn khác, vì nó loại bỏ phần đồng ý do ngẫu nhiên."],
+          ["Also split your labeled data into a dev set for tuning the prompt and a test set used only once.", "Cũng hãy chia dữ liệu đã gán nhãn thành tập dev để chỉnh prompt và tập test chỉ dùng một lần."],
+          ["Aim for about 30 to 50 examples of each label in each set.", "Nhắm khoảng 30 đến 50 ví dụ cho mỗi nhãn trong mỗi tập."],
+          ["Never put test examples inside the judge prompt.", "Không bao giờ đưa ví dụ của tập test vào prompt của giám khảo."]
+        ]},
+        {"t": "p", "s": [
+          ["Here is a worked example with numbers.", "Đây là một ví dụ có số liệu cụ thể."],
+          ["Your test set has 100 answers: the expert marked 40 as fail and 60 as pass.", "Tập test của bạn có 100 câu trả lời: chuyên gia đánh 40 câu fail và 60 câu pass."],
+          ["The judge marks 34 of the 40 real fails as fail.", "Giám khảo đánh fail cho 34 trong 40 câu fail thật."],
+          ["So it catches 85% of the real problems.", "Vậy nó bắt được 85% số lỗi thật."],
+          ["It also marks 57 of the 60 real passes as pass, which is 95%.", "Nó cũng đánh pass cho 57 trong 60 câu pass thật, tức là 95%."],
+          ["Raw agreement is 91 out of 100, but the two separate numbers tell a clearer story.", "Tỉ lệ đồng ý thô là 91 trên 100, nhưng hai con số riêng kể câu chuyện rõ hơn."],
+          ["Now you can correct the dashboard.", "Giờ bạn có thể hiệu chỉnh dashboard."],
+          ["If the judge reports 20% fails in production, the true rate is probably a bit higher.", "Nếu giám khảo báo 20% fail trên production, tỉ lệ thật có lẽ cao hơn một chút."],
+          ["After that, use the judge on new traces and group the fails by feature and scenario.", "Sau đó, dùng giám khảo trên trace mới và gom các câu fail theo tính năng và tình huống."],
+          ["This shows where the product breaks most often.", "Việc này cho thấy sản phẩm hỏng nhiều nhất ở đâu."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Judge biases and other pitfalls", "Thiên kiến của giám khảo và các lỗi khác"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Position bias: in pairwise tests, the judge often prefers the first answer, so run each pair in both orders.", "Position bias: khi so cặp, giám khảo hay chọn câu đầu tiên, nên chạy mỗi cặp hai lần với thứ tự đảo ngược."],
+          ["Verbosity bias: judges like longer answers, even when a short one is clearer.", "Verbosity bias: giám khảo thích câu trả lời dài hơn, kể cả khi câu ngắn rõ ràng hơn."],
+          ["Self-preference bias: a model tends to rate its own outputs higher than humans do.", "Self-preference bias: model có xu hướng chấm output của chính nó cao hơn con người."],
+          ["Judges miss many real errors, so do not trust a generic judge you have not tested.", "Giám khảo bỏ sót nhiều lỗi thật, nên đừng tin một giám khảo chung chung chưa được kiểm tra."],
+          ["The judge often needs a stronger model than the system it checks.", "Giám khảo thường cần model mạnh hơn hệ thống mà nó kiểm tra."],
+          ["Fix obvious, common errors first, because you do not need a judge to find them.", "Hãy sửa các lỗi rõ ràng, phổ biến trước, vì bạn không cần giám khảo để tìm chúng."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["An LLM judge is a tool for scaling one expert's opinion, not a replacement for it.", "LLM judge là công cụ để nhân rộng ý kiến của một chuyên gia, không phải để thay thế nó."],
+          ["Use pass or fail with critiques, measure agreement honestly, and check for biases.", "Hãy dùng pass hay fail kèm critique, đo mức đồng ý trung thực, và kiểm tra các thiên kiến."],
+          ["Repeat the check after every big model or prompt change.", "Lặp lại việc kiểm tra sau mỗi lần đổi model hoặc prompt lớn."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["A judge is only useful if it agrees with a real domain expert.", "Giám khảo chỉ hữu ích nếu nó đồng ý với một chuyên gia thật."],
+    ["Use binary pass/fail labels with written critiques instead of 1 to 5 scores.", "Dùng nhãn pass/fail nhị phân kèm critique thay vì điểm 1 đến 5."],
+    ["Raw agreement hides problems when failures are rare, so measure fails caught and passes accepted separately.", "Tỉ lệ đồng ý thô che giấu vấn đề khi lỗi hiếm, nên đo riêng số fail bắt được và số pass chấp nhận."],
+    ["Watch for position, verbosity and self-preference biases.", "Để ý position bias, verbosity bias và self-preference bias."]
+  ],
+  "terms": [
+    {"w": "LLM judge", "pos": "n", "ipa": "/ˌel el ˈem dʒʌdʒ/", "en": "A language model used to decide if another model's output is good.", "vi": "language model dùng để quyết định output của model khác có tốt không"},
+    {"w": "domain expert", "pos": "n", "ipa": "/doʊˈmeɪn ˈekspɜːrt/", "en": "A person with deep knowledge of the field the product serves.", "vi": "người hiểu sâu lĩnh vực mà sản phẩm phục vụ"},
+    {"w": "critique", "pos": "n", "ipa": "/krɪˈtiːk/", "en": "A short written reason that explains a pass or fail decision.", "vi": "đoạn lý do ngắn giải thích quyết định pass hay fail"},
+    {"w": "pairwise comparison", "pos": "n", "ipa": "/ˈperwaɪz kəmˈpærɪsən/", "en": "Showing two answers and asking which one is better.", "vi": "đưa ra hai câu trả lời và hỏi câu nào tốt hơn"},
+    {"w": "direct scoring", "pos": "n", "ipa": "/dəˈrekt ˈskɔːrɪŋ/", "en": "Judging one answer on its own against criteria.", "vi": "chấm riêng một câu trả lời theo tiêu chí"},
+    {"w": "faithfulness", "pos": "n", "ipa": "/ˈfeɪθfəlnəs/", "en": "Whether an answer only says things supported by its source.", "vi": "câu trả lời có chỉ nói những gì nguồn hỗ trợ không"},
+    {"w": "synthetic", "pos": "adj", "ipa": "/sɪnˈθetɪk/", "en": "Created by a model or program instead of by real users.", "vi": "được tạo bởi model hoặc chương trình thay vì người dùng thật"},
+    {"w": "classifier", "pos": "n", "ipa": "/ˈklæsɪfaɪər/", "en": "A model that puts each input into one of a few classes.", "vi": "model xếp mỗi input vào một trong vài lớp"},
+    {"w": "Cohen's kappa", "pos": "n", "ipa": "/ˈkoʊənz ˈkæpə/", "en": "An agreement score between two raters that removes chance agreement.", "vi": "chỉ số đồng ý giữa hai người chấm đã loại phần ngẫu nhiên"},
+    {"w": "position bias", "pos": "n", "ipa": "/pəˈzɪʃən ˈbaɪəs/", "en": "A judge's habit of preferring an answer because of its place in the list.", "vi": "thói quen giám khảo chọn câu trả lời vì vị trí của nó"},
+    {"w": "verbosity bias", "pos": "n", "ipa": "/vɜːrˈbɒsəti ˈbaɪəs/", "en": "A judge's habit of preferring longer answers.", "vi": "thói quen giám khảo thích câu trả lời dài hơn"},
+    {"w": "dev set", "pos": "n", "ipa": "/dev set/", "en": "Labeled data used while improving a model or prompt.", "vi": "dữ liệu có nhãn dùng khi cải thiện model hoặc prompt"}
+  ],
+  "questions": [
+    {"q": "Only 5% of answers are bad, and a judge shows 95% raw agreement with the expert. What is the risk?",
+     "o": ["The judge is too strict", "The expert made mistakes", "The judge may simply say pass every time and catch no errors", "The test set is too large"], "a": 2,
+     "vi": "Khi lỗi hiếm, giám khảo luôn nói pass vẫn đạt 95%. Cần đo riêng tỉ lệ fail bắt được và pass chấp nhận."},
+    {"q": "Why does the article prefer pass/fail with critiques over 1 to 5 scores?",
+     "o": ["Binary labels with reasons are clear and show what to fix", "Scores are too expensive to compute", "Models cannot output numbers", "Experts dislike writing"], "a": 0,
+     "vi": "Khác biệt giữa 3 và 4 không rõ nghĩa; nhãn pass/fail kèm lý do giúp biết chính xác cần sửa gì."},
+    {"q": "How can you reduce position bias in pairwise comparison?",
+     "o": ["Use a smaller judge", "Make the answers shorter", "Remove the critiques", "Run each pair twice with the order swapped"], "a": 3,
+     "vi": "Position bias là thiên về câu ở vị trí đầu; đảo thứ tự và chạy hai lần giúp loại ảnh hưởng của vị trí."},
+    {"q": "Which data should never go into the judge prompt?",
+     "o": ["Expert critiques from the training examples", "Examples from the test set", "The pass/fail definition", "The help-center facts"], "a": 1,
+     "vi": "Tập test phải giữ riêng để đo trung thực; đưa nó vào prompt sẽ làm kết quả đo đẹp giả."}
+  ],
+  "interview": [
+    {"q": ["How would you build an LLM judge that the business can trust?", "Bạn sẽ xây một LLM judge mà doanh nghiệp có thể tin như thế nào?"],
+     "a": ["First, I would find the main domain expert and ask them to label about 100 real answers as pass or fail, with a short critique for each. Then I would split the data into a few prompt examples, a dev set, and a test set. I would write the judge prompt with those examples and improve it on the dev set until it matches the expert well. Finally, I would report how many real fails and real passes it gets right on the test set, not only raw agreement.", "Đầu tiên, tôi tìm chuyên gia chính và nhờ họ gán nhãn khoảng 100 câu trả lời thật là pass hay fail, kèm critique ngắn cho từng câu. Sau đó tôi chia dữ liệu thành vài ví dụ cho prompt, một tập dev và một tập test. Tôi viết prompt giám khảo với các ví dụ đó và cải thiện trên tập dev cho đến khi nó khớp tốt với chuyên gia. Cuối cùng, tôi báo cáo nó đoán đúng bao nhiêu fail thật và pass thật trên tập test, không chỉ tỉ lệ đồng ý thô."]},
+    {"q": ["What biases do LLM judges have, and how do you handle them?", "LLM judge có những thiên kiến nào, và bạn xử lý chúng ra sao?"],
+     "a": ["The main ones are position bias, verbosity bias, and self-preference bias. For position bias, I run pairwise tests in both orders and only count a win if it holds both times. For verbosity bias, I state in the prompt that length is not a quality signal and include short passing examples. For self-preference, I avoid using the same model to judge its own outputs. I also check the judge against human labels regularly, because biases can change with a new model version.", "Các thiên kiến chính là position bias, verbosity bias và self-preference bias. Với position bias, tôi chạy so cặp theo cả hai thứ tự và chỉ tính thắng nếu đúng cả hai lần. Với verbosity bias, tôi ghi rõ trong prompt rằng độ dài không phải tín hiệu chất lượng và đưa vào ví dụ ngắn mà vẫn pass. Với self-preference, tôi tránh dùng cùng một model để chấm output của chính nó. Tôi cũng kiểm tra giám khảo với nhãn của người định kỳ, vì thiên kiến có thể thay đổi theo phiên bản model mới."]}
+  ],
+  "ref": [
+    ["Using LLM-as-a-Judge For Evaluation: A Complete Guide — Hamel Husain", "https://hamel.dev/blog/posts/llm-judge/"],
+    ["Evaluating the Effectiveness of LLM-Evaluators — Eugene Yan", "https://eugeneyan.com/writing/llm-evaluators/"]
+  ]
+}
+]

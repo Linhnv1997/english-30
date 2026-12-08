@@ -1,0 +1,559 @@
+[
+ {
+  "id": "t46",
+  "track": "rag",
+  "level": 3,
+  "title": "RAG in production: fresh data, query rewriting and access control",
+  "title_vi": "RAG trên production: dữ liệu mới, viết lại câu hỏi và phân quyền truy cập",
+  "tldr": [
+   "A RAG demo becomes a real product only when the index stays fresh and clean, follow-up questions are rewritten, every search respects user permissions, and the system knows when it should not retrieve at all.",
+   "Một bản demo RAG chỉ thành sản phẩm thật khi index luôn mới và sạch, câu hỏi nối tiếp được viết lại, mọi lần tìm kiếm đều tôn trọng quyền của người dùng, và hệ thống biết lúc nào không cần truy xuất."
+  ],
+  "sections": [
+   {
+    "h": [
+     "The demo worked. Then real users arrived",
+     "Bản demo chạy tốt. Rồi người dùng thật xuất hiện"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Your RAG demo answered every question in the meeting.",
+        "Bản demo RAG của bạn trả lời được mọi câu hỏi trong buổi họp."
+       ],
+       [
+        "Three months after launch, the support channel is full of strange problems.",
+        "Ba tháng sau khi ra mắt, kênh support đầy những vấn đề kỳ lạ."
+       ],
+       [
+        "The bot quotes a price that changed in June.",
+        "Bot trích dẫn một mức giá đã thay đổi từ tháng Sáu."
+       ],
+       [
+        "It answers 'And for Japan?' as if Japan were a new topic.",
+        "Nó trả lời câu 'Còn Nhật thì sao?' như thể Nhật là một chủ đề mới."
+       ],
+       [
+        "Worst of all, an intern got a summary of a salary document.",
+        "Tệ nhất là một bạn thực tập sinh nhận được bản tóm tắt của một tài liệu về lương."
+       ],
+       [
+        "None of these are model problems; they are data and system problems.",
+        "Không cái nào là lỗi của model; đều là lỗi về dữ liệu và hệ thống."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Keeping the index fresh",
+     "Giữ cho index luôn mới"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "One big reason to use RAG is that updating an index is much cheaper than training a model again.",
+        "Một lý do lớn để dùng RAG là cập nhật index rẻ hơn nhiều so với train lại model."
+       ],
+       [
+        "But this only helps if you actually update the index.",
+        "Nhưng điều đó chỉ có ích nếu bạn thật sự cập nhật index."
+       ],
+       [
+        "The simplest approach is a full re-index every night.",
+        "Cách đơn giản nhất là index lại toàn bộ mỗi đêm."
+       ],
+       [
+        "It is easy to build, but it becomes slow and wasteful as the data grows.",
+        "Nó dễ làm, nhưng sẽ chậm và lãng phí khi dữ liệu lớn dần."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "A better approach is incremental indexing, which only processes documents that changed.",
+        "Cách tốt hơn là incremental indexing, chỉ xử lý những tài liệu đã thay đổi."
+       ],
+       [
+        "You store a content hash, a short fingerprint of the text, for each document.",
+        "Bạn lưu một content hash, tức một dấu vân tay ngắn của văn bản, cho mỗi tài liệu."
+       ],
+       [
+        "If the hash is the same, you skip the document.",
+        "Nếu hash không đổi, bạn bỏ qua tài liệu đó."
+       ],
+       [
+        "If it changed, you delete all its old chunks and insert the new ones.",
+        "Nếu nó đã đổi, bạn xóa hết các chunk cũ của nó và chèn các chunk mới."
+       ],
+       [
+        "Deleted source files must also be removed from the index, or the bot will keep quoting them.",
+        "Các file nguồn đã bị xóa cũng phải được gỡ khỏi index, nếu không bot sẽ tiếp tục trích dẫn chúng."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Here is an example with numbers.",
+        "Đây là một ví dụ bằng con số."
+       ],
+       [
+        "A company wiki has 200,000 documents, which become about one million chunks of 500 tokens.",
+        "Một wiki công ty có 200.000 tài liệu, tạo ra khoảng một triệu chunk, mỗi chunk 500 token."
+       ],
+       [
+        "A full re-index embeds 500 million tokens every night.",
+        "Index lại toàn bộ nghĩa là embed 500 triệu token mỗi đêm."
+       ],
+       [
+        "If only 2% of documents change each day, incremental indexing embeds about 10 million tokens.",
+        "Nếu mỗi ngày chỉ 2% tài liệu thay đổi, incremental indexing chỉ embed khoảng 10 triệu token."
+       ],
+       [
+        "That is 50 times less work, so you can run it every hour instead of every night.",
+        "Khối lượng việc ít hơn 50 lần, nên bạn có thể chạy mỗi giờ thay vì mỗi đêm."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "import hashlib\n\ndef sync(doc, index):\n    \"\"\"Re-index one document only if its content changed.\"\"\"\n    digest = hashlib.sha256(doc.text.encode()).hexdigest()\n    if index.get_hash(doc.id) == digest:\n        return \"unchanged\"                      # skip: no embedding cost\n    index.delete(filter={\"doc_id\": doc.id})     # remove old chunks first\n    for i, chunk in enumerate(split(doc.text)):\n        index.upsert(id=f\"{doc.id}#{i}\", vector=embed(chunk), text=chunk,\n                     metadata={\"doc_id\": doc.id, \"hash\": digest,\n                               \"updated\": doc.updated_at,\n                               \"allowed_groups\": doc.acl})   # who may read it\n    return \"reindexed\"\n\ndef search(query, user, k=5):\n    # permission filter runs inside the vector DB, before ranking\n    return index.query(vector=embed(query), top_k=k,\n                       filter={\"allowed_groups\": {\"$in\": user.groups}})",
+      "cap": [
+       "Incremental sync with a content hash, plus a search that filters by the user's groups inside the vector database.",
+       "Đồng bộ tăng dần bằng content hash, cùng với hàm tìm kiếm lọc theo nhóm của người dùng ngay trong vector database."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Stale and duplicate documents",
+     "Tài liệu cũ và tài liệu trùng lặp"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Real company data is messy.",
+        "Dữ liệu công ty thật rất lộn xộn."
+       ],
+       [
+        "Stale documents are old versions that are no longer correct but are still in the index.",
+        "Tài liệu stale là các phiên bản cũ không còn đúng nhưng vẫn nằm trong index."
+       ],
+       [
+        "The same policy often lives in a PDF, a wiki page and an old email, each with a different version.",
+        "Cùng một chính sách thường nằm trong một file PDF, một trang wiki và một email cũ, mỗi nơi một phiên bản."
+       ],
+       [
+        "Search may return all three, and the model may mix the old and new numbers.",
+        "Việc tìm kiếm có thể trả về cả ba, và model có thể trộn số liệu cũ với số liệu mới."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Store an updated date in the metadata and prefer newer chunks when scores are close.",
+        "Lưu ngày cập nhật trong metadata và ưu tiên chunk mới hơn khi điểm gần bằng nhau."
+       ],
+       [
+        "Remove near-duplicate chunks before indexing, for example by comparing hashes or embeddings.",
+        "Loại bỏ các chunk gần như trùng nhau trước khi index, ví dụ bằng cách so sánh hash hoặc embedding."
+       ],
+       [
+        "Mark one source as the source of truth, and index archives with a lower weight or not at all.",
+        "Chọn một nguồn làm nguồn chuẩn, và index các bản lưu trữ với trọng số thấp hơn hoặc bỏ hẳn."
+       ],
+       [
+        "Show the date next to each citation, so users can see how old the information is.",
+        "Hiện ngày bên cạnh mỗi trích dẫn, để người dùng thấy thông tin cũ đến đâu."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Rewriting the query",
+     "Viết lại câu hỏi"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "In a chat, users rarely ask complete questions.",
+        "Trong một cuộc chat, người dùng hiếm khi hỏi câu hoàn chỉnh."
+       ],
+       [
+        "After asking about the shipping price to Korea, a user simply types 'And for Japan?'.",
+        "Sau khi hỏi về phí ship đi Hàn Quốc, người dùng chỉ gõ 'Còn Nhật thì sao?'."
+       ],
+       [
+        "Searching for these three words returns random chunks about Japan.",
+        "Tìm kiếm với ba chữ này sẽ trả về những chunk ngẫu nhiên về Nhật."
+       ],
+       [
+        "Query rewriting uses a small, fast LLM to turn the message into a standalone question.",
+        "Query rewriting dùng một LLM nhỏ và nhanh để biến tin nhắn thành một câu hỏi tự đầy đủ."
+       ],
+       [
+        "Here it becomes 'What is the shipping price to Japan?', which the search can match.",
+        "Ở đây nó thành 'Phí ship đi Nhật là bao nhiêu?', câu mà việc tìm kiếm có thể khớp được."
+       ],
+       [
+        "The rewriter can also fix typos and expand short forms, such as 'PTO' to 'paid time off'.",
+        "Bộ viết lại cũng có thể sửa lỗi chính tả và mở rộng từ viết tắt, như 'PTO' thành 'paid time off'."
+       ],
+       [
+        "If the meaning is unclear, it is better to ask the user than to guess.",
+        "Nếu ý nghĩa không rõ, tốt hơn là hỏi lại người dùng thay vì đoán."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: a good librarian does the same thing.",
+        "Ví von: một thủ thư giỏi cũng làm y như vậy."
+       ],
+       [
+        "When you say 'the other one', the librarian remembers your earlier request before looking at the shelves.",
+        "Khi bạn nói 'cuốn kia', thủ thư nhớ lại yêu cầu trước đó của bạn rồi mới tìm trên kệ."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Access control: filter before you search",
+     "Phân quyền: lọc trước khi tìm"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A RAG system must never show users documents they are not allowed to read.",
+        "Hệ thống RAG không bao giờ được cho người dùng xem tài liệu mà họ không có quyền đọc."
+       ],
+       [
+        "Telling the model 'do not reveal HR files' in the prompt is not access control.",
+        "Dặn model 'đừng tiết lộ file HR' trong prompt không phải là phân quyền."
+       ],
+       [
+        "The safe way is to copy the permissions of each document into its chunk metadata.",
+        "Cách an toàn là chép quyền của mỗi tài liệu vào metadata của các chunk."
+       ],
+       [
+        "At query time, the search filters by the user's groups, so forbidden chunks never reach the model.",
+        "Khi truy vấn, việc tìm kiếm lọc theo nhóm của người dùng, nên chunk bị cấm không bao giờ đến được model."
+       ],
+       [
+        "Permissions change too, so your sync job must update them as often as the content.",
+        "Quyền cũng thay đổi, nên job đồng bộ phải cập nhật chúng thường xuyên như nội dung."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "When should the model retrieve?",
+     "Khi nào model nên truy xuất?"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Not every message needs a search.",
+        "Không phải tin nhắn nào cũng cần tìm kiếm."
+       ],
+       [
+        "'Thanks!' or 'Make that shorter' can be answered from the chat history alone.",
+        "'Cảm ơn!' hay 'Viết ngắn lại đi' có thể trả lời chỉ từ lịch sử chat."
+       ],
+       [
+        "Some questions need a different tool, such as SQL for sales numbers.",
+        "Một số câu hỏi cần công cụ khác, như SQL cho số liệu bán hàng."
+       ],
+       [
+        "Questions about today's news may need a web search instead.",
+        "Câu hỏi về tin tức hôm nay có thể cần tìm kiếm web thay vào đó."
+       ],
+       [
+        "In agentic RAG, the model treats retrieval as a tool and decides when to call it.",
+        "Trong agentic RAG, model coi retrieval là một công cụ và tự quyết định khi nào gọi nó."
+       ],
+       [
+        "This saves cost and latency, but you must test that the model does search when it should.",
+        "Cách này tiết kiệm chi phí và latency, nhưng bạn phải test xem model có tìm kiếm khi cần không."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Common mistakes",
+     "Những lỗi thường gặp"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Running the sync job by hand, so the index is weeks behind the source.",
+        "Chạy job đồng bộ bằng tay, nên index chậm hơn nguồn vài tuần."
+       ],
+       [
+        "Changing the embedding model without re-embedding old chunks, so old and new vectors do not match.",
+        "Đổi embedding model mà không embed lại chunk cũ, nên vector cũ và mới không khớp nhau."
+       ],
+       [
+        "Filtering permissions after the top k results, which can leave the user with zero chunks.",
+        "Lọc quyền sau khi đã lấy top k, khiến người dùng có thể không còn chunk nào."
+       ],
+       [
+        "Not logging the rewritten query, so nobody can debug a bad search.",
+        "Không log câu hỏi đã viết lại, nên không ai debug được một lần tìm kiếm tệ."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Production RAG is mostly data engineering.",
+        "RAG trên production phần lớn là kỹ thuật dữ liệu."
+       ],
+       [
+        "Keep the index fresh with incremental sync, and clean out old and duplicate documents.",
+        "Giữ index luôn mới bằng đồng bộ tăng dần, và dọn sạch tài liệu cũ và trùng lặp."
+       ],
+       [
+        "Rewrite follow-up questions, enforce permissions in the search itself, and retrieve only when it helps.",
+        "Viết lại câu hỏi nối tiếp, áp quyền ngay trong bước tìm kiếm, và chỉ truy xuất khi có ích."
+       ],
+       [
+        "Then add each of these cases to your test set, so they stay fixed.",
+        "Sau đó thêm từng trường hợp này vào bộ test, để chúng không bị lỗi lại."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Use incremental indexing with content hashes, and remember to delete chunks of removed documents.",
+    "Dùng incremental indexing với content hash, và nhớ xóa chunk của tài liệu đã bị gỡ."
+   ],
+   [
+    "Handle stale and duplicate data with dates in metadata, deduplication and one source of truth.",
+    "Xử lý dữ liệu cũ và trùng lặp bằng ngày trong metadata, khử trùng lặp và một nguồn chuẩn."
+   ],
+   [
+    "Rewrite follow-up messages into standalone questions before searching.",
+    "Viết lại tin nhắn nối tiếp thành câu hỏi tự đầy đủ trước khi tìm kiếm."
+   ],
+   [
+    "Enforce access control with metadata filters in the search, never only in the prompt.",
+    "Áp phân quyền bằng bộ lọc metadata trong bước tìm kiếm, không bao giờ chỉ dựa vào prompt."
+   ],
+   [
+    "Let the system skip retrieval or pick another tool when a search would not help.",
+    "Cho hệ thống bỏ qua retrieval hoặc chọn công cụ khác khi tìm kiếm không giúp ích."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "index",
+    "pos": "n",
+    "ipa": "/ˈɪndeks/",
+    "en": "The searchable store of chunks, vectors and metadata used by RAG.",
+    "vi": "kho lưu chunk, vector và metadata có thể tìm kiếm mà RAG dùng"
+   },
+   {
+    "w": "re-index",
+    "pos": "n",
+    "ipa": "/riː ˈɪndeks/",
+    "en": "Processing and embedding documents again to rebuild the index.",
+    "vi": "xử lý và embed lại tài liệu để dựng lại index"
+   },
+   {
+    "w": "incremental indexing",
+    "pos": "n",
+    "ipa": "/ˌɪŋkrəˈmentl ˈɪndeksɪŋ/",
+    "en": "Updating the index only for documents that were added, changed or deleted.",
+    "vi": "chỉ cập nhật index cho tài liệu được thêm, sửa hoặc xóa"
+   },
+   {
+    "w": "content hash",
+    "pos": "n",
+    "ipa": "/ˈkɒntent hæʃ/",
+    "en": "A short fingerprint of a text that changes when the text changes.",
+    "vi": "dấu vân tay ngắn của văn bản, thay đổi khi văn bản thay đổi"
+   },
+   {
+    "w": "stale",
+    "pos": "adj",
+    "ipa": "/steɪl/",
+    "en": "Old and no longer correct, like an outdated version of a document.",
+    "vi": "cũ và không còn đúng, như phiên bản lỗi thời của tài liệu"
+   },
+   {
+    "w": "near-duplicate",
+    "pos": "adj",
+    "ipa": "/nɪə ˈdjuːplɪkət/",
+    "en": "Almost the same as another text, with only small differences.",
+    "vi": "gần giống hệt một văn bản khác, chỉ khác chút ít"
+   },
+   {
+    "w": "source of truth",
+    "pos": "n",
+    "ipa": "/sɔːs əv truːθ/",
+    "en": "The one place whose version of the data is treated as correct.",
+    "vi": "nơi duy nhất có phiên bản dữ liệu được coi là đúng"
+   },
+   {
+    "w": "query rewriting",
+    "pos": "n",
+    "ipa": "/ˈkwɪəri ˌriːˈraɪtɪŋ/",
+    "en": "Turning a user message into a clear, standalone search question.",
+    "vi": "biến tin nhắn của người dùng thành câu hỏi tìm kiếm rõ ràng, tự đầy đủ"
+   },
+   {
+    "w": "standalone",
+    "pos": "adj",
+    "ipa": "/ˈstændəˌləʊn/",
+    "en": "Complete and clear without needing earlier messages.",
+    "vi": "đầy đủ và rõ nghĩa mà không cần tin nhắn trước"
+   },
+   {
+    "w": "access control",
+    "pos": "n",
+    "ipa": "/ˈækses kənˈtrəʊl/",
+    "en": "Rules that decide which users may see which data.",
+    "vi": "quy tắc quyết định người dùng nào được xem dữ liệu nào"
+   },
+   {
+    "w": "metadata filter",
+    "f": "filters",
+    "pos": "n",
+    "ipa": "/ˈmetədeɪtə ˈfɪltə/",
+    "en": "A condition on chunk metadata that removes results before ranking.",
+    "vi": "điều kiện trên metadata của chunk để loại kết quả trước khi xếp hạng"
+   },
+   {
+    "w": "agentic RAG",
+    "pos": "n",
+    "ipa": "/eɪˈdʒentɪk ræɡ/",
+    "en": "RAG where the model decides when to search and which tool to use.",
+    "vi": "RAG mà model tự quyết khi nào tìm kiếm và dùng công cụ nào"
+   }
+  ],
+  "questions": [
+   {
+    "q": "A policy PDF was deleted from the shared drive, but the bot still quotes it. What is most likely missing?",
+    "o": [
+     "A larger embedding model.",
+     "A lower temperature.",
+     "Query rewriting.",
+     "A sync step that deletes chunks of removed documents."
+    ],
+    "a": 3,
+    "vi": "Incremental indexing phải xử lý cả việc xóa; nếu không, chunk của tài liệu đã bị xóa vẫn nằm trong index."
+   },
+   {
+    "q": "Why is 'do not reveal HR files' in the system prompt not enough for access control?",
+    "o": [
+     "Prompts cannot contain the word HR.",
+     "The forbidden chunks still reach the model, and prompts can be ignored or bypassed.",
+     "It makes the answers too short.",
+     "It slows down the vector database."
+    ],
+    "a": 1,
+    "vi": "Phân quyền phải được áp ở bước tìm kiếm bằng metadata filter để chunk bị cấm không bao giờ vào context; prompt có thể bị bỏ qua hoặc bị tấn công."
+   },
+   {
+    "q": "A user writes 'And for Japan?' after asking about shipping to Korea. What should happen before the search?",
+    "o": [
+     "Search for the word Japan only.",
+     "Refuse the question.",
+     "Rewrite it to 'What is the shipping price to Japan?'.",
+     "Re-index all documents."
+    ],
+    "a": 2,
+    "vi": "Query rewriting dùng lịch sử chat để tạo câu hỏi tự đầy đủ, nhờ đó tìm kiếm mới khớp đúng chunk."
+   },
+   {
+    "q": "With 200,000 documents and 2% changing per day, why is incremental indexing better than a nightly full re-index?",
+    "o": [
+     "It processes about 50 times less data, so you can update more often.",
+     "It makes the chunks more accurate.",
+     "It removes the need for embeddings.",
+     "It works without a vector database."
+    ],
+    "a": 0,
+    "vi": "Chỉ khoảng 4.000 tài liệu thay đổi mỗi ngày, nên khối lượng embed giảm khoảng 50 lần và có thể đồng bộ thường xuyên hơn."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "How would you add document permissions to an existing RAG system?",
+     "Bạn thêm phân quyền tài liệu vào một hệ thống RAG có sẵn thế nào?"
+    ],
+    "a": [
+     "First, I read the permissions from the source systems, like groups in SharePoint or Google Drive. Then I store the allowed groups in the metadata of every chunk during indexing. At query time, I pass the user's groups as a filter to the vector database, so ranking only sees allowed chunks. I also sync permission changes often, because a removed user must lose access quickly. Finally, I write tests with users from different groups to prove they cannot see each other's data.",
+     "Đầu tiên, tôi đọc quyền từ các hệ thống nguồn, như nhóm trong SharePoint hay Google Drive. Sau đó tôi lưu các nhóm được phép vào metadata của mọi chunk khi index. Khi truy vấn, tôi truyền nhóm của người dùng làm filter cho vector database, để bước xếp hạng chỉ thấy chunk được phép. Tôi cũng đồng bộ thay đổi quyền thường xuyên, vì người bị gỡ quyền phải mất quyền truy cập nhanh. Cuối cùng, tôi viết test với người dùng ở các nhóm khác nhau để chứng minh họ không thấy dữ liệu của nhau."
+    ]
+   },
+   {
+    "q": [
+     "Users complain that the bot gives outdated answers. How do you investigate?",
+     "Người dùng phàn nàn bot đưa câu trả lời lỗi thời. Bạn điều tra thế nào?"
+    ],
+    "a": [
+     "I start with the traces of the failing questions and look at which chunks were retrieved. If old chunks are there, I check whether the sync job runs and whether it handles updates and deletes. Often the same content exists in several places, so I add deduplication and choose one source of truth. I also store an updated date and prefer newer chunks when scores are close. Then I add these questions to the test set to catch the problem next time.",
+     "Tôi bắt đầu từ trace của các câu hỏi bị lỗi và xem chunk nào đã được truy xuất. Nếu có chunk cũ, tôi kiểm tra job đồng bộ có chạy không và có xử lý cập nhật và xóa không. Thường cùng một nội dung tồn tại ở nhiều nơi, nên tôi thêm khử trùng lặp và chọn một nguồn chuẩn. Tôi cũng lưu ngày cập nhật và ưu tiên chunk mới hơn khi điểm gần nhau. Sau đó tôi thêm các câu hỏi này vào bộ test để lần sau bắt được lỗi."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "Building A Generative AI Platform — Chip Huyen",
+    "https://huyenchip.com/2024/07/25/genai-platform.html"
+   ],
+   [
+    "Patterns for Building LLM-based Systems & Products — Eugene Yan",
+    "https://eugeneyan.com/writing/llm-patterns/"
+   ]
+  ]
+ }
+]

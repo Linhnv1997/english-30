@@ -141,3 +141,32 @@ aws — AWS cloud
 - t40 · aws · 1 · AWS fundamentals: regions & availability zones, IAM (users, roles, policies, least privilege), EC2, S3, VPC basics, shared responsibility, the free tier and billing alerts
 - t41 · aws · 2 · Serverless & containers on AWS: Lambda, API Gateway, SQS/SNS, Step Functions, DynamoDB, ECR, ECS/Fargate vs EKS — choosing for an AI API
 - t42 · aws · 2 · AI/ML on AWS: Amazon Bedrock (managed foundation models, Knowledge Bases, Agents), SageMaker (training jobs, endpoints), GPU instances (g5/g6, p4d/p5) & Inferentia/Trainium, S3 for datasets, cost tips
+
+## Batch 2 (t43-t58): rewritten from free, high-quality sources
+
+Extra rules for these articles:
+- **Vocabulary B1-B2 only** for everyday words. The only harder words allowed are the technical terms, and each one
+  is explained in plain words the first time and listed in `terms`. Prefer short common words
+  (use "use" not "utilise", "help" not "facilitate", "show" not "demonstrate", "big" not "substantial").
+  Sentences ≤ 20 words, one idea per sentence. No idioms, no rare phrasal verbs.
+- `"ref": [["Source title — Author/Site", "https://..."], ...]` (1-3 items): the free pages the article is based on.
+  The URLs must be real pages you actually opened. Write the article in your own words (no copied sentences);
+  the source gives the ideas, our format gives the teaching.
+- New tracks: `rag` (Advanced RAG) and `eval` (LLM evals, safety & cost).
+
+- t43 · rag · 2 · Chunking for RAG: fixed-size, recursive, by structure (headings/markdown), semantic chunking, chunk size & overlap trade-offs, keeping metadata
+- t44 · rag · 3 · Better retrieval: hybrid search (BM25 + vectors), reciprocal rank fusion, rerankers (cross-encoders), contextual retrieval
+- t45 · rag · 2 · Measuring a RAG system: retrieval metrics (recall@k, precision@k, MRR), answer faithfulness & relevance, building a small test set
+- t46 · rag · 3 · RAG in production: keeping the index fresh, stale/duplicate documents, query rewriting, access control, when the model should decide to retrieve
+- t47 · eval · 2 · Your AI product needs evals: look at your data, error analysis, unit-test-style assertions, levels of evaluation
+- t48 · eval · 2 · LLM-as-a-judge done right: binary pass/fail, critiques, aligning the judge with a human expert, judge biases
+- t49 · eval · 2 · Prompt injection and guardrails: direct vs indirect injection, the "lethal trifecta", input/output guardrails, least privilege for tools
+- t50 · eval · 2 · Making LLM apps cheaper and faster: prompt caching, semantic caching, model routing, streaming, batching, measuring cost per request
+- t51 · apply · 2 · Patterns for building LLM systems: evals, RAG, fine-tuning, caching, guardrails, defensive UX, collecting user feedback
+- t52 · apply · 1 · What an AI engineer does: the AI engineering stack (application, model, infrastructure), AI engineering vs ML engineering
+- t53 · nlp · 2 · How LLMs choose the next word: greedy, sampling, temperature, top-k, top-p, max tokens, stop sequences, repetition penalty
+- t54 · nlp · 3 · Mixture of Experts: router, experts, sparse activation, why MoE is fast but memory-hungry, load balancing
+- t55 · nlp · 2 · Why LLMs hallucinate and how to reduce it: causes, grounding with RAG, citations, "I don't know", detection
+- t56 · train · 3 · From RLHF to reasoning models: reward models, PPO, DPO, GRPO, verifiable rewards, chain of thought
+- t57 · agent · 2 · Building effective agents: workflows vs agents, prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer
+- t58 · agent · 3 · Context engineering and tools for agents: the context window as a budget, compaction, memory/notes, sub-agents, writing good tools

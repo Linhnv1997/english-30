@@ -1,0 +1,162 @@
+[
+{
+  "id": "t53",
+  "track": "nlp",
+  "level": 2,
+  "title": "How LLMs choose the next word",
+  "title_vi": "LLM chọn từ tiếp theo như thế nào",
+  "tldr": ["An LLM gives a probability for every possible next token, and the decoding method (greedy, beam search, sampling with temperature, top-k or top-p) decides which one is picked.", "LLM đưa ra xác suất cho mọi token có thể đứng tiếp theo, và phương pháp decoding (greedy, beam search, sampling với temperature, top-k hoặc top-p) quyết định token nào được chọn."],
+  "sections": [
+    {
+      "h": ["Same model, different answers", "Cùng model, câu trả lời khác nhau"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["You send the same prompt to the same model twice, and you get two different answers.", "Bạn gửi cùng một prompt tới cùng một model hai lần, và nhận được hai câu trả lời khác nhau."],
+          ["Then a teammate sets one setting to zero, and the answers become almost the same every time.", "Rồi một đồng nghiệp đặt một tham số về 0, và câu trả lời gần như giống nhau mọi lần."],
+          ["The model did not change.", "Model không hề thay đổi."],
+          ["What changed is the decoding method, which is the rule for picking the next token.", "Thứ thay đổi là phương pháp decoding, tức là quy tắc chọn token tiếp theo."],
+          ["If you build AI products, you need to understand these settings well.", "Nếu bạn làm sản phẩm AI, bạn cần hiểu rõ các tham số này."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The model only gives probabilities", "Model chỉ đưa ra xác suất"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["At each step, the model looks at all the text so far.", "Ở mỗi bước, model nhìn vào toàn bộ văn bản cho đến lúc đó."],
+          ["It gives a score, called a logit, to every token in its vocabulary.", "Nó cho điểm, gọi là logit, cho mọi token trong bộ từ vựng của nó."],
+          ["A softmax function turns these scores into probabilities that add up to 1.", "Hàm softmax biến các điểm này thành xác suất có tổng bằng 1."],
+          ["Take the text \"The cat sat on the\" as an example.", "Lấy đoạn \"The cat sat on the\" làm ví dụ."],
+          ["The word \"mat\" might get 0.5, \"floor\" 0.3, and \"roof\" 0.1.", "Từ \"mat\" có thể được 0,5, \"floor\" 0,3, và \"roof\" 0,1."],
+          ["The model then picks one token, adds it to the text, and repeats.", "Sau đó model chọn một token, thêm vào văn bản, và lặp lại."],
+          ["How it picks that token is the whole topic of this article.", "Việc nó chọn token đó thế nào chính là chủ đề của bài này."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Greedy, beam search and sampling", "Greedy, beam search và sampling"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Greedy decoding always takes the token with the highest probability.", "Greedy decoding luôn lấy token có xác suất cao nhất."],
+          ["It is simple and gives the same answer each time.", "Nó đơn giản và cho cùng một câu trả lời mỗi lần."],
+          ["However, it can miss a better sentence that starts with a less likely word.", "Tuy nhiên, nó có thể bỏ lỡ một câu tốt hơn bắt đầu bằng một từ ít khả năng hơn."],
+          ["It also tends to repeat the same phrase again and again in long texts.", "Nó cũng hay lặp đi lặp lại cùng một cụm từ trong văn bản dài."]
+        ]},
+        {"t": "p", "s": [
+          ["Beam search keeps several candidate sentences at once, called beams, and picks the best full sequence.", "Beam search giữ nhiều câu ứng viên cùng lúc, gọi là beam, và chọn chuỗi hoàn chỉnh tốt nhất."],
+          ["It works well for translation and summaries, where there is one clear right answer.", "Nó hoạt động tốt cho dịch thuật và tóm tắt, nơi có một đáp án đúng rõ ràng."],
+          ["For open chat, it often produces boring and repetitive text.", "Với chat mở, nó thường tạo ra văn bản nhàm chán và lặp lại."]
+        ]},
+        {"t": "p", "s": [
+          ["Sampling picks the next token at random, but follows the probabilities.", "Sampling chọn token tiếp theo một cách ngẫu nhiên, nhưng theo đúng xác suất."],
+          ["So \"mat\" is picked about half the time, and \"roof\" about one time in ten.", "Vì vậy \"mat\" được chọn khoảng một nửa số lần, còn \"roof\" khoảng một lần trên mười."],
+          ["This makes the text more varied and more human.", "Điều này làm văn bản đa dạng và giống người hơn."],
+          ["The risk is that a very unlikely token is sometimes picked, and the text goes off track.", "Rủi ro là đôi khi một token rất ít khả năng được chọn, và văn bản bị lạc hướng."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Temperature, top-k and top-p", "Temperature, top-k và top-p"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Temperature is a number that changes the shape of the probabilities before sampling.", "Temperature là một con số thay đổi hình dạng của phân phối xác suất trước khi sampling."],
+          ["The model divides the logits by the temperature, then applies softmax.", "Model chia các logit cho temperature, rồi mới áp dụng softmax."],
+          ["A low temperature, like 0.2, makes the top token even more likely.", "Temperature thấp, như 0,2, làm token đứng đầu càng có khả năng được chọn hơn."],
+          ["A high temperature, like 1.2, makes the probabilities flatter, so rare tokens appear more often.", "Temperature cao, như 1,2, làm phân phối phẳng hơn, nên token hiếm xuất hiện thường hơn."],
+          ["A temperature close to 0 behaves almost like greedy decoding.", "Temperature gần 0 hoạt động gần giống greedy decoding."]
+        ]},
+        {"t": "p", "s": [
+          ["Top-k sampling keeps only the k most likely tokens, for example 50, and removes the rest.", "Top-k sampling chỉ giữ k token có khả năng cao nhất, ví dụ 50, và bỏ phần còn lại."],
+          ["The problem is that a fixed k does not fit every step.", "Vấn đề là một giá trị k cố định không phù hợp với mọi bước."],
+          ["Sometimes only two tokens make sense, and sometimes two hundred do.", "Có lúc chỉ hai token là hợp lý, có lúc lại tới hai trăm token."],
+          ["Top-p sampling, also called nucleus sampling, fixes this.", "Top-p sampling, còn gọi là nucleus sampling, giải quyết điều này."],
+          ["It keeps the smallest group of tokens whose probabilities add up to at least p.", "Nó giữ nhóm token nhỏ nhất có tổng xác suất ít nhất bằng p."],
+          ["With p = 0.9, the group is small when the model is sure, and large when it is not.", "Với p = 0,9, nhóm sẽ nhỏ khi model chắc chắn, và lớn khi model không chắc."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: imagine choosing lunch from a menu ranked by how much you like each dish.", "Ví von: hãy tưởng tượng chọn món trưa từ thực đơn xếp theo mức bạn thích từng món."],
+          ["Greedy means you always order your number one dish.", "Greedy nghĩa là bạn luôn gọi món số một."],
+          ["Top-k means you pick randomly from your top five dishes.", "Top-k nghĩa là bạn chọn ngẫu nhiên trong năm món đầu."],
+          ["Top-p means you pick from the dishes that together cover 90% of your taste.", "Top-p nghĩa là bạn chọn trong các món mà cộng lại chiếm 90% khẩu vị của bạn."],
+          ["Temperature is your mood: low means safe choices, high means you want to try something new.", "Temperature là tâm trạng: thấp là chọn an toàn, cao là muốn thử món mới."]
+        ]}
+      ]
+    },
+    {
+      "h": ["A worked example and code", "Ví dụ cụ thể và code"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Go back to our three tokens with probabilities 0.5, 0.3 and 0.1.", "Quay lại ba token của chúng ta với xác suất 0,5, 0,3 và 0,1."],
+          ["Many rare tokens share the last 0.1.", "Nhiều token hiếm chia nhau 0,1 còn lại."],
+          ["With top-p = 0.8, the model keeps \"mat\" and \"floor\", because 0.5 + 0.3 = 0.8.", "Với top-p = 0,8, model giữ \"mat\" và \"floor\", vì 0,5 + 0,3 = 0,8."],
+          ["It then rescales them to 0.625 and 0.375 and samples from those two.", "Sau đó nó chuẩn hóa lại thành 0,625 và 0,375 rồi sampling trong hai token đó."],
+          ["Other settings also control the output.", "Các tham số khác cũng điều khiển output."],
+          ["Max tokens sets a hard limit on the answer length.", "Max tokens đặt giới hạn cứng cho độ dài câu trả lời."],
+          ["A stop sequence is a string, like \"\\n\\n\", that ends the answer when it appears.", "Stop sequence là một chuỗi, như \"\\n\\n\", kết thúc câu trả lời khi nó xuất hiện."],
+          ["A repetition penalty lowers the score of tokens that were already used.", "Repetition penalty giảm điểm của những token đã được dùng."]
+        ]},
+        {"t": "code", "lang": "python", "code": "from transformers import AutoModelForCausalLM, AutoTokenizer\n\ntok = AutoTokenizer.from_pretrained(\"Qwen/Qwen2.5-0.5B-Instruct\")\nmodel = AutoModelForCausalLM.from_pretrained(\"Qwen/Qwen2.5-0.5B-Instruct\")\ninputs = tok(\"Write a short slogan for a coffee shop:\", return_tensors=\"pt\")\n\n# greedy: same output every time\nout1 = model.generate(**inputs, max_new_tokens=30, do_sample=False)\n\n# sampling: varied output\nout2 = model.generate(**inputs, max_new_tokens=30, do_sample=True,\n                      temperature=0.8, top_k=50, top_p=0.9,\n                      repetition_penalty=1.1)\nprint(tok.decode(out2[0], skip_special_tokens=True))",
+         "cap": ["Greedy decoding versus sampling with temperature, top-k, top-p and a repetition penalty.", "So sánh greedy decoding với sampling dùng temperature, top-k, top-p và repetition penalty."]}
+      ]
+    },
+    {
+      "h": ["Pitfalls and good defaults", "Cạm bẫy và giá trị mặc định tốt"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["For extraction, JSON output or classification, use temperature 0 or a very low value.", "Với trích xuất, output JSON hay phân loại, dùng temperature 0 hoặc rất thấp."],
+          ["For creative writing or brainstorming, try temperature 0.7 to 1.0 with top-p around 0.9.", "Với viết sáng tạo hay brainstorm, thử temperature 0,7 đến 1,0 với top-p khoảng 0,9."],
+          ["Change temperature or top-p, but usually not both at the same time.", "Hãy đổi temperature hoặc top-p, nhưng thường không đổi cả hai cùng lúc."],
+          ["Temperature 0 does not always give exactly the same output on every server.", "Temperature 0 không phải lúc nào cũng cho output giống hệt nhau trên mọi server."],
+          ["A strong repetition penalty can block words that should repeat, like a name.", "Repetition penalty quá mạnh có thể chặn những từ cần lặp lại, như một cái tên."],
+          ["If max tokens is too small, the answer is cut in the middle, and the JSON may break.", "Nếu max tokens quá nhỏ, câu trả lời bị cắt giữa chừng, và JSON có thể bị hỏng."]
+        ]},
+        {"t": "p", "s": [
+          ["To sum up, the model only gives probabilities, and decoding makes the final choice.", "Tóm lại, model chỉ đưa ra xác suất, còn decoding đưa ra lựa chọn cuối cùng."],
+          ["Choose low randomness for exact tasks and more randomness for creative ones.", "Chọn độ ngẫu nhiên thấp cho task cần chính xác và cao hơn cho task sáng tạo."],
+          ["Always test your settings with your own eval set.", "Luôn kiểm tra các tham số của bạn bằng bộ eval của riêng bạn."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["The model outputs probabilities; the decoding method picks the actual token.", "Model đưa ra xác suất; phương pháp decoding chọn token thực sự."],
+    ["Greedy and beam search are stable but can be repetitive; sampling is more varied.", "Greedy và beam search ổn định nhưng dễ lặp lại; sampling đa dạng hơn."],
+    ["Temperature changes how flat the probabilities are; top-k and top-p cut off unlikely tokens.", "Temperature thay đổi độ phẳng của xác suất; top-k và top-p cắt bỏ token ít khả năng."],
+    ["Max tokens, stop sequences and repetition penalty control length and repetition.", "Max tokens, stop sequence và repetition penalty điều khiển độ dài và sự lặp lại."],
+    ["Use low temperature for exact tasks and higher temperature for creative tasks.", "Dùng temperature thấp cho task chính xác và cao hơn cho task sáng tạo."]
+  ],
+  "terms": [
+    {"w": "decoding", "pos": "n", "ipa": "/diːˈkoʊdɪŋ/", "en": "The rule a model uses to pick the next token from its probabilities.", "vi": "cách chọn token tiếp theo từ xác suất"},
+    {"w": "logit", "pos": "n", "ipa": "/ˈloʊdʒɪt/", "en": "A raw score the model gives to each possible next token.", "vi": "điểm thô model gán cho mỗi token"},
+    {"w": "softmax", "pos": "n", "ipa": "/ˈsɔːftmæks/", "en": "A function that turns scores into probabilities that add up to 1.", "vi": "hàm biến điểm thành xác suất có tổng bằng 1"},
+    {"w": "greedy decoding", "pos": "n", "ipa": "/ˈɡriːdi diːˈkoʊdɪŋ/", "en": "Always picking the token with the highest probability.", "vi": "luôn chọn token xác suất cao nhất"},
+    {"w": "beam search", "pos": "n", "ipa": "/biːm sɜːrtʃ/", "en": "Keeping several candidate sequences and picking the best full one.", "vi": "giữ nhiều chuỗi ứng viên và chọn chuỗi tốt nhất"},
+    {"w": "sampling", "pos": "n", "ipa": "/ˈsæmplɪŋ/", "en": "Picking the next token at random, following its probability.", "vi": "chọn token ngẫu nhiên theo xác suất"},
+    {"w": "temperature", "pos": "n", "ipa": "/ˈtemprətʃər/", "en": "A number that makes probabilities sharper (low) or flatter (high).", "vi": "tham số làm xác suất nhọn hơn (thấp) hoặc phẳng hơn (cao)"},
+    {"w": "top-k sampling", "pos": "n", "ipa": "/tɑːp keɪ ˈsæmplɪŋ/", "en": "Sampling only from the k most likely tokens.", "vi": "chỉ sampling trong k token có xác suất cao nhất"},
+    {"w": "top-p sampling", "pos": "n", "ipa": "/tɑːp piː ˈsæmplɪŋ/", "en": "Sampling from the smallest group of tokens whose probabilities add up to p.", "vi": "sampling trong nhóm token nhỏ nhất có tổng xác suất bằng p"},
+    {"w": "max tokens", "pos": "n", "ipa": "/mæks ˈtoʊkənz/", "en": "The largest number of tokens the model may generate in one answer.", "vi": "số token tối đa được sinh ra"},
+    {"w": "stop sequence", "pos": "n", "ipa": "/stɑːp ˈsiːkwəns/", "en": "A string that ends generation when it appears.", "vi": "chuỗi làm dừng việc sinh văn bản"},
+    {"w": "repetition penalty", "pos": "n", "ipa": "/ˌrepəˈtɪʃən ˈpenəlti/", "en": "A setting that lowers the score of tokens already used.", "vi": "tham số giảm điểm token đã xuất hiện"}
+  ],
+  "questions": [
+    {"q": "What happens when you set the temperature very close to 0?", "o": ["The output becomes fully random.", "The model can no longer stop.", "The decoding behaves almost like greedy decoding.", "Top-p is turned off forever."], "a": 2,
+     "vi": "Temperature gần 0 làm phân phối rất nhọn, token đứng đầu gần như luôn được chọn — giống greedy decoding."},
+    {"q": "Why is top-p often better than a fixed top-k?", "o": ["Top-p always keeps exactly 50 tokens.", "The number of kept tokens adapts to how sure the model is.", "Top-p does not use probabilities.", "Top-p makes the model train faster."], "a": 1,
+     "vi": "Top-p giữ nhóm nhỏ nhất có tổng xác suất ≥ p, nên khi model chắc chắn thì nhóm nhỏ, khi không chắc thì nhóm lớn; top-k cố định không thích ứng được."},
+    {"q": "With probabilities 0.5, 0.3 and 0.1 for the top tokens and top-p = 0.8, which tokens are kept?", "o": ["Only the first token.", "All tokens in the vocabulary.", "Only the third token.", "The first two tokens."], "a": 3,
+     "vi": "0,5 + 0,3 = 0,8 đã đạt p, nên chỉ giữ hai token đầu và chuẩn hóa lại thành 0,625 và 0,375."},
+    {"q": "Which setting fits a task that extracts fields into JSON?", "o": ["Low temperature, such as 0.", "Temperature 1.5 with top-p 1.0.", "A very strong repetition penalty.", "Max tokens set as small as possible."], "a": 0,
+     "vi": "Trích xuất JSON cần ổn định và chính xác nên dùng temperature thấp. Penalty mạnh có thể chặn tên/khóa lặp lại, max tokens quá nhỏ sẽ cắt hỏng JSON."}
+  ],
+  "interview": [
+    {"q": ["Users say our chatbot repeats itself. How would you fix it?", "Người dùng nói chatbot của chúng tôi hay lặp lại. Bạn sẽ sửa thế nào?"],
+     "a": ["First, I would check the decoding settings, because greedy decoding and very low temperature often cause loops. Then I would try sampling with a temperature around 0.7 and top-p around 0.9. If repetition stays, I would add a mild repetition penalty, like 1.1, not a strong one. I would also set a sensible max tokens and stop sequences. Finally, I would compare the old and new settings on our eval set.", "Đầu tiên, tôi kiểm tra tham số decoding, vì greedy decoding và temperature rất thấp hay gây lặp. Sau đó tôi thử sampling với temperature khoảng 0,7 và top-p khoảng 0,9. Nếu vẫn lặp, tôi thêm repetition penalty nhẹ, như 1,1, chứ không đặt quá mạnh. Tôi cũng đặt max tokens và stop sequence hợp lý. Cuối cùng, tôi so sánh tham số cũ và mới trên bộ eval."]},
+    {"q": ["Can you explain the difference between temperature and top-p?", "Bạn giải thích được sự khác nhau giữa temperature và top-p không?"],
+     "a": ["Temperature changes the shape of the whole distribution: it divides the logits before softmax. Low values make the top token stronger, and high values make the distribution flatter. Top-p does not change the shape; it cuts off the unlikely tail. It keeps the smallest group of tokens whose probabilities add up to p. In practice, I tune one of them and keep the other at a common default.", "Temperature thay đổi hình dạng của toàn bộ phân phối: nó chia các logit trước softmax. Giá trị thấp làm token đứng đầu mạnh hơn, giá trị cao làm phân phối phẳng hơn. Top-p không đổi hình dạng; nó cắt bỏ phần đuôi ít khả năng. Nó giữ nhóm token nhỏ nhất có tổng xác suất bằng p. Thực tế, tôi chỉnh một trong hai và để cái còn lại ở giá trị mặc định phổ biến."]}
+  ],
+  "ref": [
+    ["How to generate text: using different decoding methods for language generation with Transformers — Patrick von Platen, Hugging Face", "https://huggingface.co/blog/how-to-generate"]
+  ]
+}
+]

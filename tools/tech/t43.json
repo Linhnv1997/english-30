@@ -1,0 +1,533 @@
+[
+ {
+  "id": "t43",
+  "track": "rag",
+  "level": 2,
+  "title": "Chunking for RAG: how to cut documents into good pieces",
+  "title_vi": "Chunking cho RAG: cắt tài liệu thành những mảnh tốt",
+  "tldr": [
+   "Chunking splits long documents into small pieces before embedding, and the size, overlap, method and metadata of those pieces decide how well your RAG system can find the right answer.",
+   "Chunking chia tài liệu dài thành các mảnh nhỏ trước khi embedding, và kích thước, độ chồng lấn, cách cắt cùng metadata của các mảnh đó quyết định hệ thống RAG tìm đúng câu trả lời tốt đến đâu."
+  ],
+  "sections": [
+   {
+    "h": [
+     "The bot found the wrong page",
+     "Bot tìm nhầm trang"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "You build a RAG chatbot for your company handbook.",
+        "Bạn làm một chatbot RAG cho sổ tay nội bộ của công ty."
+       ],
+       [
+        "A user asks how many days of leave a new employee gets.",
+        "Một người dùng hỏi nhân viên mới được bao nhiêu ngày nghỉ phép."
+       ],
+       [
+        "The bot answers with a long text about the office dress code.",
+        "Bot lại trả lời bằng một đoạn dài về quy định trang phục ở văn phòng."
+       ],
+       [
+        "The model is fine, and the embeddings are fine too.",
+        "Model không có vấn đề, embedding cũng ổn."
+       ],
+       [
+        "The real problem is how you cut the handbook into pieces.",
+        "Vấn đề thật sự là cách bạn cắt cuốn sổ tay thành từng mảnh."
+       ],
+       [
+        "This step is called chunking, and it is often the easiest place to win quality.",
+        "Bước này gọi là chunking, và thường là chỗ dễ nhất để cải thiện chất lượng."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "What chunking is and why we need it",
+     "Chunking là gì và vì sao cần nó"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "In RAG, we do not search whole documents.",
+        "Trong RAG, ta không tìm kiếm trên cả tài liệu."
+       ],
+       [
+        "We split each document into smaller pieces called chunks.",
+        "Ta chia mỗi tài liệu thành các mảnh nhỏ hơn gọi là chunk."
+       ],
+       [
+        "Then an embedding model turns each chunk into a vector, a list of numbers that holds its meaning.",
+        "Sau đó một embedding model biến mỗi chunk thành một vector, tức một dãy số mang ý nghĩa của nó."
+       ],
+       [
+        "At question time, we embed the question and return the chunks with the closest vectors.",
+        "Khi có câu hỏi, ta embed câu hỏi và trả về các chunk có vector gần nhất."
+       ],
+       [
+        "This search step is called retrieval.",
+        "Bước tìm kiếm này gọi là retrieval."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "There are two reasons to cut documents.",
+        "Có hai lý do để cắt tài liệu."
+       ],
+       [
+        "First, an embedding model has a size limit, often 512 or 8,192 tokens.",
+        "Thứ nhất, embedding model có giới hạn độ dài, thường là 512 hoặc 8.192 token."
+       ],
+       [
+        "A token is a small piece of text, about three quarters of an English word.",
+        "Token là một mẩu văn bản nhỏ, khoảng ba phần tư một từ tiếng Anh."
+       ],
+       [
+        "Second, one vector for a 50-page file mixes many topics, so it matches no question well.",
+        "Thứ hai, một vector cho file 50 trang trộn quá nhiều chủ đề, nên không khớp tốt với câu hỏi nào."
+       ],
+       [
+        "A good chunk is big enough to hold one complete idea, but small enough to stay on one topic.",
+        "Một chunk tốt đủ lớn để chứa trọn một ý, nhưng đủ nhỏ để chỉ nói về một chủ đề."
+       ],
+       [
+        "A simple test is this: a person should understand the chunk without reading the text around it.",
+        "Một phép thử đơn giản: người đọc phải hiểu được chunk mà không cần đọc phần xung quanh."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: chunking is like making study cards from a thick textbook.",
+        "Ví von: chunking giống như làm thẻ học bài từ một cuốn giáo trình dày."
+       ],
+       [
+        "If each card holds a whole chapter, you can never find one fact quickly.",
+        "Nếu mỗi thẻ chứa cả một chương, bạn sẽ không bao giờ tìm nhanh được một ý."
+       ],
+       [
+        "If each card holds half a sentence, the cards make no sense alone.",
+        "Nếu mỗi thẻ chỉ có nửa câu, các thẻ đứng riêng sẽ chẳng có nghĩa gì."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Four common ways to split",
+     "Bốn cách cắt phổ biến"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Fixed-size chunking cuts the text every N tokens, and it is the easiest place to start.",
+        "Fixed-size chunking cắt văn bản sau mỗi N token, và là điểm khởi đầu dễ nhất."
+       ],
+       [
+        "Recursive splitting tries big breaks first, like paragraphs, and uses smaller breaks only when a piece is too long.",
+        "Recursive splitting thử các điểm ngắt lớn trước như đoạn văn, và chỉ dùng điểm ngắt nhỏ hơn khi mảnh còn quá dài."
+       ],
+       [
+        "Structure-based chunking follows the shape of the document, such as Markdown headings, HTML tags or code blocks.",
+        "Structure-based chunking đi theo cấu trúc của tài liệu, như heading Markdown, thẻ HTML hay khối code."
+       ],
+       [
+        "Semantic chunking embeds groups of sentences and starts a new chunk where the meaning changes a lot.",
+        "Semantic chunking embed từng nhóm câu và bắt đầu chunk mới ở chỗ ý nghĩa thay đổi nhiều."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Fixed-size chunking is fast, but it often cuts a sentence or a table in half.",
+        "Fixed-size chunking nhanh, nhưng hay cắt đôi một câu hoặc một bảng."
+       ],
+       [
+        "Recursive splitting is the default in many tools, because it keeps paragraphs together when it can.",
+        "Recursive splitting là mặc định ở nhiều công cụ, vì nó giữ các đoạn văn nguyên vẹn khi có thể."
+       ],
+       [
+        "For manuals, wikis and docs, splitting by headings usually works best, because each section already has one topic.",
+        "Với tài liệu hướng dẫn, wiki và docs, cắt theo heading thường tốt nhất, vì mỗi mục vốn đã có một chủ đề."
+       ],
+       [
+        "Semantic chunking can give cleaner topics, but it costs more and is still quite experimental.",
+        "Semantic chunking có thể cho chủ đề gọn hơn, nhưng tốn kém hơn và vẫn còn khá thử nghiệm."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Chunk size and overlap, with numbers",
+     "Kích thước chunk và overlap, tính bằng con số"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Two numbers control most of the result: chunk size and overlap.",
+        "Hai con số quyết định phần lớn kết quả: kích thước chunk và overlap."
+       ],
+       [
+        "Overlap means that each chunk repeats the last few tokens of the previous chunk.",
+        "Overlap nghĩa là mỗi chunk lặp lại vài token cuối của chunk trước."
+       ],
+       [
+        "It helps when an important sentence sits right on a border between two chunks.",
+        "Nó có ích khi một câu quan trọng nằm ngay ranh giới giữa hai chunk."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Let us take a handbook of 10,000 tokens.",
+        "Lấy ví dụ một cuốn sổ tay dài 10.000 token."
+       ],
+       [
+        "With chunks of 500 tokens and an overlap of 50, each chunk starts 450 tokens after the last.",
+        "Với chunk size 500 và overlap 50, mỗi chunk mới bắt đầu sau chunk trước 450 token."
+       ],
+       [
+        "That gives about 23 chunks and 11,500 stored tokens, so overlap adds about 15% to the cost.",
+        "Kết quả là khoảng 23 chunk và 11.500 token được lưu, nên overlap làm chi phí tăng khoảng 15%."
+       ],
+       [
+        "If you retrieve the top 5 chunks, the model reads about 2,500 tokens of context for each question.",
+        "Nếu lấy top 5 chunk, model đọc khoảng 2.500 token context cho mỗi câu hỏi."
+       ],
+       [
+        "With 128-token chunks, you get precise matches, but each piece may miss the needed detail.",
+        "Với chunk 128 token, bạn khớp rất chính xác, nhưng mỗi mảnh có thể thiếu chi tiết cần thiết."
+       ],
+       [
+        "With 1,024-token chunks, you keep more context, but the prompt gets longer and the vector gets less focused.",
+        "Với chunk 1.024 token, bạn giữ được nhiều context hơn, nhưng prompt dài hơn và vector kém tập trung hơn."
+       ],
+       [
+        "There is no magic number, so test a few sizes, such as 256, 512 and 1,024, on real questions.",
+        "Không có con số thần kỳ, nên hãy thử vài kích thước như 256, 512 và 1.024 trên các câu hỏi thật."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "from langchain_text_splitters import RecursiveCharacterTextSplitter\n\nsplitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(\n    encoding_name=\"cl100k_base\",\n    chunk_size=500,       # max tokens per chunk\n    chunk_overlap=50,     # tokens shared with the previous chunk\n    separators=[\"\\n## \", \"\\n\\n\", \"\\n\", \". \", \" \"],\n)\n\ntext = open(\"handbook.md\").read()\nchunks = []\nfor i, piece in enumerate(splitter.split_text(text)):\n    chunks.append({\n        \"text\": piece,\n        \"metadata\": {\"source\": \"handbook.md\", \"chunk_id\": i, \"updated\": \"2026-11-02\"},\n    })\nprint(len(chunks), \"chunks\")  # about 23 for a 10,000-token file",
+      "cap": [
+       "A recursive splitter that counts tokens, prefers heading and paragraph breaks, and stores metadata with every chunk.",
+       "Một splitter dạng recursive đếm theo token, ưu tiên ngắt ở heading và đoạn văn, và lưu metadata cùng mỗi chunk."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Keep the metadata",
+     "Giữ lại metadata"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A chunk is more than its text.",
+        "Một chunk không chỉ là phần chữ của nó."
+       ],
+       [
+        "Metadata is extra information stored next to the chunk, such as the file name, section title, page number and date.",
+        "Metadata là thông tin đi kèm được lưu cạnh chunk, như tên file, tiêu đề mục, số trang và ngày cập nhật."
+       ],
+       [
+        "With metadata, the bot can show a source link, so users can check the answer.",
+        "Có metadata, bot có thể hiện link nguồn để người dùng kiểm tra câu trả lời."
+       ],
+       [
+        "You can also filter before the search, for example only documents from 2026 or only the HR folder.",
+        "Bạn cũng có thể lọc trước khi tìm, ví dụ chỉ tài liệu năm 2026 hoặc chỉ thư mục HR."
+       ],
+       [
+        "Many teams also add the section heading to the chunk text itself.",
+        "Nhiều team còn thêm heading của mục vào chính nội dung chunk."
+       ],
+       [
+        "A chunk that starts with 'Leave policy > New employees' is much easier to match than a bare paragraph.",
+        "Một chunk bắt đầu bằng 'Leave policy > New employees' dễ khớp hơn nhiều so với một đoạn văn trơn."
+       ],
+       [
+        "Storing the chunk ID also lets you fetch the neighbour chunks when the model needs more context.",
+        "Lưu chunk ID còn giúp bạn lấy thêm các chunk bên cạnh khi model cần nhiều context hơn."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Common mistakes",
+     "Những lỗi thường gặp"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Counting characters instead of tokens, so chunks are longer than the embedding model can read.",
+        "Đếm theo ký tự thay vì token, khiến chunk dài hơn mức embedding model đọc được."
+       ],
+       [
+        "Cutting tables and code blocks in the middle, which makes both halves useless.",
+        "Cắt ngang bảng và khối code, khiến cả hai nửa đều vô dụng."
+       ],
+       [
+        "Using the same chunk size for chat messages, PDFs and source code.",
+        "Dùng cùng một chunk size cho tin nhắn chat, PDF và mã nguồn."
+       ],
+       [
+        "Forgetting to clean PDF headers, footers and page numbers before splitting.",
+        "Quên dọn header, footer và số trang của PDF trước khi cắt."
+       ],
+       [
+        "Changing the chunk size without re-running your test questions.",
+        "Đổi chunk size mà không chạy lại bộ câu hỏi test."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Chunking looks like a boring step, but it shapes everything that comes after it.",
+        "Chunking trông như một bước nhàm chán, nhưng nó định hình mọi thứ phía sau."
+       ],
+       [
+        "Start with recursive splitting at about 500 tokens with a small overlap.",
+        "Hãy bắt đầu với recursive splitting khoảng 500 token và một chút overlap."
+       ],
+       [
+        "Use headings when your documents have them, and always keep metadata.",
+        "Dùng heading khi tài liệu có sẵn, và luôn giữ metadata."
+       ],
+       [
+        "Then measure on real questions and change one setting at a time.",
+        "Sau đó đo trên câu hỏi thật và mỗi lần chỉ đổi một thiết lập."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "A good chunk holds one complete idea and makes sense on its own.",
+    "Một chunk tốt chứa trọn một ý và tự nó có nghĩa."
+   ],
+   [
+    "Recursive or heading-based splitting is a better default than plain fixed-size cuts.",
+    "Cắt recursive hoặc theo heading là mặc định tốt hơn cắt cố định đơn thuần."
+   ],
+   [
+    "Chunk size is a trade-off between precise matches and enough context; overlap adds cost.",
+    "Chunk size là sự đánh đổi giữa khớp chính xác và đủ context; overlap làm tăng chi phí."
+   ],
+   [
+    "Store metadata such as source, section and date for citations and filters.",
+    "Lưu metadata như nguồn, mục và ngày để trích dẫn và lọc."
+   ],
+   [
+    "Test several sizes on real questions instead of guessing.",
+    "Thử nhiều kích thước trên câu hỏi thật thay vì đoán."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "chunk",
+    "pos": "n",
+    "ipa": "/tʃʌŋk/",
+    "en": "A small piece of a document that is embedded and searched on its own.",
+    "vi": "mảnh nhỏ của tài liệu được embed và tìm kiếm riêng"
+   },
+   {
+    "w": "chunking",
+    "pos": "n",
+    "ipa": "/ˈtʃʌŋkɪŋ/",
+    "en": "The step of splitting documents into chunks before indexing them.",
+    "vi": "bước chia tài liệu thành các chunk trước khi index"
+   },
+   {
+    "w": "embedding model",
+    "pos": "n",
+    "ipa": "/ɪmˈbedɪŋ ˈmɒdl/",
+    "en": "A model that turns text into a vector of numbers that holds its meaning.",
+    "vi": "model biến văn bản thành vector số mang ý nghĩa"
+   },
+   {
+    "w": "vector",
+    "pos": "n",
+    "ipa": "/ˈvektə/",
+    "en": "A list of numbers; texts with close vectors have similar meaning.",
+    "vi": "dãy số; văn bản có vector gần nhau thì nghĩa gần nhau"
+   },
+   {
+    "w": "retrieval",
+    "pos": "n",
+    "ipa": "/rɪˈtriːvl/",
+    "en": "Finding the chunks that best match a question.",
+    "vi": "việc tìm các chunk khớp nhất với câu hỏi"
+   },
+   {
+    "w": "token",
+    "pos": "n",
+    "ipa": "/ˈtəʊkən/",
+    "en": "A small unit of text that models read, about 0.75 of an English word.",
+    "vi": "đơn vị văn bản nhỏ mà model đọc, khoảng 0,75 từ tiếng Anh"
+   },
+   {
+    "w": "fixed-size chunking",
+    "pos": "n",
+    "ipa": "/fɪkst saɪz ˈtʃʌŋkɪŋ/",
+    "en": "Cutting text every N tokens without looking at its structure.",
+    "vi": "cắt văn bản sau mỗi N token, không xét cấu trúc"
+   },
+   {
+    "w": "recursive splitting",
+    "pos": "n",
+    "ipa": "/rɪˈkɜːsɪv ˈsplɪtɪŋ/",
+    "en": "Splitting on big breaks first, then smaller ones, until each piece is short enough.",
+    "vi": "cắt ở điểm ngắt lớn trước, rồi nhỏ dần, đến khi mảnh đủ ngắn"
+   },
+   {
+    "w": "structure-based chunking",
+    "pos": "n",
+    "ipa": "/ˈstrʌktʃə beɪst ˈtʃʌŋkɪŋ/",
+    "en": "Splitting by the document's own parts, such as headings or HTML tags.",
+    "vi": "cắt theo các phần sẵn có của tài liệu như heading hay thẻ HTML"
+   },
+   {
+    "w": "semantic chunking",
+    "pos": "n",
+    "ipa": "/sɪˈmæntɪk ˈtʃʌŋkɪŋ/",
+    "en": "Starting a new chunk where the meaning of the sentences changes.",
+    "vi": "bắt đầu chunk mới ở chỗ ý nghĩa các câu thay đổi"
+   },
+   {
+    "w": "overlap",
+    "pos": "n",
+    "ipa": "/ˈəʊvəlæp/",
+    "en": "Tokens that two neighbour chunks share, so ideas on a border are not lost.",
+    "vi": "phần token hai chunk liền kề dùng chung, để ý ở ranh giới không bị mất"
+   },
+   {
+    "w": "metadata",
+    "pos": "n",
+    "ipa": "/ˈmetədeɪtə/",
+    "en": "Extra data stored with a chunk, like source, section and date.",
+    "vi": "dữ liệu đi kèm chunk như nguồn, mục và ngày"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why is one vector for a whole 50-page document a bad idea?",
+    "o": [
+     "Vectors cannot store more than 100 numbers.",
+     "It mixes many topics, so it does not match any single question well.",
+     "The vector database refuses large files.",
+     "It makes the LLM answer in the wrong language."
+    ],
+    "a": 1,
+    "vi": "Một vector cho cả file dài trộn nhiều chủ đề nên không khớp tốt câu hỏi cụ thể nào; ngoài ra còn vượt giới hạn token của embedding model."
+   },
+   {
+    "q": "A 10,000-token file uses chunk size 500 and overlap 50. What happens if you raise the overlap to 250?",
+    "o": [
+     "Fewer chunks and lower cost.",
+     "No change in the number of chunks.",
+     "The chunks become shorter than 250 tokens.",
+     "More chunks, more stored tokens and higher embedding cost."
+    ],
+    "a": 3,
+    "vi": "Overlap lớn hơn làm bước nhảy giữa các chunk ngắn lại (250 token), nên số chunk gần gấp đôi và chi phí lưu trữ/embedding tăng."
+   },
+   {
+    "q": "Which method is usually best for a wiki with clear Markdown headings?",
+    "o": [
+     "Structure-based chunking by headings.",
+     "Fixed-size chunking every 100 characters.",
+     "No chunking at all.",
+     "Random splitting."
+    ],
+    "a": 0,
+    "vi": "Mỗi mục dưới heading thường đã có một chủ đề, nên cắt theo heading giữ được ý trọn vẹn và dễ thêm tiêu đề vào chunk."
+   },
+   {
+    "q": "Why should you store the section title and source file as metadata?",
+    "o": [
+     "It makes the embedding model faster.",
+     "It removes the need for overlap.",
+     "It lets you show citations and filter search results.",
+     "It reduces the chunk size to zero."
+    ],
+    "a": 2,
+    "vi": "Metadata cho phép hiện nguồn để người dùng kiểm tra, lọc theo thư mục/ngày, và lấy thêm chunk lân cận."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "How would you choose a chunk size for a new RAG project?",
+     "Bạn chọn chunk size cho một dự án RAG mới thế nào?"
+    ],
+    "a": [
+     "First, I look at the documents and the questions users will ask. Short factual questions need small chunks, while how-to questions need bigger ones. Then I start with recursive splitting at about 500 tokens and a 10% overlap, and I keep headings as metadata. Next, I build a small test set of real questions and compare 256, 512 and 1,024 tokens by recall. I keep the smallest size that still gives complete answers, because it is cheaper and more precise.",
+     "Đầu tiên, tôi xem tài liệu và các câu hỏi người dùng sẽ hỏi. Câu hỏi dữ kiện ngắn cần chunk nhỏ, còn câu hỏi kiểu hướng dẫn cần chunk lớn hơn. Sau đó tôi bắt đầu với recursive splitting khoảng 500 token và overlap 10%, giữ heading làm metadata. Tiếp theo, tôi làm một bộ test nhỏ từ câu hỏi thật và so sánh 256, 512 và 1.024 token theo recall. Tôi giữ kích thước nhỏ nhất mà vẫn cho câu trả lời đầy đủ, vì nó rẻ hơn và chính xác hơn."
+    ]
+   },
+   {
+    "q": [
+     "Your RAG system often returns half a table. How do you fix it?",
+     "Hệ thống RAG của bạn hay trả về nửa cái bảng. Bạn sửa thế nào?"
+    ],
+    "a": [
+     "The splitter is probably cutting by length without knowing the structure. I would parse the document first, for example to Markdown, so tables and code blocks become clear units. Then I would split by headings and never break inside a table. If a table is too big, I split it by rows and repeat the header row in each chunk. Finally, I would check the fix with the questions that failed before.",
+     "Có lẽ splitter đang cắt theo độ dài mà không biết cấu trúc. Tôi sẽ parse tài liệu trước, ví dụ sang Markdown, để bảng và khối code thành các đơn vị rõ ràng. Sau đó tôi cắt theo heading và không bao giờ cắt bên trong một bảng. Nếu bảng quá lớn, tôi chia theo hàng và lặp lại hàng tiêu đề trong mỗi chunk. Cuối cùng, tôi kiểm tra lại bằng các câu hỏi từng bị lỗi."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "Chunking Strategies for LLM Applications — Pinecone",
+    "https://www.pinecone.io/learn/chunking-strategies/"
+   ]
+  ]
+ }
+]

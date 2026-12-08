@@ -1,0 +1,163 @@
+[
+{
+  "id": "t55",
+  "track": "nlp",
+  "level": 2,
+  "title": "Why LLMs hallucinate and how to reduce it",
+  "title_vi": "Vì sao LLM bịa chuyện và cách giảm bớt",
+  "tldr": ["LLMs hallucinate because they are trained to write likely text, not true text, and you reduce it with grounding, citations, permission to say \"I don't know\", and automatic checks.", "LLM bịa chuyện vì chúng được train để viết văn bản có vẻ hợp lý, chứ không phải văn bản đúng, và bạn giảm điều này bằng grounding, trích dẫn, cho phép nói \"tôi không biết\", và các bước kiểm tra tự động."],
+  "sections": [
+    {
+      "h": ["A confident answer that is wrong", "Một câu trả lời tự tin nhưng sai"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A user asks your support bot about the refund policy.", "Một người dùng hỏi bot hỗ trợ của bạn về chính sách hoàn tiền."],
+          ["The bot says customers have 60 days to return a product.", "Bot nói khách hàng có 60 ngày để trả lại sản phẩm."],
+          ["The real policy says 30 days.", "Chính sách thật ghi là 30 ngày."],
+          ["The answer sounds clear, polite and sure, but it is simply false.", "Câu trả lời nghe rõ ràng, lịch sự và chắc chắn, nhưng đơn giản là sai."],
+          ["This is called a hallucination: the model produces content that is not true or not supported by its sources.", "Đây gọi là hallucination: model tạo ra nội dung không đúng hoặc không có căn cứ trong nguồn."],
+          ["Every team that ships an LLM feature meets this problem sooner or later.", "Mọi team đưa tính năng LLM ra sản phẩm sớm hay muộn đều gặp vấn đề này."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Two kinds of hallucination", "Hai loại hallucination"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["It helps to split hallucinations into two groups.", "Sẽ dễ hơn nếu chia hallucination thành hai nhóm."],
+          ["An in-context hallucination happens when the answer does not match the documents you gave in the prompt.", "In-context hallucination xảy ra khi câu trả lời không khớp với tài liệu bạn đưa vào prompt."],
+          ["For example, the prompt contains the policy, but the model still writes 60 days.", "Ví dụ, prompt có chứa chính sách, nhưng model vẫn viết 60 ngày."],
+          ["An extrinsic hallucination happens when the answer does not match facts about the world.", "Extrinsic hallucination xảy ra khi câu trả lời không khớp với sự thật về thế giới."],
+          ["For example, the model invents a research paper with a real-looking title and fake authors.", "Ví dụ, model bịa ra một bài báo khoa học với tiêu đề trông như thật và tác giả giả."],
+          ["The fixes are a little different, so it is useful to know which kind you are seeing.", "Cách sửa hơi khác nhau, nên biết mình đang gặp loại nào sẽ có ích."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Why it happens", "Vì sao nó xảy ra"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["An LLM is trained to predict the next token, which is a small piece of text.", "LLM được train để đoán token tiếp theo, tức là một mẩu văn bản nhỏ."],
+          ["The training goal rewards text that looks likely, not text that is true.", "Mục tiêu train thưởng cho văn bản trông có vẻ hợp lý, chứ không phải văn bản đúng."],
+          ["The training data from the web also contains old, missing and wrong information.", "Dữ liệu train từ web cũng chứa thông tin cũ, thiếu và sai."],
+          ["Rare facts are the most dangerous, because the model saw them only a few times.", "Các sự thật hiếm gặp là nguy hiểm nhất, vì model chỉ thấy chúng vài lần."],
+          ["Fine-tuning can make things worse.", "Fine-tune có thể làm mọi thứ tệ hơn."],
+          ["Research by Gekhman and others found that models learn new facts slowly during fine-tuning.", "Nghiên cứu của Gekhman và cộng sự cho thấy model học sự thật mới rất chậm khi fine-tune."],
+          ["When they finally learn them, they also start to hallucinate more on other questions.", "Khi cuối cùng học được, chúng cũng bắt đầu bịa nhiều hơn ở các câu hỏi khác."],
+          ["Finally, the model is rarely trained to say \"I don't know\", so it guesses instead.", "Cuối cùng, model hiếm khi được train để nói \"tôi không biết\", nên nó đoán thay vì thừa nhận."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: an LLM is like a student who gets exam points for any answer, but loses nothing for wrong ones.", "Ví von: LLM giống một học sinh trong phòng thi được điểm khi viết gì đó, nhưng không bị trừ điểm khi viết sai."],
+          ["Of course the student writes a confident guess instead of leaving the answer empty.", "Dĩ nhiên học sinh sẽ viết một câu đoán tự tin thay vì để trống."]
+        ]}
+      ]
+    },
+    {
+      "h": ["How to reduce it", "Cách giảm bớt"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Use grounding: give the model the right documents with RAG, so it answers from sources, not from memory.", "Dùng grounding: đưa cho model đúng tài liệu bằng RAG, để nó trả lời từ nguồn chứ không phải từ trí nhớ."],
+          ["Ask for citations, so every claim points to a document ID that your code can check.", "Yêu cầu trích dẫn, để mỗi khẳng định trỏ đến một ID tài liệu mà code của bạn có thể kiểm tra."],
+          ["Allow the model to say \"I don't know\" and make this clear in the system prompt.", "Cho phép model nói \"tôi không biết\" và ghi rõ điều này trong system prompt."],
+          ["Use a low temperature for factual tasks, because random sampling adds random errors.", "Dùng temperature thấp cho các tác vụ về sự thật, vì sampling ngẫu nhiên tạo thêm lỗi ngẫu nhiên."],
+          ["Add a verification step, where the model checks its own draft with short, separate questions.", "Thêm bước kiểm chứng, nơi model tự kiểm tra bản nháp bằng các câu hỏi ngắn, riêng rẽ."]
+        ]},
+        {"t": "p", "s": [
+          ["The last idea is called Chain-of-Verification.", "Ý tưởng cuối được gọi là Chain-of-Verification."],
+          ["The model writes a draft, plans a few check questions, answers each one alone, and then fixes the draft.", "Model viết bản nháp, lên vài câu hỏi kiểm tra, trả lời từng câu riêng, rồi sửa bản nháp."],
+          ["Answering each check alone works better, because the model does not just copy its first mistake.", "Trả lời từng câu riêng hiệu quả hơn, vì model không chỉ chép lại lỗi đầu tiên của mình."]
+        ]},
+        {"t": "code", "lang": "python", "code": "SYSTEM = \"\"\"Answer ONLY from the documents below.\nAfter each sentence, cite the source like [doc-2].\nIf the documents do not contain the answer, reply exactly: I don't know.\"\"\"\n\ndef build_prompt(question, docs):\n    context = \"\\n\".join(f\"[doc-{i}] {d}\" for i, d in enumerate(docs))\n    return f\"{context}\\n\\nQuestion: {question}\"\n\nanswer = llm.chat(system=SYSTEM, user=build_prompt(q, docs), temperature=0)\n\n# Simple check: every cited id must exist\ncited = set(re.findall(r\"\\[doc-(\\d+)\\]\", answer))\nif not cited or any(int(c) >= len(docs) for c in cited):\n    answer = \"I don't know.\"",
+         "cap": ["A grounded prompt with citations, plus a cheap code check that rejects answers without valid sources.", "Prompt có grounding và trích dẫn, kèm một bước kiểm tra rẻ bằng code để loại bỏ câu trả lời không có nguồn hợp lệ."]}
+      ]
+    },
+    {
+      "h": ["Detecting hallucinations with numbers", "Phát hiện hallucination bằng con số"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["You cannot fix what you do not measure.", "Bạn không thể sửa thứ mà bạn không đo."],
+          ["FActScore splits a long answer into small facts, called atomic facts, and checks each one against a source.", "FActScore chia một câu trả lời dài thành các sự thật nhỏ, gọi là atomic fact, và kiểm tra từng cái với một nguồn."],
+          ["If an answer has 20 facts and 15 are supported, its score is 15 / 20 = 0.75.", "Nếu câu trả lời có 20 sự thật và 15 cái có căn cứ, điểm của nó là 15 / 20 = 0,75."],
+          ["SelfCheckGPT uses a different idea that needs no database.", "SelfCheckGPT dùng một ý tưởng khác, không cần cơ sở dữ liệu."],
+          ["It asks the same question several times and compares the answers.", "Nó hỏi cùng một câu nhiều lần và so sánh các câu trả lời."],
+          ["If five samples all say 30 days, the fact is probably true.", "Nếu năm lần lấy mẫu đều nói 30 ngày, sự thật đó có lẽ đúng."],
+          ["If they say 30, 45 and 60 days, the model is probably guessing.", "Nếu chúng nói 30, 45 và 60 ngày, model có lẽ đang đoán."],
+          ["The TruthfulQA benchmark shows how big the gap can be.", "Benchmark TruthfulQA cho thấy khoảng cách có thể lớn thế nào."],
+          ["In the first tests, the best model was truthful on 58% of questions, while humans reached 94%.", "Trong các lần test đầu tiên, model tốt nhất chỉ trung thực ở 58% câu hỏi, còn con người đạt 94%."]
+        ]},
+        {"t": "p", "s": [
+          ["In a real product, you do not need a research tool on day one.", "Trong một sản phẩm thật, bạn không cần công cụ nghiên cứu ngay từ ngày đầu."],
+          ["Start with 50 to 100 real user questions and the correct answers.", "Hãy bắt đầu với 50 đến 100 câu hỏi thật của người dùng cùng câu trả lời đúng."],
+          ["Run them after every prompt change and count how many answers contain a false fact.", "Chạy chúng sau mỗi lần sửa prompt và đếm xem bao nhiêu câu trả lời chứa thông tin sai."],
+          ["This simple habit catches most problems before your users do.", "Thói quen đơn giản này bắt được phần lớn lỗi trước khi người dùng phát hiện."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Common pitfalls", "Những lỗi thường gặp"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["RAG does not solve everything, because bad retrieval gives the model the wrong documents.", "RAG không giải quyết được tất cả, vì retrieval kém sẽ đưa sai tài liệu cho model."],
+          ["Citations can also be fake, so always check that the cited text really supports the sentence.", "Trích dẫn cũng có thể là giả, nên luôn kiểm tra rằng đoạn được trích thật sự ủng hộ câu đó."],
+          ["A model that says \"I don't know\" too often is also a bad product, so measure both errors and refusals.", "Một model nói \"tôi không biết\" quá thường xuyên cũng là sản phẩm tồi, nên hãy đo cả lỗi lẫn số lần từ chối."],
+          ["Do not fine-tune new facts into a model and expect it to remember them well; put facts in RAG instead.", "Đừng fine-tune sự thật mới vào model rồi mong nó nhớ tốt; hãy đưa sự thật vào RAG."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Hallucination is not a rare bug; it comes from how LLMs are trained.", "Hallucination không phải lỗi hiếm gặp; nó đến từ cách LLM được train."],
+          ["You cannot remove it fully, but you can make it much rarer and easier to catch.", "Bạn không thể loại bỏ hoàn toàn, nhưng có thể làm nó hiếm hơn nhiều và dễ phát hiện hơn."],
+          ["Ground the model, ask for citations, allow \"I don't know\", and measure the results on a real test set.", "Hãy grounding cho model, yêu cầu trích dẫn, cho phép \"tôi không biết\", và đo kết quả trên một bộ test thật."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["LLMs are trained to write likely text, so they guess with confidence when they lack facts.", "LLM được train để viết văn bản có vẻ hợp lý, nên chúng đoán một cách tự tin khi thiếu thông tin."],
+    ["In-context hallucinations break the given documents; extrinsic ones break world facts.", "In-context hallucination đi ngược tài liệu được cung cấp; extrinsic hallucination đi ngược sự thật về thế giới."],
+    ["Grounding with RAG, citations, low temperature and permission to say \"I don't know\" reduce errors.", "Grounding bằng RAG, trích dẫn, temperature thấp và cho phép nói \"tôi không biết\" giúp giảm lỗi."],
+    ["FActScore checks small facts against sources, and SelfCheckGPT checks if samples agree.", "FActScore kiểm tra từng sự thật nhỏ với nguồn, còn SelfCheckGPT kiểm tra xem các mẫu có đồng ý với nhau không."],
+    ["Put new facts in retrieval, not in fine-tuning.", "Hãy đưa sự thật mới vào retrieval, không phải vào fine-tune."]
+  ],
+  "terms": [
+    {"w": "hallucination", "pos": "n", "ipa": "/həˌluːsɪˈneɪʃən/", "en": "Content from a model that is false or not supported by its sources.", "vi": "nội dung model tạo ra bị sai hoặc không có căn cứ"},
+    {"w": "in-context hallucination", "pos": "n", "ipa": "/ɪn ˈkɒntekst həˌluːsɪˈneɪʃən/", "en": "An answer that does not match the documents given in the prompt.", "vi": "câu trả lời không khớp với tài liệu trong prompt"},
+    {"w": "extrinsic hallucination", "pos": "n", "ipa": "/ekˈstrɪnsɪk həˌluːsɪˈneɪʃən/", "en": "An answer that does not match facts about the world.", "vi": "câu trả lời không khớp với sự thật về thế giới"},
+    {"w": "grounding", "pos": "n", "ipa": "/ˈɡraʊndɪŋ/", "en": "Giving the model trusted sources so it answers from them.", "vi": "cung cấp nguồn tin cậy để model trả lời dựa trên đó"},
+    {"w": "RAG", "pos": "n", "ipa": "/ræɡ/", "en": "Retrieval-augmented generation: search for documents, then let the model answer with them.", "vi": "tìm tài liệu trước rồi để model trả lời dựa trên tài liệu đó"},
+    {"w": "citation", "f": "citations", "pos": "n", "ipa": "/saɪˈteɪʃən/", "en": "A pointer from a sentence to the source that supports it.", "vi": "trích dẫn, chỉ ra nguồn ủng hộ một câu"},
+    {"w": "temperature", "pos": "n", "ipa": "/ˈtemprətʃər/", "en": "A setting that controls how random the model's word choice is.", "vi": "tham số điều chỉnh mức ngẫu nhiên khi model chọn từ"},
+    {"w": "Chain-of-Verification", "pos": "n", "ipa": "/tʃeɪn əv ˌverɪfɪˈkeɪʃən/", "en": "A method where the model checks its draft with separate questions and then fixes it.", "vi": "phương pháp model tự kiểm tra bản nháp bằng các câu hỏi riêng rồi sửa lại"},
+    {"w": "atomic fact", "f": "atomic facts", "pos": "n", "ipa": "/əˈtɒmɪk fækt/", "en": "One small claim that cannot be split further.", "vi": "một khẳng định nhỏ không thể chia nhỏ hơn"},
+    {"w": "FActScore", "pos": "n", "ipa": "/ˈfækt skɔːr/", "en": "A metric: the share of atomic facts in an answer that a source supports.", "vi": "chỉ số tỉ lệ sự thật nhỏ trong câu trả lời có nguồn ủng hộ"},
+    {"w": "SelfCheckGPT", "pos": "n", "ipa": "/self tʃek dʒiː piː tiː/", "en": "A method that detects hallucinations by checking if several samples agree.", "vi": "phương pháp phát hiện bịa chuyện bằng cách xem nhiều mẫu có khớp nhau không"},
+    {"w": "benchmark", "pos": "n", "ipa": "/ˈbentʃmɑːrk/", "en": "A fixed test set used to compare models.", "vi": "bộ test cố định để so sánh các model"}
+  ],
+  "questions": [
+    {"q": "Why do LLMs often give a confident wrong answer instead of saying \"I don't know\"?",
+     "o": ["They are trained to produce likely text and rarely trained to refuse", "They have no access to the prompt", "They always use temperature 2.0", "They cannot read numbers"], "a": 0,
+     "vi": "Mục tiêu train là đoán token tiếp theo có vẻ hợp lý, và model hiếm khi được dạy cách từ chối, nên nó đoán. Các lựa chọn khác không đúng với cách LLM hoạt động."},
+    {"q": "The prompt contains the refund policy (30 days), but the model answers 60 days. What kind of hallucination is this?",
+     "o": ["Extrinsic hallucination", "A tokenizer error", "In-context hallucination", "Overfitting"], "a": 2,
+     "vi": "Câu trả lời đi ngược tài liệu có sẵn trong prompt, nên đây là in-context hallucination. Extrinsic là khi sai so với sự thật về thế giới."},
+    {"q": "How does SelfCheckGPT decide if a fact may be hallucinated?",
+     "o": ["It searches Google for every word", "It asks a human expert", "It checks the model's training data", "It samples several answers and checks if they agree"], "a": 3,
+     "vi": "SelfCheckGPT lấy nhiều mẫu trả lời cho cùng câu hỏi; nếu chúng mâu thuẫn nhau thì model có lẽ đang đoán. Nó không cần cơ sở dữ liệu bên ngoài."},
+    {"q": "Your product needs the model to know a new price list. What is the safer choice?",
+     "o": ["Fine-tune the price list into the model", "Put the price list in a RAG index and ground the answers", "Raise the temperature", "Remove the system prompt"], "a": 1,
+     "vi": "Model học sự thật mới chậm khi fine-tune và có thể bịa nhiều hơn. Đưa dữ liệu vào RAG giúp trả lời có căn cứ và dễ cập nhật."}
+  ],
+  "interview": [
+    {"q": ["How would you reduce hallucinations in a customer support chatbot?", "Bạn sẽ giảm hallucination trong một chatbot hỗ trợ khách hàng như thế nào?"],
+     "a": ["First, I would ground the bot with RAG over the official help documents, so it answers from sources. Then I would ask for citations after each claim and check in code that the cited documents exist and support the text. I would also allow the bot to say \"I don't know\" and hand the case to a human. Finally, I would build a test set of real questions and track both the error rate and the refusal rate, because too many refusals also hurt users.", "Đầu tiên, tôi sẽ grounding cho bot bằng RAG trên tài liệu hướng dẫn chính thức, để nó trả lời từ nguồn. Sau đó tôi yêu cầu trích dẫn sau mỗi khẳng định và kiểm tra bằng code rằng tài liệu được trích có tồn tại và ủng hộ nội dung. Tôi cũng cho phép bot nói \"tôi không biết\" và chuyển cho người thật. Cuối cùng, tôi xây bộ test từ câu hỏi thật và theo dõi cả tỉ lệ lỗi lẫn tỉ lệ từ chối, vì từ chối quá nhiều cũng làm hại người dùng."]},
+    {"q": ["How can you measure hallucination automatically?", "Làm sao đo hallucination một cách tự động?"],
+     "a": ["One way is to split each answer into atomic facts and check each fact against a trusted source, like FActScore does. The score is the share of supported facts, so it is easy to compare versions. When I have no source, I can use a self-consistency check like SelfCheckGPT, which samples several answers and flags facts that change between samples. I would still check a small random sample by hand, to make sure the automatic judge agrees with people.", "Một cách là chia mỗi câu trả lời thành các atomic fact và kiểm tra từng cái với nguồn tin cậy, như FActScore làm. Điểm là tỉ lệ sự thật có căn cứ, nên dễ so sánh giữa các phiên bản. Khi không có nguồn, tôi có thể dùng kiểm tra tính nhất quán như SelfCheckGPT, lấy nhiều mẫu trả lời và đánh dấu những sự thật thay đổi giữa các mẫu. Tôi vẫn kiểm tra thủ công một mẫu ngẫu nhiên nhỏ, để chắc rằng bộ chấm tự động đồng ý với con người."]}
+  ],
+  "ref": [
+    ["Extrinsic Hallucinations in LLMs — Lilian Weng", "https://lilianweng.github.io/posts/2024-07-07-hallucination/"]
+  ]
+}
+]

@@ -1,0 +1,163 @@
+[
+{
+  "id": "t51",
+  "track": "apply",
+  "level": 2,
+  "title": "Seven patterns for building LLM systems",
+  "title_vi": "Bảy pattern để xây hệ thống LLM",
+  "tldr": ["A good LLM product is more than a prompt: it uses evals, RAG, fine-tuning, caching, guardrails, defensive UX and user feedback together.", "Một sản phẩm LLM tốt không chỉ là một prompt: nó kết hợp eval, RAG, fine-tuning, caching, guardrail, defensive UX và feedback của người dùng."],
+  "sections": [
+    {
+      "h": ["The demo works, but the product does not", "Demo chạy được, nhưng sản phẩm thì không"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["You build a chatbot in one afternoon, and the demo looks great.", "Bạn làm một chatbot trong một buổi chiều, và bản demo trông rất ổn."],
+          ["Then real users arrive.", "Rồi người dùng thật xuất hiện."],
+          ["The bot gives wrong facts, costs too much, and sometimes says strange things.", "Bot đưa ra thông tin sai, tốn quá nhiều tiền, và đôi khi nói những điều kỳ lạ."],
+          ["Nobody can tell if a new prompt made things better or worse.", "Không ai biết một prompt mới làm mọi thứ tốt hơn hay tệ hơn."],
+          ["Eugene Yan wrote about seven patterns that teams use to fix these problems.", "Eugene Yan đã viết về bảy pattern mà các team dùng để giải quyết những vấn đề này."],
+          ["In this article, we walk through each one in simple terms.", "Trong bài này, chúng ta sẽ đi qua từng pattern một cách đơn giản."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Measure first, then add knowledge", "Đo trước, rồi mới thêm kiến thức"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The first pattern is evals, which are tests that measure how well your system does its job.", "Pattern đầu tiên là eval, tức là các bài test đo xem hệ thống làm việc tốt đến đâu."],
+          ["Public benchmarks like MMLU are useful, but they do not test your own task.", "Các benchmark công khai như MMLU có ích, nhưng chúng không kiểm tra task của riêng bạn."],
+          ["So you build a small eval set: a prompt, some context, and the expected output.", "Vì vậy bạn tự xây một bộ eval nhỏ: một prompt, một ít context, và output mong đợi."],
+          ["Every time you change the model, the prompt or the temperature, you run the set again.", "Mỗi lần bạn đổi model, prompt hay temperature, bạn chạy lại bộ eval đó."],
+          ["You can also use a strong LLM as a judge, but watch for its biases.", "Bạn cũng có thể dùng một LLM mạnh làm giám khảo, nhưng cần để ý các thiên lệch của nó."],
+          ["For example, a judge often prefers the first answer it sees, or the longer answer.", "Ví dụ, giám khảo thường thích câu trả lời nó thấy đầu tiên, hoặc câu trả lời dài hơn."]
+        ]},
+        {"t": "p", "s": [
+          ["The second pattern is RAG, or retrieval-augmented generation.", "Pattern thứ hai là RAG, hay retrieval-augmented generation."],
+          ["The system first searches your documents, then puts the best pieces into the prompt.", "Hệ thống tìm trong tài liệu của bạn trước, rồi đưa những đoạn phù hợp nhất vào prompt."],
+          ["This gives the model fresh facts and reduces hallucination, which means making up false information.", "Cách này cho model thông tin mới và giảm hallucination, tức là việc bịa ra thông tin sai."],
+          ["It is also easy to update: you change the index, not the model.", "Nó cũng dễ cập nhật: bạn thay đổi index, không phải model."],
+          ["A good tip is hybrid search, which mixes keyword search with embedding search.", "Một mẹo hay là hybrid search, kết hợp tìm theo từ khóa với tìm theo embedding."],
+          ["Keywords find names and IDs well, while embeddings find words with similar meaning.", "Từ khóa tìm tên và ID tốt, còn embedding tìm được các từ có nghĩa tương tự."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Fine-tuning and caching", "Fine-tuning và caching"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The third pattern is fine-tuning, which means training an existing model a bit more on your own data.", "Pattern thứ ba là fine-tuning, tức là train thêm một model có sẵn trên dữ liệu của bạn."],
+          ["It helps when prompts are not enough, or when you want a small, cheap model for one task.", "Nó có ích khi prompt không đủ, hoặc khi bạn muốn một model nhỏ, rẻ cho một task."],
+          ["Methods like LoRA train only a small number of extra weights, so they need much less memory.", "Các phương pháp như LoRA chỉ train một số ít weight thêm vào, nên cần ít bộ nhớ hơn nhiều."],
+          ["With QLoRA, fine-tuning a 65B model went from over 780 GB of GPU memory to about 48 GB.", "Với QLoRA, fine-tune một model 65B giảm từ hơn 780 GB bộ nhớ GPU xuống khoảng 48 GB."]
+        ]},
+        {"t": "p", "s": [
+          ["The fourth pattern is caching, which means saving old answers and reusing them.", "Pattern thứ tư là caching, tức là lưu các câu trả lời cũ và dùng lại chúng."],
+          ["A cache hit returns in milliseconds instead of seconds, and it costs almost nothing.", "Một lần cache hit trả về trong vài mili giây thay vì vài giây, và gần như không tốn tiền."],
+          ["Caching works best when a few requests make up most of your traffic.", "Caching hiệu quả nhất khi một vài request chiếm phần lớn lượng truy cập."],
+          ["Be careful with a semantic cache, which matches questions by meaning.", "Hãy cẩn thận với semantic cache, loại cache so khớp câu hỏi theo nghĩa."],
+          ["A question about \"Mission Impossible 2\" could wrongly get the cached answer for part 3.", "Một câu hỏi về \"Mission Impossible 2\" có thể nhận nhầm câu trả lời đã cache của phần 3."],
+          ["Safer cache keys are fixed IDs, such as a product ID for a review summary.", "Key cache an toàn hơn là các ID cố định, ví dụ ID sản phẩm cho một bản tóm tắt review."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: an LLM system is like a restaurant kitchen.", "Ví von: một hệ thống LLM giống như bếp nhà hàng."],
+          ["Evals are the taste test, RAG is the fresh food from the market, and fine-tuning is training the chef.", "Eval là bước nếm thử, RAG là thực phẩm tươi từ chợ, còn fine-tuning là đào tạo đầu bếp."],
+          ["Caching is the soup you cook early, and guardrails are the check before a plate leaves the kitchen.", "Caching là nồi súp nấu sẵn, còn guardrail là bước kiểm tra trước khi đĩa ăn rời khỏi bếp."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Guardrails, defensive UX and feedback", "Guardrail, defensive UX và feedback"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The fifth pattern is guardrails, which are checks on the input and the output of the model.", "Pattern thứ năm là guardrail, tức là các bước kiểm tra input và output của model."],
+          ["A guardrail can check that the output is valid JSON, has the right fields, and is safe.", "Guardrail có thể kiểm tra output là JSON hợp lệ, có đủ trường cần thiết, và an toàn."],
+          ["If a check fails, the system can try again or return a safe default answer.", "Nếu kiểm tra thất bại, hệ thống có thể thử lại hoặc trả về một câu trả lời mặc định an toàn."]
+        ]},
+        {"t": "p", "s": [
+          ["The sixth pattern is defensive UX, which means designing the screen for the moments when the AI is wrong.", "Pattern thứ sáu là defensive UX, tức là thiết kế giao diện cho những lúc AI sai."],
+          ["Show a short note that the answer may contain mistakes.", "Hiển thị một ghi chú ngắn rằng câu trả lời có thể có lỗi."],
+          ["Show the sources, so users can check the facts themselves.", "Hiển thị nguồn, để người dùng tự kiểm tra thông tin."],
+          ["Make bad suggestions easy to ignore, like code hints that disappear when you keep typing.", "Làm cho gợi ý tệ dễ bị bỏ qua, như gợi ý code biến mất khi bạn tiếp tục gõ."]
+        ]},
+        {"t": "p", "s": [
+          ["The seventh pattern is collecting user feedback.", "Pattern thứ bảy là thu thập feedback từ người dùng."],
+          ["Explicit feedback is a thumbs up or thumbs down button.", "Feedback trực tiếp là nút thích hoặc không thích."],
+          ["Implicit feedback comes from actions, such as copying an answer or asking to regenerate it.", "Feedback gián tiếp đến từ hành động, ví dụ copy câu trả lời hoặc yêu cầu tạo lại."],
+          ["This data feeds back into your evals, your fine-tuning set and your guardrails.", "Dữ liệu này quay lại phục vụ bộ eval, bộ dữ liệu fine-tune và các guardrail của bạn."],
+          ["Over time, it becomes a data flywheel: more users give more data, and more data makes a better product.", "Theo thời gian, nó trở thành data flywheel: nhiều người dùng hơn cho nhiều dữ liệu hơn, và nhiều dữ liệu hơn tạo ra sản phẩm tốt hơn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["A small example in code", "Một ví dụ nhỏ bằng code"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Imagine a shop with 10,000 products and 50,000 review-summary requests per day.", "Hãy tưởng tượng một cửa hàng có 10.000 sản phẩm và 50.000 request tóm tắt review mỗi ngày."],
+          ["If you cache by product ID, you call the LLM at most 10,000 times, not 50,000.", "Nếu bạn cache theo ID sản phẩm, bạn gọi LLM tối đa 10.000 lần, chứ không phải 50.000."],
+          ["At $0.002 per call, that cuts the daily bill from $100 to $20 or less.", "Với giá 0,002 đô mỗi lần gọi, hóa đơn mỗi ngày giảm từ 100 đô xuống 20 đô hoặc ít hơn."],
+          ["The code below joins three patterns: a cache, a guardrail and a log for feedback.", "Đoạn code dưới đây kết hợp ba pattern: cache, guardrail và log để thu feedback."]
+        ]},
+        {"t": "code", "lang": "python", "code": "import json\n\ncache = {}\n\ndef summarize(product_id, reviews, llm, log):\n    if product_id in cache:              # caching by a safe key\n        return cache[product_id]\n    for attempt in range(2):\n        raw = llm(f\"Summarize as JSON with keys pros, cons: {reviews}\")\n        try:\n            out = json.loads(raw)        # guardrail: valid JSON\n            if {\"pros\", \"cons\"} <= out.keys():\n                cache[product_id] = out\n                log(product_id, raw)     # keep data for evals and feedback\n                return out\n        except json.JSONDecodeError:\n            pass\n    return {\"pros\": [], \"cons\": [], \"note\": \"Summary not available\"}",
+         "cap": ["A cached summary with a JSON check, one retry, a safe default and logging.", "Một hàm tóm tắt có cache, kiểm tra JSON, thử lại một lần, giá trị mặc định an toàn và ghi log."]}
+      ]
+    },
+    {
+      "h": ["Common mistakes and wrap-up", "Lỗi thường gặp và tổng kết"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Teams often skip evals and judge changes only by trying a few examples by hand.", "Các team thường bỏ qua eval và chỉ đánh giá thay đổi bằng cách thử vài ví dụ bằng tay."],
+          ["Teams fine-tune too early, before they have tried better prompts and RAG.", "Các team fine-tune quá sớm, trước khi thử prompt tốt hơn và RAG."],
+          ["A semantic cache with a loose threshold returns confident but wrong answers.", "Một semantic cache với ngưỡng lỏng sẽ trả về câu trả lời tự tin nhưng sai."],
+          ["Logs without user feedback cannot tell you which answers were actually good.", "Log mà không có feedback của người dùng thì không cho bạn biết câu trả lời nào thực sự tốt."]
+        ]},
+        {"t": "p", "s": [
+          ["These seven patterns work best together, not alone.", "Bảy pattern này hiệu quả nhất khi đi cùng nhau, không phải riêng lẻ."],
+          ["Start with evals, add RAG and guardrails, and design the UX for mistakes.", "Bắt đầu với eval, thêm RAG và guardrail, và thiết kế UX cho các lỗi có thể xảy ra."],
+          ["Then let user feedback guide what you improve next.", "Sau đó để feedback của người dùng dẫn đường cho việc cải thiện tiếp theo."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Build your own small eval set first, and run it after every change.", "Hãy xây bộ eval nhỏ của riêng bạn trước, và chạy nó sau mỗi thay đổi."],
+    ["RAG adds fresh knowledge; fine-tuning changes how the model behaves on a task.", "RAG thêm kiến thức mới; fine-tuning thay đổi cách model hành xử trên một task."],
+    ["Cache by safe keys like IDs, and be careful with semantic caches.", "Cache theo key an toàn như ID, và cẩn thận với semantic cache."],
+    ["Guardrails and defensive UX plan for the moments when the model is wrong.", "Guardrail và defensive UX chuẩn bị cho những lúc model sai."],
+    ["User feedback turns into data for evals, fine-tuning and guardrails.", "Feedback của người dùng trở thành dữ liệu cho eval, fine-tuning và guardrail."]
+  ],
+  "terms": [
+    {"w": "eval", "f": "evals", "pos": "n", "ipa": "/ˈiːvæl/", "en": "A test that measures how well an AI system does its task.", "vi": "bài test đo chất lượng hệ thống AI"},
+    {"w": "benchmark", "f": "benchmarks", "pos": "n", "ipa": "/ˈbentʃmɑːrk/", "en": "A public, standard test used to compare models.", "vi": "bộ test chuẩn công khai để so sánh model"},
+    {"w": "RAG", "pos": "n", "ipa": "/ræɡ/", "en": "Retrieval-augmented generation: search documents first, then give the results to the model.", "vi": "tìm tài liệu trước rồi đưa vào prompt cho model"},
+    {"w": "hallucination", "pos": "n", "ipa": "/həˌluːsɪˈneɪʃən/", "en": "When a model makes up information that is not true.", "vi": "model bịa ra thông tin sai"},
+    {"w": "hybrid search", "pos": "n", "ipa": "/ˈhaɪbrɪd sɜːrtʃ/", "en": "Search that mixes keyword matching and embedding similarity.", "vi": "tìm kiếm kết hợp từ khóa và embedding"},
+    {"w": "fine-tuning", "pos": "n", "ipa": "/ˌfaɪn ˈtuːnɪŋ/", "en": "Training an existing model a little more on your own data.", "vi": "train thêm model có sẵn trên dữ liệu riêng"},
+    {"w": "LoRA", "pos": "n", "ipa": "/ˈlɔːrə/", "en": "A fine-tuning method that trains only small extra weight matrices.", "vi": "cách fine-tune chỉ train vài ma trận nhỏ thêm vào"},
+    {"w": "semantic cache", "pos": "n", "ipa": "/sɪˈmæntɪk kæʃ/", "en": "A cache that finds stored answers by meaning, not exact text.", "vi": "cache so khớp theo nghĩa thay vì chữ chính xác"},
+    {"w": "cache hit", "pos": "n", "ipa": "/kæʃ hɪt/", "en": "When the answer is already in the cache, so no model call is needed.", "vi": "khi câu trả lời đã có sẵn trong cache"},
+    {"w": "guardrail", "f": "guardrails", "pos": "n", "ipa": "/ˈɡɑːrdreɪl/", "en": "A check on model input or output that blocks bad or broken results.", "vi": "lớp kiểm tra input/output để chặn kết quả xấu"},
+    {"w": "defensive UX", "pos": "n", "ipa": "/dɪˈfensɪv ˌjuː ˈeks/", "en": "Interface design that helps users when the AI makes mistakes.", "vi": "thiết kế giao diện tính trước trường hợp AI sai"},
+    {"w": "implicit feedback", "pos": "n", "ipa": "/ɪmˈplɪsɪt ˈfiːdbæk/", "en": "Signals from user actions, such as copying or regenerating an answer.", "vi": "tín hiệu gián tiếp từ hành động của người dùng"},
+    {"w": "data flywheel", "pos": "n", "ipa": "/ˈdeɪtə ˈflaɪwiːl/", "en": "A loop where more users create more data, which makes the product better.", "vi": "vòng lặp: nhiều user → nhiều dữ liệu → sản phẩm tốt hơn"}
+  ],
+  "questions": [
+    {"q": "Why should you build your own eval set instead of only using public benchmarks?", "o": ["Public benchmarks are always wrong.", "Public benchmarks do not test your specific task and data.", "Your own eval set makes the model faster.", "Public benchmarks cannot be run on a GPU."], "a": 1,
+     "vi": "Benchmark công khai đo năng lực chung, không đo task cụ thể của bạn. Bộ eval riêng giúp phát hiện khi đổi model/prompt làm chất lượng tệ đi."},
+    {"q": "What is the main risk of a semantic cache?", "o": ["It is slower than calling the LLM.", "It only works with JSON output.", "It can never return a cache hit.", "It may return an answer for a similar but different question."], "a": 3,
+     "vi": "Semantic cache so khớp theo nghĩa, nên hai câu hỏi gần giống (Mission Impossible 2 và 3) có thể bị trả nhầm cùng một câu trả lời."},
+    {"q": "Which example is defensive UX?", "o": ["Showing the sources next to an AI answer so users can check them.", "Training the model with LoRA.", "Running the eval set every night.", "Storing summaries by product ID."], "a": 0,
+     "vi": "Defensive UX là thiết kế giao diện cho lúc AI sai: hiện nguồn, ghi chú có thể sai, cho phép bỏ qua gợi ý dễ dàng. Các lựa chọn khác là fine-tuning, eval và caching."},
+    {"q": "How does user feedback help the other patterns?", "o": ["It replaces the need for RAG.", "It makes the GPU cheaper.", "It gives data for evals, fine-tuning and guardrails.", "It removes all hallucinations."], "a": 2,
+     "vi": "Feedback (thích/không thích, copy, tạo lại) là dữ liệu thật để làm eval, fine-tune và cải thiện guardrail — đó là data flywheel."}
+  ],
+  "interview": [
+    {"q": ["Our LLM feature works in the demo but fails with real users. What would you do first?", "Tính năng LLM của chúng tôi chạy tốt khi demo nhưng lỗi với người dùng thật. Bạn sẽ làm gì trước tiên?"],
+     "a": ["First, I would look at real logs and collect fifty to a hundred failed cases. Then I would turn them into a small eval set with expected outputs, so every change can be measured. Next, I would fix the biggest problem type, for example adding RAG if the model lacks facts, or a JSON guardrail if the format breaks. I would also add a feedback button, so we keep getting new failure cases from users.", "Trước tiên, tôi sẽ xem log thật và thu thập năm mươi đến một trăm case lỗi. Sau đó tôi biến chúng thành một bộ eval nhỏ có output mong đợi, để mọi thay đổi đều đo được. Tiếp theo, tôi sửa nhóm lỗi lớn nhất, ví dụ thêm RAG nếu model thiếu thông tin, hoặc guardrail JSON nếu định dạng bị hỏng. Tôi cũng thêm nút feedback để liên tục nhận được case lỗi mới từ người dùng."]},
+    {"q": ["When would you choose RAG and when would you choose fine-tuning?", "Khi nào bạn chọn RAG và khi nào chọn fine-tuning?"],
+     "a": ["I choose RAG when the model needs facts that change often or are private, like company documents. RAG is easy to update, because I only change the index. I choose fine-tuning when the model must learn a style, a format or a narrow task, and prompts are not enough. Often I use both: fine-tuning for behaviour and RAG for knowledge, and I compare them with the same eval set.", "Tôi chọn RAG khi model cần thông tin hay thay đổi hoặc là dữ liệu riêng, như tài liệu công ty. RAG dễ cập nhật vì tôi chỉ cần đổi index. Tôi chọn fine-tuning khi model phải học một văn phong, một định dạng hay một task hẹp mà prompt không đủ. Thường thì tôi dùng cả hai: fine-tuning cho hành vi và RAG cho kiến thức, và so sánh chúng bằng cùng một bộ eval."]}
+  ],
+  "ref": [
+    ["Patterns for Building LLM-based Systems & Products — Eugene Yan", "https://eugeneyan.com/writing/llm-patterns/"]
+  ]
+}
+]

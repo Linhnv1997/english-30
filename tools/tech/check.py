@@ -7,7 +7,7 @@ from collections import Counter
 
 HERE = pathlib.Path(__file__).parent
 APP = HERE.parent.parent
-TRACKS = ["basics", "python", "nlp", "cv", "apply", "agent", "vibe", "train", "optimize", "deploy", "infra", "aws", "github"]
+TRACKS = ["basics", "python", "nlp", "cv", "apply", "rag", "eval", "agent", "vibe", "train", "optimize", "deploy", "infra", "aws", "github"]
 BLOCKS = {"p", "list", "note", "code"}
 
 
@@ -55,6 +55,8 @@ def check(x):
     if len(qs) != 4: e.append(f"{len(qs)} questions")
     for k, q in enumerate(qs, 1):
         if len(q.get("o", [])) != 4 or q.get("a") not in range(4) or not q.get("q") or not q.get("vi"): e.append(f"q{k} malformed")
+    for r in x.get("ref", []):
+        if not (pair(r) and r[1].startswith("https://")): e.append(f"ref {r}")
     iv = x.get("interview", [])
     if len(iv) != 2 or not all(pair(q.get("q")) and pair(q.get("a")) for q in iv): e.append("interview")
     return [f"{i}: {m}" for m in e], n

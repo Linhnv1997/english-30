@@ -1,0 +1,554 @@
+[
+ {
+  "id": "t44",
+  "track": "rag",
+  "level": 3,
+  "title": "Better retrieval: hybrid search, rerankers and contextual retrieval",
+  "title_vi": "Retrieval tốt hơn: hybrid search, reranker và contextual retrieval",
+  "tldr": [
+   "Vector search alone misses exact words and loses detail, so strong RAG systems combine BM25 and vectors, merge the lists with reciprocal rank fusion, rerank with a cross-encoder, and add context to each chunk before indexing.",
+   "Chỉ dùng vector search thì dễ bỏ sót từ khóa chính xác và mất chi tiết, nên các hệ thống RAG tốt kết hợp BM25 với vector, gộp danh sách bằng reciprocal rank fusion, rerank bằng cross-encoder, và thêm ngữ cảnh cho từng chunk trước khi index."
+  ],
+  "sections": [
+   {
+    "h": [
+     "When vector search is not enough",
+     "Khi vector search là chưa đủ"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A support engineer asks your RAG bot about error code TS-999.",
+        "Một kỹ sư support hỏi bot RAG của bạn về mã lỗi TS-999."
+       ],
+       [
+        "The bot returns chunks about other error codes and general network problems.",
+        "Bot trả về các chunk nói về mã lỗi khác và các sự cố mạng chung chung."
+       ],
+       [
+        "The right page exists, and it even contains the exact string TS-999.",
+        "Trang đúng có tồn tại, và nó còn chứa chính xác chuỗi TS-999."
+       ],
+       [
+        "So why did the search miss it?",
+        "Vậy tại sao việc tìm kiếm lại bỏ sót nó?"
+       ],
+       [
+        "Embeddings are good at meaning, but they are weak at rare words, product names and codes.",
+        "Embedding giỏi nắm ý nghĩa, nhưng yếu với từ hiếm, tên sản phẩm và các mã."
+       ],
+       [
+        "In this article, we fix retrieval in three steps: hybrid search, reranking and contextual retrieval.",
+        "Trong bài này, ta sửa retrieval qua ba bước: hybrid search, reranking và contextual retrieval."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Step 1: hybrid search",
+     "Bước 1: hybrid search"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "There are two main kinds of search.",
+        "Có hai kiểu tìm kiếm chính."
+       ],
+       [
+        "Keyword search scores chunks by the words they share with the query.",
+        "Keyword search chấm điểm chunk theo các từ chung với câu truy vấn."
+       ],
+       [
+        "The most common keyword method is BM25.",
+        "Phương pháp keyword phổ biến nhất là BM25."
+       ],
+       [
+        "BM25 gives high scores to rare matching words and low scores to common words like 'the'.",
+        "BM25 cho điểm cao với từ hiếm khớp được, và điểm thấp với từ phổ biến như 'the'."
+       ],
+       [
+        "Vector search, also called dense search, compares embeddings, so it finds text with the same meaning in different words.",
+        "Vector search, còn gọi là dense search, so sánh embedding, nên tìm được văn bản cùng ý nhưng khác chữ."
+       ],
+       [
+        "BM25 finds 'TS-999', while vectors find 'cannot log in' for the query 'login failed'.",
+        "BM25 tìm được 'TS-999', còn vector tìm được 'cannot log in' cho câu hỏi 'login failed'."
+       ],
+       [
+        "Hybrid search runs both searches and merges their results.",
+        "Hybrid search chạy cả hai kiểu tìm kiếm rồi gộp kết quả lại."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Merging is harder than it looks, because BM25 scores and cosine scores use very different scales.",
+        "Việc gộp khó hơn ta tưởng, vì điểm BM25 và điểm cosine dùng thang đo rất khác nhau."
+       ],
+       [
+        "A simple and strong answer is reciprocal rank fusion, or RRF.",
+        "Một cách đơn giản mà hiệu quả là reciprocal rank fusion, gọi tắt là RRF."
+       ],
+       [
+        "RRF ignores the raw scores and only uses the rank of each chunk in each list.",
+        "RRF bỏ qua điểm gốc và chỉ dùng thứ hạng của mỗi chunk trong từng danh sách."
+       ],
+       [
+        "Each list gives a chunk 1 / (k + rank) points, and k is usually 60.",
+        "Mỗi danh sách cho chunk 1 / (k + rank) điểm, với k thường là 60."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Here is a small example.",
+        "Đây là một ví dụ nhỏ."
+       ],
+       [
+        "Chunk A is first in BM25 and third in vector search, so it gets about 0.0323.",
+        "Chunk A đứng thứ nhất ở BM25 và thứ ba ở vector search, nên được khoảng 0,0323."
+       ],
+       [
+        "Chunk B is first in vector search but missing from BM25, so it gets only 0.0164.",
+        "Chunk B đứng đầu ở vector search nhưng không có trong BM25, nên chỉ được 0,0164."
+       ],
+       [
+        "A chunk that both methods like moves to the top, which is usually what we want.",
+        "Chunk được cả hai phương pháp ưa thích sẽ lên đầu, và đó thường là điều ta muốn."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Step 2: rerank with a cross-encoder",
+     "Bước 2: rerank bằng cross-encoder"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "An embedding model is a bi-encoder: it encodes the query and each chunk separately.",
+        "Embedding model là một bi-encoder: nó mã hóa câu hỏi và từng chunk một cách riêng rẽ."
+       ],
+       [
+        "This is fast, because chunk vectors are computed once, before any user asks.",
+        "Cách này nhanh, vì vector của chunk được tính sẵn một lần, trước khi có ai hỏi."
+       ],
+       [
+        "But each chunk is squeezed into one vector that does not know the question.",
+        "Nhưng mỗi chunk bị nén vào một vector không hề biết câu hỏi là gì."
+       ],
+       [
+        "A cross-encoder reads the query and one chunk together and outputs a relevance score.",
+        "Cross-encoder đọc câu hỏi và một chunk cùng lúc rồi trả ra điểm mức độ liên quan."
+       ],
+       [
+        "It is much more accurate, but it is far too slow to run over millions of chunks.",
+        "Nó chính xác hơn nhiều, nhưng quá chậm để chạy trên hàng triệu chunk."
+       ],
+       [
+        "So we use two stages: a fast search returns 50 to 150 candidates.",
+        "Nên ta dùng hai tầng: tìm kiếm nhanh trả về 50 đến 150 ứng viên."
+       ],
+       [
+        "Then a reranker keeps only the best 5 to 20.",
+        "Sau đó reranker chỉ giữ lại 5 đến 20 cái tốt nhất."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: hiring for a job works the same way.",
+        "Ví von: tuyển dụng cũng làm y như vậy."
+       ],
+       [
+        "A recruiter scans 500 CVs for keywords and skills in a few minutes.",
+        "Người tuyển dụng lướt 500 CV tìm từ khóa và kỹ năng trong vài phút."
+       ],
+       [
+        "Only the best 20 people get a real interview, which is slow but much more accurate.",
+        "Chỉ 20 người tốt nhất được phỏng vấn thật, chậm nhưng chính xác hơn nhiều."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Why not just send 100 chunks to the LLM and skip reranking?",
+        "Sao không gửi luôn 100 chunk cho LLM và bỏ qua reranking?"
+       ],
+       [
+        "Long prompts cost more, run slower, and models often ignore facts in the middle of a long context.",
+        "Prompt dài tốn tiền hơn, chạy chậm hơn, và model hay bỏ qua thông tin nằm giữa một context dài."
+       ],
+       [
+        "Reranking lets you search wide for recall but send only a short, clean context.",
+        "Reranking cho phép bạn tìm rộng để tăng recall nhưng chỉ gửi đi một context ngắn và sạch."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "from rank_bm25 import BM25Okapi\nfrom sentence_transformers import CrossEncoder\n\ndef rrf(rankings, k=60):\n    scores = {}\n    for ranking in rankings:                 # each ranking: list of chunk ids, best first\n        for rank, cid in enumerate(ranking, start=1):\n            scores[cid] = scores.get(cid, 0) + 1 / (k + rank)\n    return sorted(scores, key=scores.get, reverse=True)\n\nbm25 = BM25Okapi([c.lower().split() for c in chunks])\nkw = bm25.get_scores(query.lower().split()).argsort()[::-1][:50].tolist()\nvec = vector_search(query, top_k=50)           # ids from your vector database\n\ncandidates = rrf([kw, vec])[:50]               # stage 1: hybrid search + fusion\nreranker = CrossEncoder(\"BAAI/bge-reranker-v2-m3\")\npairs = [(query, chunks[i]) for i in candidates]\nscores = reranker.predict(pairs)               # stage 2: read query and chunk together\ntop = [candidates[i] for i in scores.argsort()[::-1][:5]]",
+      "cap": [
+       "Hybrid search with BM25 and vectors, merged by RRF, then a cross-encoder picks the final five chunks.",
+       "Hybrid search bằng BM25 và vector, gộp bằng RRF, rồi một cross-encoder chọn ra năm chunk cuối cùng."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Step 3: contextual retrieval",
+     "Bước 3: contextual retrieval"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Even with good search, a chunk can lose its meaning when it is cut out of the document.",
+        "Dù tìm kiếm tốt, một chunk vẫn có thể mất nghĩa khi bị cắt ra khỏi tài liệu."
+       ],
+       [
+        "Imagine a chunk that says: 'Revenue grew 3% compared to the last quarter.'",
+        "Hãy tưởng tượng một chunk ghi: 'Doanh thu tăng 3% so với quý trước.'"
+       ],
+       [
+        "Which company, and which quarter?",
+        "Công ty nào, và quý nào?"
+       ],
+       [
+        "The chunk does not say, so neither BM25 nor vectors can match it to a precise question.",
+        "Chunk không nói, nên cả BM25 lẫn vector đều không thể khớp nó với một câu hỏi cụ thể."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Contextual retrieval, described by Anthropic in 2024, fixes this before indexing.",
+        "Contextual retrieval, được Anthropic mô tả năm 2024, sửa lỗi này ngay trước khi index."
+       ],
+       [
+        "For each chunk, a small LLM reads the whole document and writes 50 to 100 tokens of context.",
+        "Với mỗi chunk, một LLM nhỏ đọc cả tài liệu và viết 50 đến 100 token ngữ cảnh."
+       ],
+       [
+        "For example: 'This chunk is from ACME's Q2 2023 report; Q1 revenue was 314 million dollars.'",
+        "Ví dụ: 'Chunk này thuộc báo cáo quý 2 năm 2023 của ACME; doanh thu quý 1 là 314 triệu đô.'"
+       ],
+       [
+        "This text goes in front of the chunk before we build the embedding and the BM25 index.",
+        "Đoạn này được đặt trước chunk, rồi ta mới tạo embedding và chỉ mục BM25."
+       ],
+       [
+        "Prompt caching keeps the cost low, because the same document is reused for all its chunks.",
+        "Prompt caching giữ chi phí thấp, vì cùng một tài liệu được dùng lại cho mọi chunk của nó."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Anthropic measured the share of questions where the right chunk was not in the top 20.",
+        "Anthropic đo tỷ lệ câu hỏi mà chunk đúng không nằm trong top 20."
+       ],
+       [
+        "Contextual embeddings cut this failure rate by 35%.",
+        "Contextual embedding giảm tỷ lệ lỗi này 35%."
+       ],
+       [
+        "Adding contextual BM25 raised the cut to 49%, and adding a reranker raised it to 67%.",
+        "Thêm contextual BM25 nâng mức giảm lên 49%, và thêm reranker nâng lên 67%."
+       ],
+       [
+        "In their test, the failure rate fell from 5.7% to 1.9%.",
+        "Trong thử nghiệm của họ, tỷ lệ lỗi giảm từ 5,7% xuống 1,9%."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Pitfalls in real systems",
+     "Những cái bẫy trong hệ thống thật"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "A reranker adds latency, often 100 to 300 ms for 50 chunks on a GPU, so measure it.",
+        "Reranker làm tăng latency, thường 100 đến 300 ms cho 50 chunk trên GPU, nên hãy đo nó."
+       ],
+       [
+        "BM25 needs good tokenization, and Vietnamese or code may need a custom tokenizer.",
+        "BM25 cần tách từ tốt, và tiếng Việt hay code có thể cần tokenizer riêng."
+       ],
+       [
+        "If the right chunk is not in the first-stage candidates, no reranker can save it.",
+        "Nếu chunk đúng không nằm trong nhóm ứng viên ở tầng đầu, không reranker nào cứu được."
+       ],
+       [
+        "Contextual retrieval means you must re-index everything when you change the context prompt.",
+        "Contextual retrieval nghĩa là bạn phải index lại toàn bộ khi đổi prompt sinh ngữ cảnh."
+       ],
+       [
+        "Every new part should be tested against a baseline on the same question set.",
+        "Mỗi thành phần mới cần được so với baseline trên cùng một bộ câu hỏi."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Good retrieval is a pipeline, not one magic model.",
+        "Retrieval tốt là một pipeline, không phải một model thần kỳ."
+       ],
+       [
+        "Hybrid search with RRF catches both exact words and meaning.",
+        "Hybrid search với RRF bắt được cả từ chính xác lẫn ý nghĩa."
+       ],
+       [
+        "A cross-encoder reranker turns a wide candidate list into a short, accurate context.",
+        "Reranker dạng cross-encoder biến danh sách ứng viên rộng thành một context ngắn và chính xác."
+       ],
+       [
+        "Contextual retrieval makes each chunk understandable on its own.",
+        "Contextual retrieval giúp mỗi chunk tự nó dễ hiểu."
+       ],
+       [
+        "Add them one by one, and keep each step only if your numbers improve.",
+        "Hãy thêm từng bước một, và chỉ giữ bước nào làm số liệu tốt lên."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "BM25 finds exact words and codes; vectors find meaning; hybrid search uses both.",
+    "BM25 tìm từ chính xác và mã; vector tìm ý nghĩa; hybrid search dùng cả hai."
+   ],
+   [
+    "Reciprocal rank fusion merges lists by rank, so you do not need to compare different score scales.",
+    "Reciprocal rank fusion gộp danh sách theo thứ hạng, nên không cần so sánh các thang điểm khác nhau."
+   ],
+   [
+    "Use two stages: a fast search for many candidates, then a cross-encoder reranker for the best few.",
+    "Dùng hai tầng: tìm nhanh lấy nhiều ứng viên, rồi reranker cross-encoder chọn vài cái tốt nhất."
+   ],
+   [
+    "Contextual retrieval adds a short document-level context to each chunk before indexing.",
+    "Contextual retrieval thêm một đoạn ngữ cảnh ngắn về tài liệu vào mỗi chunk trước khi index."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "BM25",
+    "pos": "n",
+    "ipa": "/biː em ˈtwenti faɪv/",
+    "en": "A keyword ranking method that rewards rare query words found in a text.",
+    "vi": "phương pháp xếp hạng theo từ khóa, ưu tiên từ hiếm khớp với câu hỏi"
+   },
+   {
+    "w": "keyword search",
+    "pos": "n",
+    "ipa": "/ˈkiːwɜːd sɜːtʃ/",
+    "en": "Search that matches the exact words of the query.",
+    "vi": "tìm kiếm khớp đúng các từ trong câu hỏi"
+   },
+   {
+    "w": "dense search",
+    "pos": "n",
+    "ipa": "/dens sɜːtʃ/",
+    "en": "Vector search that compares embeddings to find similar meaning.",
+    "vi": "vector search so sánh embedding để tìm nội dung cùng nghĩa"
+   },
+   {
+    "w": "hybrid search",
+    "pos": "n",
+    "ipa": "/ˈhaɪbrɪd sɜːtʃ/",
+    "en": "Running keyword and vector search together and merging the results.",
+    "vi": "chạy cả keyword search và vector search rồi gộp kết quả"
+   },
+   {
+    "w": "reciprocal rank fusion",
+    "pos": "n",
+    "ipa": "/rɪˈsɪprəkl ræŋk ˈfjuːʒn/",
+    "en": "A way to merge ranked lists by adding 1/(k + rank) for each list.",
+    "vi": "cách gộp các danh sách xếp hạng bằng cách cộng 1/(k + rank) từ mỗi danh sách"
+   },
+   {
+    "w": "bi-encoder",
+    "pos": "n",
+    "ipa": "/baɪ ɪnˈkəʊdə/",
+    "en": "A model that encodes the query and each document separately into vectors.",
+    "vi": "model mã hóa riêng câu hỏi và từng tài liệu thành vector"
+   },
+   {
+    "w": "cross-encoder",
+    "pos": "n",
+    "ipa": "/krɒs ɪnˈkəʊdə/",
+    "en": "A model that reads the query and one document together and gives a relevance score.",
+    "vi": "model đọc cùng lúc câu hỏi và một tài liệu rồi cho điểm liên quan"
+   },
+   {
+    "w": "reranker",
+    "pos": "n",
+    "ipa": "/riːˈræŋkə/",
+    "en": "A model that re-scores a short list of candidates to put the best ones first.",
+    "vi": "model chấm lại một danh sách ứng viên ngắn để đưa cái tốt nhất lên đầu"
+   },
+   {
+    "w": "candidate",
+    "f": "candidates",
+    "pos": "n",
+    "ipa": "/ˈkændɪdət/",
+    "en": "A chunk returned by the first, fast search stage that may be relevant.",
+    "vi": "chunk được tầng tìm kiếm nhanh đầu tiên trả về, có thể liên quan"
+   },
+   {
+    "w": "contextual retrieval",
+    "pos": "n",
+    "ipa": "/kənˈtekstʃuəl rɪˈtriːvl/",
+    "en": "Adding a short LLM-written context to each chunk before embedding and BM25 indexing.",
+    "vi": "thêm một đoạn ngữ cảnh ngắn do LLM viết vào mỗi chunk trước khi embedding và index BM25"
+   },
+   {
+    "w": "prompt caching",
+    "pos": "n",
+    "ipa": "/prɒmpt ˈkæʃɪŋ/",
+    "en": "Reusing an already processed prompt part so later calls are cheaper and faster.",
+    "vi": "dùng lại phần prompt đã xử lý để các lần gọi sau rẻ và nhanh hơn"
+   },
+   {
+    "w": "recall",
+    "pos": "n",
+    "ipa": "/rɪˈkɔːl/",
+    "en": "The share of relevant chunks that the search actually returns.",
+    "vi": "tỷ lệ chunk liên quan mà việc tìm kiếm thực sự trả về"
+   },
+   {
+    "w": "latency",
+    "pos": "n",
+    "ipa": "/ˈleɪtənsi/",
+    "en": "The time a system takes to respond.",
+    "vi": "thời gian hệ thống phản hồi"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why does RRF use ranks instead of raw scores?",
+    "o": [
+     "Ranks are faster to store in a database.",
+     "BM25 and cosine scores are on different scales, so adding them directly is not fair.",
+     "Raw scores are always negative.",
+     "Ranks make the embedding model more accurate."
+    ],
+    "a": 1,
+    "vi": "Điểm BM25 và điểm cosine có thang đo khác nhau; RRF chỉ dùng thứ hạng nên gộp được mà không cần chuẩn hóa."
+   },
+   {
+    "q": "Why not use a cross-encoder to search all ten million chunks directly?",
+    "o": [
+     "It cannot read English text.",
+     "It only works with BM25.",
+     "It gives worse results than a bi-encoder.",
+     "It must run once per chunk at query time, which is far too slow."
+    ],
+    "a": 3,
+    "vi": "Cross-encoder phải đọc câu hỏi cùng từng chunk lúc truy vấn, không tính sẵn được, nên chỉ dùng cho danh sách ứng viên ngắn."
+   },
+   {
+    "q": "A chunk says 'Revenue grew 3%' but never names the company. Which technique helps most?",
+    "o": [
+     "Contextual retrieval, which adds document context to the chunk before indexing.",
+     "Lowering the temperature of the LLM.",
+     "Using a bigger top_k in the final prompt.",
+     "Removing BM25 from the pipeline."
+    ],
+    "a": 0,
+    "vi": "Vấn đề là chunk thiếu ngữ cảnh; contextual retrieval thêm tên công ty, thời gian... vào chunk nên cả embedding và BM25 đều khớp tốt hơn."
+   },
+   {
+    "q": "The right chunk is ranked 400th by both BM25 and vector search, and you rerank the top 50. What happens?",
+    "o": [
+     "The reranker moves it to first place.",
+     "RRF moves it into the top 5.",
+     "The reranker never sees it, so it is still missed.",
+     "The LLM finds it anyway."
+    ],
+    "a": 2,
+    "vi": "Reranker chỉ sắp xếp lại các ứng viên nó nhận được; nếu tầng đầu bỏ sót thì cần cải thiện recall ở tầng đầu."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "Users complain that your RAG bot cannot find product codes. What would you do?",
+     "Người dùng phàn nàn bot RAG không tìm được mã sản phẩm. Bạn sẽ làm gì?"
+    ],
+    "a": [
+     "First, I would confirm the problem with a few failing queries and check where the right chunk ranks. Pure vector search is often weak at codes, so I would add BM25 and merge the two lists with reciprocal rank fusion. I would also check the tokenizer, so a code like TS-999 stays one searchable term. Then I would measure recall at 10 on a test set, before and after. If precision is still low, I would add a cross-encoder reranker on the top 50.",
+     "Đầu tiên, tôi xác nhận vấn đề bằng vài câu hỏi bị lỗi và xem chunk đúng xếp hạng bao nhiêu. Vector search thuần thường yếu với mã, nên tôi thêm BM25 và gộp hai danh sách bằng reciprocal rank fusion. Tôi cũng kiểm tra tokenizer để mã như TS-999 vẫn là một từ tìm được. Sau đó tôi đo recall@10 trên bộ test, trước và sau khi đổi. Nếu precision vẫn thấp, tôi thêm reranker cross-encoder cho top 50."
+    ]
+   },
+   {
+    "q": [
+     "What is the trade-off of adding a reranker?",
+     "Đánh đổi khi thêm reranker là gì?"
+    ],
+    "a": [
+     "A reranker usually gives a clear gain in precision, because it reads the query and the chunk together. The cost is extra latency and compute, often a few hundred milliseconds per query. It also cannot fix low recall, because it only sees the candidates from the first stage. So I tune two numbers: how many candidates to rerank and how many chunks to send to the LLM. I choose them by measuring quality and p95 latency together.",
+     "Reranker thường tăng rõ precision, vì nó đọc câu hỏi và chunk cùng lúc. Cái giá là thêm latency và tính toán, thường vài trăm mili giây mỗi truy vấn. Nó cũng không sửa được recall thấp, vì chỉ thấy các ứng viên từ tầng đầu. Nên tôi tinh chỉnh hai con số: bao nhiêu ứng viên để rerank và bao nhiêu chunk gửi cho LLM. Tôi chọn chúng bằng cách đo cùng lúc chất lượng và latency p95."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "Introducing Contextual Retrieval — Anthropic",
+    "https://www.anthropic.com/news/contextual-retrieval"
+   ],
+   [
+    "Rerankers and Two-Stage Retrieval — Pinecone",
+    "https://www.pinecone.io/learn/series/rag/rerankers/"
+   ],
+   [
+    "Hybrid search — Pinecone Docs",
+    "https://docs.pinecone.io/guides/search/hybrid-search"
+   ]
+  ]
+ }
+]

@@ -1,0 +1,164 @@
+[
+{
+  "id": "t47",
+  "track": "eval",
+  "level": 2,
+  "title": "Your AI product needs evals",
+  "title_vi": "Sản phẩm AI của bạn cần eval",
+  "tldr": ["Most LLM products get stuck after the demo because the team cannot measure quality, so build evals in levels: fast assertions, reviewed traces with human and model judges, and A/B tests.", "Phần lớn sản phẩm LLM bị kẹt sau bản demo vì team không đo được chất lượng, nên hãy xây eval theo từng cấp: assertion chạy nhanh, xem trace với người và model chấm, rồi A/B test."],
+  "sections": [
+    {
+      "h": ["The demo worked, then progress stopped", "Demo chạy tốt, rồi mọi thứ đứng yên"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["You build an AI assistant with a few good prompts.", "Bạn xây một trợ lý AI với vài prompt tốt."],
+          ["The first demo looks great, and everyone is happy.", "Bản demo đầu tiên trông rất ổn, và ai cũng vui."],
+          ["Then users find bugs, so you add more rules to the prompt.", "Rồi người dùng tìm ra lỗi, nên bạn thêm nhiều quy tắc vào prompt."],
+          ["Each fix breaks something else, and the prompt grows longer every week.", "Mỗi lần sửa lại làm hỏng chỗ khác, và prompt dài thêm mỗi tuần."],
+          ["After a month, nobody knows if the product is getting better or worse.", "Sau một tháng, không ai biết sản phẩm đang tốt lên hay tệ đi."],
+          ["Hamel Husain saw this pattern in a real estate assistant called Lucy, built by the company Rechat.", "Hamel Husain đã thấy đúng tình huống này ở Lucy, một trợ lý bất động sản do công ty Rechat xây."],
+          ["His answer was simple: the team needed evals.", "Câu trả lời của anh rất đơn giản: team cần eval."]
+        ]}
+      ]
+    },
+    {
+      "h": ["What an eval is", "Eval là gì"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["An eval is a repeatable test that measures how well your AI system does its job.", "Eval là một bài kiểm tra lặp lại được, dùng để đo hệ thống AI làm việc tốt đến đâu."],
+          ["Without evals, teams rely on a vibe check, which means trying a few prompts and deciding by feeling.", "Không có eval, team dựa vào vibe check, tức là thử vài prompt rồi quyết định theo cảm giác."],
+          ["A vibe check is fine on day one, but it does not scale.", "Vibe check ổn trong ngày đầu, nhưng nó không mở rộng được."],
+          ["Fast progress needs three things: measuring quality, debugging problems, and changing the system.", "Muốn tiến nhanh cần ba thứ: đo chất lượng, debug lỗi, và thay đổi hệ thống."],
+          ["Most teams only work on the third one, so they change prompts without knowing the effect.", "Phần lớn team chỉ làm thứ ba, nên họ đổi prompt mà không biết tác dụng ra sao."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: changing a prompt without evals is like cooking for a restaurant without ever tasting the food.", "Ví von: sửa prompt mà không có eval giống như nấu cho nhà hàng mà không bao giờ nếm món ăn."],
+          ["You may add more salt every day, but you only learn the result when customers complain.", "Bạn có thể thêm muối mỗi ngày, nhưng chỉ biết kết quả khi khách phàn nàn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Level 1: unit tests with assertions", "Cấp 1: unit test bằng assertion"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The first level works like normal unit tests in pytest.", "Cấp đầu tiên hoạt động giống unit test bình thường trong pytest."],
+          ["Each test uses an assertion, which is a simple code check that must be true.", "Mỗi test dùng một assertion, tức là một phép kiểm tra bằng code phải đúng."],
+          ["For example, the answer must be valid JSON, or it must not show an internal ID.", "Ví dụ, câu trả lời phải là JSON hợp lệ, hoặc không được để lộ ID nội bộ."],
+          ["These checks are fast and cheap, so they can run on every code change.", "Các phép kiểm tra này nhanh và rẻ, nên có thể chạy mỗi lần đổi code."],
+          ["To get test inputs, you can ask an LLM to write them for each feature and scenario.", "Để có input test, bạn có thể nhờ một LLM viết chúng cho từng tính năng và tình huống."],
+          ["A scenario is one situation the AI must handle, like a search that finds zero, one, or many results.", "Scenario là một tình huống AI phải xử lý, như tìm kiếm ra không, một, hoặc nhiều kết quả."],
+          ["For example, you can ask for 50 requests to create a contact, each followed by a search for that contact.", "Ví dụ, bạn có thể yêu cầu 50 request tạo liên hệ, mỗi cái kèm một lệnh tìm lại liên hệ đó."],
+          ["The test passes only if the search returns exactly one result.", "Test chỉ pass nếu lệnh tìm trả về đúng một kết quả."],
+          ["Save the pass rate after each run and show it on a simple dashboard.", "Hãy lưu tỉ lệ pass sau mỗi lần chạy và hiển thị nó trên một dashboard đơn giản."],
+          ["Then you can see at once if a new prompt made things worse.", "Khi đó bạn thấy ngay một prompt mới có làm mọi thứ tệ đi không."]
+        ]},
+        {"t": "code", "lang": "python", "code": "import json, re\n\nUUID = re.compile(r\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\")\n\ndef check_listing_answer(output: str, expected_count: int) -> list[str]:\n    errors = []\n    if UUID.search(output):\n        errors.append(\"leaks an internal UUID\")\n    try:\n        data = json.loads(output)\n    except json.JSONDecodeError:\n        return errors + [\"not valid JSON\"]\n    if len(data.get(\"listings\", [])) != expected_count:\n        errors.append(\"wrong number of listings\")\n    return errors\n\n# run over 50 generated test inputs and report the pass rate\n",
+         "cap": ["A scoped assertion checks one feature, and a generic one (no UUIDs) applies to every answer.", "Assertion theo phạm vi kiểm tra một tính năng, còn assertion chung (không lộ UUID) áp dụng cho mọi câu trả lời."]}
+      ]
+    },
+    {
+      "h": ["Level 2: look at your data", "Cấp 2: hãy nhìn vào dữ liệu"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Assertions only catch problems you already know about.", "Assertion chỉ bắt được những lỗi bạn đã biết."],
+          ["To find new problems, you must read real conversations.", "Để tìm lỗi mới, bạn phải đọc các cuộc hội thoại thật."],
+          ["So you log traces.", "Vì vậy bạn log trace."],
+          ["A trace is the full record of one request: prompts, tool calls, and the final answer.", "Trace là bản ghi đầy đủ của một request: prompt, các lần gọi tool và câu trả lời cuối."],
+          ["Then you read many traces and mark each one simply as good or bad.", "Sau đó bạn đọc nhiều trace và đánh dấu từng cái đơn giản là tốt hay tệ."],
+          ["This step is called error analysis: you group the bad traces by cause and count each group.", "Bước này gọi là error analysis: bạn gom các trace tệ theo nguyên nhân và đếm từng nhóm."],
+          ["Make reading easy, for example with a small viewer built in Streamlit or Gradio.", "Hãy làm cho việc đọc thật dễ, ví dụ bằng một trình xem nhỏ làm bằng Streamlit hoặc Gradio."],
+          ["Keep reading until new traces stop teaching you anything new.", "Hãy đọc tiếp cho đến khi trace mới không dạy bạn điều gì mới nữa."]
+        ]},
+        {"t": "p", "s": [
+          ["Here is a concrete example with numbers.", "Đây là một ví dụ cụ thể có số liệu."],
+          ["You read 100 traces and find 18 bad ones.", "Bạn đọc 100 trace và thấy 18 trace tệ."],
+          ["Of these, 10 use the wrong date format, 5 call the wrong tool, and 3 invent a price.", "Trong đó, 10 trace dùng sai định dạng ngày, 5 trace gọi sai tool, và 3 trace bịa ra giá."],
+          ["Now you know the date problem is the biggest, and a regex assertion can guard it forever.", "Giờ bạn biết lỗi ngày tháng là lớn nhất, và một assertion bằng regex có thể canh nó mãi về sau."],
+          ["For harder problems, like a rude tone, you can later use an LLM as a judge.", "Với lỗi khó hơn, như giọng điệu thô lỗ, sau này bạn có thể dùng một LLM làm giám khảo."],
+          ["But first, check that the judge agrees with your own human labels.", "Nhưng trước tiên, hãy kiểm tra giám khảo có đồng ý với nhãn do người gán không."],
+          ["If it agrees on only 70% of traces, improve its prompt before you trust it.", "Nếu nó chỉ đồng ý ở 70% số trace, hãy cải thiện prompt của nó trước khi tin dùng."],
+          ["Also use the strongest model you can afford as the judge.", "Ngoài ra, hãy dùng model mạnh nhất mà bạn có thể chi trả để làm giám khảo."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Level 3: A/B tests", "Cấp 3: A/B test"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The last level asks a business question: does the change help real users?", "Cấp cuối đặt ra câu hỏi kinh doanh: thay đổi này có giúp người dùng thật không?"],
+          ["In an A/B test, half the users get the old version and half get the new one.", "Trong A/B test, một nửa người dùng nhận bản cũ và một nửa nhận bản mới."],
+          ["You then compare results like task success or how often users come back.", "Sau đó bạn so sánh kết quả như tỉ lệ hoàn thành việc hoặc mức người dùng quay lại."],
+          ["This level is slow and costly, so use it only for a mature product with enough users.", "Cấp này chậm và tốn kém, nên chỉ dùng cho sản phẩm đã ổn định với đủ người dùng."],
+          ["A good rule: run level 1 on every commit and level 2 on a regular schedule.", "Một quy tắc tốt: chạy cấp 1 mỗi commit và cấp 2 theo lịch đều đặn."],
+          ["Run level 3 only after big changes.", "Chỉ chạy cấp 3 sau những thay đổi lớn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Common pitfalls", "Những lỗi thường gặp"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Do not expect a 100% pass rate, because the target is a product decision.", "Đừng mong tỉ lệ pass 100%, vì mục tiêu là một quyết định về sản phẩm."],
+          ["Do not start with a ready-made framework full of generic scores that do not match your problem.", "Đừng bắt đầu bằng framework có sẵn đầy điểm số chung chung không khớp với vấn đề của bạn."],
+          ["Do not use 1 to 5 scores early, because good or bad is clearer and easier to act on.", "Đừng dùng thang điểm 1 đến 5 quá sớm, vì tốt hay tệ rõ ràng và dễ hành động hơn."],
+          ["Do not stop reading data after launch, because user behavior keeps changing.", "Đừng ngừng đọc dữ liệu sau khi ra mắt, vì hành vi người dùng luôn thay đổi."],
+          ["Turn every real bug into a new test case, so the same bug cannot come back silently.", "Biến mỗi lỗi thật thành một test case mới, để lỗi đó không thể âm thầm quay lại."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Evals turn guessing into measuring.", "Eval biến việc đoán mò thành việc đo đạc."],
+          ["Start small with a few assertions, read your traces every week, and add tests for each failure you find.", "Hãy bắt đầu nhỏ với vài assertion, đọc trace mỗi tuần, và thêm test cho mỗi lỗi bạn tìm thấy."],
+          ["The same traces and tests later help you debug and even build data for fine-tuning.", "Chính các trace và test này sau đó giúp bạn debug và thậm chí tạo dữ liệu để fine-tune."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Without evals, prompt changes are guesses, and each fix can break something else.", "Không có eval, mọi thay đổi prompt chỉ là đoán, và mỗi lần sửa có thể làm hỏng chỗ khác."],
+    ["Level 1 is cheap assertions that run on every code change.", "Cấp 1 là các assertion rẻ, chạy mỗi lần đổi code."],
+    ["Level 2 is reading traces, error analysis, and human or LLM judges.", "Cấp 2 là đọc trace, error analysis, và người hoặc LLM chấm điểm."],
+    ["Level 3 is A/B testing with real users for mature products.", "Cấp 3 là A/B test với người dùng thật cho sản phẩm đã ổn định."],
+    ["Looking at your own data is the most valuable habit of all.", "Thói quen nhìn vào dữ liệu của chính mình là giá trị nhất."]
+  ],
+  "terms": [
+    {"w": "eval", "pos": "n", "ipa": "/ɪˈvæl/", "en": "A repeatable test that measures the quality of an AI system.", "vi": "bài kiểm tra lặp lại được để đo chất lượng hệ thống AI"},
+    {"w": "vibe check", "pos": "n", "ipa": "/vaɪb tʃek/", "en": "Judging a model by trying a few inputs and using your feeling.", "vi": "đánh giá model bằng cách thử vài input và dựa vào cảm giác"},
+    {"w": "assertion", "pos": "n", "ipa": "/əˈsɜːrʃən/", "en": "A code check that must be true, or the test fails.", "vi": "phép kiểm tra bằng code phải đúng, nếu không test sẽ fail"},
+    {"w": "unit test", "f": "unit tests", "pos": "n", "ipa": "/ˈjuːnɪt test/", "en": "A small automatic test for one piece of behavior.", "vi": "test tự động nhỏ cho một hành vi cụ thể"},
+    {"w": "scenario", "pos": "n", "ipa": "/səˈnærioʊ/", "en": "One situation the system must handle, used to organise tests.", "vi": "một tình huống hệ thống phải xử lý, dùng để sắp xếp test"},
+    {"w": "trace", "pos": "n", "ipa": "/treɪs/", "en": "The full logged record of one request: prompts, tool calls and output.", "vi": "bản ghi đầy đủ của một request: prompt, lần gọi tool và output"},
+    {"w": "error analysis", "pos": "n", "ipa": "/ˈerər əˈnæləsɪs/", "en": "Grouping failures by cause and counting them to find the biggest problems.", "vi": "gom lỗi theo nguyên nhân và đếm để tìm vấn đề lớn nhất"},
+    {"w": "pass rate", "pos": "n", "ipa": "/pæs reɪt/", "en": "The share of test cases that pass.", "vi": "tỉ lệ test case vượt qua"},
+    {"w": "A/B test", "pos": "n", "ipa": "/ˌeɪ ˈbiː test/", "en": "An experiment where two user groups get different versions to compare results.", "vi": "thí nghiệm chia người dùng thành hai nhóm dùng hai phiên bản để so sánh"},
+    {"w": "regex", "pos": "n", "ipa": "/ˈreɡeks/", "en": "A short pattern language for finding or checking text.", "vi": "biểu thức chính quy để tìm hoặc kiểm tra chuỗi"},
+    {"w": "test case", "pos": "n", "ipa": "/test keɪs/", "en": "One input with the expected behavior that a test checks.", "vi": "một input kèm hành vi mong đợi mà test kiểm tra"}
+  ],
+  "questions": [
+    {"q": "Why do many LLM products stop improving after the first demo?",
+     "o": ["The models are too small", "The team changes prompts without a way to measure the effect", "Users stop giving feedback", "Prompts cannot be longer than one page"], "a": 1,
+     "vi": "Không có eval thì team chỉ đổi prompt theo cảm giác; mỗi lần sửa có thể làm hỏng chỗ khác mà không ai biết."},
+    {"q": "What is the main purpose of reading traces in level 2?",
+     "o": ["To find new kinds of failures that no assertion checks yet", "To reduce the cost of the API", "To train the model faster", "To replace all unit tests"], "a": 0,
+     "vi": "Assertion chỉ bắt lỗi đã biết. Đọc trace và làm error analysis giúp phát hiện loại lỗi mới để thêm test."},
+    {"q": "After error analysis you find 10 date-format errors, 5 wrong tool calls and 3 invented prices. What should you do first?",
+     "o": ["Start an A/B test", "Switch to a bigger model", "Ignore them, because 82% is good enough", "Fix the date problem and add a regex assertion for it"], "a": 3,
+     "vi": "Lỗi ngày tháng nhiều nhất và dễ kiểm tra bằng code, nên sửa nó và thêm assertion để lỗi không quay lại."},
+    {"q": "When does an A/B test make sense?",
+     "o": ["On every commit", "Before you have any users", "For a mature product with enough real users, after a big change", "Only to test JSON format"], "a": 2,
+     "vi": "A/B test chậm và tốn kém, cần đủ người dùng thật, nên dùng cho sản phẩm đã ổn định sau thay đổi lớn."}
+  ],
+  "interview": [
+    {"q": ["How would you set up evaluation for a new LLM feature?", "Bạn sẽ thiết lập việc đánh giá cho một tính năng LLM mới như thế nào?"],
+     "a": ["First, I would log full traces from day one and read at least 50 to 100 of them myself. Then I would do error analysis, group the failures by cause, and count them. For problems that code can check, like JSON format or leaked IDs, I would write assertions that run in CI on every change. For softer problems, like tone, I would build an LLM judge and check it against my own labels. Later, when we have enough users, I would confirm big changes with an A/B test.", "Đầu tiên, tôi sẽ log đầy đủ trace ngay từ ngày đầu và tự đọc ít nhất 50 đến 100 trace. Sau đó tôi làm error analysis, gom lỗi theo nguyên nhân và đếm chúng. Với lỗi mà code kiểm tra được, như định dạng JSON hay lộ ID, tôi viết assertion chạy trong CI mỗi lần thay đổi. Với lỗi khó đo hơn, như giọng điệu, tôi xây một LLM judge và so nó với nhãn của chính tôi. Sau này, khi đủ người dùng, tôi xác nhận các thay đổi lớn bằng A/B test."]},
+    {"q": ["Your test suite passes 92% of cases. Should you block the release?", "Bộ test của bạn pass 92% trường hợp. Bạn có nên chặn việc release không?"],
+     "a": ["It depends on which 8% fail, so I would look at the failing cases first. If they include serious problems, like leaking private data, I would block the release. If they are small issues, like slightly long answers, the product team may accept them. I would also compare with the last release, because a drop from 96% to 92% is a warning sign. In the end, the target pass rate is a product decision, not a fixed number.", "Còn tùy 8% nào bị fail, nên tôi sẽ xem các case fail trước. Nếu có lỗi nghiêm trọng, như lộ dữ liệu riêng tư, tôi sẽ chặn release. Nếu chỉ là lỗi nhỏ, như câu trả lời hơi dài, team sản phẩm có thể chấp nhận. Tôi cũng so với bản release trước, vì giảm từ 96% xuống 92% là dấu hiệu cảnh báo. Cuối cùng, tỉ lệ pass mục tiêu là quyết định sản phẩm, không phải một con số cố định."]}
+  ],
+  "ref": [
+    ["Your AI Product Needs Evals — Hamel Husain", "https://hamel.dev/blog/posts/evals/"]
+  ]
+}
+]

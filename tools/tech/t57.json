@@ -1,0 +1,160 @@
+[
+{
+  "id": "t57",
+  "track": "agent",
+  "level": 2,
+  "title": "Building effective agents: workflows first",
+  "title_vi": "Xây dựng agent hiệu quả: ưu tiên workflow trước",
+  "tldr": ["Most LLM products work best as simple workflows such as prompt chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer, and you should use a full agent only when the task is open-ended.", "Phần lớn sản phẩm LLM chạy tốt nhất dưới dạng workflow đơn giản như prompt chaining, routing, parallelization, orchestrator-workers và evaluator-optimizer, và chỉ nên dùng agent đầy đủ khi tác vụ mở, khó đoán trước."],
+  "sections": [
+    {
+      "h": ["The agent that did too much", "Agent làm quá nhiều"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A team builds an \"agent\" to answer customer emails.", "Một team xây một \"agent\" để trả lời email khách hàng."],
+          ["It can search, call ten tools, and decide everything by itself.", "Nó có thể tìm kiếm, gọi mười tool, và tự quyết định mọi thứ."],
+          ["In the demo it looks smart.", "Trong buổi demo nó trông rất thông minh."],
+          ["In production it is slow, expensive, and sometimes it loops for two minutes on a simple question.", "Khi chạy thật nó chậm, tốn kém, và đôi khi lặp vòng hai phút cho một câu hỏi đơn giản."],
+          ["Anthropic's advice for this situation is simple: start with the simplest solution that works.", "Lời khuyên của Anthropic cho tình huống này rất đơn giản: bắt đầu với giải pháp đơn giản nhất mà vẫn chạy được."],
+          ["Add more freedom only when you can show that it helps.", "Chỉ thêm tự do khi bạn chứng minh được nó có ích."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Workflows vs agents", "Workflow và agent"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Both are called agentic systems, but there is an important difference.", "Cả hai đều được gọi là hệ thống agentic, nhưng có một khác biệt quan trọng."],
+          ["In a workflow, your code decides the steps, and the LLM fills in each step.", "Trong workflow, code của bạn quyết định các bước, và LLM làm từng bước."],
+          ["In an agent, the LLM decides the steps itself, chooses tools, and decides when to stop.", "Trong agent, LLM tự quyết định các bước, chọn tool, và quyết định khi nào dừng."],
+          ["Workflows are predictable and cheap.", "Workflow dễ đoán trước và rẻ."],
+          ["Agents are flexible, but they cost more, take longer, and their errors can add up over many steps.", "Agent linh hoạt, nhưng tốn hơn, chậm hơn, và lỗi của chúng có thể cộng dồn qua nhiều bước."]
+        ]},
+        {"t": "p", "s": [
+          ["Both start from the same building block: an augmented LLM.", "Cả hai đều bắt đầu từ cùng một khối cơ bản: augmented LLM."],
+          ["This is a model that can use retrieval, tools and memory.", "Đây là một model có thể dùng retrieval, tool và bộ nhớ."],
+          ["Often one good call to an augmented LLM, with the right examples, is already enough.", "Thường thì một lần gọi tốt tới augmented LLM, với các ví dụ phù hợp, là đã đủ."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: a workflow is like a factory line, where each worker does one fixed job in a fixed order.", "Ví von: workflow giống dây chuyền nhà máy, mỗi công nhân làm một việc cố định theo thứ tự cố định."],
+          ["An agent is like a freelance expert who gets a goal and plans the work alone.", "Agent giống một chuyên gia tự do nhận mục tiêu và tự lên kế hoạch làm việc."],
+          ["You hire the expert only when the job is too different each time for a factory line.", "Bạn chỉ thuê chuyên gia khi công việc mỗi lần mỗi khác, dây chuyền không xử lý được."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Five workflow patterns", "Năm mẫu workflow"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Prompt chaining splits a task into steps, and each step uses the output of the one before.", "Prompt chaining chia tác vụ thành các bước, mỗi bước dùng output của bước trước."],
+          ["For example, write an outline, check it with code, then write the full document.", "Ví dụ, viết dàn ý, kiểm tra nó bằng code, rồi viết tài liệu đầy đủ."],
+          ["Routing first classifies the input, then sends it to a special prompt or model.", "Routing phân loại input trước, rồi gửi nó tới một prompt hoặc model chuyên biệt."],
+          ["For example, easy questions go to a small cheap model, and hard ones go to a strong model.", "Ví dụ, câu hỏi dễ đi tới model nhỏ rẻ, còn câu khó đi tới model mạnh."],
+          ["Parallelization runs several LLM calls at the same time.", "Parallelization chạy nhiều lần gọi LLM cùng một lúc."],
+          ["In sectioning, each call does a different part, such as the answer or a safety check.", "Trong sectioning, mỗi lần gọi làm một phần khác nhau, như một lần trả lời và một lần kiểm tra an toàn."],
+          ["In voting, several calls do the same task, and you combine the results.", "Trong voting, nhiều lần gọi làm cùng một việc, và bạn gộp kết quả lại."],
+          ["Orchestrator-workers uses a main LLM that splits the task at run time and sends parts to worker LLMs.", "Orchestrator-workers dùng một LLM chính chia nhỏ tác vụ lúc chạy và gửi từng phần cho các LLM worker."],
+          ["It fits coding changes across many files, where you cannot know the subtasks in advance.", "Nó phù hợp với việc sửa code trên nhiều file, khi bạn không biết trước các tác vụ con."],
+          ["Evaluator-optimizer uses one LLM to write and another to give feedback, in a loop.", "Evaluator-optimizer dùng một LLM để viết và một LLM khác để nhận xét, lặp lại nhiều vòng."],
+          ["It works when you have clear rules for what a good result looks like.", "Nó hiệu quả khi bạn có tiêu chí rõ ràng về thế nào là kết quả tốt."]
+        ]},
+        {"t": "code", "lang": "python", "code": "def handle(email: str) -> str:\n    # 1. Routing: a cheap model picks the category\n    kind = small_llm(f\"Classify as refund, bug or other:\\n{email}\").strip()\n\n    # 2. Prompt chaining: draft, then a code check, then polish\n    draft = big_llm(PROMPTS[kind] + email)\n    if \"order number\" not in draft.lower():\n        draft = big_llm(f\"Add the order number step:\\n{draft}\")\n\n    # 3. Evaluator-optimizer: up to 2 rounds of feedback\n    for _ in range(2):\n        review = big_llm(f\"Reply PASS or list problems:\\n{draft}\")\n        if review.startswith(\"PASS\"):\n            break\n        draft = big_llm(f\"Fix these problems:\\n{review}\\n\\n{draft}\")\n    return draft",
+         "cap": ["Plain Python with three patterns: routing, prompt chaining with a code check, and a short evaluator loop.", "Python thuần với ba mẫu: routing, prompt chaining có bước kiểm tra bằng code, và một vòng evaluator ngắn."]}
+      ]
+    },
+    {
+      "h": ["A quick cost example", "Ví dụ nhanh về chi phí"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Imagine 10,000 emails per day.", "Hãy tưởng tượng có 10.000 email mỗi ngày."],
+          ["The workflow above uses about 4 model calls per email, so about 40,000 calls per day.", "Workflow ở trên dùng khoảng 4 lần gọi model mỗi email, tức khoảng 40.000 lần gọi mỗi ngày."],
+          ["A free agent may use 12 or more calls per email, because it explores and retries.", "Một agent tự do có thể dùng 12 lần gọi trở lên mỗi email, vì nó khám phá và thử lại."],
+          ["That is 120,000 calls, three times the cost, and much higher latency.", "Đó là 120.000 lần gọi, gấp ba chi phí, và latency cao hơn nhiều."],
+          ["If routing sends 70% of emails to a small model, the workflow becomes even cheaper.", "Nếu routing gửi 70% email tới model nhỏ, workflow còn rẻ hơn nữa."],
+          ["The agent is worth it only if it solves cases that the workflow cannot.", "Agent chỉ đáng dùng nếu nó giải quyết được những trường hợp mà workflow không làm được."]
+        ]}
+      ]
+    },
+    {
+      "h": ["When a real agent makes sense", "Khi nào agent thật sự hợp lý"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["An agent is, at its core, an LLM using tools in a loop.", "Về bản chất, agent là một LLM dùng tool trong một vòng lặp."],
+          ["After each action, it looks at the result from the environment and decides the next step.", "Sau mỗi hành động, nó xem kết quả từ môi trường và quyết định bước tiếp theo."],
+          ["Agents fit open-ended problems where you cannot write the steps in advance.", "Agent phù hợp với bài toán mở, khi bạn không thể viết trước các bước."],
+          ["A coding agent that fixes a GitHub issue is a good example, because tests give clear feedback.", "Một coding agent sửa issue trên GitHub là ví dụ tốt, vì test cho phản hồi rõ ràng."],
+          ["Give every agent a stop condition, such as a maximum number of steps.", "Hãy cho mọi agent một điều kiện dừng, như số bước tối đa."],
+          ["Test it in a sandbox, which is a safe, isolated place where mistakes cannot hurt real systems.", "Hãy test nó trong sandbox, một môi trường an toàn, tách biệt, nơi lỗi không ảnh hưởng hệ thống thật."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Pitfalls and good practice", "Cái bẫy và cách làm tốt"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Frameworks help you start fast, but they can hide the real prompts, so read the code under them.", "Framework giúp bắt đầu nhanh, nhưng có thể che giấu prompt thật, nên hãy đọc code bên dưới."],
+          ["Start with direct API calls; many patterns need only a few lines of code.", "Hãy bắt đầu bằng gọi API trực tiếp; nhiều mẫu chỉ cần vài dòng code."],
+          ["Show the agent's plan and steps in logs, so you can debug it.", "Hiển thị kế hoạch và các bước của agent trong log, để bạn có thể debug."],
+          ["Design tools as carefully as prompts, with clear names, descriptions and examples.", "Thiết kế tool cẩn thận như viết prompt, với tên, mô tả và ví dụ rõ ràng."],
+          ["Make tools hard to misuse; for example, Anthropic stopped many errors by requiring absolute file paths.", "Làm tool khó bị dùng sai; ví dụ, Anthropic tránh được nhiều lỗi bằng cách bắt buộc dùng đường dẫn file tuyệt đối."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Success is not about building the most complex system.", "Thành công không nằm ở việc xây hệ thống phức tạp nhất."],
+          ["It is about building the right system for the task.", "Mà nằm ở việc xây đúng hệ thống cho tác vụ."],
+          ["Begin with one augmented LLM call, move to a workflow pattern, and use an agent only when you need it.", "Bắt đầu với một lần gọi augmented LLM, chuyển sang mẫu workflow, và chỉ dùng agent khi thật sự cần."],
+          ["Keep it simple, show its steps, and test its tools well.", "Giữ nó đơn giản, cho thấy các bước của nó, và test kỹ các tool."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["In a workflow your code decides the steps; in an agent the LLM decides them.", "Trong workflow code của bạn quyết định các bước; trong agent thì LLM quyết định."],
+    ["Five common patterns are prompt chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer.", "Năm mẫu phổ biến là prompt chaining, routing, parallelization, orchestrator-workers và evaluator-optimizer."],
+    ["Agents cost more and add latency, so use them only for open-ended tasks.", "Agent tốn hơn và tăng latency, nên chỉ dùng cho tác vụ mở."],
+    ["Every agent needs stop conditions, sandbox testing and clear logs.", "Mọi agent cần điều kiện dừng, test trong sandbox và log rõ ràng."],
+    ["Good tool design matters as much as good prompts.", "Thiết kế tool tốt quan trọng ngang với viết prompt tốt."]
+  ],
+  "terms": [
+    {"w": "workflow", "pos": "n", "ipa": "/ˈwɜːrkfloʊ/", "en": "A system where code defines the steps and the LLM does each step.", "vi": "hệ thống mà code quy định các bước, LLM làm từng bước"},
+    {"w": "agent", "pos": "n", "ipa": "/ˈeɪdʒənt/", "en": "A system where the LLM chooses its own steps and tools in a loop.", "vi": "hệ thống mà LLM tự chọn bước và tool trong vòng lặp"},
+    {"w": "augmented LLM", "pos": "n", "ipa": "/ɔːɡˈmentɪd ˌel el ˈem/", "en": "An LLM that can use retrieval, tools and memory.", "vi": "LLM được bổ sung retrieval, tool và bộ nhớ"},
+    {"w": "prompt chaining", "pos": "n", "ipa": "/prɒmpt ˈtʃeɪnɪŋ/", "en": "Splitting a task into steps where each step uses the previous output.", "vi": "chia tác vụ thành chuỗi bước nối tiếp nhau"},
+    {"w": "routing", "pos": "n", "ipa": "/ˈruːtɪŋ/", "en": "Classifying an input and sending it to the best prompt or model.", "vi": "phân loại input rồi gửi tới prompt hoặc model phù hợp"},
+    {"w": "parallelization", "pos": "n", "ipa": "/ˌpærəlelaɪˈzeɪʃən/", "en": "Running several LLM calls at the same time and combining the results.", "vi": "chạy nhiều lần gọi LLM song song rồi gộp kết quả"},
+    {"w": "sectioning", "pos": "n", "ipa": "/ˈsekʃənɪŋ/", "en": "A kind of parallelization where each call handles a different part.", "vi": "kiểu song song mà mỗi lần gọi làm một phần khác nhau"},
+    {"w": "voting", "pos": "n", "ipa": "/ˈvoʊtɪŋ/", "en": "A kind of parallelization where several calls do the same task.", "vi": "kiểu song song mà nhiều lần gọi làm cùng một việc"},
+    {"w": "orchestrator-workers", "pos": "n", "ipa": "/ˈɔːrkɪstreɪtər ˈwɜːrkərz/", "en": "A pattern where a main LLM splits the task and sends parts to worker LLMs.", "vi": "mẫu LLM chính chia việc cho các LLM worker"},
+    {"w": "evaluator-optimizer", "pos": "n", "ipa": "/ɪˈvæljueɪtər ˈɒptɪmaɪzər/", "en": "A loop where one LLM writes and another LLM gives feedback.", "vi": "vòng lặp một LLM viết, một LLM khác nhận xét"},
+    {"w": "stop condition", "pos": "n", "ipa": "/stɒp kənˈdɪʃən/", "en": "A rule that ends an agent's loop, such as a step limit.", "vi": "quy tắc kết thúc vòng lặp của agent, như giới hạn số bước"},
+    {"w": "sandbox", "pos": "n", "ipa": "/ˈsændbɒks/", "en": "A safe, isolated environment for testing.", "vi": "môi trường an toàn, tách biệt để test"}
+  ],
+  "questions": [
+    {"q": "What is the key difference between a workflow and an agent?",
+     "o": ["Workflows cannot use tools", "In a workflow the code decides the steps; in an agent the LLM decides them", "Agents never use an LLM", "Workflows always run in parallel"], "a": 1,
+     "vi": "Điểm khác biệt chính là ai điều khiển luồng: code (workflow) hay LLM (agent). Cả hai đều có thể dùng tool."},
+    {"q": "You need to change code across many files, and the files depend on the request. Which pattern fits best?",
+     "o": ["Routing", "Voting", "Orchestrator-workers", "A single prompt with no tools"], "a": 2,
+     "vi": "Orchestrator-workers chia việc lúc chạy, phù hợp khi không biết trước các tác vụ con. Routing chỉ chọn một hướng; voting lặp cùng một việc."},
+    {"q": "Why can an agent be a bad choice for a simple, well-defined task?",
+     "o": ["It costs more, adds latency and its errors can add up over many steps", "It cannot call any tools", "It always gives wrong answers", "It cannot run in Python"], "a": 0,
+     "vi": "Agent đánh đổi chi phí và latency lấy sự linh hoạt; với tác vụ rõ ràng, workflow rẻ và dễ đoán hơn."},
+    {"q": "When does the evaluator-optimizer pattern work best?",
+     "o": ["When the task has no way to judge quality", "When latency must be as low as possible", "When you have only one model call", "When there are clear criteria and feedback can improve the result"], "a": 3,
+     "vi": "Vòng nhận xét – sửa chỉ có ích khi có tiêu chí đánh giá rõ ràng và việc sửa thật sự cải thiện kết quả. Nó tốn thêm lần gọi nên không hợp với yêu cầu latency thấp nhất."}
+  ],
+  "interview": [
+    {"q": ["When would you build an agent instead of a fixed workflow?", "Khi nào bạn xây agent thay vì một workflow cố định?"],
+     "a": ["I start with the simplest option, which is often one LLM call with retrieval and good examples. If the task has clear steps, I use a workflow, such as routing plus prompt chaining, because it is cheaper and easier to test. I move to an agent only when the steps cannot be known in advance, like fixing a bug across a codebase. Even then, I add a step limit, a sandbox, clear logs and an eval set, so I can prove the agent beats the workflow.", "Tôi bắt đầu với lựa chọn đơn giản nhất, thường là một lần gọi LLM có retrieval và ví dụ tốt. Nếu tác vụ có các bước rõ ràng, tôi dùng workflow, như routing kết hợp prompt chaining, vì rẻ hơn và dễ test hơn. Tôi chỉ chuyển sang agent khi không thể biết trước các bước, như sửa lỗi trên cả một codebase. Ngay cả khi đó, tôi thêm giới hạn số bước, sandbox, log rõ ràng và bộ eval, để chứng minh agent tốt hơn workflow."]},
+    {"q": ["Should we use an agent framework or call the model API directly?", "Chúng ta nên dùng framework agent hay gọi trực tiếp API của model?"],
+     "a": ["For a first version, I prefer direct API calls, because most patterns need only a few lines of code. This way I can see every prompt and response, which makes debugging much easier. A framework can help later with things like state, retries and tracing. If we choose one, the team must understand what it sends to the model, so it does not hide bugs or add complexity we do not need.", "Với phiên bản đầu, tôi thích gọi API trực tiếp, vì phần lớn các mẫu chỉ cần vài dòng code. Như vậy tôi thấy được mọi prompt và response, giúp debug dễ hơn nhiều. Framework có thể hữu ích về sau cho những thứ như state, retry và tracing. Nếu chọn một framework, cả team phải hiểu nó gửi gì tới model, để nó không che giấu lỗi hay thêm độ phức tạp không cần thiết."]}
+  ],
+  "ref": [
+    ["Building effective agents — Anthropic Engineering", "https://www.anthropic.com/engineering/building-effective-agents"]
+  ]
+}
+]

@@ -1,0 +1,548 @@
+[
+ {
+  "id": "t45",
+  "track": "rag",
+  "level": 2,
+  "title": "Measuring a RAG system: retrieval metrics, faithfulness and a small test set",
+  "title_vi": "Đo lường hệ thống RAG: metric cho retrieval, faithfulness và một bộ test nhỏ",
+  "tldr": [
+   "To improve a RAG system, measure the retrieval part with recall@k, precision@k and MRR, measure the answer with faithfulness and relevance, and build a small test set of real questions to run after every change.",
+   "Muốn cải thiện hệ thống RAG, hãy đo phần retrieval bằng recall@k, precision@k và MRR, đo câu trả lời bằng faithfulness và relevance, và làm một bộ test nhỏ từ câu hỏi thật để chạy sau mỗi lần thay đổi."
+  ],
+  "sections": [
+   {
+    "h": [
+     "\"It feels better\" is not a metric",
+     "\"Cảm thấy tốt hơn\" không phải là metric"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Your team changes the chunk size from 1,000 to 300 tokens.",
+        "Team bạn đổi chunk size từ 1.000 xuống 300 token."
+       ],
+       [
+        "Someone tries five questions and says the bot feels better.",
+        "Có người thử năm câu hỏi rồi nói bot có vẻ tốt hơn."
+       ],
+       [
+        "A week later, users report that answers about pricing got worse.",
+        "Một tuần sau, người dùng báo rằng câu trả lời về giá cả lại tệ hơn."
+       ],
+       [
+        "Nobody knows if the change helped or hurt overall.",
+        "Không ai biết thay đổi đó nhìn chung là có lợi hay có hại."
+       ],
+       [
+        "A RAG system has many settings, and each one can move quality up or down.",
+        "Hệ thống RAG có rất nhiều thiết lập, và mỗi cái đều có thể làm chất lượng tăng hoặc giảm."
+       ],
+       [
+        "To make good decisions, you need numbers that you can compare from one version to the next.",
+        "Để quyết định đúng, bạn cần những con số so sánh được giữa các phiên bản."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Measure the two parts separately",
+     "Đo riêng hai phần"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A RAG system has two parts: the retriever finds chunks, and the generator writes the answer.",
+        "Hệ thống RAG có hai phần: retriever tìm chunk, còn generator viết câu trả lời."
+       ],
+       [
+        "A bad answer can come from either part.",
+        "Câu trả lời tệ có thể đến từ phần nào cũng được."
+       ],
+       [
+        "If the right chunk was never found, a better prompt will not help.",
+        "Nếu chunk đúng chưa từng được tìm thấy, prompt tốt hơn cũng chẳng giúp gì."
+       ],
+       [
+        "If the right chunk was found but the answer is still wrong, the problem is in generation.",
+        "Nếu chunk đúng đã được tìm thấy mà câu trả lời vẫn sai, vấn đề nằm ở khâu sinh câu trả lời."
+       ],
+       [
+        "So we measure retrieval and generation with different metrics.",
+        "Vì thế ta đo retrieval và generation bằng các metric khác nhau."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: think of a student taking an open-book exam.",
+        "Ví von: hãy nghĩ đến một sinh viên làm bài thi được mở sách."
+       ],
+       [
+        "First, did the student open the right page?",
+        "Trước hết, sinh viên có mở đúng trang không?"
+       ],
+       [
+        "Second, did the student write what the page says, or invent something else?",
+        "Thứ hai, sinh viên có viết đúng những gì trang sách nói, hay tự bịa ra điều khác?"
+       ],
+       [
+        "Retrieval metrics check the first question, and answer metrics check the second.",
+        "Metric cho retrieval kiểm tra câu thứ nhất, còn metric cho câu trả lời kiểm tra câu thứ hai."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Retrieval metrics: recall@k, precision@k and MRR",
+     "Metric cho retrieval: recall@k, precision@k và MRR"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "For each test question, you mark which chunks contain the answer.",
+        "Với mỗi câu hỏi test, bạn đánh dấu chunk nào chứa câu trả lời."
+       ],
+       [
+        "These are called gold chunks.",
+        "Chúng được gọi là gold chunk."
+       ],
+       [
+        "Then you run the search and look at the top k results, for example the top 5.",
+        "Sau đó bạn chạy tìm kiếm và xem k kết quả đầu, ví dụ top 5."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Recall@k is the share of gold chunks that appear in the top k results.",
+        "Recall@k là tỷ lệ gold chunk xuất hiện trong k kết quả đầu."
+       ],
+       [
+        "Precision@k is the share of the top k results that are gold chunks.",
+        "Precision@k là tỷ lệ kết quả trong top k là gold chunk."
+       ],
+       [
+        "MRR, or mean reciprocal rank, rewards systems that put the first correct chunk near the top.",
+        "MRR, hay mean reciprocal rank, thưởng cho hệ thống đặt chunk đúng đầu tiên ở gần đầu danh sách."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Let us use real numbers.",
+        "Hãy dùng số liệu cụ thể."
+       ],
+       [
+        "You have 50 test questions, each with one gold chunk.",
+        "Bạn có 50 câu hỏi test, mỗi câu có một gold chunk."
+       ],
+       [
+        "The gold chunk appears in the top 5 for 41 questions, so recall@5 is 41 / 50, or 82%.",
+        "Gold chunk nằm trong top 5 ở 41 câu, nên recall@5 là 41 / 50, tức 82%."
+       ],
+       [
+        "With only one gold chunk per question, precision@5 can be at most 20%.",
+        "Vì mỗi câu chỉ có một gold chunk, precision@5 tối đa chỉ là 20%."
+       ],
+       [
+        "For MRR, take three questions where the first correct chunk is at rank 1, rank 2, and not found.",
+        "Để tính MRR, lấy ba câu hỏi có chunk đúng đầu tiên ở hạng 1, hạng 2 và không tìm thấy."
+       ],
+       [
+        "Their reciprocal ranks are 1, 0.5 and 0, so the MRR is 1.5 / 3, or 0.5.",
+        "Reciprocal rank của chúng là 1, 0,5 và 0, nên MRR là 1,5 / 3, tức 0,5."
+       ],
+       [
+        "For RAG, recall@k usually matters most.",
+        "Với RAG, recall@k thường quan trọng nhất."
+       ],
+       [
+        "The LLM can ignore a few extra chunks, but it cannot use a missing one.",
+        "LLM có thể bỏ qua vài chunk thừa, nhưng không thể dùng một chunk bị thiếu."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "# each test case: question, ids of the chunks that hold the answer\ntests = [\n    {\"q\": \"How many leave days do new staff get?\", \"gold\": {\"hr-12\"}},\n    {\"q\": \"Who approves travel costs?\", \"gold\": {\"fin-03\", \"fin-04\"}},\n]\n\ndef evaluate(tests, search, k=5):\n    hits, precisions, rr = 0, [], []\n    for t in tests:\n        ids = search(t[\"q\"], top_k=k)              # ranked chunk ids\n        found = [i for i in ids if i in t[\"gold\"]]\n        hits += bool(found)                        # hit rate / recall@k\n        precisions.append(len(found) / k)          # precision@k\n        first = next((r for r, i in enumerate(ids, 1) if i in t[\"gold\"]), None)\n        rr.append(1 / first if first else 0.0)     # reciprocal rank\n    n = len(tests)\n    return {\"recall@k\": hits / n, \"precision@k\": sum(precisions) / n, \"mrr\": sum(rr) / n}",
+      "cap": [
+       "A tiny evaluation loop that computes recall@k, precision@k and MRR for any search function.",
+       "Một vòng lặp đánh giá nhỏ tính recall@k, precision@k và MRR cho bất kỳ hàm tìm kiếm nào."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Answer metrics: faithfulness and relevance",
+     "Metric cho câu trả lời: faithfulness và relevance"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Good retrieval does not guarantee a good answer.",
+        "Retrieval tốt không đảm bảo câu trả lời tốt."
+       ],
+       [
+        "Faithfulness checks whether every claim in the answer is supported by the retrieved context.",
+        "Faithfulness kiểm tra xem mọi nhận định trong câu trả lời có được context truy xuất ủng hộ không."
+       ],
+       [
+        "A claim is one small fact, such as 'new staff get 12 days of leave'.",
+        "Một claim là một dữ kiện nhỏ, ví dụ 'nhân viên mới được 12 ngày phép'."
+       ],
+       [
+        "If an answer has four claims and three are in the context, faithfulness is 3 / 4, or 0.75.",
+        "Nếu câu trả lời có bốn claim và ba cái có trong context, faithfulness là 3 / 4, tức 0,75."
+       ],
+       [
+        "A low score means the model added facts that are not in the sources, which is a form of hallucination.",
+        "Điểm thấp nghĩa là model thêm dữ kiện không có trong nguồn, đó là một dạng hallucination."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Answer relevance checks whether the answer really responds to the question.",
+        "Answer relevance kiểm tra xem câu trả lời có thật sự đáp đúng câu hỏi không."
+       ],
+       [
+        "An answer can be fully faithful but still off-topic or incomplete.",
+        "Một câu trả lời có thể hoàn toàn trung thực mà vẫn lạc đề hoặc thiếu ý."
+       ],
+       [
+        "Tools like Ragas compute these scores with an LLM as the judge.",
+        "Các công cụ như Ragas tính những điểm này bằng một LLM làm giám khảo."
+       ],
+       [
+        "Judges make mistakes too, so read some of their decisions by hand before you trust them.",
+        "Giám khảo cũng mắc lỗi, nên hãy tự đọc một số kết quả chấm trước khi tin chúng."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Building a small test set",
+     "Xây dựng một bộ test nhỏ"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "You do not need thousands of examples to start.",
+        "Bạn không cần hàng nghìn ví dụ để bắt đầu."
+       ],
+       [
+        "Fifty to one hundred good questions already show clear differences between versions.",
+        "Năm mươi đến một trăm câu hỏi tốt đã đủ thấy khác biệt rõ giữa các phiên bản."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Collect real questions from logs, support tickets or users.",
+        "Thu thập câu hỏi thật từ log, ticket support hoặc người dùng."
+       ],
+       [
+        "For each one, write a short reference answer and note the gold chunk IDs.",
+        "Với mỗi câu, viết một câu trả lời mẫu ngắn và ghi lại ID của gold chunk."
+       ],
+       [
+        "Add hard cases, such as codes, numbers, follow-up questions and questions with no answer in the data.",
+        "Thêm các ca khó như mã, con số, câu hỏi nối tiếp và câu hỏi không có đáp án trong dữ liệu."
+       ],
+       [
+        "If you need more, let an LLM write questions from your chunks, then filter them.",
+        "Nếu cần thêm, hãy để LLM viết câu hỏi từ các chunk, rồi lọc lại."
+       ],
+       [
+        "Keep only generated questions that are clear on their own and can be answered from the chunk.",
+        "Chỉ giữ những câu hỏi sinh ra tự rõ nghĩa và trả lời được từ chunk."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "The Hugging Face cookbook uses this filtering step and drops about half of the generated questions.",
+        "Cookbook của Hugging Face dùng bước lọc này và loại bỏ khoảng một nửa số câu hỏi được sinh ra."
+       ],
+       [
+        "Save the test set in a file and run it in CI after every change to chunking, embeddings or prompts.",
+        "Lưu bộ test vào file và chạy nó trong CI sau mỗi thay đổi về chunking, embedding hay prompt."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Common mistakes",
+     "Những lỗi thường gặp"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Looking only at the final answer, so you cannot tell which part failed.",
+        "Chỉ nhìn câu trả lời cuối cùng, nên không biết phần nào bị lỗi."
+       ],
+       [
+        "Testing only easy questions that any version answers well.",
+        "Chỉ test câu hỏi dễ mà phiên bản nào cũng trả lời tốt."
+       ],
+       [
+        "Re-chunking documents without updating the gold chunk IDs.",
+        "Cắt lại tài liệu mà không cập nhật ID của gold chunk."
+       ],
+       [
+        "Trusting an LLM judge without checking it against human labels.",
+        "Tin giám khảo LLM mà không đối chiếu với nhãn do người chấm."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Measure retrieval and generation separately, so you know where to fix.",
+        "Hãy đo riêng retrieval và generation, để biết cần sửa ở đâu."
+       ],
+       [
+        "Start with recall@k and faithfulness, because they catch the most common failures.",
+        "Bắt đầu với recall@k và faithfulness, vì chúng bắt được những lỗi phổ biến nhất."
+       ],
+       [
+        "A small, honest test set is worth more than any opinion in a meeting.",
+        "Một bộ test nhỏ nhưng trung thực có giá trị hơn mọi ý kiến trong cuộc họp."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Evaluate the retriever and the generator separately to find where errors come from.",
+    "Đánh giá riêng retriever và generator để biết lỗi đến từ đâu."
+   ],
+   [
+    "Recall@k shows if the right chunks are found; MRR shows how high they rank.",
+    "Recall@k cho biết chunk đúng có được tìm thấy không; MRR cho biết chúng xếp hạng cao đến đâu."
+   ],
+   [
+    "Faithfulness checks that answer claims come from the context; relevance checks that the answer fits the question.",
+    "Faithfulness kiểm tra claim trong câu trả lời có từ context không; relevance kiểm tra câu trả lời có đúng câu hỏi không."
+   ],
+   [
+    "Start with 50-100 real questions with gold chunks, and run them after every change.",
+    "Bắt đầu với 50-100 câu hỏi thật có gold chunk, và chạy chúng sau mỗi lần thay đổi."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "retriever",
+    "pos": "n",
+    "ipa": "/rɪˈtriːvə/",
+    "en": "The part of a RAG system that finds chunks for a question.",
+    "vi": "phần của hệ thống RAG tìm chunk cho câu hỏi"
+   },
+   {
+    "w": "generator",
+    "pos": "n",
+    "ipa": "/ˈdʒenəreɪtə/",
+    "en": "The LLM that writes the answer from the question and the retrieved chunks.",
+    "vi": "LLM viết câu trả lời từ câu hỏi và các chunk đã tìm được"
+   },
+   {
+    "w": "gold chunk",
+    "f": "gold chunks",
+    "pos": "n",
+    "ipa": "/ɡəʊld tʃʌŋk/",
+    "en": "A chunk that a person marked as containing the answer to a test question.",
+    "vi": "chunk được người đánh dấu là có chứa đáp án của câu hỏi test"
+   },
+   {
+    "w": "recall@k",
+    "pos": "n",
+    "ipa": "/rɪˈkɔːl æt keɪ/",
+    "en": "The share of gold chunks found in the top k search results.",
+    "vi": "tỷ lệ gold chunk nằm trong k kết quả tìm kiếm đầu"
+   },
+   {
+    "w": "precision@k",
+    "pos": "n",
+    "ipa": "/prɪˈsɪʒn æt keɪ/",
+    "en": "The share of the top k results that are gold chunks.",
+    "vi": "tỷ lệ kết quả trong top k là gold chunk"
+   },
+   {
+    "w": "mean reciprocal rank",
+    "pos": "n",
+    "ipa": "/miːn rɪˈsɪprəkl ræŋk/",
+    "en": "The average of 1 divided by the rank of the first correct result.",
+    "vi": "trung bình của 1 chia cho thứ hạng của kết quả đúng đầu tiên"
+   },
+   {
+    "w": "faithfulness",
+    "pos": "n",
+    "ipa": "/ˈfeɪθflnəs/",
+    "en": "How many claims in the answer are supported by the retrieved context.",
+    "vi": "mức độ các claim trong câu trả lời được context truy xuất ủng hộ"
+   },
+   {
+    "w": "answer relevance",
+    "pos": "n",
+    "ipa": "/ˈɑːnsə ˈreləvəns/",
+    "en": "How well the answer responds to what the user actually asked.",
+    "vi": "mức độ câu trả lời đáp đúng điều người dùng hỏi"
+   },
+   {
+    "w": "claim",
+    "pos": "n",
+    "ipa": "/kleɪm/",
+    "en": "One small fact stated in an answer that can be checked.",
+    "vi": "một dữ kiện nhỏ trong câu trả lời có thể kiểm chứng"
+   },
+   {
+    "w": "hallucination",
+    "pos": "n",
+    "ipa": "/həˌluːsɪˈneɪʃn/",
+    "en": "When a model states something false or not supported by its sources.",
+    "vi": "khi model nói điều sai hoặc không có trong nguồn"
+   },
+   {
+    "w": "test set",
+    "pos": "n",
+    "ipa": "/test set/",
+    "en": "A fixed list of questions and expected results used to compare versions.",
+    "vi": "danh sách cố định câu hỏi và kết quả mong đợi dùng để so sánh phiên bản"
+   },
+   {
+    "w": "LLM judge",
+    "pos": "n",
+    "ipa": "/el el em dʒʌdʒ/",
+    "en": "An LLM that scores answers by following a written rubric.",
+    "vi": "LLM chấm điểm câu trả lời theo tiêu chí viết sẵn"
+   }
+  ],
+  "questions": [
+   {
+    "q": "The gold chunk is in the top 5 for 30 of 40 questions. What is recall@5?",
+    "o": [
+     "30%",
+     "40%",
+     "75%",
+     "133%"
+    ],
+    "a": 2,
+    "vi": "Recall@5 = 30 / 40 = 75%, tức tỷ lệ câu hỏi mà gold chunk nằm trong 5 kết quả đầu."
+   },
+   {
+    "q": "The right chunk is in the context, but the answer invents a price that is not there. Which metric drops?",
+    "o": [
+     "Faithfulness",
+     "Recall@k",
+     "MRR",
+     "Precision@k"
+    ],
+    "a": 0,
+    "vi": "Retrieval đã đúng; lỗi là model thêm dữ kiện không có trong context, nên faithfulness giảm."
+   },
+   {
+    "q": "Why is recall@k often more important than precision@k for RAG?",
+    "o": [
+     "Precision@k cannot be computed for text.",
+     "Recall@k is always higher.",
+     "LLM judges only support recall.",
+     "The LLM can skip a few extra chunks, but it cannot use a chunk that was never found."
+    ],
+    "a": 3,
+    "vi": "Chunk thừa chỉ làm nhiễu nhẹ, còn chunk thiếu thì không cách nào bù lại ở khâu sinh câu trả lời."
+   },
+   {
+    "q": "Why should you filter questions that an LLM generates for your test set?",
+    "o": [
+     "Generated questions are always too short.",
+     "Some are unclear alone or cannot be answered from the chunk.",
+     "Filtering makes the embeddings smaller.",
+     "LLMs cannot write questions in English."
+    ],
+    "a": 1,
+    "vi": "Câu hỏi sinh tự động hay mơ hồ, phụ thuộc ngữ cảnh hoặc không trả lời được; giữ lại chúng làm kết quả đánh giá sai lệch."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "How would you evaluate a RAG chatbot before launch?",
+     "Bạn đánh giá một chatbot RAG trước khi ra mắt thế nào?"
+    ],
+    "a": [
+     "First, I build a test set of about 100 real questions with reference answers and gold chunk IDs. Then I measure retrieval with recall at 5 and MRR, so I know whether the right context is found. Next, I measure the answers with faithfulness and relevance, using an LLM judge that I check against a few human labels. I also add hard cases, like questions with no answer, where the bot should say it does not know. Finally, I run this set in CI after every change.",
+     "Đầu tiên, tôi xây bộ test khoảng 100 câu hỏi thật có câu trả lời mẫu và ID gold chunk. Sau đó tôi đo retrieval bằng recall@5 và MRR để biết context đúng có được tìm thấy không. Tiếp theo, tôi đo câu trả lời bằng faithfulness và relevance, dùng LLM judge đã được đối chiếu với vài nhãn của người. Tôi cũng thêm ca khó, như câu hỏi không có đáp án, nơi bot phải nói là không biết. Cuối cùng, tôi chạy bộ này trong CI sau mỗi thay đổi."
+    ]
+   },
+   {
+    "q": [
+     "Faithfulness is high but users say answers are wrong. What could be happening?",
+     "Faithfulness cao nhưng người dùng nói câu trả lời sai. Chuyện gì có thể xảy ra?"
+    ],
+    "a": [
+     "High faithfulness only means the answer follows the retrieved context. So the context itself may be wrong, for example an old version of a policy. I would check recall and look at which documents were retrieved for the failing questions. If old or duplicate documents rank high, I would fix the index and add date metadata. I would also add those failing questions to the test set, so the bug cannot come back silently.",
+     "Faithfulness cao chỉ có nghĩa là câu trả lời bám theo context đã truy xuất. Nên có thể chính context bị sai, ví dụ một phiên bản cũ của chính sách. Tôi sẽ kiểm tra recall và xem tài liệu nào được truy xuất cho các câu hỏi bị lỗi. Nếu tài liệu cũ hoặc trùng lặp xếp hạng cao, tôi sẽ sửa index và thêm metadata về ngày. Tôi cũng thêm các câu hỏi lỗi đó vào bộ test để bug không âm thầm quay lại."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "RAG Evaluation — Hugging Face Open-Source AI Cookbook",
+    "https://huggingface.co/learn/cookbook/rag_evaluation"
+   ],
+   [
+    "Faithfulness — Ragas documentation",
+    "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/"
+   ],
+   [
+    "Context Recall — Ragas documentation",
+    "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/"
+   ]
+  ]
+ }
+]

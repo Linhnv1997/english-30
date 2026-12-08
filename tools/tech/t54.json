@@ -1,0 +1,148 @@
+[
+{
+  "id": "t54",
+  "track": "nlp",
+  "level": 3,
+  "title": "Mixture of Experts: big models that run like small ones",
+  "title_vi": "Mixture of Experts: model lớn nhưng chạy như model nhỏ",
+  "tldr": ["A Mixture of Experts model replaces each feed-forward layer with many experts and a router, so each token uses only a few experts: compute is low, but all experts must still fit in memory.", "Model Mixture of Experts thay mỗi lớp feed-forward bằng nhiều expert và một router, nên mỗi token chỉ dùng vài expert: tính toán ít, nhưng mọi expert vẫn phải nằm trong bộ nhớ."],
+  "sections": [
+    {
+      "h": ["47 billion parameters, but only 13 billion at work", "47 tỷ tham số, nhưng chỉ 13 tỷ làm việc"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["When Mixtral 8x7B came out, many engineers were confused by its numbers.", "Khi Mixtral 8x7B ra mắt, nhiều kỹ sư bối rối vì các con số của nó."],
+          ["It has about 47 billion parameters, yet it runs about as fast as a 13B model.", "Nó có khoảng 47 tỷ tham số, nhưng chạy nhanh gần bằng một model 13B."],
+          ["At the same time, it needs as much GPU memory as a 47B model.", "Cùng lúc đó, nó cần bộ nhớ GPU nhiều như một model 47B."],
+          ["How can a model be both fast and memory-hungry?", "Làm sao một model vừa nhanh lại vừa tốn bộ nhớ?"],
+          ["The answer is a design called Mixture of Experts, or MoE.", "Câu trả lời là một thiết kế gọi là Mixture of Experts, hay MoE."],
+          ["Many large open models today use it, such as DeepSeek-V3 and the Qwen MoE models.", "Nhiều model mở lớn hiện nay dùng nó, như DeepSeek-V3 và các model Qwen MoE."],
+          ["In this article, we see how MoE works and what it means when you deploy one.", "Trong bài này, chúng ta xem MoE hoạt động thế nào và nó có ý nghĩa gì khi bạn deploy."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Experts and a router", "Các expert và một router"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A normal transformer block has an attention layer and then a feed-forward layer, or FFN.", "Một block transformer bình thường có lớp attention rồi đến lớp feed-forward, hay FFN."],
+          ["The FFN is a small neural network that every token passes through.", "FFN là một mạng neural nhỏ mà mọi token đều đi qua."],
+          ["This kind of model is called dense, because every parameter is used for every token.", "Loại model này gọi là dense, vì mọi tham số đều được dùng cho mọi token."]
+        ]},
+        {"t": "p", "s": [
+          ["An MoE model replaces that one FFN with several FFNs, called experts.", "Model MoE thay một FFN đó bằng nhiều FFN, gọi là expert."],
+          ["Mixtral has 8 experts in each layer.", "Mixtral có 8 expert ở mỗi lớp."],
+          ["In front of them sits a router, which is a tiny layer that scores each expert for the current token.", "Phía trước chúng là một router, tức là một lớp rất nhỏ chấm điểm từng expert cho token hiện tại."],
+          ["The router picks the top 2 experts, sends the token to them, and mixes their outputs using the scores.", "Router chọn 2 expert có điểm cao nhất, gửi token tới chúng, rồi trộn output theo điểm số."],
+          ["The other 6 experts do nothing for this token.", "6 expert còn lại không làm gì với token này."],
+          ["This idea is called sparse activation: only a small part of the model is active at each step.", "Ý tưởng này gọi là sparse activation: chỉ một phần nhỏ của model hoạt động ở mỗi bước."],
+          ["The attention layers are not split, so all tokens share them.", "Các lớp attention không bị chia ra, nên mọi token đều dùng chung chúng."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: think of a hospital with many specialist doctors and one front desk nurse.", "Ví von: hãy nghĩ tới một bệnh viện có nhiều bác sĩ chuyên khoa và một y tá ở quầy tiếp đón."],
+          ["The nurse is the router, who sends each patient to two suitable doctors.", "Y tá là router, người gửi mỗi bệnh nhân tới hai bác sĩ phù hợp."],
+          ["Each patient sees only two doctors, so the visit is quick.", "Mỗi bệnh nhân chỉ gặp hai bác sĩ, nên lần khám nhanh."],
+          ["But the hospital still has to pay for a room for every doctor.", "Nhưng bệnh viện vẫn phải trả tiền phòng cho mọi bác sĩ."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The numbers: fast but memory-hungry", "Các con số: nhanh nhưng tốn bộ nhớ"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The name \"8x7B\" suggests 56 billion parameters, but the real total is about 47 billion.", "Cái tên \"8x7B\" gợi ý 56 tỷ tham số, nhưng tổng thực tế khoảng 47 tỷ."],
+          ["This is because only the FFN parts are copied eight times, while attention is shared.", "Đó là vì chỉ phần FFN được nhân tám lần, còn attention dùng chung."],
+          ["Each token goes through 2 experts, so it uses about 13 billion parameters of compute.", "Mỗi token đi qua 2 expert, nên nó dùng khoảng 13 tỷ tham số cho tính toán."],
+          ["That is why its speed per token is close to a 13B dense model.", "Đó là lý do tốc độ mỗi token của nó gần với model dense 13B."],
+          ["The number used for each token is called the active parameters.", "Số tham số dùng cho mỗi token được gọi là active parameters."],
+          ["In early tests, Mixtral matched or beat the dense Llama 2 70B on many benchmarks.", "Trong các bài test ban đầu, Mixtral ngang hoặc vượt model dense Llama 2 70B trên nhiều benchmark."],
+          ["Memory is a different story.", "Bộ nhớ thì lại khác."],
+          ["The router may choose any expert for the next token, so all experts must stay loaded.", "Router có thể chọn bất kỳ expert nào cho token tiếp theo, nên mọi expert phải luôn được nạp sẵn."],
+          ["In FP16, each parameter takes 2 bytes, so 47 billion parameters need about 94 GB just for weights.", "Ở FP16, mỗi tham số chiếm 2 byte, nên 47 tỷ tham số cần khoảng 94 GB chỉ cho weight."],
+          ["That does not fit on one 80 GB GPU, so you need two GPUs or quantization.", "Con số đó không vừa một GPU 80 GB, nên bạn cần hai GPU hoặc quantization."],
+          ["With 4-bit quantization, the weights shrink to about 24 GB.", "Với quantization 4-bit, weight giảm xuống còn khoảng 24 GB."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Load balancing: keeping all experts busy", "Load balancing: giữ cho mọi expert đều bận"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["During training, the router can fall into a bad habit.", "Trong lúc train, router có thể rơi vào một thói quen xấu."],
+          ["It sends most tokens to the same few experts, because those experts improve faster.", "Nó gửi phần lớn token tới cùng vài expert, vì những expert đó cải thiện nhanh hơn."],
+          ["The other experts get little data and stay weak, which wastes parameters.", "Các expert khác nhận ít dữ liệu và vẫn yếu, gây lãng phí tham số."],
+          ["To stop this, training adds an auxiliary loss, which is an extra penalty when traffic is uneven.", "Để tránh điều này, quá trình train thêm một auxiliary loss, tức là một khoản phạt thêm khi lưu lượng không đều."],
+          ["This pushes the router to spread tokens more equally across experts.", "Điều này đẩy router chia token đều hơn giữa các expert."],
+          ["Systems also set an expert capacity, which is the maximum number of tokens one expert can take in a batch.", "Hệ thống cũng đặt expert capacity, tức là số token tối đa một expert nhận được trong một batch."],
+          ["Extra tokens may be dropped or passed on unchanged through the residual connection.", "Token dư có thể bị bỏ qua hoặc đi tiếp không đổi qua residual connection."],
+          ["Studies found that experts often specialize in simple patterns, such as punctuation or names, not whole topics.", "Các nghiên cứu cho thấy expert thường chuyên về các mẫu đơn giản, như dấu câu hay tên riêng, chứ không phải cả chủ đề."]
+        ]},
+        {"t": "code", "lang": "python", "code": "import torch, torch.nn as nn, torch.nn.functional as F\n\nclass MoELayer(nn.Module):\n    def __init__(self, dim, n_experts=8, top_k=2):\n        super().__init__()\n        self.router = nn.Linear(dim, n_experts)\n        self.experts = nn.ModuleList(\n            nn.Sequential(nn.Linear(dim, 4 * dim), nn.SiLU(), nn.Linear(4 * dim, dim))\n            for _ in range(n_experts))\n        self.top_k = top_k\n\n    def forward(self, x):                          # x: (tokens, dim)\n        scores, idx = self.router(x).topk(self.top_k, dim=-1)\n        weights = F.softmax(scores, dim=-1)        # mix only the chosen experts\n        out = torch.zeros_like(x)\n        for k in range(self.top_k):\n            for e in idx[:, k].unique().tolist():\n                mask = idx[:, k] == e\n                out[mask] += weights[mask, k, None] * self.experts[e](x[mask])\n        return out",
+         "cap": ["A toy top-2 MoE layer: the router picks two experts per token and mixes their outputs.", "Một lớp MoE top-2 đơn giản: router chọn hai expert cho mỗi token và trộn output của chúng."]}
+      ]
+    },
+    {
+      "h": ["Pitfalls in practice", "Cạm bẫy khi dùng thực tế"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Do not size GPUs by the active parameters; size them by the total parameters.", "Đừng tính GPU theo số tham số hoạt động; hãy tính theo tổng số tham số."],
+          ["MoE models shine with large batches and many users, but help less for a single user on a small GPU.", "Model MoE phát huy tốt khi batch lớn và nhiều người dùng, nhưng ít lợi hơn cho một người dùng trên GPU nhỏ."],
+          ["When experts sit on different GPUs, tokens must travel between them, which adds network cost.", "Khi các expert nằm trên các GPU khác nhau, token phải di chuyển giữa chúng, làm tăng chi phí mạng."],
+          ["MoE models can overfit more easily during fine-tuning, so use more regularization or smaller learning rates.", "Model MoE dễ bị overfit hơn khi fine-tune, nên hãy dùng thêm regularization hoặc learning rate nhỏ hơn."],
+          ["Use a serving engine with MoE support, such as vLLM, instead of a plain training script.", "Hãy dùng engine serving có hỗ trợ MoE, như vLLM, thay vì một script train thông thường."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["MoE gives a model many parameters while keeping the compute per token low.", "MoE cho model nhiều tham số mà vẫn giữ lượng tính toán mỗi token thấp."],
+          ["A router picks a few experts for each token, and load balancing keeps all experts useful.", "Router chọn vài expert cho mỗi token, và load balancing giữ cho mọi expert đều hữu ích."],
+          ["The price is memory, because every expert must stay on the GPU.", "Cái giá phải trả là bộ nhớ, vì mọi expert phải nằm trên GPU."],
+          ["So when you plan a deployment, remember: speed follows active parameters, but memory follows total parameters.", "Vì vậy khi lên kế hoạch deploy, hãy nhớ: tốc độ theo tham số hoạt động, còn bộ nhớ theo tổng tham số."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["MoE replaces each FFN with several experts and a router that picks a few of them per token.", "MoE thay mỗi FFN bằng nhiều expert và một router chọn vài expert cho mỗi token."],
+    ["Sparse activation keeps compute low: Mixtral uses about 13B of its 47B parameters per token.", "Sparse activation giữ tính toán thấp: Mixtral dùng khoảng 13B trong 47B tham số cho mỗi token."],
+    ["All experts must stay in GPU memory, so plan memory by total parameters.", "Mọi expert phải nằm trong bộ nhớ GPU, nên hãy tính bộ nhớ theo tổng tham số."],
+    ["An auxiliary loss and expert capacity keep the load balanced across experts.", "Auxiliary loss và expert capacity giữ tải cân bằng giữa các expert."]
+  ],
+  "terms": [
+    {"w": "Mixture of Experts", "pos": "n", "ipa": "/ˈmɪkstʃər əv ˈekspɜːrts/", "en": "A model design with many expert sub-networks, where only a few are used for each token.", "vi": "kiến trúc nhiều expert, mỗi token chỉ dùng vài expert"},
+    {"w": "expert", "f": "experts", "pos": "n", "ipa": "/ˈekspɜːrt/", "en": "One small feed-forward network inside an MoE layer.", "vi": "một mạng feed-forward nhỏ trong lớp MoE"},
+    {"w": "router", "pos": "n", "ipa": "/ˈraʊtər/", "en": "A small layer that scores the experts and picks which ones process a token.", "vi": "lớp nhỏ chọn expert nào xử lý token"},
+    {"w": "feed-forward layer", "pos": "n", "ipa": "/ˌfiːd ˈfɔːrwərd ˈleɪər/", "en": "The part of a transformer block that processes each token with a small neural network.", "vi": "lớp mạng neural nhỏ xử lý từng token trong block transformer"},
+    {"w": "dense", "pos": "adj", "ipa": "/dens/", "en": "Describes a model that uses all its parameters for every token.", "vi": "model dùng mọi tham số cho mọi token"},
+    {"w": "sparse activation", "pos": "n", "ipa": "/spɑːrs ˌæktɪˈveɪʃən/", "en": "Using only a small part of the model for each input.", "vi": "chỉ kích hoạt một phần nhỏ của model cho mỗi input"},
+    {"w": "active parameters", "pos": "n", "ipa": "/ˈæktɪv pəˈræmɪtərz/", "en": "The parameters actually used to process one token.", "vi": "số tham số thực sự dùng cho một token"},
+    {"w": "quantization", "pos": "n", "ipa": "/ˌkwɑːntəˈzeɪʃən/", "en": "Storing weights with fewer bits to save memory.", "vi": "lưu weight bằng ít bit hơn để tiết kiệm bộ nhớ"},
+    {"w": "load balancing", "pos": "n", "ipa": "/loʊd ˈbælənsɪŋ/", "en": "Spreading tokens evenly so that every expert gets enough work.", "vi": "chia đều token để mọi expert đều có việc"},
+    {"w": "auxiliary loss", "pos": "n", "ipa": "/ɔːɡˈzɪljəri lɔːs/", "en": "An extra training penalty that punishes uneven use of experts.", "vi": "khoản loss phụ phạt việc dùng expert không đều"},
+    {"w": "expert capacity", "pos": "n", "ipa": "/ˈekspɜːrt kəˈpæsəti/", "en": "The maximum number of tokens one expert can take in a batch.", "vi": "số token tối đa một expert nhận trong một batch"},
+    {"w": "residual connection", "pos": "n", "ipa": "/rɪˈzɪdʒuəl kəˈnekʃən/", "en": "A path that adds a layer's input directly to its output.", "vi": "đường tắt cộng input của lớp vào output"}
+  ],
+  "questions": [
+    {"q": "Why does Mixtral 8x7B run about as fast as a 13B dense model?", "o": ["Because it has only 13B parameters in total.", "Because each token uses only 2 of the 8 experts in each layer.", "Because it skips the attention layers.", "Because it always runs in 4-bit."], "a": 1,
+     "vi": "Nhờ sparse activation: mỗi token chỉ qua 2 trong 8 expert, nên lượng tính toán tương đương khoảng 13B tham số, dù tổng là 47B."},
+    {"q": "Why is the total of Mixtral about 47B and not 8 × 7B = 56B?", "o": ["Some experts are deleted after training.", "The router has negative parameters.", "Only the FFN parts are copied per expert; attention is shared.", "The name is just marketing."], "a": 2,
+     "vi": "Chỉ phần FFN được nhân 8 lần; attention và embedding dùng chung, nên tổng nhỏ hơn 56B."},
+    {"q": "What problem does the auxiliary loss solve?", "o": ["The router sending most tokens to a few experts.", "The model using too much GPU memory.", "Tokens being too long for the context window.", "The tokenizer splitting words wrongly."], "a": 0,
+     "vi": "Không có auxiliary loss, router hay dồn token vào vài expert, các expert khác yếu và lãng phí. Loss phụ phạt việc phân bổ không đều."},
+    {"q": "You must deploy an MoE model with 47B total and 13B active parameters in FP16. How should you plan GPU memory?", "o": ["Plan for 13B parameters, about 26 GB.", "Plan for only the router weights.", "Plan for 8 separate 7B models on 8 machines.", "Plan for all 47B parameters, about 94 GB, or use quantization."], "a": 3,
+     "vi": "Router có thể chọn bất kỳ expert nào, nên mọi expert phải nằm trong bộ nhớ: 47B × 2 byte ≈ 94 GB, hoặc giảm bằng quantization."}
+  ],
+  "interview": [
+    {"q": ["What is a Mixture of Experts model, and why is it popular?", "Model Mixture of Experts là gì, và vì sao nó phổ biến?"],
+     "a": ["An MoE model replaces each feed-forward layer with several experts and adds a router. For each token, the router picks a few experts, often two, and mixes their outputs. So the model has many parameters, but the compute per token stays small. For example, Mixtral has about 47B parameters but uses about 13B per token. This gives better quality for the same compute, which is why many large models use it.", "Model MoE thay mỗi lớp feed-forward bằng nhiều expert và thêm một router. Với mỗi token, router chọn vài expert, thường là hai, rồi trộn output của chúng. Vì vậy model có nhiều tham số nhưng tính toán mỗi token vẫn nhỏ. Ví dụ, Mixtral có khoảng 47B tham số nhưng chỉ dùng khoảng 13B cho mỗi token. Điều này cho chất lượng tốt hơn với cùng lượng tính toán, nên nhiều model lớn dùng nó."]},
+    {"q": ["What are the trade-offs when serving an MoE model in production?", "Những đánh đổi khi serving model MoE trong production là gì?"],
+     "a": ["The main trade-off is memory: all experts must stay loaded, so I size GPUs by total parameters, not active ones. MoE works best with high traffic and big batches, where many tokens keep all experts busy. With low traffic on one small GPU, a dense model of similar quality may be simpler and cheaper. If experts are spread across GPUs, I also watch the network cost between them. I would use an engine like vLLM and test 4-bit or 8-bit quantization to save memory.", "Đánh đổi chính là bộ nhớ: mọi expert phải được nạp sẵn, nên tôi tính GPU theo tổng tham số, không phải tham số hoạt động. MoE hiệu quả nhất khi lưu lượng cao và batch lớn, khi nhiều token giữ mọi expert đều bận. Với lưu lượng thấp trên một GPU nhỏ, một model dense có chất lượng tương đương có thể đơn giản và rẻ hơn. Nếu expert nằm trên nhiều GPU, tôi cũng để ý chi phí mạng giữa chúng. Tôi sẽ dùng engine như vLLM và thử quantization 4-bit hoặc 8-bit để tiết kiệm bộ nhớ."]}
+  ],
+  "ref": [
+    ["Mixture of Experts Explained — Hugging Face", "https://huggingface.co/blog/moe"]
+  ]
+}
+]
