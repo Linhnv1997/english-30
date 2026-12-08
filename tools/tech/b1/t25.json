@@ -1,0 +1,541 @@
+[
+ {
+  "id": "t25",
+  "track": "infra",
+  "level": 2,
+  "title": "Apache Kafka for AI systems",
+  "title_vi": "Apache Kafka trong hệ thống AI",
+  "tldr": [
+   "Kafka is a safe, distributed log of events: producers write to topics, and consumer groups read them in parallel. AI systems use it for streaming inference, event logs and feature pipelines.",
+   "Kafka là một log sự kiện phân tán và an toàn: producer ghi vào topic, consumer group đọc chúng song song. Hệ thống AI dùng nó cho streaming inference, log sự kiện và pipeline feature."
+  ],
+  "sections": [
+   {
+    "h": [
+     "When HTTP calls are not enough",
+     "Khi gọi HTTP là chưa đủ"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Imagine an online shop that uploads 200,000 product photos a day.",
+        "Hãy tưởng tượng một shop online upload 200.000 ảnh sản phẩm mỗi ngày."
+       ],
+       [
+        "Each photo needs three things: background removal, tags from a vision model and an embedding for search.",
+        "Mỗi ảnh cần ba việc: xóa nền, gắn tag bằng model vision và tạo embedding để tìm kiếm."
+       ],
+       [
+        "Suppose the upload service calls each model directly over HTTP.",
+        "Giả sử service upload gọi trực tiếp từng model qua HTTP."
+       ],
+       [
+        "Then one slow model blocks everything, and a crash loses work.",
+        "Khi đó một model chậm sẽ chặn tất cả, và một lần crash sẽ làm mất việc."
+       ],
+       [
+        "Apache Kafka fixes this by putting a safe stream of events between the services.",
+        "Apache Kafka giải quyết chuyện này bằng cách đặt một dòng sự kiện an toàn ở giữa các service."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "The upload service just writes an event, 'photo 123 uploaded', and goes on with other work.",
+        "Service upload chỉ cần ghi một sự kiện 'ảnh 123 đã upload' rồi làm tiếp việc khác."
+       ],
+       [
+        "Each AI worker reads events at its own speed, and nothing is lost if a worker restarts.",
+        "Mỗi worker AI đọc sự kiện theo tốc độ của riêng nó, và không mất gì nếu một worker khởi động lại."
+       ],
+       [
+        "This pattern is called decoupling.",
+        "Mô hình này gọi là decoupling."
+       ],
+       [
+        "The services do not need to know about each other or wait for each other.",
+        "Các service không cần biết về nhau hay chờ đợi nhau."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Topics, partitions and offsets",
+     "Topic, partition và offset"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "At its core, Kafka is an append-only log.",
+        "Về cốt lõi, Kafka là một append-only log."
+       ],
+       [
+        "This is a list where new records are only added at the end.",
+        "Đây là một danh sách mà bản ghi mới chỉ được thêm vào cuối."
+       ],
+       [
+        "Records are put into groups called topics, such as image-uploaded or chat-messages.",
+        "Các bản ghi được xếp vào các nhóm gọi là topic, ví dụ image-uploaded hay chat-messages."
+       ],
+       [
+        "Each topic is split into partitions.",
+        "Mỗi topic được chia thành các partition."
+       ],
+       [
+        "The partitions live on several servers called brokers.",
+        "Các partition nằm trên nhiều server gọi là broker."
+       ],
+       [
+        "Every record in a partition gets a number in order, called an offset: 0, 1, 2 and so on.",
+        "Mỗi bản ghi trong một partition có một số thứ tự, gọi là offset: 0, 1, 2, v.v."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "A normal queue deletes a record when someone reads it, but Kafka does not.",
+        "Hàng đợi thông thường xóa bản ghi khi có người đọc nó, nhưng Kafka thì không."
+       ],
+       [
+        "Records stay for a set retention period, for example seven days.",
+        "Bản ghi được giữ trong một khoảng retention đã đặt, ví dụ bảy ngày."
+       ],
+       [
+        "So a new consumer can read old events again.",
+        "Nhờ vậy consumer mới có thể đọc lại các sự kiện cũ."
+       ],
+       [
+        "Kafka keeps the order only inside one partition, not across the whole topic.",
+        "Kafka chỉ giữ thứ tự bên trong một partition, không phải trên toàn bộ topic."
+       ],
+       [
+        "To keep related events in order, producers send a key, such as a user ID.",
+        "Để giữ thứ tự cho các sự kiện liên quan, producer gửi kèm key, ví dụ user ID."
+       ],
+       [
+        "All records with the same key go to the same partition.",
+        "Mọi bản ghi cùng key sẽ vào cùng một partition."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: a topic is like the row of checkout lanes in a supermarket, and each partition is one lane.",
+        "Ví von: topic giống dãy quầy thu ngân trong siêu thị, mỗi partition là một quầy."
+       ],
+       [
+        "Customers in one lane are served in order.",
+        "Khách trong một quầy được phục vụ theo thứ tự."
+       ],
+       [
+        "More lanes mean more customers per minute, and the receipt number is the offset.",
+        "Nhiều quầy hơn thì phục vụ nhiều khách mỗi phút hơn, còn số hóa đơn chính là offset."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Producers, consumers and consumer groups",
+     "Producer, consumer và consumer group"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A producer is any program that writes records, and a consumer is any program that reads them.",
+        "Producer là bất kỳ chương trình nào ghi bản ghi, còn consumer là chương trình đọc chúng."
+       ],
+       [
+        "Consumers join a consumer group.",
+        "Consumer tham gia vào một consumer group."
+       ],
+       [
+        "Kafka gives each partition to exactly one member of the group.",
+        "Kafka giao mỗi partition cho đúng một thành viên trong group."
+       ],
+       [
+        "If a topic has 12 partitions and you run 4 GPU workers in one group, each worker handles 3 partitions.",
+        "Nếu topic có 12 partition và bạn chạy 4 worker GPU trong một group, mỗi worker xử lý 3 partition."
+       ],
+       [
+        "If you scale to 12 workers, each handles one partition.",
+        "Nếu scale lên 12 worker, mỗi worker xử lý một partition."
+       ],
+       [
+        "A 13th worker would have nothing to do.",
+        "Worker thứ 13 sẽ không có việc gì làm."
+       ],
+       [
+        "So the number of partitions sets how many consumers in a group can work in parallel.",
+        "Vì vậy số partition quyết định bao nhiêu consumer trong group có thể làm việc song song."
+       ],
+       [
+        "Choose it with future growth in mind.",
+        "Hãy chọn nó có tính đến tăng trưởng sau này."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Different groups read the same topic separately.",
+        "Các group khác nhau đọc cùng một topic một cách riêng rẽ."
+       ],
+       [
+        "The tagging service and the embedding service can both read image-uploaded, each at its own position.",
+        "Service gắn tag và service embedding đều có thể đọc image-uploaded, mỗi bên ở vị trí riêng."
+       ],
+       [
+        "Each group commits its offsets.",
+        "Mỗi group commit offset của mình."
+       ],
+       [
+        "This tells Kafka 'I have finished everything up to record 5,000'.",
+        "Việc này báo cho Kafka 'tôi đã xử lý xong mọi thứ đến bản ghi 5.000'."
+       ],
+       [
+        "After a crash, the worker restarts from the last committed offset.",
+        "Sau khi crash, worker khởi động lại từ offset đã commit gần nhất."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "import json\nfrom confluent_kafka import Consumer\n\nc = Consumer({\n    \"bootstrap.servers\": \"kafka:9092\",\n    \"group.id\": \"image-tagger\",\n    \"enable.auto.commit\": False,      # commit only after real work\n    \"auto.offset.reset\": \"earliest\",\n})\nc.subscribe([\"image-uploaded\"])\n\nwhile True:\n    msg = c.poll(1.0)\n    if msg is None or msg.error():\n        continue\n    event = json.loads(msg.value())\n    tags = model.predict(load_image(event[\"url\"]))   # GPU inference\n    save_tags(event[\"image_id\"], tags)\n    c.commit(message=msg)",
+      "cap": [
+       "This GPU worker in the image-tagger group commits the offset only after inference and saving both succeed.",
+       "Worker GPU này trong group image-tagger chỉ commit offset sau khi inference và lưu kết quả đều thành công."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Where Kafka fits in AI systems",
+     "Kafka nằm ở đâu trong hệ thống AI"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Streaming inference: workers read events, run a model and write results to another topic, such as image-tagged.",
+        "Streaming inference: worker đọc sự kiện, chạy model và ghi kết quả ra topic khác, ví dụ image-tagged."
+       ],
+       [
+        "Event logs: every prediction, user click and LLM trace is written to Kafka.",
+        "Log sự kiện: mọi dự đoán, lượt click và trace LLM được ghi vào Kafka."
+       ],
+       [
+        "Later, they are stored in a data lake for training and analytics.",
+        "Sau đó chúng được lưu vào data lake để train và phân tích."
+       ],
+       [
+        "Feature pipelines: stream processors like Apache Flink compute real-time features for a fraud model.",
+        "Pipeline feature: các stream processor như Apache Flink tính feature thời gian thực cho model phát hiện gian lận."
+       ],
+       [
+        "One example is 'purchases in the last 10 minutes'.",
+        "Một ví dụ là 'số lần mua trong 10 phút gần nhất'."
+       ],
+       [
+        "Handling traffic spikes: sometimes 50,000 documents arrive at once.",
+        "Xử lý đợt tăng traffic: đôi khi 50.000 tài liệu đến cùng lúc."
+       ],
+       [
+        "The topic holds them all, while workers process them at a steady speed.",
+        "Topic giữ tất cả, trong khi worker xử lý chúng với tốc độ ổn định."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "The most important health metric is consumer lag.",
+        "Metric sức khỏe quan trọng nhất là consumer lag."
+       ],
+       [
+        "It is the number of records that are written but not yet processed.",
+        "Đó là số bản ghi đã được ghi nhưng chưa được xử lý."
+       ],
+       [
+        "Growing lag means your workers are too slow.",
+        "Lag tăng nghĩa là worker của bạn quá chậm."
+       ],
+       [
+        "It is a great signal for autoscaling GPU consumers.",
+        "Đây là tín hiệu rất tốt để autoscale các consumer GPU."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Common mistakes",
+     "Những lỗi thường gặp"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "By default, Kafka gives at-least-once delivery, so after a crash a record may be processed twice.",
+        "Mặc định Kafka đảm bảo at-least-once, nên sau khi crash một bản ghi có thể bị xử lý hai lần."
+       ],
+       [
+        "So make your handlers idempotent.",
+        "Vì vậy hãy làm handler của bạn idempotent."
+       ],
+       [
+        "If you commit before inference finishes and the worker dies, you lose events without any error.",
+        "Nếu bạn commit trước khi inference xong và worker chết, bạn sẽ mất sự kiện mà không có lỗi nào."
+       ],
+       [
+        "Large payloads make Kafka slow.",
+        "Payload lớn làm Kafka chậm đi."
+       ],
+       [
+        "So send a URL to the image in object storage, not the 5 MB image itself.",
+        "Vì vậy hãy gửi URL tới ảnh trên object storage chứ không gửi nguyên ảnh 5 MB."
+       ],
+       [
+        "Sometimes an inference step takes longer than max.poll.interval.ms.",
+        "Đôi khi một bước inference mất lâu hơn max.poll.interval.ms."
+       ],
+       [
+        "Then Kafka thinks the consumer died and starts a rebalance.",
+        "Khi đó Kafka nghĩ consumer đã chết và bắt đầu rebalance."
+       ],
+       [
+        "Kafka takes a lot of work to run.",
+        "Kafka tốn nhiều công sức để vận hành."
+       ],
+       [
+        "For a few hundred jobs a day, a simple queue like Redis or Amazon SQS may be enough.",
+        "Với vài trăm job mỗi ngày, một hàng đợi đơn giản như Redis hoặc Amazon SQS có thể là đủ."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "When you use it well, Kafka becomes the nervous system of an AI platform.",
+        "Khi dùng tốt, Kafka trở thành hệ thần kinh của một nền tảng AI."
+       ],
+       [
+        "It connects data sources, models and storage.",
+        "Nó kết nối nguồn data, model và storage."
+       ],
+       [
+        "Each part can scale and fail on its own, without hurting the others.",
+        "Mỗi phần có thể scale và hỏng riêng, không ảnh hưởng các phần khác."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Kafka is a safe, append-only log split into topics and partitions, and it keeps records for a retention period.",
+    "Kafka là append-only log an toàn, chia thành topic và partition, và giữ bản ghi trong một khoảng retention."
+   ],
+   [
+    "In a consumer group each partition goes to one consumer, so partitions limit parallel work.",
+    "Trong một consumer group, mỗi partition thuộc về một consumer, nên số partition giới hạn việc xử lý song song."
+   ],
+   [
+    "Commit offsets after the work is done and make processing idempotent.",
+    "Commit offset sau khi xử lý xong và làm cho việc xử lý idempotent."
+   ],
+   [
+    "AI systems use Kafka for streaming inference, event logs, real-time features and traffic spikes; watch consumer lag.",
+    "Hệ thống AI dùng Kafka cho streaming inference, log sự kiện, feature thời gian thực và đợt tăng traffic; hãy theo dõi consumer lag."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "topic",
+    "f": "topics",
+    "pos": "n",
+    "ipa": "/ˈtɒpɪk/",
+    "en": "A named stream of records in Kafka.",
+    "vi": "một dòng bản ghi có tên trong Kafka"
+   },
+   {
+    "w": "partition",
+    "f": "partitions",
+    "pos": "n",
+    "ipa": "/pɑːˈtɪʃn/",
+    "en": "An ordered slice of a topic that can be stored and read in parallel.",
+    "vi": "một phần có thứ tự của topic, đọc song song được"
+   },
+   {
+    "w": "broker",
+    "f": "brokers",
+    "pos": "n",
+    "ipa": "/ˈbrəʊkə(r)/",
+    "en": "A Kafka server that stores partitions and serves clients.",
+    "vi": "server Kafka lưu partition"
+   },
+   {
+    "w": "offset",
+    "pos": "n",
+    "ipa": "/ˈɒfset/",
+    "en": "The position number of a record inside a partition.",
+    "vi": "số thứ tự của bản ghi trong partition"
+   },
+   {
+    "w": "producer",
+    "pos": "n",
+    "ipa": "/prəˈdjuːsə(r)/",
+    "en": "A program that writes records to Kafka.",
+    "vi": "chương trình ghi dữ liệu vào Kafka"
+   },
+   {
+    "w": "consumer group",
+    "pos": "n",
+    "ipa": "/kənˈsjuːmə ɡruːp/",
+    "en": "A set of consumers that share the partitions of a topic.",
+    "vi": "nhóm consumer chia nhau các partition"
+   },
+   {
+    "w": "append-only log",
+    "pos": "n",
+    "ipa": "/əˈpend ˈəʊnli lɒɡ/",
+    "en": "A record list where new entries are only added at the end.",
+    "vi": "danh sách chỉ ghi thêm vào cuối"
+   },
+   {
+    "w": "retention",
+    "pos": "n",
+    "ipa": "/rɪˈtenʃn/",
+    "en": "How long Kafka keeps records before deleting them.",
+    "vi": "thời gian lưu giữ bản ghi"
+   },
+   {
+    "w": "decoupling",
+    "pos": "n",
+    "ipa": "/diːˈkʌplɪŋ/",
+    "en": "Designing services so they do not need each other or wait for each other directly.",
+    "vi": "tách rời các service để không phụ thuộc trực tiếp"
+   },
+   {
+    "w": "consumer lag",
+    "pos": "n",
+    "ipa": "/kənˈsjuːmə læɡ/",
+    "en": "The number of records produced but not yet processed by a group.",
+    "vi": "số bản ghi chưa được xử lý"
+   },
+   {
+    "w": "idempotent",
+    "pos": "adj",
+    "ipa": "/ˌaɪdemˈpəʊtənt/",
+    "en": "Giving the same result whether it runs once or many times.",
+    "vi": "chạy một hay nhiều lần đều cho cùng kết quả"
+   },
+   {
+    "w": "rebalance",
+    "pos": "n",
+    "ipa": "/ˌriːˈbæləns/",
+    "en": "Giving partitions to consumers again when a member joins or leaves.",
+    "vi": "chia lại partition khi consumer vào hoặc ra"
+   },
+   {
+    "w": "at-least-once",
+    "pos": "adj",
+    "ipa": "/ət liːst wʌns/",
+    "en": "A delivery guarantee where no record is lost but some may be delivered twice.",
+    "vi": "đảm bảo không mất nhưng có thể trùng"
+   }
+  ],
+  "questions": [
+   {
+    "q": "A topic has 6 partitions. You run 10 consumers in one group. What happens?",
+    "o": [
+     "6 consumers get one partition each and 4 stay idle",
+     "All 10 share every partition equally",
+     "Kafka creates 4 new partitions automatically",
+     "Each record is processed 10 times"
+    ],
+    "a": 0,
+    "vi": "Đúng là A: trong một group mỗi partition chỉ thuộc một consumer, nên số partition giới hạn số consumer hoạt động."
+   },
+   {
+    "q": "How can you make sure all events of the same user are processed in order?",
+    "o": [
+     "Use more brokers",
+     "Set retention to one day",
+     "Send records with the user ID as the key so they land in one partition",
+     "Disable offset commits"
+    ],
+    "a": 2,
+    "vi": "Đúng là C: thứ tự chỉ đảm bảo trong một partition; cùng key thì vào cùng partition."
+   },
+   {
+    "q": "Why should a GPU worker commit its offset only after inference and saving succeed?",
+    "o": [
+     "Committing is slow on GPUs",
+     "If it crashes before finishing, the event will be reprocessed instead of lost",
+     "Kafka deletes records after a commit",
+     "It increases the number of partitions"
+    ],
+    "a": 1,
+    "vi": "Đúng là B: commit sau khi xong đảm bảo at-least-once; commit sớm có thể làm mất sự kiện. Kafka không xóa bản ghi khi commit."
+   },
+   {
+    "q": "Consumer lag on the image-tagger group keeps growing. What does it most likely mean?",
+    "o": [
+     "The producer has stopped",
+     "Retention is too long",
+     "Records are being deleted",
+     "The workers process records slower than they arrive, so you should scale them"
+    ],
+    "a": 3,
+    "vi": "Đúng là D: lag tăng nghĩa là tốc độ xử lý thấp hơn tốc độ ghi; cần thêm worker (tối đa bằng số partition) hoặc tối ưu model."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "How would you design a pipeline that runs AI models on millions of uploaded images?",
+     "Bạn sẽ thiết kế pipeline chạy model AI trên hàng triệu ảnh upload như thế nào?"
+    ],
+    "a": [
+     "I would store the images in object storage. The upload service would send a small event with the image ID and URL to a Kafka topic. Separate consumer groups, such as tagging and embedding, would each read that topic. They would run GPU inference in batches and write results to an output topic or a database. I would choose enough partitions, say 24, so we can scale later. I would autoscale the workers on consumer lag. Processing would be idempotent, and offsets would be committed only after results are saved. So a crash causes a retry, not data loss. Failed records would go to a dead-letter topic, so we can check them later.",
+     "Tôi sẽ lưu ảnh trên object storage. Service upload gửi một sự kiện nhỏ gồm ID và URL ảnh vào một topic Kafka. Các consumer group riêng như gắn tag và embedding mỗi bên đọc topic đó. Chúng chạy inference GPU theo batch và ghi kết quả ra topic đầu ra hoặc database. Tôi chọn đủ partition, ví dụ 24, để có thể scale sau này. Tôi autoscale worker theo consumer lag. Việc xử lý là idempotent, và offset chỉ được commit sau khi lưu kết quả. Vì vậy crash chỉ gây retry chứ không mất dữ liệu. Bản ghi lỗi sẽ vào dead-letter topic để kiểm tra sau."
+    ]
+   },
+   {
+    "q": [
+     "When would you choose Kafka over a simple task queue?",
+     "Khi nào bạn chọn Kafka thay vì một task queue đơn giản?"
+    ],
+    "a": [
+     "I would choose Kafka in three cases. First, when the volume of events is high. Second, when several separate services need the same events. Third, when we need to read old events again, for example to rebuild embeddings with a new model. Kafka's retention and consumer groups make that easy. Sometimes we only have a few hundred background jobs a day and one type of consumer. Then a simpler queue like Redis with Celery, or Amazon SQS, is cheaper to run. So we trade replay and many readers against the work of running Kafka.",
+     "Tôi chọn Kafka trong ba trường hợp. Thứ nhất, khi lượng sự kiện lớn. Thứ hai, khi nhiều service riêng biệt cần cùng các sự kiện. Thứ ba, khi cần đọc lại sự kiện cũ, ví dụ để tạo lại embedding bằng model mới. Retention và consumer group của Kafka giúp việc đó dễ dàng. Đôi khi chúng ta chỉ có vài trăm job nền mỗi ngày và một loại consumer. Khi đó một hàng đợi đơn giản như Redis với Celery, hoặc Amazon SQS, sẽ rẻ hơn để vận hành. Vậy đánh đổi là khả năng replay và nhiều bên đọc so với công sức vận hành Kafka."
+    ]
+   }
+  ]
+ }
+]

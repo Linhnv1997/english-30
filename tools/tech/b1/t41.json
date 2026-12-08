@@ -1,0 +1,136 @@
+[
+{
+  "id": "t41",
+  "track": "aws",
+  "level": 2,
+  "title": "Serverless and containers on AWS: where to run your AI API",
+  "title_vi": "Serverless và container trên AWS: chọn chỗ chạy cho AI API",
+  "tldr": ["Lambda, API Gateway, SQS, Step Functions and DynamoDB let you build event-driven AI services with no servers to manage. ECR, ECS, Fargate and EKS run containers when you need GPUs, long requests or full control.", "Lambda, API Gateway, SQS, Step Functions và DynamoDB giúp bạn xây service AI hướng sự kiện mà không phải quản lý server. ECR, ECS, Fargate và EKS chạy container khi bạn cần GPU, request dài hoặc toàn quyền kiểm soát."],
+  "sections": [
+    {"h": ["Too many boxes on the diagram", "Quá nhiều ô trên sơ đồ"], "blocks": [
+      {"t": "p", "s": [
+        ["Your manager asks you to put a document-summary API on AWS by next week.", "Sếp bảo bạn đưa một API tóm tắt tài liệu lên AWS trước tuần sau."],
+        ["You open the console and see Lambda, ECS, Fargate, EKS, App Runner, SageMaker and many more options.", "Bạn mở console và thấy Lambda, ECS, Fargate, EKS, App Runner, SageMaker và rất nhiều lựa chọn khác."],
+        ["Each one can run your code.", "Cái nào cũng chạy được code của bạn."],
+        ["But they are different in cost, scaling, limits and how much work you must do yourself.", "Nhưng chúng khác nhau về chi phí, cách scale, giới hạn và lượng việc bạn phải tự làm."],
+        ["This article shows the main building blocks and gives you a simple way to choose.", "Bài này giới thiệu các khối xây dựng chính và cho bạn một cách chọn đơn giản."]
+      ]}
+    ]},
+    {"h": ["The serverless toolbox", "Bộ đồ nghề serverless"], "blocks": [
+      {"t": "p", "s": [
+        ["Serverless means AWS manages the servers and scales them automatically.", "Serverless nghĩa là AWS quản lý server và tự động scale."],
+        ["You pay only when your code runs.", "Bạn chỉ trả tiền khi code của bạn chạy."],
+        ["AWS Lambda runs a function when an event happens, such as an HTTP request or a new file in S3.", "AWS Lambda chạy một function khi có sự kiện, như một HTTP request hoặc một file mới trong S3."],
+        ["A Lambda function can run for at most 15 minutes and use up to about 10 GB of memory.", "Một Lambda function chạy tối đa 15 phút và dùng tới khoảng 10 GB bộ nhớ."],
+        ["It has no GPU.", "Nó không có GPU."],
+        ["The first request after a quiet time can be slow, because AWS must create a new environment.", "Request đầu tiên sau một lúc yên ắng có thể chậm, vì AWS phải tạo môi trường mới."],
+        ["This is called a cold start.", "Hiện tượng này gọi là cold start."],
+        ["Amazon API Gateway puts a public HTTPS endpoint in front of Lambda.", "Amazon API Gateway đặt một endpoint HTTPS công khai trước Lambda."],
+        ["It also handles login checks, throttling and API keys.", "Nó cũng lo việc xác thực, throttling và API key."],
+        ["Amazon SQS is a message queue that keeps jobs until a worker is ready.", "Amazon SQS là hàng đợi message, giữ job cho tới khi worker sẵn sàng."],
+        ["Amazon SNS is a pub/sub service that sends one message to many subscribers.", "Amazon SNS là service pub/sub gửi một message tới nhiều subscriber."],
+        ["AWS Step Functions runs several steps as a state machine, with built-in retries, timeouts and branches.", "AWS Step Functions chạy nhiều bước dưới dạng state machine, có sẵn retry, timeout và rẽ nhánh."],
+        ["Amazon DynamoDB is a serverless key-value database.", "Amazon DynamoDB là database key-value serverless."],
+        ["It answers simple lookups in a few milliseconds at almost any size.", "Nó trả lời các truy vấn đơn giản trong vài mili giây ở hầu như mọi quy mô."]
+      ]},
+      {"t": "note", "s": [
+        ["Analogy: serverless is like a taxi: you pay for each trip and never think about the engine.", "Ví von: serverless giống như đi taxi: bạn trả tiền theo chuyến và không bao giờ phải lo về động cơ."],
+        ["Containers on ECS or EKS are like renting your own car for a long time.", "Container trên ECS hay EKS giống như thuê xe riêng dài hạn."],
+        ["It is cheaper if you drive far every day.", "Nó rẻ hơn nếu ngày nào bạn cũng đi xa."],
+        ["You can also choose any car, even one with a GPU in the trunk.", "Bạn cũng có thể chọn bất kỳ loại xe nào, kể cả xe có GPU trong cốp."]
+      ]}
+    ]},
+    {"h": ["An async pipeline for a slow model", "Pipeline bất đồng bộ cho model chậm"], "blocks": [
+      {"t": "p", "s": [
+        ["LLM jobs are often slow.", "Job LLM thường chậm."],
+        ["Summarising a 50-page PDF might take 60 seconds.", "Tóm tắt một file PDF 50 trang có thể mất 60 giây."],
+        ["That is longer than API Gateway's default timeout of about 29 seconds.", "Thời gian đó dài hơn timeout mặc định khoảng 29 giây của API Gateway."],
+        ["So a design that waits for the answer will fail.", "Nên một thiết kế chờ câu trả lời sẽ thất bại."],
+        ["The common answer is an asynchronous pattern.", "Giải pháp phổ biến là một pattern bất đồng bộ."],
+        ["API Gateway and a small Lambda accept the request and save a job record in DynamoDB.", "API Gateway và một Lambda nhỏ nhận request và lưu bản ghi job vào DynamoDB."],
+        ["Then they send a message to SQS and return a job ID within 100 milliseconds.", "Sau đó chúng gửi message vào SQS và trả về job ID trong vòng 100 mili giây."],
+        ["A worker reads from the queue, calls the model and writes the result to S3.", "Một worker đọc từ hàng đợi, gọi model và ghi kết quả vào S3."],
+        ["Then it marks the job as done.", "Rồi nó đánh dấu job đã xong."],
+        ["The client checks a status endpoint again and again, or gets a webhook when the summary is ready.", "Client gọi lặp lại một endpoint trạng thái, hoặc nhận webhook khi bản tóm tắt sẵn sàng."],
+        ["If 1,000 users upload at once, the queue holds the extra jobs.", "Nếu 1.000 người dùng upload cùng lúc, hàng đợi giữ các job dư."],
+        ["Your model servers do not crash.", "Server model của bạn không bị sập."]
+      ]},
+      {"t": "code", "lang": "python", "code": "import json, os, uuid, boto3\n\nsqs = boto3.client(\"sqs\")\njobs = boto3.resource(\"dynamodb\").Table(os.environ[\"JOBS_TABLE\"])\n\ndef handler(event, context):\n    \"\"\"API Gateway -> Lambda: enqueue a summary job and return fast.\"\"\"\n    body = json.loads(event[\"body\"])\n    job_id = str(uuid.uuid4())\n    jobs.put_item(Item={\"job_id\": job_id, \"status\": \"QUEUED\", \"s3_key\": body[\"s3_key\"]})\n    sqs.send_message(\n        QueueUrl=os.environ[\"QUEUE_URL\"],\n        MessageBody=json.dumps({\"job_id\": job_id, \"s3_key\": body[\"s3_key\"]}),\n    )\n    return {\"statusCode\": 202, \"body\": json.dumps({\"job_id\": job_id})}", "cap": ["A Lambda handler saves a job in DynamoDB, puts it in SQS and returns HTTP 202 at once.", "Lambda handler ghi job vào DynamoDB, đưa vào hàng đợi SQS và trả về HTTP 202 ngay lập tức."]}
+    ]},
+    {"h": ["Containers: ECR, ECS, Fargate and EKS", "Container: ECR, ECS, Fargate và EKS"], "blocks": [
+      {"t": "p", "s": [
+        ["Sometimes your workload needs a GPU, a large model in memory, or requests longer than 15 minutes.", "Đôi khi workload cần GPU, model lớn nằm trong bộ nhớ, hoặc request dài hơn 15 phút."],
+        ["Then you move to containers.", "Khi đó bạn chuyển sang container."],
+        ["Amazon ECR is a private Docker registry where you push your images.", "Amazon ECR là Docker registry riêng nơi bạn push image."],
+        ["Amazon ECS is AWS's own container orchestrator, and it is simpler than Kubernetes.", "Amazon ECS là trình điều phối container của chính AWS, và đơn giản hơn Kubernetes."],
+        ["With the Fargate launch type, you do not manage any servers.", "Với launch type Fargate, bạn không quản lý server nào."],
+        ["But Fargate tasks cannot use a GPU.", "Nhưng task Fargate không dùng được GPU."],
+        ["For GPU inference, you run ECS on EC2 GPU instances, such as the g5 or g6 families.", "Để inference bằng GPU, bạn chạy ECS trên EC2 GPU instance, như dòng g5 hoặc g6."],
+        ["Amazon EKS is managed Kubernetes.", "Amazon EKS là Kubernetes được quản lý."],
+        ["It is a good choice when your team already uses Kubernetes, Helm charts or tools like KServe and Karpenter.", "Nó là lựa chọn tốt khi team bạn đã dùng Kubernetes, Helm chart hoặc công cụ như KServe và Karpenter."],
+        ["EKS gives the most freedom.", "EKS cho nhiều tự do nhất."],
+        ["But it also brings the most operations work and a fixed fee per hour for each cluster.", "Nhưng nó cũng mang lại nhiều việc vận hành nhất và một khoản phí cố định theo giờ cho mỗi cluster."]
+      ]}
+    ]},
+    {"h": ["How to choose for an AI API", "Chọn thế nào cho một AI API"], "blocks": [
+      {"t": "list", "s": [
+        ["Hosted model such as Amazon Bedrock, traffic goes up and down: use Lambda plus API Gateway.", "Model host sẵn như Amazon Bedrock, traffic lên xuống thất thường: dùng Lambda cộng API Gateway."],
+        ["Small CPU model, like a classifier or embedding model, with steady traffic: ECS on Fargate is a good default.", "Model CPU nhỏ, như classifier hoặc embedding model, với traffic ổn định: ECS trên Fargate là mặc định tốt."],
+        ["Your own LLM with vLLM on GPUs: use ECS or EKS on GPU instances behind a load balancer.", "LLM tự host bằng vLLM trên GPU: dùng ECS hoặc EKS trên GPU instance phía sau load balancer."],
+        ["Long or multi-step work, like OCR, chunking and embedding: add SQS and Step Functions around it.", "Công việc dài hoặc nhiều bước, như OCR, chia chunk và embedding: thêm SQS và Step Functions bao quanh."]
+      ]},
+      {"t": "p", "s": [
+        ["A simple rule: Lambda is cheaper when traffic is low or comes in short bursts.", "Một quy tắc đơn giản: Lambda rẻ hơn khi traffic thấp hoặc đến theo đợt ngắn."],
+        ["Containers that run all the time become cheaper when traffic is high and steady.", "Container chạy liên tục trở nên rẻ hơn khi traffic cao và đều."]
+      ]}
+    ]},
+    {"h": ["Common mistakes", "Những cái bẫy"], "blocks": [
+      {"t": "list", "s": [
+        ["Loading a 2 GB model inside a Lambda handler on every call.", "Load model 2 GB bên trong Lambda handler ở mỗi lần gọi."],
+        ["Instead, load it once at start-up, outside the handler.", "Thay vào đó, hãy load một lần lúc khởi động, bên ngoài handler."],
+        ["Forgetting a dead-letter queue, so a bad message that always fails is retried forever.", "Quên dead-letter queue, khiến một message hỏng luôn lỗi bị retry mãi mãi."],
+        ["Not making workers idempotent.", "Không làm worker idempotent."],
+        ["SQS standard queues can deliver the same message more than once.", "Hàng đợi SQS standard có thể giao cùng một message nhiều lần."],
+        ["Choosing EKS for one small service just because Kubernetes is popular.", "Chọn EKS cho một service nhỏ duy nhất chỉ vì Kubernetes đang phổ biến."]
+      ]},
+      {"t": "p", "s": [
+        ["Start with the simplest option that meets your latency, GPU and cost needs.", "Hãy bắt đầu với lựa chọn đơn giản nhất đáp ứng được nhu cầu latency, GPU và chi phí."],
+        ["Move to heavier tools only when you hit a real limit.", "Chỉ chuyển sang công cụ nặng hơn khi gặp giới hạn thật."]
+      ]}
+    ]}
+  ],
+  "takeaways": [
+    ["Lambda is great for short, bursty, CPU-only work, but it has a 15-minute limit, cold starts and no GPU.", "Lambda rất hợp cho việc ngắn, theo đợt, chỉ dùng CPU, nhưng giới hạn 15 phút, có cold start và không có GPU."],
+    ["For slow model jobs, return a job ID fast and do the work with SQS workers.", "Với job model chậm, trả về job ID ngay và xử lý bằng worker đọc SQS."],
+    ["Fargate removes server management but has no GPUs; GPU inference needs ECS or EKS on EC2 GPU instances.", "Fargate bỏ việc quản lý server nhưng không có GPU; inference GPU cần ECS hoặc EKS trên EC2 GPU instance."],
+    ["Pick EKS when you already need Kubernetes, not by default.", "Chọn EKS khi bạn đã thật sự cần Kubernetes, không phải mặc định."],
+    ["Use dead-letter queues and idempotent workers to make async pipelines safe.", "Dùng dead-letter queue và worker idempotent để pipeline bất đồng bộ an toàn."]
+  ],
+  "terms": [
+    {"w": "serverless", "pos": "adj", "ipa": "/ˈsɜːrvərləs/", "en": "A model where the cloud manages servers and you pay only when code runs.", "vi": "mô hình cloud lo server, chỉ trả tiền khi code chạy"},
+    {"w": "cold start", "pos": "n", "ipa": "/koʊld stɑːrt/", "en": "Extra wait time when a new function environment must be created.", "vi": "độ trễ khi phải khởi tạo môi trường function mới"},
+    {"w": "endpoint", "pos": "n", "ipa": "/ˈendpɔɪnt/", "en": "A URL where an API receives requests.", "vi": "địa chỉ URL nơi API nhận request"},
+    {"w": "throttling", "pos": "n", "ipa": "/ˈθrɑːtlɪŋ/", "en": "Limiting how many requests a client can send in a period of time.", "vi": "giới hạn số request trong một khoảng thời gian"},
+    {"w": "message queue", "pos": "n", "ipa": "/ˈmesɪdʒ kjuː/", "en": "A service that keeps messages until a worker processes them.", "vi": "hàng đợi lưu message chờ xử lý"},
+    {"w": "state machine", "pos": "n", "ipa": "/steɪt məˈʃiːn/", "en": "A workflow made of steps and the moves between them.", "vi": "luồng công việc gồm các bước và chuyển trạng thái"},
+    {"w": "asynchronous", "pos": "adj", "ipa": "/eɪˈsɪŋkrənəs/", "en": "Not waiting for the work to finish before replying.", "vi": "bất đồng bộ, không chờ xong mới trả lời"},
+    {"w": "registry", "pos": "n", "ipa": "/ˈredʒɪstri/", "en": "A storage service for container images.", "vi": "kho lưu container image"},
+    {"w": "orchestrator", "pos": "n", "ipa": "/ˈɔːrkɪstreɪtər/", "en": "A system that starts, stops and scales containers on many machines.", "vi": "hệ thống điều phối container trên nhiều máy"},
+    {"w": "launch type", "pos": "n", "ipa": "/lɔːntʃ taɪp/", "en": "The way ECS runs tasks, either on Fargate or on your EC2 instances.", "vi": "cách ECS chạy task: Fargate hoặc EC2"},
+    {"w": "dead-letter queue", "pos": "n", "ipa": "/ded ˈletər kjuː/", "en": "A queue that collects messages that failed too many times.", "vi": "hàng đợi chứa message lỗi quá nhiều lần"},
+    {"w": "idempotent", "pos": "adj", "ipa": "/ˌaɪdəmˈpoʊtənt/", "en": "Giving the same result even if the same action runs more than once.", "vi": "chạy nhiều lần vẫn cho cùng kết quả"}
+  ],
+  "questions": [
+    {"q": "Why is a waiting (synchronous) API Gateway + Lambda design bad for a 60-second summary job?", "o": ["Lambda cannot call any AI model.", "DynamoDB cannot store job results.", "The request would take longer than API Gateway's default timeout.", "SQS only works with GPUs."], "a": 2, "vi": "Timeout tích hợp mặc định của API Gateway khoảng 29 giây, nên job 60 giây phải làm bất đồng bộ qua hàng đợi."},
+    {"q": "You need to host a 13B LLM yourself with vLLM. Which option fits?", "o": ["ECS or EKS on EC2 GPU instances.", "ECS on Fargate.", "A Lambda function with 10 GB memory.", "DynamoDB with Step Functions."], "a": 0, "vi": "vLLM cần GPU; Fargate và Lambda không có GPU, còn DynamoDB là database."},
+    {"q": "Why should SQS workers be idempotent?", "o": ["Because SQS deletes messages after one second.", "Because idempotent code runs faster on GPUs.", "Because Step Functions need it.", "Because a standard queue can deliver the same message more than once."], "a": 3, "vi": "SQS standard đảm bảo giao ít nhất một lần, nên có thể trùng; worker idempotent xử lý trùng mà không gây sai."},
+    {"q": "What is the main benefit of the queue in the async pipeline?", "o": ["It makes each model call more accurate.", "It holds extra jobs during traffic spikes, so workers can process them at their own speed.", "It removes the need for login checks.", "It turns CPU instances into GPU instances."], "a": 1, "vi": "Hàng đợi làm bộ đệm: khi traffic tăng đột biến, job chờ trong queue thay vì làm sập server model."}
+  ],
+  "interview": [
+    {"q": ["How would you deploy an LLM-powered API on AWS?", "Bạn sẽ deploy một API dùng LLM trên AWS như thế nào?"],
+     "a": ["It depends on where the model runs. Say we use a managed model through Bedrock and traffic is uneven. Then I start with API Gateway and Lambda, because there are no servers and we pay per request. If we host the model ourselves with vLLM, I build a Docker image and push it to ECR. I run it on ECS with GPU instances behind an Application Load Balancer. It scales on queue length or GPU use. For anything that takes more than a few seconds, I return a job ID. Then I do the work asynchronously with SQS, a dead-letter queue and idempotent workers.", "Nó phụ thuộc vào chỗ model chạy. Giả sử dùng model được quản lý qua Bedrock và traffic không đều. Khi đó tôi bắt đầu với API Gateway và Lambda, vì không có server và trả tiền theo request. Nếu tự host model bằng vLLM, tôi build Docker image và push lên ECR. Tôi chạy nó trên ECS với GPU instance phía sau Application Load Balancer. Nó autoscale theo độ dài hàng đợi hoặc mức dùng GPU. Với việc gì mất hơn vài giây, tôi trả về job ID. Rồi tôi xử lý bất đồng bộ bằng SQS, dead-letter queue và worker idempotent."]},
+    {"q": ["ECS or EKS: how do you decide?", "ECS hay EKS: bạn quyết định thế nào?"],
+     "a": ["I look at the team more than the technology. ECS is simpler, works closely with IAM and load balancers, and has no cluster fee. So for a small team with a few services, it is usually faster. EKS makes sense when we already have Kubernetes skills. It also fits if we want to move between clouds, or need tools like KServe, Karpenter or Ray. The trade-off is clear: EKS gives more freedom but takes more operations time. So I would not pick it for one or two services.", "Tôi nhìn vào team nhiều hơn công nghệ. ECS đơn giản hơn, tích hợp chặt với IAM và load balancer, và không có phí cluster. Nên với team nhỏ vài service, nó thường nhanh hơn. EKS hợp lý khi chúng tôi đã có kỹ năng Kubernetes. Nó cũng hợp nếu muốn di chuyển giữa các cloud, hoặc cần công cụ như KServe, Karpenter hay Ray. Đánh đổi rất rõ: EKS tự do hơn nhưng tốn thời gian vận hành hơn. Nên tôi sẽ không chọn nó cho một hai service."]}
+  ]
+}
+]

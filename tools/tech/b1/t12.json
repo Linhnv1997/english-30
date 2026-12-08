@@ -1,0 +1,179 @@
+[
+  {
+    "id": "t12",
+    "track": "apply",
+    "level": 2,
+    "title": "Embeddings, vector databases and RAG",
+    "title_vi": "Embedding, vector database và RAG",
+    "tldr": [
+      "Retrieval-Augmented Generation (RAG) lets an LLM answer from your own documents. You split documents into chunks and turn them into embeddings. Then you find the most similar chunks with vector search and give them to the model as context.",
+      "Retrieval-Augmented Generation (RAG) cho phép LLM trả lời dựa trên tài liệu của bạn. Bạn chia tài liệu thành các chunk và biến chúng thành embedding. Sau đó bạn tìm các chunk giống nhất bằng vector search và đưa chúng vào model làm context."
+    ],
+    "sections": [
+      {
+        "h": ["The model does not know your company", "Model không biết gì về công ty bạn"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["You ask a chatbot about your company's leave policy.", "Bạn hỏi chatbot về chính sách nghỉ phép của công ty."],
+            ["It invents an answer and sounds very sure.", "Nó bịa ra một câu trả lời và nghe rất tự tin."],
+            ["This is not surprising, because the LLM never saw your internal documents during training.", "Điều này không lạ, vì LLM chưa từng thấy tài liệu nội bộ của bạn khi training."],
+            ["You could paste all documents into the prompt.", "Bạn có thể dán hết tài liệu vào prompt."],
+            ["But 5,000 pages will not fit in the context window, and the cost would be huge.", "Nhưng 5.000 trang sẽ không vừa context window, và chi phí sẽ rất lớn."],
+            ["Retrieval-Augmented Generation, or RAG, solves this problem.", "Retrieval-Augmented Generation, hay RAG, giải quyết vấn đề này."],
+            ["It finds only the few useful pieces and gives them to the model.", "Nó chỉ tìm vài đoạn hữu ích và đưa chúng cho model."],
+            ["It is the most common pattern in real LLM products today.", "Đây là pattern phổ biến nhất trong các sản phẩm LLM thực tế hiện nay."],
+            ["You see it in internal search tools and customer support bots.", "Bạn thấy nó trong các công cụ tìm kiếm nội bộ và bot chăm sóc khách hàng."]
+          ]},
+          {"t": "note", "s": [
+            ["Analogy: RAG is an open-book exam.", "Ví von: RAG giống như thi được mở sách."],
+            ["The student (the LLM) is smart, but they do not answer from memory.", "Học sinh (LLM) thông minh, nhưng bạn ấy không trả lời theo trí nhớ."],
+            ["They first find the right pages in the book, and then they write the answer.", "Bạn ấy tìm đúng trang trong sách trước, rồi mới viết câu trả lời."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Embeddings: meaning as a list of numbers", "Embedding: ý nghĩa dưới dạng một dãy số"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["An embedding is a vector, a list of numbers, that shows the meaning of a piece of text.", "Embedding là một vector, tức một dãy số, thể hiện ý nghĩa của một đoạn văn bản."],
+            ["An embedding model turns a sentence into, for example, 384 or 1,024 numbers.", "Một embedding model biến một câu thành, ví dụ, 384 hoặc 1.024 con số."],
+            ["Texts with similar meaning get vectors that point in similar directions.", "Các đoạn văn có nghĩa giống nhau sẽ có vector cùng hướng."],
+            ["This is true even if they use different words.", "Điều này đúng kể cả khi chúng dùng từ khác nhau."],
+            ["So \"How many vacation days do I get?\" lands close to \"Employees receive 12 days of annual leave\".", "Vì vậy \"Tôi được bao nhiêu ngày nghỉ?\" sẽ nằm gần câu \"Nhân viên được 12 ngày phép năm\"."],
+            ["We usually measure closeness with cosine similarity.", "Ta thường đo độ gần bằng cosine similarity."],
+            ["A score of 1 means the same direction, and 0 means not related.", "Điểm 1 nghĩa là cùng hướng, còn 0 nghĩa là không liên quan."],
+            ["Popular embedding models include OpenAI text-embedding-3-small, BGE-M3 and multilingual-e5.", "Các embedding model phổ biến gồm OpenAI text-embedding-3-small, BGE-M3 và multilingual-e5."],
+            ["The last two work well with Vietnamese.", "Hai model sau xử lý tiếng Việt khá tốt."]
+          ]}
+        ]
+      },
+      {
+        "h": ["The RAG pipeline step by step", "Pipeline RAG từng bước"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["A RAG system has two phases.", "Một hệ thống RAG có hai giai đoạn."],
+            ["Indexing runs offline, and querying runs for every user question.", "Indexing chạy offline, còn querying chạy cho mỗi câu hỏi của người dùng."]
+          ]},
+          {"t": "list", "s": [
+            ["Load the documents and clean them, for example by taking text out of PDFs and removing headers.", "Load tài liệu và làm sạch, ví dụ lấy text từ PDF và bỏ header."],
+            ["Split each document into chunks, often 300 to 800 tokens with an overlap of 10 to 20 percent.", "Chia mỗi tài liệu thành các chunk, thường 300 đến 800 token với phần chồng lấn 10 đến 20 phần trăm."],
+            ["Embed every chunk and store it in a vector database.", "Embed từng chunk và lưu nó vào vector database."],
+            ["Store the vector, the text and metadata such as source and date.", "Lưu vector, text và metadata như nguồn và ngày."],
+            ["At query time, embed the user question with the same model.", "Khi truy vấn, embed câu hỏi của user bằng cùng model đó."],
+            ["Then search for the top-k most similar chunks, for example k = 20.", "Sau đó tìm top-k chunk giống nhất, ví dụ k = 20."],
+            ["If you want, rerank those chunks and keep the best 3 to 5.", "Nếu muốn, rerank các chunk đó và giữ lại 3 đến 5 chunk tốt nhất."],
+            ["Put the chunks into the prompt.", "Đưa các chunk vào prompt."],
+            ["Ask the LLM to answer only from them and to name the sources.", "Yêu cầu LLM chỉ trả lời dựa trên chúng và ghi rõ nguồn."]
+          ]},
+          {"t": "p", "s": [
+            ["Chunking matters more than most people expect.", "Chunking quan trọng hơn nhiều người nghĩ."],
+            ["Chunks that are too small lose context.", "Chunk quá nhỏ thì mất context."],
+            ["Chunks that are too large mix several topics and make the match weaker.", "Chunk quá lớn thì trộn nhiều chủ đề và làm việc so khớp kém đi."],
+            ["Splitting by headings or paragraphs usually works better than cutting at a fixed number of characters.", "Chia theo heading hoặc đoạn văn thường tốt hơn cắt theo một số ký tự cố định."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Vector databases and search", "Vector database và tìm kiếm"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Comparing a question with every stored vector is fine for 10,000 chunks.", "So sánh câu hỏi với mọi vector đã lưu thì ổn với 10.000 chunk."],
+            ["But it becomes slow at 50 million.", "Nhưng nó sẽ chậm khi có 50 triệu."],
+            ["Vector databases use approximate nearest neighbour (ANN) indexes, such as HNSW.", "Vector database dùng index approximate nearest neighbour (ANN), như HNSW."],
+            ["These indexes find close vectors in milliseconds.", "Các index này tìm vector gần trong vài mili giây."],
+            ["They lose a tiny amount of recall, maybe 1 to 2 percent, but gain a lot of speed.", "Chúng mất một chút recall, khoảng 1 đến 2 phần trăm, nhưng tăng tốc độ rất nhiều."],
+            ["FAISS is a fast library from Meta that runs inside your own process.", "FAISS là thư viện nhanh của Meta chạy ngay trong process của bạn."],
+            ["It is great for experiments.", "Nó rất hợp để thử nghiệm."],
+            ["pgvector adds vector search to PostgreSQL.", "pgvector thêm vector search vào PostgreSQL."],
+            ["So you can keep vectors next to your normal tables and filter with SQL.", "Nên bạn có thể để vector cạnh các bảng thường và lọc bằng SQL."],
+            ["Qdrant, Milvus and Weaviate are special vector databases.", "Qdrant, Milvus và Weaviate là các vector database chuyên dụng."],
+            ["They come with metadata filters, replication and scaling built in.", "Chúng có sẵn lọc metadata, replication và khả năng scale."]
+          ]},
+          {"t": "code", "lang": "python", "code": "from sentence_transformers import SentenceTransformer\nimport faiss\n\nmodel = SentenceTransformer(\"BAAI/bge-m3\")\nchunks = [\"Employees receive 12 days of annual leave.\",\n          \"The office opens at 8:30 on weekdays.\"]\nvecs = model.encode(chunks, normalize_embeddings=True)\n\nindex = faiss.IndexFlatIP(vecs.shape[1])  # inner product = cosine on normalized vectors\nindex.add(vecs)\n\nq = model.encode([\"How many vacation days do I get?\"], normalize_embeddings=True)\nscores, ids = index.search(q, k=1)\nprint(chunks[ids[0][0]], scores[0][0])  # -> the leave policy chunk",
+           "cap": ["A minimal retrieval step: embed chunks, index them with FAISS, and search with a question.", "Bước retrieval tối giản: embed các chunk, đánh index bằng FAISS và tìm kiếm bằng một câu hỏi."]}
+        ]
+      },
+      {
+        "h": ["Better retrieval: hybrid search and reranking", "Retrieval tốt hơn: hybrid search và reranking"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Vector search is good at meaning.", "Vector search giỏi về ý nghĩa."],
+            ["But it is weak at exact terms like product codes, error IDs or names.", "Nhưng nó yếu với các từ chính xác như mã sản phẩm, mã lỗi hay tên riêng."],
+            ["Hybrid search combines it with keyword search such as BM25.", "Hybrid search kết hợp nó với tìm kiếm từ khoá như BM25."],
+            ["So a query for \"ERR-4031\" still finds the right page.", "Nên câu truy vấn \"ERR-4031\" vẫn tìm ra đúng trang."],
+            ["A reranker is a cross-encoder model.", "Reranker là một model cross-encoder."],
+            ["It reads the question and each candidate chunk together.", "Nó đọc câu hỏi và từng chunk ứng viên cùng lúc."],
+            ["Then it gives a more accurate relevance score.", "Sau đó nó cho điểm liên quan chính xác hơn."],
+            ["It is too slow for millions of chunks.", "Nó quá chậm để chạy trên hàng triệu chunk."],
+            ["So we use it only on the top 20 to 50 results from the first search.", "Nên ta chỉ dùng nó cho top 20 đến 50 kết quả từ lần tìm đầu tiên."],
+            ["In many projects, a reranker improves answers more than a bigger LLM does.", "Trong nhiều dự án, reranker cải thiện câu trả lời nhiều hơn là một LLM lớn hơn."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Common mistakes and wrap-up", "Những lỗi thường gặp và tổng kết"],
+        "blocks": [
+          {"t": "list", "s": [
+            ["Using different embedding models for indexing and querying makes the vectors not match.", "Dùng embedding model khác nhau cho indexing và querying khiến các vector không khớp nhau."],
+            ["Bad text extraction from PDFs and tables silently breaks retrieval.", "Trích text kém từ PDF và bảng sẽ âm thầm phá hỏng retrieval."],
+            ["So always look at your chunks with your own eyes.", "Vì vậy hãy luôn nhìn tận mắt các chunk."],
+            ["If retrieval returns the wrong chunks, no prompt can save the answer.", "Nếu retrieval trả về sai chunk, không prompt nào cứu được câu trả lời."],
+            ["So test retrieval on its own with metrics like recall@k.", "Vì vậy hãy đánh giá retrieval riêng bằng metric như recall@k."],
+            ["Forgetting access control can show a manager's salary document to every employee.", "Quên phân quyền có thể làm lộ tài liệu lương của quản lý cho mọi nhân viên."],
+            ["Old indexes give out-of-date answers, so index again when documents change.", "Index cũ sẽ cho câu trả lời lỗi thời, nên hãy index lại khi tài liệu thay đổi."]
+          ]},
+          {"t": "p", "s": [
+            ["RAG is simple to demo but hard to make excellent.", "RAG dễ demo nhưng khó làm cho thật xuất sắc."],
+            ["Most of the quality comes from clean data, good chunking and strong retrieval.", "Phần lớn chất lượng đến từ dữ liệu sạch, chunking tốt và retrieval mạnh."],
+            ["It does not come from the LLM itself.", "Nó không đến từ bản thân LLM."]
+          ]}
+        ]
+      }
+    ],
+    "takeaways": [
+      ["Embeddings turn text into vectors, so similar meanings are close together.", "Embedding biến văn bản thành vector để các ý nghĩa giống nhau nằm gần nhau."],
+      ["RAG = chunk, embed, store, retrieve top-k, maybe rerank, then answer with sources.", "RAG = chunk, embed, lưu, lấy top-k, có thể rerank, rồi trả lời kèm nguồn."],
+      ["Vector databases use ANN indexes like HNSW; pick FAISS, pgvector or Qdrant based on scale and your current stack.", "Vector database dùng index ANN như HNSW; chọn FAISS, pgvector hay Qdrant tuỳ quy mô và stack hiện có."],
+      ["Hybrid search and a reranker often give the biggest quality gains.", "Hybrid search và reranker thường mang lại cải thiện chất lượng lớn nhất."],
+      ["Test retrieval on its own; bad retrieval means bad answers.", "Đánh giá retrieval riêng; retrieval kém thì câu trả lời sẽ kém."]
+    ],
+    "terms": [
+      {"w": "RAG", "pos": "n", "ipa": "/ræɡ/", "en": "Retrieval-Augmented Generation: finding useful documents and giving them to an LLM as context for its answer.", "vi": "tìm tài liệu liên quan rồi đưa cho LLM làm context để trả lời"},
+      {"w": "embedding", "pos": "n", "ipa": "/ɪmˈbedɪŋ/", "en": "A vector of numbers that shows the meaning of text, images or other data.", "vi": "vector số biểu diễn ý nghĩa của dữ liệu"},
+      {"w": "vector database", "pos": "n", "ipa": "/ˈvektə ˈdeɪtəbeɪs/", "en": "A database that stores vectors and finds the most similar ones quickly.", "vi": "cơ sở dữ liệu lưu vector và tìm vector giống nhất nhanh chóng"},
+      {"w": "chunk", "f": "chunks", "pos": "n", "ipa": "/tʃʌŋk/", "en": "A small piece of a document that is embedded and found as one unit.", "vi": "một đoạn nhỏ của tài liệu, được embed và truy xuất như một đơn vị"},
+      {"w": "cosine similarity", "pos": "n", "ipa": "/ˈkəʊsaɪn ˌsɪməˈlærəti/", "en": "A measure of how close the directions of two vectors are, from -1 to 1.", "vi": "độ đo mức cùng hướng của hai vector, từ -1 đến 1"},
+      {"w": "top-k", "pos": "n", "ipa": "/tɒp keɪ/", "en": "The k results with the highest scores.", "vi": "k kết quả có điểm cao nhất"},
+      {"w": "approximate nearest neighbour", "pos": "n", "ipa": "/əˈprɒksɪmət ˈnɪərɪst ˈneɪbə/", "en": "A fast search method that finds vectors that are very likely, but not surely, the closest.", "vi": "tìm kiếm gần đúng các vector gần nhất, nhanh nhưng không đảm bảo tuyệt đối"},
+      {"w": "recall", "pos": "n", "ipa": "/rɪˈkɔːl/", "en": "The part of all truly useful items that the search actually returns.", "vi": "tỉ lệ mục thực sự liên quan mà hệ thống tìm ra được"},
+      {"w": "hybrid search", "pos": "n", "ipa": "/ˈhaɪbrɪd sɜːtʃ/", "en": "Search that combines vector similarity with keyword matching such as BM25.", "vi": "tìm kiếm kết hợp vector và từ khoá"},
+      {"w": "reranker", "pos": "n", "ipa": "/riːˈræŋkə/", "en": "A more accurate but slower model that puts the top search results in a better order.", "vi": "model chính xác hơn nhưng chậm hơn, sắp xếp lại các kết quả tìm kiếm đầu"},
+      {"w": "metadata", "pos": "n", "ipa": "/ˈmetəˌdeɪtə/", "en": "Extra information about data, such as source, author or date.", "vi": "thông tin đi kèm dữ liệu như nguồn, tác giả, ngày"},
+      {"w": "context window", "pos": "n", "ipa": "/ˈkɒntekst ˈwɪndəʊ/", "en": "The largest number of tokens a model can read at once.", "vi": "số token tối đa model đọc được một lần"}
+    ],
+    "questions": [
+      {"q": "Why does RAG find a few chunks instead of putting all company documents into the prompt?",
+       "o": ["Because LLMs cannot read company documents.", "Thousands of pages do not fit in the context window, and sending them every time is slow and costly.", "Because embeddings only work on short text.", "Because RAG changes the model's weights."],
+       "a": 1,
+       "vi": "Context window có giới hạn và chi phí tính theo token, nên chỉ đưa vài chunk liên quan là hợp lý. RAG không thay đổi weight của model."},
+      {"q": "Users search for an error code like \"ERR-4031\", and vector search returns pages that do not match. What helps most?",
+       "o": ["Hybrid search that adds keyword matching such as BM25.", "A bigger LLM.", "Larger chunks of 5,000 tokens.", "A higher temperature."],
+       "a": 0,
+       "vi": "Vector search mạnh về ý nghĩa nhưng yếu với mã chính xác; thêm keyword search (BM25) qua hybrid search giải quyết đúng vấn đề này."},
+      {"q": "Why do we use a reranker only on the top 20-50 results and not on the whole database?",
+       "o": ["Because it only accepts 50 inputs by design.", "Because it uses less memory than vector search.", "A cross-encoder reads the question and each chunk together, so it is accurate but too slow for millions of chunks.", "Because rerankers cannot read long text."],
+       "a": 2,
+       "vi": "Cross-encoder phải chạy model cho từng cặp (câu hỏi, chunk), nên chính xác nhưng chậm; vì vậy chỉ dùng ở bước thứ hai trên tập nhỏ ứng viên."},
+      {"q": "After you index again, answer quality drops a lot. Queries use a different embedding model from the index. Why does this break retrieval?",
+       "o": ["Because the vector database deletes old vectors.", "Because the LLM refuses mixed inputs.", "Because the chunks become too long.", "Each embedding model has its own vector space, so comparing vectors from different models means nothing."],
+       "a": 3,
+       "vi": "Mỗi embedding model tạo ra một không gian vector riêng; so sánh vector từ hai model khác nhau không có ý nghĩa, nên phải dùng cùng một model cho index và query."}
+    ],
+    "interview": [
+      {"q": ["Our RAG chatbot often gives wrong answers. How would you debug it?", "Chatbot RAG của chúng tôi hay trả lời sai. Bạn sẽ debug thế nào?"],
+       "a": ["First, I would split the problem into two parts: retrieval and generation. I would build a small test set of about 100 real questions with the correct source documents. Then I would measure recall@k for retrieval. If the right chunk is not in the top results, I would check text extraction and chunking. After that, I would try hybrid search and a reranker. If retrieval is good but answers are still wrong, I would fix the prompt. For example, I would force the model to answer only from the context and to name its sources.", "Đầu tiên, tôi tách vấn đề thành hai phần: retrieval và generation. Tôi sẽ xây một bộ test nhỏ khoảng 100 câu hỏi thật kèm tài liệu nguồn đúng. Sau đó tôi đo recall@k cho retrieval. Nếu chunk đúng không nằm trong các kết quả đầu, tôi sẽ kiểm tra việc trích text và chunking. Sau đó, tôi thử hybrid search và reranker. Nếu retrieval tốt mà câu trả lời vẫn sai, tôi sẽ sửa prompt. Ví dụ, tôi buộc model chỉ trả lời từ context và ghi rõ nguồn."]},
+      {"q": ["How do you choose between pgvector and a special vector database like Qdrant?", "Bạn chọn giữa pgvector và một vector database chuyên dụng như Qdrant thế nào?"],
+       "a": ["It mainly depends on scale and the stack we already have. Say we already run PostgreSQL and have a few million vectors. Then pgvector is a great choice. We keep one database, use normal SQL filters and get transactions for free. Later we may grow to tens or hundreds of millions of vectors. Or we may need very low latency with many filters. Then a special engine like Qdrant is easier to scale and tune. I would start simple with pgvector and test it on our real data. I would move only when the numbers show a real need.", "Chủ yếu phụ thuộc vào quy mô và stack chúng ta đang có. Giả sử ta đã chạy PostgreSQL và có vài triệu vector. Khi đó pgvector là lựa chọn tuyệt vời. Ta giữ một database, dùng SQL filter bình thường và có sẵn transaction. Sau này ta có thể tăng lên hàng chục hay hàng trăm triệu vector. Hoặc ta có thể cần latency rất thấp với nhiều điều kiện lọc. Khi đó một engine chuyên dụng như Qdrant dễ scale và tinh chỉnh hơn. Tôi sẽ bắt đầu đơn giản với pgvector và test trên dữ liệu thật. Tôi chỉ chuyển khi số liệu cho thấy thật sự cần."]}
+    ]
+  }
+]

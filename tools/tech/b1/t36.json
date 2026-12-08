@@ -1,0 +1,171 @@
+[
+ {
+  "id": "t36",
+  "track": "python",
+  "level": 2,
+  "title": "Generators, decorators and context managers for AI code",
+  "title_vi": "Generator, decorator và context manager trong code AI",
+  "tldr": [
+   "Generators let you read huge datasets with very little memory. Decorators add retries or timing to a function, and context managers make sure resources are always cleaned up.",
+   "Generator cho phép bạn đọc dataset khổng lồ mà tốn rất ít bộ nhớ. Decorator thêm retry hay đo thời gian cho một hàm, còn context manager đảm bảo tài nguyên luôn được dọn dẹp."
+  ],
+  "sections": [
+   {
+    "h": ["When the dataset is bigger than your RAM", "Khi dataset lớn hơn RAM"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["You get a 40 GB JSONL file with 30 million chat examples for fine-tuning.", "Bạn nhận một file JSONL 40 GB với 30 triệu mẫu hội thoại để fine-tune."],
+      ["Your first script calls f.readlines() and builds one big list.", "Script đầu tiên của bạn gọi f.readlines() và tạo một list lớn."],
+      ["After a few minutes, your 16 GB laptop runs out of memory.", "Sau vài phút, chiếc laptop 16 GB hết bộ nhớ."],
+      ["The problem is not Python.", "Vấn đề không nằm ở Python."],
+      ["The problem is that you asked for all the data at the same time.", "Vấn đề là bạn đòi toàn bộ dữ liệu cùng một lúc."],
+      ["This article covers three features that good Python engineers use every day: generators, decorators and context managers.", "Bài này nói về ba tính năng mà kỹ sư Python giỏi dùng hằng ngày: generator, decorator và context manager."],
+      ["All three help you write code that is shorter, safer and easier to reuse.", "Cả ba giúp bạn viết code ngắn hơn, an toàn hơn và dễ tái sử dụng hơn."]
+     ]}
+    ]
+   },
+   {
+    "h": ["Generators and lazy pipelines", "Generator và pipeline lười"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["A generator is a function that uses yield instead of return.", "Generator là một hàm dùng yield thay cho return."],
+      ["Each time the caller asks for the next item, the function runs until the next yield.", "Mỗi lần nơi gọi xin phần tử tiếp theo, hàm chạy tới yield kế tiếp."],
+      ["There it gives back one value and then stops for a moment.", "Tại đó nó trả ra một giá trị rồi tạm dừng."],
+      ["This is called lazy evaluation: values are made only when they are needed.", "Đây gọi là lazy evaluation: giá trị chỉ được tạo ra khi cần."],
+      ["Only one record is in memory at a time.", "Mỗi lúc chỉ có một bản ghi nằm trong bộ nhớ."],
+      ["So reading 30 million lines needs a few megabytes instead of 40 gigabytes.", "Vì vậy đọc 30 triệu dòng chỉ cần vài megabyte thay vì 40 gigabyte."],
+      ["You can connect generators into a pipeline, where each step reads from the step before it.", "Bạn có thể nối các generator thành một pipeline, mỗi bước đọc từ bước trước nó."],
+      ["This works just like pipes in Unix.", "Cách này giống hệt pipe trong Unix."]
+     ]},
+     {"t": "code", "lang": "python", "code": "import json\nfrom collections.abc import Iterator\nfrom itertools import batched  # Python 3.12+\n\ndef read_jsonl(path: str) -> Iterator[dict]:\n    with open(path, encoding=\"utf-8\") as f:\n        for line in f:  # the file object is itself lazy\n            if line.strip():\n                yield json.loads(line)\n\ndef keep_valid(rows: Iterator[dict], max_chars: int = 8000) -> Iterator[dict]:\n    for row in rows:\n        text = row.get(\"text\", \"\")\n        if 0 < len(text) <= max_chars:\n            yield row\n\nfor batch in batched(keep_valid(read_jsonl(\"train.jsonl\")), 512):\n    print(len(batch))  # e.g. send 512 rows to an embedding API",
+      "cap": ["Three lazy steps read, filter and batch a huge JSONL file, with at most 512 rows in memory.", "Ba bước lười đọc, lọc và gom batch một file JSONL khổng lồ, chỉ giữ tối đa 512 dòng trong bộ nhớ."]},
+     {"t": "p", "s": [
+      ["A generator expression is lazy in the same way, in just one line.", "Generator expression cũng lười theo cùng cách, chỉ trong một dòng."],
+      ["An example is (len(r[\"text\"]) for r in rows).", "Một ví dụ là (len(r[\"text\"]) for r in rows)."],
+      ["A list comprehension uses square brackets and builds the whole list at once.", "List comprehension dùng ngoặc vuông và tạo toàn bộ list ngay lập tức."],
+      ["Built-in functions such as sum, max and any take generators directly.", "Các hàm có sẵn như sum, max và any nhận thẳng generator."],
+      ["So you almost never need a list in between.", "Nên bạn gần như không bao giờ cần một list ở giữa."]
+     ]},
+     {"t": "note", "s": [
+      ["Analogy: a list is a buffet, where all the food is cooked before the guests come.", "Ví von: list giống tiệc buffet, nơi mọi món đều được nấu xong trước khi khách đến."],
+      ["A generator is a sushi chef who makes one piece only when you are ready to eat it.", "Generator giống đầu bếp sushi chỉ làm từng miếng khi bạn sẵn sàng ăn."],
+      ["The sushi chef needs a very small counter, but the buffet needs a huge table.", "Đầu bếp sushi chỉ cần một quầy rất nhỏ, còn buffet cần một cái bàn khổng lồ."]
+     ]}
+    ]
+   },
+   {
+    "h": ["Decorators: retry and timing", "Decorator: retry và đo thời gian"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["A decorator is a function that takes a function and returns a new function around it.", "Decorator là một hàm nhận vào một hàm và trả về một hàm mới bọc quanh hàm đó."],
+      ["Writing @retry above def call_llm() is just a short way to write call_llm = retry(call_llm).", "Viết @retry phía trên def call_llm() chỉ là cách viết ngắn của call_llm = retry(call_llm)."],
+      ["Decorators are great for cross-cutting concerns.", "Decorator rất hợp cho cross-cutting concern."],
+      ["These are features like logging, timing, caching and retries that many functions need.", "Đó là các tính năng như logging, đo thời gian, cache và retry mà nhiều hàm cùng cần."],
+      ["LLM APIs fail more often than normal APIs.", "API LLM lỗi thường xuyên hơn API thông thường."],
+      ["For example, you get HTTP 429 when you hit a rate limit, or 503 when the provider is too busy.", "Ví dụ, bạn nhận HTTP 429 khi chạm rate limit, hoặc 503 khi nhà cung cấp quá tải."],
+      ["A retry decorator with exponential backoff waits 1, 2, then 4 seconds between tries.", "Decorator retry với exponential backoff chờ 1, 2 rồi 4 giây giữa các lần thử."],
+      ["This often turns a failure into a success.", "Cách này thường biến thất bại thành thành công."]
+     ]},
+     {"t": "code", "lang": "python", "code": "import functools, random, time\n\ndef retry(times: int = 3, base: float = 1.0, on: tuple[type[Exception], ...] = (TimeoutError,)):\n    def decorator(func):\n        @functools.wraps(func)  # keep the name and docstring of func\n        def wrapper(*args, **kwargs):\n            for attempt in range(times):\n                try:\n                    return func(*args, **kwargs)\n                except on:\n                    if attempt == times - 1:\n                        raise\n                    time.sleep(base * 2 ** attempt + random.uniform(0, 0.5))\n        return wrapper\n    return decorator\n\n@retry(times=4, on=(TimeoutError, ConnectionError))\ndef call_llm(prompt: str) -> str: ...",
+      "cap": ["A retry decorator with settings, exponential backoff and jitter; functools.wraps keeps the real name call_llm for logs.", "Một decorator retry có tham số, exponential backoff và jitter; functools.wraps giữ đúng tên call_llm cho log."]},
+     {"t": "p", "s": [
+      ["Without functools.wraps, every decorated function shows up as wrapper in logs and stack traces.", "Không có functools.wraps, mọi hàm được decorate sẽ hiện tên là wrapper trong log và stack trace."],
+      ["This makes debugging very hard.", "Điều này khiến debug rất khó."],
+      ["The small random jitter stops a hundred clients from retrying in the same second.", "Phần jitter ngẫu nhiên nhỏ giúp hàng trăm client không retry trong cùng một giây."],
+      ["In production, many teams use the tenacity library instead of writing this by hand.", "Trên production, nhiều team dùng thư viện tenacity thay vì tự viết tay."],
+      ["The standard library also has useful decorators, such as functools.lru_cache.", "Thư viện chuẩn cũng có sẵn các decorator hữu ích, như functools.lru_cache."],
+      ["It remembers results, so embedding the same text twice costs nothing.", "Nó nhớ kết quả, nên việc embed cùng một đoạn văn hai lần không tốn gì."]
+     ]}
+    ]
+   },
+   {
+    "h": ["Context managers and the with-statement", "Context manager và câu lệnh with"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["A context manager sets something up and makes sure it is cleaned up.", "Context manager chuẩn bị một thứ gì đó và đảm bảo nó được dọn dẹp."],
+      ["This happens even if an exception is raised in the middle.", "Điều này xảy ra kể cả khi có exception giữa chừng."],
+      ["You already use one in with open(path) as f, which always closes the file.", "Bạn đã dùng một cái trong with open(path) as f, vốn luôn đóng file."],
+      ["In AI code, common examples are torch.no_grad() during inference, database sessions, locks and temporary GPU memory.", "Trong code AI, các ví dụ phổ biến là torch.no_grad() khi inference, session database, lock và bộ nhớ GPU tạm thời."],
+      ["The contextlib module lets you write your own context manager as a generator with one yield.", "Module contextlib cho phép bạn tự viết context manager dưới dạng một generator với đúng một yield."],
+      ["For async code, contextlib also has asynccontextmanager.", "Với code async, contextlib còn có asynccontextmanager."],
+      ["FastAPI uses it in its lifespan hook to load a model when the app starts.", "FastAPI dùng nó trong hook lifespan để load model khi app khởi động."]
+     ]},
+     {"t": "code", "lang": "python", "code": "import logging, time\nfrom contextlib import contextmanager\n\n@contextmanager\ndef timer(name: str):\n    start = time.perf_counter()\n    try:\n        yield  # the body of the with-block runs here\n    finally:\n        ms = (time.perf_counter() - start) * 1000\n        logging.info(\"%s took %.1f ms\", name, ms)\n\nwith timer(\"preprocess\"):\n    images = [resize(p) for p in paths]",
+      "cap": ["The finally block runs even if resize raises an error, so the time is always logged.", "Khối finally luôn chạy kể cả khi resize báo lỗi, nên thời gian luôn được ghi log."]}
+    ]
+   },
+   {
+    "h": ["Common mistakes", "Những lỗi hay gặp"],
+    "blocks": [
+     {"t": "list", "s": [
+      ["You can use a generator only once; a second loop over it gets nothing and shows no error.", "Generator chỉ dùng được một lần; vòng lặp thứ hai không nhận được gì và không báo lỗi."],
+      ["Calling len() on a generator fails, because it does not know how many items it will make.", "Gọi len() trên generator sẽ lỗi, vì nó không biết sẽ tạo ra bao nhiêu phần tử."],
+      ["Retry only transient errors, which are short problems such as timeouts, 429 and 5xx responses.", "Chỉ retry lỗi transient, tức những sự cố tạm thời như timeout, 429 và response 5xx."],
+      ["Do not retry errors that will never work, such as HTTP 400 for a bad request.", "Đừng retry những lỗi không bao giờ thành công, như HTTP 400 do request sai."],
+      ["HTTP 401 for a wrong API key will also never work.", "HTTP 401 do sai API key cũng sẽ không bao giờ thành công."],
+      ["A normal retry decorator does not work on async def functions.", "Decorator retry thông thường không chạy đúng với hàm async def."],
+      ["Async code needs a version that uses await asyncio.sleep.", "Code async cần phiên bản dùng await asyncio.sleep."],
+      ["In a @contextmanager function, if you forget try/finally, cleanup is skipped when the body raises an error.", "Trong hàm @contextmanager, nếu quên try/finally, phần dọn dẹp bị bỏ qua khi thân with báo lỗi."]
+     ]}
+    ]
+   },
+   {
+    "h": ["Wrap-up", "Tổng kết"],
+    "blocks": [
+     {"t": "p", "s": [
+      ["Generators control memory.", "Generator kiểm soát bộ nhớ."],
+      ["Decorators control what happens around a function, and context managers control the life of a resource.", "Decorator kiểm soát những gì xảy ra quanh một hàm, còn context manager kiểm soát vòng đời của tài nguyên."],
+      ["Together they let you process a 40 GB dataset on a laptop and measure every step.", "Kết hợp lại, chúng giúp bạn xử lý dataset 40 GB trên laptop và đo được mọi bước."],
+      ["They also keep your code working when APIs are flaky.", "Chúng cũng giúp code vẫn chạy khi API chập chờn."],
+      ["Once you know these patterns, you will see them in every big AI library, from PyTorch to the OpenAI SDK.", "Khi đã biết các pattern này, bạn sẽ thấy chúng trong mọi thư viện AI lớn, từ PyTorch tới OpenAI SDK."]
+     ]}
+    ]
+   }
+  ],
+  "takeaways": [
+   ["Generators with yield make values lazily, so memory stays small even for huge datasets.", "Generator với yield tạo giá trị một cách lười, nên bộ nhớ vẫn nhỏ kể cả với dataset khổng lồ."],
+   ["Connect generators into pipelines and use itertools.batched to send data in fixed-size batches.", "Nối các generator thành pipeline và dùng itertools.batched để gửi dữ liệu theo batch cố định."],
+   ["Decorators add retries, timing or caching around a function; always use functools.wraps.", "Decorator thêm retry, đo thời gian hay cache quanh một hàm; luôn dùng functools.wraps."],
+   ["Retry only short, temporary errors, with exponential backoff and jitter.", "Chỉ retry lỗi tạm thời, với exponential backoff và jitter."],
+   ["Context managers make sure cleanup happens; contextlib.contextmanager makes them easy to write.", "Context manager đảm bảo việc dọn dẹp luôn diễn ra; contextlib.contextmanager giúp tự viết rất dễ."]
+  ],
+  "terms": [
+   {"w": "generator", "pos": "n", "ipa": "/ˈdʒenəreɪtər/", "en": "A function that uses yield to make values one at a time, when they are asked for.", "vi": "hàm dùng yield để tạo từng giá trị một khi được yêu cầu"},
+   {"w": "yield", "pos": "v", "ipa": "/jiːld/", "en": "To give one value to the caller and pause the function until the next request.", "vi": "trả một giá trị cho nơi gọi và tạm dừng hàm tới lần xin tiếp theo"},
+   {"w": "lazy evaluation", "pos": "n", "ipa": "/ˈleɪzi ɪˌvæljuˈeɪʃən/", "en": "Working out a value only at the moment it is needed.", "vi": "chỉ tính giá trị đúng lúc cần đến"},
+   {"w": "pipeline", "pos": "n", "ipa": "/ˈpaɪplaɪn/", "en": "A chain of steps where each step passes data to the next.", "vi": "chuỗi các bước xử lý, bước trước đưa dữ liệu cho bước sau"},
+   {"w": "decorator", "pos": "n", "ipa": "/ˈdekəreɪtər/", "en": "A function that wraps another function to add behaviour, used with @.", "vi": "hàm bọc một hàm khác để thêm hành vi, dùng với ký hiệu @"},
+   {"w": "cross-cutting concern", "f": "cross-cutting concerns", "pos": "n", "ipa": "/ˌkrɒs ˈkʌtɪŋ kənˈsɜːrn/", "en": "A feature such as logging or retries that many different functions need.", "vi": "tính năng như logging hay retry mà nhiều hàm không liên quan đều cần"},
+   {"w": "exponential backoff", "pos": "n", "ipa": "/ˌekspəˈnenʃəl ˈbækɒf/", "en": "A way to retry where the wait time doubles after each failure.", "vi": "chiến lược retry mà thời gian chờ tăng gấp đôi sau mỗi lần lỗi"},
+   {"w": "jitter", "pos": "n", "ipa": "/ˈdʒɪtər/", "en": "A small random wait added so that many clients do not retry at the same moment.", "vi": "độ trễ ngẫu nhiên nhỏ để nhiều client không retry cùng một lúc"},
+   {"w": "context manager", "pos": "n", "ipa": "/ˈkɒntekst ˈmænɪdʒər/", "en": "An object used with with that sets up a resource and always cleans it up.", "vi": "object dùng với with để chuẩn bị và luôn dọn dẹp tài nguyên"},
+   {"w": "exception", "pos": "n", "ipa": "/ɪkˈsepʃən/", "en": "An error object that is raised when something goes wrong while code runs.", "vi": "đối tượng lỗi được raise khi có sự cố lúc code chạy"},
+   {"w": "transient", "pos": "adj", "ipa": "/ˈtrænziənt/", "en": "Temporary; likely to go away if you try again.", "vi": "tạm thời, có thể hết nếu thử lại"},
+   {"w": "flaky", "pos": "adj", "ipa": "/ˈfleɪki/", "en": "Not reliable; it sometimes works and sometimes fails for no clear reason.", "vi": "chập chờn, lúc được lúc không mà không rõ lý do"}
+  ],
+  "questions": [
+   {"q": "Why can a generator pipeline process a 40 GB JSONL file on a 16 GB laptop?",
+    "o": ["It makes the file smaller in memory.", "It makes one record at a time, so only a small part of the data is in memory.", "It loads the file onto the GPU.", "It skips most of the lines."],
+    "a": 1,
+    "vi": "Generator tạo dữ liệu một cách lười, từng bản ghi một, nên bộ nhớ chỉ chứa phần đang xử lý."},
+   {"q": "What happens if you forget functools.wraps in a decorator?",
+    "o": ["The decorator stops working.", "The function runs twice.", "The wrapped function loses its real name and docstring, so logs show 'wrapper'.", "Python raises a SyntaxError."],
+    "a": 2,
+    "vi": "functools.wraps sao chép metadata như __name__ và __doc__ sang wrapper; thiếu nó thì log và traceback khó đọc."},
+   {"q": "Which error should you NOT retry automatically?",
+    "o": ["HTTP 401 Unauthorized because of a wrong API key.", "HTTP 429 Too Many Requests.", "HTTP 503 Service Unavailable.", "A network timeout."],
+    "a": 0,
+    "vi": "Lỗi 401 do sai key sẽ không tự hết; retry chỉ tốn thời gian. Chỉ nên retry lỗi tạm thời như 429, 5xx, timeout."},
+   {"q": "You loop over the same generator twice. What happens the second time?",
+    "o": ["It starts again from the beginning.", "Python raises StopIteration as an error message.", "It repeats the last item forever.", "The loop runs zero times, with no error."],
+    "a": 3,
+    "vi": "Generator chỉ dùng được một lần; khi đã cạn, vòng lặp thứ hai không chạy lần nào và không báo lỗi."}
+  ],
+  "interview": [
+   {"q": ["How would you make calls to a flaky LLM API more reliable?", "Bạn sẽ làm cho việc gọi một API LLM chập chờn đáng tin cậy hơn như thế nào?"],
+    "a": ["First, I split errors into two groups. Short errors, like timeouts, 429 and 5xx, can be retried. Permanent errors, like 400 or 401, cannot, so I retry only the short ones. I use exponential backoff with jitter, for example up to four tries. I also follow the Retry-After header when the provider sends it. I build this as a decorator or with tenacity, so the business code stays clean. I set a total timeout, so a request never waits for minutes. I log every retry with a request ID. If failures stay high, a fallback model or a circuit breaker protects the rest of the system.", "Đầu tiên, tôi chia lỗi thành hai nhóm. Lỗi tạm thời, như timeout, 429 và 5xx, có thể retry. Lỗi vĩnh viễn, như 400 hay 401, thì không, nên tôi chỉ retry nhóm tạm thời. Tôi dùng exponential backoff với jitter, ví dụ tối đa bốn lần thử. Tôi cũng tuân theo header Retry-After khi nhà cung cấp gửi về. Tôi viết việc này thành decorator hoặc dùng tenacity, để code nghiệp vụ gọn gàng. Tôi đặt timeout tổng, để request không bao giờ chờ nhiều phút. Tôi log mỗi lần retry kèm request ID. Nếu tỷ lệ lỗi vẫn cao, một model dự phòng hoặc circuit breaker sẽ bảo vệ phần còn lại của hệ thống."]},
+   {"q": ["How do you preprocess a dataset that does not fit in memory?", "Bạn tiền xử lý một dataset không vừa bộ nhớ như thế nào?"],
+    "a": ["I stream it instead of loading it all. In Python, I write a chain of generators. One reads the JSONL line by line, one cleans and filters, and one groups records into batches of, say, 512. Then memory depends on the batch size, not the file size. I write the output step by step, for example to new JSONL shards or Parquet files. This way the job can continue after a crash. For very large jobs, I move the same logic to Hugging Face Datasets in streaming mode, or to Spark.", "Tôi stream nó thay vì load toàn bộ. Trong Python, tôi viết một chuỗi generator. Một cái đọc JSONL từng dòng, một cái làm sạch và lọc, và một cái gom bản ghi thành batch, chẳng hạn 512. Khi đó bộ nhớ phụ thuộc vào kích thước batch chứ không phải kích thước file. Tôi ghi output dần dần, ví dụ ra các shard JSONL mới hoặc file Parquet. Nhờ vậy job có thể chạy tiếp sau khi crash. Với job rất lớn, tôi chuyển cùng logic đó sang Hugging Face Datasets ở chế độ streaming, hoặc sang Spark."]}
+  ]
+ }
+]

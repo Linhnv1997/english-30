@@ -1,0 +1,167 @@
+[
+{
+  "id": "t03",
+  "track": "basics",
+  "level": 2,
+  "title": "Training deep models in practice with PyTorch",
+  "title_vi": "Train model deep learning thực tế với PyTorch",
+  "tldr": ["A good PyTorch training setup has five parts. They are a clean training loop, AdamW with a learning-rate schedule, regularization, mixed precision and regular checkpoints.", "Một setup train PyTorch tốt có năm phần. Đó là vòng lặp train gọn gàng, AdamW cùng learning-rate schedule, regularization, mixed precision và lưu checkpoint đều đặn."],
+  "sections": [
+    {
+      "h": ["The notebook worked. Then real life started.", "Notebook chạy ngon. Rồi thực tế bắt đầu."],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Your model trains nicely on 1,000 samples in a notebook.", "Model của bạn train ngon lành trên 1.000 mẫu trong notebook."],
+          ["Then you move to 2 million samples, and the job runs for 14 hours.", "Rồi bạn chuyển sang 2 triệu mẫu, và job chạy 14 tiếng."],
+          ["The loss suddenly becomes NaN, and the server restarts at hour 11.", "Loss đột nhiên thành NaN, và server khởi động lại ở giờ thứ 11."],
+          ["Nothing was saved, so you start again from zero.", "Không có gì được lưu lại, nên bạn phải bắt đầu lại từ đầu."],
+          ["In practice, training is less about the model architecture.", "Trong thực tế, việc train ít liên quan đến kiến trúc model."],
+          ["It is more about a solid, boring setup.", "Nó chủ yếu là một setup chắc chắn và nhàm chán."],
+          ["This article goes through the parts every engineer should get right.", "Bài này đi qua những phần mà kỹ sư nào cũng cần làm đúng."],
+          ["They are the loop, the optimizer, the learning rate, regularization, mixed precision and checkpoints.", "Đó là vòng lặp, optimizer, learning rate, regularization, mixed precision và checkpoint."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The training loop", "Vòng lặp train"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["In PyTorch, you write the loop yourself, so you have full control.", "Trong PyTorch, bạn tự viết vòng lặp, nên được toàn quyền kiểm soát."],
+          ["A Dataset returns one sample.", "Dataset trả về một mẫu."],
+          ["A DataLoader groups samples into shuffled batches and uses several worker processes to load data in parallel.", "DataLoader gom các mẫu thành batch đã xáo trộn và dùng nhiều worker process để tải dữ liệu song song."],
+          ["For each batch, you run the forward pass and compute the loss.", "Với mỗi batch, bạn chạy forward pass và tính loss."],
+          ["Then you clear old gradients, call backward() and call optimizer.step().", "Sau đó bạn xoá gradient cũ, gọi backward() rồi gọi optimizer.step()."],
+          ["After each epoch, you switch to model.eval() and run validation inside torch.no_grad().", "Sau mỗi epoch, bạn chuyển sang model.eval() và chạy validation bên trong torch.no_grad()."],
+          ["This turns off dropout and saves memory.", "Việc này tắt dropout và tiết kiệm bộ nhớ."],
+          ["A classic bug is forgetting to switch back to model.train().", "Một bug kinh điển là quên chuyển lại model.train()."],
+          ["Then dropout stays off for the rest of training, and nothing warns you.", "Khi đó dropout bị tắt suốt phần còn lại của quá trình train, mà không có cảnh báo nào."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Optimizers and the learning rate", "Optimizer và learning rate"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Plain SGD (stochastic gradient descent) updates each weight by the learning rate times the gradient.", "SGD (stochastic gradient descent) cơ bản cập nhật mỗi weight bằng learning rate nhân với gradient."],
+          ["Adding momentum helps SGD keep moving in a steady direction, so noisy batches matter less.", "Thêm momentum giúp SGD tiếp tục đi theo một hướng ổn định, nên các batch nhiễu ít ảnh hưởng hơn."],
+          ["Adam goes further and gives each parameter its own step size.", "Adam đi xa hơn, cho mỗi parameter một bước đi riêng."],
+          ["This step size changes over time, based on running averages of the gradients.", "Bước đi này thay đổi theo thời gian, dựa trên trung bình trượt của gradient."],
+          ["AdamW is Adam with weight decay done the right way.", "AdamW là Adam với weight decay được làm đúng cách."],
+          ["It is the default choice for Transformers and most modern models.", "Nó là lựa chọn mặc định cho Transformer và hầu hết model hiện đại."],
+          ["SGD with momentum is still popular for CNNs on images, because it often generalizes a bit better.", "SGD với momentum vẫn phổ biến cho CNN trên ảnh, vì nó thường generalize tốt hơn một chút."],
+          ["The learning rate is the most important hyperparameter.", "Learning rate là hyperparameter quan trọng nhất."],
+          ["Common starting values are 1e-3 for Adam from scratch and 0.1 for SGD on ResNets.", "Giá trị khởi đầu thường gặp là 1e-3 cho Adam khi train từ đầu và 0.1 cho SGD trên ResNet."],
+          ["For fine-tuning a pretrained Transformer, people use 1e-5 to 5e-5.", "Khi fine-tune Transformer đã pretrain, người ta dùng 1e-5 đến 5e-5."],
+          ["Most projects also use a schedule.", "Hầu hết dự án còn dùng schedule."],
+          ["It starts with a short warmup, where the rate grows from zero.", "Nó bắt đầu bằng một đoạn warmup ngắn, khi learning rate tăng dần từ 0."],
+          ["After that, the rate goes down in a cosine or linear shape.", "Sau đó, learning rate giảm dần theo hình cosine hoặc tuyến tính."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: the learning rate is like the speed of a car looking for a parking spot.", "Ví von: learning rate giống như tốc độ của chiếc xe đang tìm chỗ đỗ."],
+          ["You drive fast on the highway to get close.", "Bạn chạy nhanh trên cao tốc để tới gần."],
+          ["Then you slow down a lot to park in the exact spot.", "Rồi bạn giảm tốc thật nhiều để đỗ đúng chỗ."],
+          ["Warmup is like not pushing the pedal hard while the engine is still cold.", "Warmup giống như không đạp ga mạnh khi máy còn nguội."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Regularization and mixed precision", "Regularization và mixed precision"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Regularization means any method that reduces overfitting.", "Regularization là bất kỳ phương pháp nào giúp giảm overfitting."]
+        ]},
+        {"t": "list", "s": [
+          ["Weight decay pulls weights toward zero, and 0.01 to 0.1 is a common value with AdamW.", "Weight decay kéo weight về gần 0, và giá trị 0.01 đến 0.1 là phổ biến với AdamW."],
+          ["Dropout turns off a random part of the neurons during training, often 10% to 30%.", "Dropout tắt ngẫu nhiên một phần neuron trong lúc train, thường 10% đến 30%."],
+          ["Data augmentation creates new versions of the training data, such as flipped or cropped images.", "Data augmentation tạo ra các phiên bản mới của dữ liệu train, ví dụ ảnh bị lật hoặc cắt."],
+          ["Early stopping ends training when the validation loss has not improved for several epochs.", "Early stopping dừng train khi validation loss không cải thiện sau vài epoch."]
+        ]},
+        {"t": "p", "s": [
+          ["Mixed precision uses 16-bit numbers for most operations.", "Mixed precision dùng số 16-bit cho hầu hết phép tính."],
+          ["But it keeps a 32-bit main copy of the weights.", "Nhưng nó vẫn giữ một bản weight chính ở 32-bit."],
+          ["On modern NVIDIA GPUs, this often makes training 1.5 to 3 times faster.", "Trên GPU NVIDIA hiện đại, cách này thường giúp train nhanh hơn 1.5 đến 3 lần."],
+          ["It also cuts activation memory about in half.", "Nó cũng giảm khoảng một nửa bộ nhớ activation."],
+          ["BF16 has the same range as FP32, so it rarely overflows.", "BF16 có cùng dải giá trị với FP32, nên hiếm khi bị tràn số."],
+          ["It is the safer choice on A100, H100, or RTX 30-series cards and newer.", "Nó là lựa chọn an toàn hơn trên A100, H100, hoặc card RTX 30-series trở lên."],
+          ["FP16 has a smaller range, so it needs a GradScaler to stop tiny gradients from becoming zero.", "FP16 có dải giá trị nhỏ hơn, nên cần GradScaler để tránh gradient quá nhỏ bị biến thành 0."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Putting it together, with checkpoints", "Ghép tất cả lại, kèm checkpoint"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A checkpoint is a saved copy of the whole training state, not just the model weights.", "Checkpoint là bản lưu toàn bộ trạng thái train, không chỉ riêng weight của model."],
+          ["To resume correctly, you need the model, the optimizer state, the scheduler state and the current epoch.", "Để resume đúng, bạn cần model, trạng thái optimizer, trạng thái scheduler và epoch hiện tại."],
+          ["Adam keeps two extra values for each parameter.", "Adam giữ thêm hai giá trị cho mỗi parameter."],
+          ["So a model with 100 million parameters has about 400 MB of FP32 weights.", "Nên một model 100 triệu parameter có khoảng 400 MB weight FP32."],
+          ["But its full checkpoint is about 1.2 GB.", "Nhưng checkpoint đầy đủ của nó khoảng 1.2 GB."]
+        ]},
+        {"t": "code", "lang": "python", "code": "opt = torch.optim.AdamW(model.parameters(), lr=3e-4, weight_decay=0.05)\nsched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=3e-4, total_steps=total_steps)\n\nfor epoch in range(start_epoch, num_epochs):\n    model.train()\n    for x, y in train_loader:\n        x, y = x.cuda(), y.cuda()\n        with torch.autocast(\"cuda\", dtype=torch.bfloat16):\n            loss = loss_fn(model(x), y)\n        opt.zero_grad(set_to_none=True)\n        loss.backward()\n        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)\n        opt.step(); sched.step()\n    val_loss = evaluate(model, val_loader)  # uses model.eval() + no_grad\n    torch.save({\"model\": model.state_dict(), \"opt\": opt.state_dict(),\n                \"sched\": sched.state_dict(), \"epoch\": epoch}, f\"ckpt_{epoch}.pt\")",
+         "cap": ["A training loop with AdamW, a warmup-and-decay schedule, BF16 autocast, gradient clipping and full checkpoints.", "Vòng lặp train với AdamW, schedule có warmup rồi giảm dần, BF16 autocast, gradient clipping và checkpoint đầy đủ."]}
+      ]
+    },
+    {
+      "h": ["Mistakes that cost days", "Những lỗi tốn cả ngày trời"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Not trying to overfit a single batch first.", "Không thử overfit một batch trước."],
+          ["If the model cannot get the loss close to zero on 32 samples, there is a bug in the code.", "Nếu model không đưa được loss về gần 0 trên 32 mẫu, thì code có bug."],
+          ["Loss becomes NaN: lower the learning rate, add gradient clipping, and check the data for empty or infinite values.", "Loss thành NaN: giảm learning rate, thêm gradient clipping, và kiểm tra dữ liệu có giá trị rỗng hoặc vô cực không."],
+          ["The GPU is only 30% busy because the DataLoader is too slow.", "GPU chỉ chạy 30% vì DataLoader quá chậm."],
+          ["In that case, increase num_workers and use pin_memory=True.", "Khi đó, hãy tăng num_workers và dùng pin_memory=True."],
+          ["No fixed random seed, so you cannot tell if a change really helped or was just luck.", "Không cố định random seed, nên bạn không biết thay đổi có hiệu quả thật hay chỉ là may mắn."],
+          ["Saving only the weights, then resuming with a new optimizer and a reset learning rate.", "Chỉ lưu weight, rồi resume với optimizer mới tinh và learning rate bị reset."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Good training is mostly good engineering.", "Train tốt chủ yếu là làm kỹ thuật tốt."],
+          ["Start with AdamW, a sensible learning rate and a warmup schedule.", "Hãy bắt đầu với AdamW, một learning rate hợp lý và schedule có warmup."],
+          ["Add regularization only when validation results show overfitting.", "Chỉ thêm regularization khi kết quả validation cho thấy overfitting."],
+          ["Turn on mixed precision and save complete checkpoints.", "Bật mixed precision và lưu checkpoint đầy đủ."],
+          ["Log your metrics with a tool like Weights & Biases or MLflow.", "Ghi log metric bằng công cụ như Weights & Biases hoặc MLflow."],
+          ["With this setup, a crash at hour 11 costs you minutes, not a whole day.", "Với setup này, crash ở giờ thứ 11 chỉ làm bạn mất vài phút chứ không phải cả ngày."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["AdamW with a warmup and decay schedule is a strong default; the learning rate matters more than anything else.", "AdamW với schedule warmup rồi giảm dần là lựa chọn mặc định tốt; learning rate quan trọng hơn mọi thứ khác."],
+    ["Use model.train() and model.eval() in the right places, and run evaluation inside torch.no_grad().", "Dùng model.train() và model.eval() đúng chỗ, và chạy phần đánh giá bên trong torch.no_grad()."],
+    ["Mixed precision with BF16 gives big speed and memory gains with little risk on modern GPUs.", "Mixed precision với BF16 cho lợi ích lớn về tốc độ và bộ nhớ, rủi ro thấp trên GPU hiện đại."],
+    ["A checkpoint must include the optimizer and scheduler state, not only the model weights.", "Checkpoint phải gồm cả trạng thái optimizer và scheduler, không chỉ weight của model."],
+    ["Overfit one batch first to catch bugs before you spend hours of GPU time.", "Hãy overfit thử một batch trước để bắt bug trước khi tiêu tốn hàng giờ GPU."]
+  ],
+  "terms": [
+    {"w": "DataLoader", "pos": "n", "ipa": "/ˈdeɪtə ˌloʊdər/", "en": "A PyTorch tool that makes batches, shuffles them and loads data in parallel.", "vi": "tiện ích PyTorch gom batch, xáo trộn và tải dữ liệu song song"},
+    {"w": "optimizer", "pos": "n", "ipa": "/ˈɑːptɪmaɪzər/", "en": "The method that updates the weights using the gradients, such as SGD or AdamW.", "vi": "thuật toán cập nhật weight dựa trên gradient, ví dụ SGD hoặc AdamW"},
+    {"w": "momentum", "pos": "n", "ipa": "/moʊˈmentəm/", "en": "A method that keeps part of the last update direction to make training smoother.", "vi": "kỹ thuật giữ lại một phần hướng cập nhật trước để quá trình train mượt hơn"},
+    {"w": "AdamW", "pos": "n", "ipa": "/ˈædəm ˈdʌbəljuː/", "en": "A version of the Adam optimizer with separate weight decay; the default for Transformers.", "vi": "phiên bản Adam với weight decay tách riêng, mặc định cho Transformer"},
+    {"w": "warmup", "pos": "n", "ipa": "/ˈwɔːrmʌp/", "en": "A short phase at the start of training where the learning rate grows slowly from zero.", "vi": "giai đoạn ngắn đầu quá trình train khi learning rate tăng dần từ 0"},
+    {"w": "weight decay", "pos": "n", "ipa": "/weɪt dɪˈkeɪ/", "en": "A regularization method that pulls weights toward zero to reduce overfitting.", "vi": "phương pháp regularization kéo weight về gần 0 để giảm overfitting"},
+    {"w": "dropout", "pos": "n", "ipa": "/ˈdrɑːpaʊt/", "en": "Turning off some random neurons during training, so the network does not depend on any single one.", "vi": "tắt ngẫu nhiên một số neuron khi train để network không phụ thuộc vào neuron nào"},
+    {"w": "data augmentation", "pos": "n", "ipa": "/ˈdeɪtə ˌɔːɡmenˈteɪʃən/", "en": "Making changed copies of training data, such as flipped images, to help the model generalize.", "vi": "tạo bản biến đổi của dữ liệu train, như ảnh lật, để model generalize tốt hơn"},
+    {"w": "early stopping", "pos": "n", "ipa": "/ˈɜːrli ˈstɑːpɪŋ/", "en": "Stopping training when the validation metric stops getting better.", "vi": "dừng train khi metric trên validation không còn cải thiện"},
+    {"w": "mixed precision", "pos": "n", "ipa": "/mɪkst prɪˈsɪʒən/", "en": "Training with 16-bit numbers for speed while keeping 32-bit weights for stability.", "vi": "train bằng số 16-bit cho nhanh nhưng giữ weight 32-bit để ổn định"},
+    {"w": "BF16", "pos": "n", "ipa": "/ˌbiː ef sɪksˈtiːn/", "en": "bfloat16, a 16-bit format with the same range as FP32 but less precision.", "vi": "định dạng 16-bit có cùng dải giá trị với FP32 nhưng kém chính xác hơn"},
+    {"w": "checkpoint", "pos": "n", "ipa": "/ˈtʃekpɔɪnt/", "en": "A saved copy of the model, optimizer and scheduler state, used to resume training.", "vi": "bản lưu trạng thái model, optimizer và scheduler để train tiếp"},
+    {"w": "gradient clipping", "pos": "n", "ipa": "/ˈɡreɪdiənt ˈklɪpɪŋ/", "en": "Putting a limit on the size of gradients to stop unstable, exploding updates.", "vi": "giới hạn độ lớn gradient để tránh cập nhật bùng nổ, mất ổn định"}
+  ],
+  "questions": [
+    {"q": "You resume training from a file that has only model.state_dict(). What is the main problem?", "o": ["The model weights will be lost", "The optimizer's running averages and the learning-rate schedule start again, which can cause a loss spike", "PyTorch cannot load the file", "The validation set will change"], "a": 1, "vi": "Chỉ lưu weight thì khi resume, optimizer (như trạng thái của Adam) và scheduler bị khởi tạo lại, learning rate có thể nhảy về giá trị khác và loss tăng vọt. Checkpoint đầy đủ phải có cả optimizer và scheduler."},
+    {"q": "Why is BF16 usually safer than FP16 for mixed precision training?", "o": ["BF16 has the same number range as FP32, so values rarely overflow or underflow", "BF16 is more precise than FP32", "BF16 uses less memory than FP16", "BF16 does not need a GPU"], "a": 0, "vi": "BF16 giữ dải giá trị (exponent) giống FP32 nên hiếm khi tràn số; FP16 dải nhỏ hơn nên cần GradScaler. BF16 cùng kích thước 16 bit với FP16 và kém chính xác hơn FP32."},
+    {"q": "Your model cannot reach a low loss even when trained on one batch of 32 samples. What does this most likely mean?", "o": ["You need more data", "You need stronger regularization", "There is a bug in the model, loss or data pipeline", "The test set is too small"], "a": 2, "vi": "Một model đủ lớn phải học thuộc được 32 mẫu. Nếu không làm được, gần như chắc chắn có bug trong code, như sai nhãn, sai hàm loss hoặc quên gọi optimizer.step()."},
+    {"q": "Why do we call model.eval() and use torch.no_grad() during validation?", "o": ["To make the model learn faster from validation data", "To increase the learning rate", "To turn on data augmentation for the validation set", "To turn off dropout and stop tracking gradients, which gives stable results and saves memory"], "a": 3, "vi": "model.eval() tắt dropout và cho batch norm dùng thống kê cố định, còn no_grad() không lưu đồ thị gradient nên tiết kiệm bộ nhớ. Validation không được cập nhật weight."}
+  ],
+  "interview": [
+    {"q": ["Your training loss suddenly becomes NaN after a few thousand steps. How do you debug it?", "Loss của bạn đột nhiên thành NaN sau vài nghìn step. Bạn debug thế nào?"],
+     "a": ["First, I find exactly when it happens. I log the loss, the learning rate and the gradient norm at every step. If the gradient norm grows fast before the NaN, it is an exploding gradient. Then I lower the learning rate, use a longer warmup and add gradient clipping at about 1.0. If it is a single spike, I check the batch at that step for bad data. For example, empty text, division by zero or infinite values. I also check mixed precision: with FP16 I make sure the GradScaler is on, or I switch to BF16. Finally, I resume from the last good checkpoint instead of starting again from zero.", "Đầu tiên, tôi xác định chính xác thời điểm xảy ra. Tôi log loss, learning rate và gradient norm ở mỗi step. Nếu gradient norm tăng nhanh trước khi ra NaN thì đó là exploding gradient. Khi đó tôi giảm learning rate, kéo dài warmup và thêm gradient clipping khoảng 1.0. Nếu chỉ là một cú spike, tôi kiểm tra batch ở step đó xem có dữ liệu lỗi không. Ví dụ như text rỗng, chia cho 0 hay giá trị vô cực. Tôi cũng kiểm tra mixed precision: với FP16 thì đảm bảo đã bật GradScaler, hoặc chuyển sang BF16. Cuối cùng, tôi resume từ checkpoint tốt gần nhất thay vì train lại từ đầu."]},
+    {"q": ["Adam or SGD: which optimizer would you choose, and why?", "Adam hay SGD: bạn chọn optimizer nào, và tại sao?"],
+     "a": ["For most projects today I start with AdamW. It converges fast and is less sensitive to the learning rate. It is also the standard for Transformers and fine-tuning. The trade-off is memory: AdamW stores two extra values for each parameter. This matters for very large models. For CNNs trained from scratch on images, SGD with momentum and a good schedule can generalize a bit better. So if accuracy is very important, I would compare both. In both cases, I spend more time tuning the learning rate and schedule than choosing the optimizer.", "Với hầu hết dự án hiện nay, tôi bắt đầu với AdamW. Nó hội tụ nhanh và ít nhạy với learning rate. Nó cũng là chuẩn cho Transformer và fine-tune. Đánh đổi là bộ nhớ: AdamW lưu thêm hai giá trị cho mỗi parameter. Điều này quan trọng với model rất lớn. Với CNN train từ đầu trên ảnh, SGD với momentum và schedule tốt có thể generalize tốt hơn một chút. Nên nếu độ chính xác rất quan trọng, tôi sẽ so sánh cả hai. Dù chọn cái nào, tôi dành nhiều thời gian tune learning rate và schedule hơn là chọn optimizer."]}
+  ]
+}
+]

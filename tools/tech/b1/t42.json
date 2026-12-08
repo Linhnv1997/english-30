@@ -1,0 +1,135 @@
+[
+{
+  "id": "t42",
+  "track": "aws",
+  "level": 2,
+  "title": "AI and ML on AWS: Bedrock, SageMaker and GPUs",
+  "title_vi": "AI và ML trên AWS: Bedrock, SageMaker và GPU",
+  "tldr": ["Use Amazon Bedrock to call foundation models through an API, and SageMaker to train or host your own models. Use plain GPU instances when you need full control, and keep your data in S3.", "Dùng Amazon Bedrock để gọi foundation model qua API, và SageMaker để tự train hoặc host model. Dùng GPU instance thuần khi cần toàn quyền kiểm soát, và giữ data trong S3."],
+  "sections": [
+    {"h": ["Three ways to run AI on AWS", "Ba cách chạy AI trên AWS"], "blocks": [
+      {"t": "p", "s": [
+        ["Your company wants a chatbot that answers questions from internal policy documents.", "Công ty bạn muốn một chatbot trả lời câu hỏi từ tài liệu chính sách nội bộ."],
+        ["Because of company rules, it must stay inside your AWS account.", "Vì quy định của công ty, nó phải nằm trong tài khoản AWS của bạn."],
+        ["On AWS, you have three main levels to choose from.", "Trên AWS, bạn có ba cấp độ chính để chọn."],
+        ["At the top, Amazon Bedrock gives you ready-made models behind an API.", "Ở trên cùng, Amazon Bedrock cho bạn các model có sẵn phía sau một API."],
+        ["In the middle, Amazon SageMaker AI helps you train, tune and host your own models.", "Ở giữa, Amazon SageMaker AI giúp bạn train, tune và host model của riêng mình."],
+        ["AWS manages the machines for you.", "AWS quản lý máy móc cho bạn."],
+        ["At the bottom, EC2 GPU instances give you bare machines where you install everything yourself.", "Ở dưới cùng, EC2 GPU instance cho bạn những máy trần nơi bạn tự cài mọi thứ."],
+        ["Higher levels mean less work but less control.", "Cấp càng cao thì càng ít việc nhưng càng ít quyền kiểm soát."],
+        ["The right choice depends on your model, your team and your budget.", "Lựa chọn đúng tùy thuộc vào model, team và ngân sách của bạn."]
+      ]},
+      {"t": "note", "s": [
+        ["Analogy: Bedrock is ordering food at a restaurant.", "Ví von: Bedrock là gọi món ở nhà hàng."],
+        ["SageMaker is renting a kitchen with all the tools, and EC2 GPUs are buying raw food and a stove.", "SageMaker là thuê một căn bếp đầy đủ dụng cụ, còn EC2 GPU là tự mua nguyên liệu và bếp nấu."],
+        ["The restaurant is fastest, but only the kitchen lets you cook your own secret recipe.", "Nhà hàng là nhanh nhất, nhưng chỉ có căn bếp mới cho bạn nấu công thức bí mật của riêng mình."]
+      ]}
+    ]},
+    {"h": ["Amazon Bedrock", "Amazon Bedrock"], "blocks": [
+      {"t": "p", "s": [
+        ["Bedrock is a fully managed service with one API.", "Bedrock là service được quản lý hoàn toàn với một API."],
+        ["It offers foundation models from Anthropic, Meta, Mistral, Cohere, Amazon and others.", "Nó cung cấp foundation model từ Anthropic, Meta, Mistral, Cohere, Amazon và các hãng khác."],
+        ["You pay per input and output token.", "Bạn trả tiền theo token đầu vào và đầu ra."],
+        ["Your prompts are not used to train the base models.", "Prompt của bạn không được dùng để train các model gốc."],
+        ["The Converse API uses the same request format for every chat model.", "Converse API dùng cùng một định dạng request cho mọi chat model."],
+        ["So moving from one model to another is often a one-line change.", "Nên chuyển từ model này sang model khác thường chỉ cần sửa một dòng."],
+        ["Bedrock Knowledge Bases is a managed RAG pipeline.", "Bedrock Knowledge Bases là pipeline RAG được quản lý."],
+        ["It reads documents from S3, chunks and embeds them, and stores the vectors in a store such as OpenSearch Serverless.", "Nó đọc tài liệu từ S3, chia chunk và embedding, rồi lưu vector vào một kho như OpenSearch Serverless."],
+        ["Bedrock Agents lets a model call your APIs or Lambda functions to finish tasks with many steps.", "Bedrock Agents cho phép model gọi API hoặc Lambda function của bạn để hoàn thành tác vụ nhiều bước."],
+        ["Guardrails filters harmful content and personal data.", "Guardrails lọc nội dung độc hại và dữ liệu cá nhân."]
+      ]},
+      {"t": "code", "lang": "python", "code": "import boto3\n\nbedrock = boto3.client(\"bedrock-runtime\", region_name=\"us-east-1\")\n\nresponse = bedrock.converse(\n    modelId=\"us.amazon.nova-lite-v1:0\",   # swap the ID to try another model\n    system=[{\"text\": \"Answer only from the given policy text.\"}],\n    messages=[{\"role\": \"user\",\n               \"content\": [{\"text\": \"How many remote days do I get per week?\"}]}],\n    inferenceConfig={\"maxTokens\": 300, \"temperature\": 0.2},\n)\n\nprint(response[\"output\"][\"message\"][\"content\"][0][\"text\"])\nprint(response[\"usage\"])  # inputTokens / outputTokens for cost tracking", "cap": ["Calling a Bedrock model with the Converse API in boto3, then reading the answer and token usage.", "Gọi một model Bedrock bằng Converse API của boto3, rồi đọc câu trả lời và lượng token đã dùng."]}
+    ]},
+    {"h": ["Amazon SageMaker AI", "Amazon SageMaker AI"], "blocks": [
+      {"t": "p", "s": [
+        ["SageMaker is the place for models that you train or fine-tune yourself.", "SageMaker là nơi dành cho model mà bạn tự train hoặc fine-tune."],
+        ["A training job starts the instances you ask for and pulls your data from S3.", "Một training job bật các instance bạn yêu cầu và lấy data từ S3."],
+        ["It runs your script in a container and saves the model back to S3.", "Nó chạy script trong container và lưu model trở lại S3."],
+        ["Then it shuts everything down.", "Rồi nó tắt hết mọi thứ."],
+        ["You pay only for the minutes the job runs, so you never forget a GPU.", "Bạn chỉ trả tiền cho số phút job chạy, nên không bao giờ quên tắt GPU."],
+        ["With managed Spot training, the same job can use spare machines at a big discount.", "Với managed Spot training, cùng job đó có thể dùng máy dư với giá giảm mạnh."],
+        ["But your script must save checkpoints, so it can continue after a stop.", "Nhưng script phải lưu checkpoint, để có thể chạy tiếp sau khi bị dừng."],
+        ["For serving, a real-time endpoint keeps instances running behind an HTTPS URL with autoscaling.", "Để phục vụ, real-time endpoint giữ instance chạy liên tục phía sau một URL HTTPS có autoscaling."],
+        ["There are also cheaper options: serverless inference, asynchronous inference and batch transform.", "Cũng có các lựa chọn rẻ hơn: serverless inference, asynchronous inference và batch transform."],
+        ["They fit uneven traffic, long requests and offline jobs.", "Chúng hợp với traffic thất thường, request dài và job offline."]
+      ]}
+    ]},
+    {"h": ["GPUs and AWS chips", "GPU và chip của AWS"], "blocks": [
+      {"t": "p", "s": [
+        ["Choosing the right instance family saves both time and money.", "Chọn đúng dòng instance giúp tiết kiệm cả thời gian lẫn tiền bạc."]
+      ]},
+      {"t": "list", "s": [
+        ["g5 instances use NVIDIA A10G GPUs with 24 GB of memory.", "Instance g5 dùng GPU NVIDIA A10G có 24 GB bộ nhớ."],
+        ["g6 instances use NVIDIA L4 GPUs with 24 GB; both are good for inference and small fine-tuning jobs.", "Instance g6 dùng GPU NVIDIA L4 24 GB; cả hai hợp cho inference và job fine-tune nhỏ."],
+        ["p4d instances have eight NVIDIA A100 GPUs, and p5 instances have eight NVIDIA H100 GPUs.", "Instance p4d có tám GPU NVIDIA A100, còn p5 có tám GPU NVIDIA H100."],
+        ["They are built for large training runs and very large models.", "Chúng được làm cho các đợt training lớn và model rất lớn."],
+        ["AWS Inferentia2 (inf2) chips are made for low-cost inference.", "Chip AWS Inferentia2 (inf2) được làm cho inference giá rẻ."],
+        ["AWS Trainium (trn1, trn2) chips are made for training.", "Chip AWS Trainium (trn1, trn2) được làm cho training."],
+        ["Inferentia and Trainium need the AWS Neuron SDK to compile your model.", "Inferentia và Trainium cần AWS Neuron SDK để biên dịch model."],
+        ["So check that your model architecture is supported before you decide.", "Nên hãy kiểm tra kiến trúc model có được hỗ trợ trước khi quyết định."]
+      ]},
+      {"t": "p", "s": [
+        ["Here is a quick memory check: a 7B model in FP16 needs about 14 GB for weights.", "Kiểm tra nhanh bộ nhớ: model 7B ở FP16 cần khoảng 14 GB cho weight."],
+        ["So it fits on one 24 GB g5 or g6 GPU, with room for the KV cache.", "Nên nó vừa một GPU 24 GB của g5 hoặc g6, và còn chỗ cho KV cache."],
+        ["A 70B model in FP16 needs about 140 GB, so you need several GPUs or a quantized version.", "Model 70B ở FP16 cần khoảng 140 GB, nên bạn cần nhiều GPU hoặc một phiên bản đã quantize."]
+      ]}
+    ]},
+    {"h": ["S3 for datasets and cost tips", "S3 cho dataset và mẹo tiết kiệm"], "blocks": [
+      {"t": "p", "s": [
+        ["S3 is the shared hard drive of every ML system on AWS.", "S3 là ổ cứng chung của mọi hệ thống ML trên AWS."],
+        ["Organise it with clear prefixes such as s3://acme-ml/datasets/v3/ and s3://acme-ml/models/run-042/.", "Hãy sắp xếp nó bằng prefix rõ ràng như s3://acme-ml/datasets/v3/ và s3://acme-ml/models/run-042/."],
+        ["Turn on versioning for important buckets.", "Bật versioning cho bucket quan trọng."],
+        ["Keep the bucket in the same region as your GPUs to avoid transfer fees and slow downloads.", "Đặt bucket cùng region với GPU để tránh phí truyền dữ liệu và tải chậm."]
+      ]},
+      {"t": "list", "s": [
+        ["Start with Bedrock and a small model.", "Bắt đầu với Bedrock và một model nhỏ."],
+        ["Fine-tune or host your own model only when evaluation shows you need it.", "Chỉ fine-tune hay tự host model khi evaluation cho thấy là cần."],
+        ["Use Bedrock batch inference for large offline jobs; it costs about half the on-demand price.", "Dùng Bedrock batch inference cho job offline lớn; chi phí chỉ khoảng một nửa giá on-demand."],
+        ["Log token usage per feature, because a long system prompt on every call can double your bill.", "Ghi log lượng token theo từng tính năng, vì một system prompt dài ở mọi lần gọi có thể làm hóa đơn tăng gấp đôi."],
+        ["Delete SageMaker endpoints you do not use.", "Xóa SageMaker endpoint không dùng."],
+        ["A real-time endpoint costs money every hour, even with zero traffic.", "Real-time endpoint tốn tiền mỗi giờ, kể cả khi không có traffic."],
+        ["Use Spot for training that saves checkpoints.", "Dùng Spot cho training có lưu checkpoint."],
+        ["Pick an instance of the right size, instead of choosing p5 out of habit.", "Chọn instance vừa đủ, thay vì chọn p5 theo thói quen."]
+      ]},
+      {"t": "p", "s": [
+        ["The best AI setup on AWS is usually the simplest level that meets your quality needs.", "Kiến trúc AI trên AWS tốt nhất thường là cấp đơn giản nhất đạt yêu cầu chất lượng."],
+        ["You can still move down a level later.", "Bạn vẫn có thể xuống một cấp sau này."]
+      ]}
+    ]}
+  ],
+  "takeaways": [
+    ["Bedrock gives managed foundation models through one API, with Knowledge Bases for RAG, Agents for tools and Guardrails for safety.", "Bedrock cung cấp foundation model được quản lý qua một API, có Knowledge Bases cho RAG, Agents cho tool và Guardrails cho an toàn."],
+    ["The Converse API in boto3 bedrock-runtime uses one format for all chat models.", "Converse API trong boto3 bedrock-runtime dùng một định dạng cho mọi chat model."],
+    ["SageMaker training jobs and endpoints are for models you train or host yourself, and you pay only while they run.", "SageMaker training job và endpoint dành cho model bạn tự train hoặc host, và chỉ trả tiền khi chạy."],
+    ["Match the instance to the job: g5/g6 for inference, p4d/p5 for big training, Inferentia/Trainium to save money.", "Chọn instance hợp với job: g5/g6 cho inference, p4d/p5 cho training lớn, Inferentia/Trainium để tiết kiệm."],
+    ["Keep data in S3 in the same region, track tokens, and shut down endpoints you do not use.", "Giữ data trong S3 cùng region, theo dõi token, và tắt endpoint không dùng."]
+  ],
+  "terms": [
+    {"w": "foundation model", "f": "foundation models", "pos": "n", "ipa": "/faʊnˈdeɪʃən ˈmɑːdl/", "en": "A large pre-trained model that you can use for many tasks.", "vi": "model lớn được pre-train, dùng cho nhiều tác vụ"},
+    {"w": "fully managed", "pos": "adj", "ipa": "/ˈfʊli ˈmænɪdʒd/", "en": "Run and looked after by the provider, so you do not manage servers.", "vi": "nhà cung cấp lo vận hành toàn bộ"},
+    {"w": "Converse API", "pos": "n", "ipa": "/kənˈvɜːrs ˌeɪ piː ˈaɪ/", "en": "A Bedrock API with one message format for all chat models.", "vi": "API của Bedrock dùng một định dạng chung cho mọi chat model"},
+    {"w": "Knowledge Bases", "pos": "n", "ipa": "/ˈnɑːlɪdʒ ˈbeɪsɪz/", "en": "A Bedrock feature that builds and runs a RAG pipeline for you.", "vi": "tính năng Bedrock dựng sẵn pipeline RAG"},
+    {"w": "Guardrails", "pos": "n", "ipa": "/ˈɡɑːrdreɪlz/", "en": "Rules that filter unsafe inputs and outputs of a model.", "vi": "bộ lọc đầu vào và đầu ra không an toàn"},
+    {"w": "training job", "pos": "n", "ipa": "/ˈtreɪnɪŋ dʒɑːb/", "en": "A managed run that trains a model on temporary instances and saves the result.", "vi": "lượt train được quản lý trên instance tạm thời"},
+    {"w": "endpoint", "pos": "n", "ipa": "/ˈendpɔɪnt/", "en": "A hosted URL that serves model predictions.", "vi": "URL phục vụ kết quả dự đoán của model"},
+    {"w": "Spot", "pos": "n", "ipa": "/spɑːt/", "en": "Spare AWS machines sold cheaply, which AWS can take back with short notice.", "vi": "capacity dư giá rẻ, có thể bị thu hồi"},
+    {"w": "checkpoint", "f": "checkpoints", "pos": "n", "ipa": "/ˈtʃekpɔɪnt/", "en": "A saved state of training that lets you continue later.", "vi": "trạng thái training được lưu để chạy tiếp"},
+    {"w": "Inferentia", "pos": "n", "ipa": "/ˌɪnfəˈrenʃə/", "en": "AWS's own chip made for machine learning inference.", "vi": "chip AWS tự thiết kế cho inference"},
+    {"w": "Trainium", "pos": "n", "ipa": "/treɪˈniːəm/", "en": "AWS's own chip made for training ML models.", "vi": "chip AWS tự thiết kế cho training"},
+    {"w": "versioning", "pos": "n", "ipa": "/ˈvɜːrʒənɪŋ/", "en": "An S3 setting that keeps old versions of objects when they change.", "vi": "tính năng S3 giữ các phiên bản cũ của object"},
+    {"w": "batch inference", "pos": "n", "ipa": "/bætʃ ˈɪnfərəns/", "en": "Processing many requests offline together, not one by one in real time.", "vi": "xử lý nhiều request offline cùng lúc"}
+  ],
+  "questions": [
+    {"q": "Why is the Bedrock Converse API useful when you compare models?", "o": ["It uses the same request format for every chat model, so switching is easy.", "It makes every model free to use.", "It fine-tunes the model on your data automatically.", "It runs models on your own EC2 instances."], "a": 0, "vi": "Converse API thống nhất định dạng request, nên đổi model thường chỉ sửa modelId. Nó không miễn phí và không tự fine-tune."},
+    {"q": "Why should a SageMaker training job on Spot save checkpoints?", "o": ["Checkpoints make the GPU faster.", "Spot jobs cannot write to S3 without them.", "AWS can take Spot machines back, and checkpoints let the job continue instead of starting again.", "The Converse API needs checkpoints."], "a": 2, "vi": "Spot có thể bị thu hồi; checkpoint giúp job chạy tiếp từ chỗ dừng thay vì làm lại từ đầu."},
+    {"q": "A 7B model in FP16 needs about 14 GB for weights. Which instance is a good first choice for serving it?", "o": ["A p5 instance with eight H100 GPUs.", "A Lambda function.", "A t3.micro CPU instance.", "A g5 or g6 instance with one 24 GB GPU."], "a": 3, "vi": "14 GB weight vừa GPU 24 GB, còn chỗ cho KV cache; p5 quá thừa, t3.micro và Lambda không có GPU."},
+    {"q": "Your demo SageMaker real-time endpoint gets no traffic for a month. What happens to the cost?", "o": ["It costs nothing because there are no requests.", "It keeps costing money every hour, because the instances stay on.", "AWS deletes it automatically after one day.", "It moves to Bedrock pricing."], "a": 1, "vi": "Real-time endpoint giữ instance chạy liên tục nên tính tiền theo giờ dù không có traffic; phải xóa khi không dùng."}
+  ],
+  "interview": [
+    {"q": ["When would you use Bedrock instead of hosting your own model on SageMaker or EC2?", "Khi nào bạn dùng Bedrock thay vì tự host model trên SageMaker hay EC2?"],
+     "a": ["For a new feature, I start with Bedrock. We can test several strong models in days, pay per token, and not run any GPUs. I move to self-hosting in three cases. First, evaluation shows that a fine-tuned open model is clearly better. Second, traffic is high and steady, so our own GPUs become cheaper than paying per token. Third, we need a model or a latency that Bedrock does not offer. Even then, I keep a Converse-style interface in our code. This way we can compare both options with the same eval set.", "Với tính năng mới, tôi bắt đầu với Bedrock. Chúng tôi có thể thử nhiều model mạnh trong vài ngày, trả tiền theo token, và không phải vận hành GPU. Tôi chuyển sang tự host trong ba trường hợp. Một, evaluation cho thấy một model open đã fine-tune rõ ràng tốt hơn. Hai, traffic cao và đều, nên GPU riêng rẻ hơn trả theo token. Ba, chúng tôi cần một model hay mức latency mà Bedrock không có. Ngay cả khi đó, tôi vẫn giữ interface kiểu Converse trong code. Như vậy có thể so sánh cả hai lựa chọn bằng cùng một bộ eval."]},
+    {"q": ["How would you build a RAG chatbot over company documents on AWS?", "Bạn sẽ xây chatbot RAG trên tài liệu công ty với AWS thế nào?"],
+     "a": ["First, I store the documents in an S3 bucket with versioning and strict IAM access. For a fast first version, I use Bedrock Knowledge Bases. It chunks, embeds and indexes the documents in OpenSearch Serverless. I call the RetrieveAndGenerate API from a small Lambda behind API Gateway. I add Guardrails to block personal data in answers. I log every query, every retrieved chunk and the token count for evaluation. Later we may need our own chunking or reranking. Then I replace the managed pipeline step by step. I keep the same eval set to show that each change helps.", "Đầu tiên, tôi lưu tài liệu trong một S3 bucket có versioning và quyền IAM chặt chẽ. Để có phiên bản đầu nhanh, tôi dùng Bedrock Knowledge Bases. Nó chia chunk, embedding và index tài liệu vào OpenSearch Serverless. Tôi gọi RetrieveAndGenerate API từ một Lambda nhỏ phía sau API Gateway. Tôi thêm Guardrails để chặn dữ liệu cá nhân trong câu trả lời. Tôi log mọi truy vấn, mọi chunk được truy xuất và số token để đánh giá. Sau này có thể cần chunking hay reranking riêng. Khi đó tôi thay dần từng bước của pipeline được quản lý. Tôi giữ cùng bộ eval để chứng minh mỗi thay đổi có ích."]}
+  ]
+}
+]

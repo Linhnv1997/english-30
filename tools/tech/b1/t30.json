@@ -1,0 +1,177 @@
+[
+  {
+    "id": "t30",
+    "track": "agent",
+    "level": 3,
+    "title": "Production agents: from demo to reliable system",
+    "title_vi": "Agent trên production: từ bản demo đến hệ thống tin cậy",
+    "tldr": [
+      "An agent that looks great in a demo often fails in production, because small errors add up across steps. To run agents well, you need tracing, an evaluation set, cost limits, retries with backoff, and guardrails.",
+      "Một agent trông rất tốt trong demo thường thất bại trên production, vì các lỗi nhỏ cộng dồn qua từng bước. Để chạy agent tốt, bạn cần tracing, bộ dữ liệu đánh giá, giới hạn chi phí, retry có backoff, và guardrail."
+    ],
+    "sections": [
+      {
+        "h": ["Why the demo fooled you", "Vì sao bản demo đã đánh lừa bạn"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Your support agent solved 9 out of 10 test questions, and the team was very happy.", "Agent hỗ trợ khách hàng của bạn giải được 9 trên 10 câu hỏi test, và cả team rất vui."],
+            ["Two weeks after launch, customers complain about wrong refunds.", "Hai tuần sau khi ra mắt, khách hàng phàn nàn về các khoản hoàn tiền sai."],
+            ["The bill is three times higher than planned, and nobody can explain why.", "Hoá đơn cao gấp ba so với dự tính, và không ai giải thích được vì sao."],
+            ["The main reason is simple math.", "Lý do chính là một phép toán đơn giản."],
+            ["Imagine that each step of an agent is correct 95% of the time.", "Hãy tưởng tượng mỗi bước của agent đúng 95% số lần."],
+            ["Then a task with 10 steps succeeds only about 60% of the time.", "Khi đó một nhiệm vụ 10 bước chỉ thành công khoảng 60% số lần."],
+            ["This is because 0.95 to the power of 10 is about 0.6.", "Đó là vì 0,95 mũ 10 xấp xỉ 0,6."],
+            ["Errors add up, so you must design, measure and watch reliability on purpose.", "Lỗi cộng dồn, nên bạn phải chủ động thiết kế, đo lường và theo dõi độ tin cậy."]
+          ]},
+          {"t": "note", "s": [
+            ["Analogy: running an agent without observability is like flying a plane without a black box.", "Ví von: chạy agent mà không có observability giống như lái máy bay không có hộp đen."],
+            ["Observability means you can see what the system is doing from its records.", "Observability nghĩa là bạn có thể thấy hệ thống đang làm gì qua các bản ghi của nó."],
+            ["When something goes wrong, you need a full record of every decision, not just the final crash.", "Khi có sự cố, bạn cần bản ghi đầy đủ mọi quyết định, chứ không chỉ cú rơi cuối cùng."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Tracing: see every step", "Tracing: nhìn thấy từng bước"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["A trace is the full record of one agent run.", "Trace là bản ghi đầy đủ của một lần chạy agent."],
+            ["A trace is made of spans.", "Một trace được tạo từ các span."],
+            ["Each span is one operation, such as a model call, a tool call or a retrieval step.", "Mỗi span là một thao tác, như một lời gọi model, một lời gọi tool hay một bước retrieval."],
+            ["For each span, you save the input, the output, the latency, the token count and any error.", "Với mỗi span, bạn lưu input, output, latency, số token và lỗi nếu có."],
+            ["LangSmith gives you this view for LangChain and LangGraph apps with no extra work.", "LangSmith cho bạn góc nhìn này với các ứng dụng LangChain và LangGraph mà không cần làm thêm gì."],
+            ["OpenTelemetry is an open standard that does not depend on one company.", "OpenTelemetry là một chuẩn mở không phụ thuộc vào một công ty nào."],
+            ["It has shared naming rules for GenAI data.", "Nó có quy tắc đặt tên chung cho dữ liệu GenAI."],
+            ["So your traces can go to Grafana, Datadog, Langfuse or Arize Phoenix.", "Vì vậy trace của bạn có thể gửi tới Grafana, Datadog, Langfuse hay Arize Phoenix."],
+            ["Always add a user ID, a session ID and the prompt version to each trace.", "Luôn gắn user ID, session ID và phiên bản prompt vào mỗi trace."],
+            ["Then you can filter traces when a customer reports a problem.", "Khi đó bạn có thể lọc trace khi khách hàng báo lỗi."],
+            ["Be careful with personal data.", "Hãy cẩn thận với dữ liệu cá nhân."],
+            ["Hide emails, phone numbers and card numbers before you store traces.", "Hãy che email, số điện thoại và số thẻ trước khi lưu trace."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Evaluation: tests for a system that is not always the same", "Evaluation: test cho một hệ thống không lần nào giống lần nào"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Unit tests are not enough, because the same input can take different paths.", "Unit test là không đủ, vì cùng một input có thể đi theo nhiều đường khác nhau."],
+            ["Instead, build an evaluation set of 100 to 300 real tasks.", "Thay vào đó, hãy xây một bộ evaluation gồm 100 đến 300 nhiệm vụ thật."],
+            ["Each task has an expected result.", "Mỗi nhiệm vụ có một kết quả mong đợi."],
+            ["You check two things.", "Bạn kiểm tra hai thứ."]
+          ]},
+          {"t": "list", "s": [
+            ["Final-result evaluation checks the result.", "Đánh giá kết quả cuối kiểm tra kết quả."],
+            ["For example, is the order status in the database correct after the run?", "Ví dụ, trạng thái đơn hàng trong database có đúng sau khi chạy không?"],
+            ["Trajectory evaluation checks the path, which is the list of steps the agent took.", "Đánh giá trajectory kiểm tra đường đi, tức là danh sách các bước agent đã làm."],
+            ["For example, did the agent call the refund tool before it checked the order?", "Ví dụ, agent có gọi tool hoàn tiền trước khi kiểm tra đơn hàng không?"]
+          ]},
+          {"t": "p", "s": [
+            ["Use checks in code when you can.", "Hãy dùng kiểm tra bằng code khi có thể."],
+            ["Use an LLM-as-a-judge only for unclear qualities, such as tone or helpfulness.", "Chỉ dùng LLM-as-a-judge cho những tiêu chí không rõ ràng, như giọng điệu hay mức độ hữu ích."],
+            ["Run each task 3 to 5 times.", "Chạy mỗi nhiệm vụ 3 đến 5 lần."],
+            ["One lucky run can hide flaky behaviour, where the agent passes sometimes and fails other times.", "Một lần chạy may mắn có thể che giấu hành vi flaky, khi agent lúc đúng lúc sai."],
+            ["Put the evaluation in CI.", "Đưa evaluation vào CI."],
+            ["Then a prompt change that drops the success rate from 88% to 80% is blocked before deploy.", "Khi đó một thay đổi prompt làm tỉ lệ thành công tụt từ 88% xuống 80% sẽ bị chặn trước khi deploy."],
+            ["Finally, turn every production failure you find in traces into a new test case.", "Cuối cùng, biến mỗi lỗi production bạn tìm thấy trong trace thành một test case mới."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Control cost and latency", "Kiểm soát chi phí và latency"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Agent costs grow fast, because the whole history is sent again at every step.", "Chi phí agent tăng nhanh, vì toàn bộ lịch sử được gửi lại ở mỗi bước."],
+            ["Suppose a run takes 8 steps, with 6,000 input tokens per step on average.", "Giả sử một lần chạy mất 8 bước, trung bình 6.000 token input mỗi bước."],
+            ["That is 48,000 input tokens, or about 0.14 dollars at 3 dollars per million tokens.", "Tức là 48.000 token input, khoảng 0,14 đô với giá 3 đô mỗi triệu token."],
+            ["At 10,000 runs per day, input tokens alone cost about 1,400 dollars per day.", "Với 10.000 lần chạy mỗi ngày, riêng token input đã tốn khoảng 1.400 đô mỗi ngày."]
+          ]},
+          {"t": "list", "s": [
+            ["Set hard limits for steps, tokens and real time.", "Đặt giới hạn cứng cho số bước, số token và thời gian thực."],
+            ["When the run hits a limit, stop it in a clean way.", "Khi lần chạy chạm giới hạn, hãy dừng nó một cách gọn gàng."],
+            ["Use prompt caching for the long part of the prompt that does not change.", "Dùng prompt caching cho phần dài của prompt mà không thay đổi."],
+            ["This part is usually the system prompt and the tool definitions.", "Phần này thường là system prompt và định nghĩa tool."],
+            ["Send simple steps, like sorting the request into a type, to a small and cheap model.", "Gửi các bước đơn giản, như phân loại yêu cầu, sang một model nhỏ và rẻ."],
+            ["Run separate tool calls at the same time.", "Chạy cùng lúc các lời gọi tool không phụ thuộc nhau."],
+            ["Summarise old messages to keep the context short.", "Tóm tắt các message cũ để giữ context ngắn."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Retries and common failures", "Retry và các lỗi thường gặp"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Agents fail in a few common ways.", "Agent thường hỏng theo vài kiểu phổ biến."],
+            ["They loop forever, pick the wrong tool or make up arguments.", "Chúng lặp mãi, chọn sai tool hoặc bịa ra tham số."],
+            ["They also hit tool timeouts, rate limits and a full context window.", "Chúng cũng gặp tool bị timeout, giới hạn tốc độ và context window bị đầy."],
+            ["Transient errors are short problems, such as an HTTP 429 or a timeout.", "Transient error là lỗi ngắn hạn, như HTTP 429 hay timeout."],
+            ["Retry them with exponential backoff, which doubles the wait time after each failure.", "Hãy retry chúng với exponential backoff, tức là nhân đôi thời gian chờ sau mỗi lần lỗi."],
+            ["Also add jitter, a small random delay, so clients do not all retry at the same moment.", "Thêm cả jitter, một độ trễ ngẫu nhiên nhỏ, để các client không cùng retry một lúc."],
+            ["Do not retry logic errors without thinking.", "Đừng retry lỗi logic một cách máy móc."],
+            ["Instead, return a clear error message, so the model can fix its arguments.", "Thay vào đó, hãy trả về thông báo lỗi rõ ràng, để model có thể sửa tham số."]
+          ]},
+          {"t": "code", "lang": "python", "code": "import json, random, time\nfrom opentelemetry import trace\n\ntracer = trace.get_tracer(\"support-agent\")\n\ndef call_tool(name: str, args: dict, retries: int = 3):\n    with tracer.start_as_current_span(f\"tool.{name}\") as span:\n        span.set_attribute(\"tool.args\", json.dumps(args)[:500])\n        for attempt in range(retries):\n            try:\n                return TOOLS[name](**args)\n            except (TimeoutError, RateLimitError) as e:   # transient only\n                span.add_event(\"retry\", {\"attempt\": attempt, \"error\": str(e)})\n                time.sleep(2 ** attempt + random.random())  # backoff + jitter\n        span.set_attribute(\"tool.status\", \"failed\")\n        # give the model a clear error instead of crashing the run\n        return {\"error\": f\"{name} failed after {retries} tries\"}",
+           "cap": ["Each tool call gets its own span, and short errors are retried with backoff. The final failure goes back to the agent as data.", "Mỗi lời gọi tool có span riêng, và lỗi ngắn hạn được retry với backoff. Lỗi cuối cùng được trả về cho agent dưới dạng dữ liệu."]},
+          {"t": "note", "s": [
+            ["Warning: if you retry a tool that writes data, you can create copies, such as two refunds for one order.", "Cảnh báo: nếu bạn retry một tool ghi dữ liệu, bạn có thể tạo bản trùng, như hai lần hoàn tiền cho một đơn."],
+            ["Send an idempotency key, a unique ID, with every write.", "Hãy gửi một idempotency key, tức là một ID duy nhất, kèm mỗi thao tác ghi."],
+            ["Then the backend ignores the second attempt.", "Khi đó backend sẽ bỏ qua lần thử thứ hai."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Guardrails and wrap-up", "Guardrail và tổng kết"],
+        "blocks": [
+          {"t": "list", "s": [
+            ["Input guardrails find prompt injection, off-topic requests and personal data before the agent starts.", "Guardrail đầu vào phát hiện prompt injection, yêu cầu lạc đề và dữ liệu cá nhân trước khi agent bắt đầu."],
+            ["Tool guardrails check every argument in code.", "Guardrail ở tool kiểm tra mọi tham số bằng code."],
+            ["They also apply business limits, such as a maximum refund of 100 dollars.", "Chúng cũng áp giới hạn nghiệp vụ, như hoàn tiền tối đa 100 đô."],
+            ["Output guardrails check the final answer against a schema.", "Guardrail đầu ra kiểm tra câu trả lời cuối theo một schema."],
+            ["They also block leaked secrets and unsafe content.", "Chúng cũng chặn bí mật bị lộ và nội dung không an toàn."],
+            ["High-risk actions go to a human for approval, and every decision is logged.", "Hành động rủi ro cao được chuyển cho con người duyệt, và mọi quyết định đều được log."]
+          ]},
+          {"t": "p", "s": [
+            ["A production agent is mostly normal software engineering around a model.", "Một agent trên production phần lớn là kỹ thuật phần mềm bình thường bao quanh một model."],
+            ["Trace everything, and measure with a real evaluation set.", "Hãy trace mọi thứ, và đo bằng một bộ evaluation thật."],
+            ["Limit cost and steps, and retry only what is safe.", "Giới hạn chi phí và số bước, và chỉ retry những gì an toàn."],
+            ["Put guardrails where mistakes cost a lot.", "Đặt guardrail ở những chỗ mà sai lầm rất tốn kém."],
+            ["Then your agent will be boring in the best possible way.", "Khi đó agent của bạn sẽ \"nhàm chán\" theo nghĩa tốt nhất."]
+          ]}
+        ]
+      }
+    ],
+    "takeaways": [
+      ["Errors add up across steps: 95% per step gives only about 60% success over 10 steps.", "Lỗi cộng dồn qua các bước: 95% mỗi bước chỉ cho khoảng 60% thành công sau 10 bước."],
+      ["Trace every model and tool call with spans, including tokens, latency, errors and IDs.", "Trace mọi lời gọi model và tool bằng span, gồm token, latency, lỗi và các ID."],
+      ["Test the final result and the trajectory several times on real tasks, and block bad deploys in CI.", "Test cả kết quả cuối lẫn trajectory nhiều lần trên nhiệm vụ thật, và chặn deploy kém trong CI."],
+      ["Control cost with step and token limits, prompt caching, smaller models and shorter context.", "Kiểm soát chi phí bằng giới hạn bước và token, prompt caching, model nhỏ hơn và context ngắn hơn."],
+      ["Retry only short errors with backoff, and use idempotency keys for writes.", "Chỉ retry lỗi ngắn hạn với backoff, và dùng idempotency key cho thao tác ghi."],
+      ["Add guardrails and human approval for risky actions.", "Thêm guardrail và bước duyệt của con người cho hành động rủi ro."]
+    ],
+    "terms": [
+      {"w": "observability", "pos": "n", "ipa": "/əbˌzɜːrvəˈbɪləti/", "en": "The ability to see what a system is doing from its traces, logs and metrics.", "vi": "khả năng hiểu hệ thống đang làm gì qua trace, log và metric"},
+      {"w": "trace", "pos": "n", "ipa": "/treɪs/", "en": "The full record of one request or agent run. It is made of spans.", "vi": "bản ghi đầy đủ một request hoặc một lần chạy agent, gồm nhiều span"},
+      {"w": "span", "f": "spans", "pos": "n", "ipa": "/spæn/", "en": "One timed operation inside a trace, such as a model call or a tool call.", "vi": "một thao tác có đo thời gian trong trace, như lời gọi model hay tool"},
+      {"w": "OpenTelemetry", "pos": "n", "ipa": "/ˌoʊpən təˈlemətri/", "en": "An open standard, not owned by one company, for collecting traces, metrics and logs.", "vi": "chuẩn mở, trung lập để thu thập trace, metric và log"},
+      {"w": "trajectory", "pos": "n", "ipa": "/trəˈdʒektəri/", "en": "The list of steps and tool calls an agent took to reach its answer.", "vi": "chuỗi các bước và lời gọi tool mà agent đi qua để ra kết quả"},
+      {"w": "LLM-as-a-judge", "pos": "n", "ipa": "/ˌel el ˈem æz ə dʒʌdʒ/", "en": "Using an LLM to score the output of another model with clear rules.", "vi": "dùng một LLM để chấm điểm output của model khác theo tiêu chí"},
+      {"w": "flaky", "pos": "adj", "ipa": "/ˈfleɪki/", "en": "Sometimes passing and sometimes failing on the same input.", "vi": "lúc đúng lúc sai với cùng một input, chập chờn"},
+      {"w": "prompt caching", "pos": "n", "ipa": "/prɒmpt ˈkæʃɪŋ/", "en": "Reusing the first, unchanged part of a prompt across calls to cut cost and latency.", "vi": "tái sử dụng phần đầu prompt đã xử lý giữa các lần gọi để giảm chi phí và latency"},
+      {"w": "exponential backoff", "pos": "n", "ipa": "/ˌekspəˈnenʃəl ˈbækɒf/", "en": "A way to retry where the wait time doubles after each failure.", "vi": "chiến lược retry mà thời gian chờ tăng gấp đôi sau mỗi lần lỗi"},
+      {"w": "jitter", "pos": "n", "ipa": "/ˈdʒɪtər/", "en": "A small random delay added to retries, so clients do not retry at the same moment.", "vi": "độ trễ ngẫu nhiên nhỏ thêm vào retry để các client không thử lại cùng lúc"},
+      {"w": "transient error", "f": "Transient errors", "pos": "n", "ipa": "/ˈtrænziənt ˈerər/", "en": "A short, temporary failure, such as a timeout, that may work if you try again.", "vi": "lỗi tạm thời, như timeout, có thể thành công nếu thử lại"},
+      {"w": "idempotency key", "pos": "n", "ipa": "/ˌaɪdəmˈpoʊtənsi kiː/", "en": "A unique ID sent with a write, so the server ignores repeated attempts.", "vi": "ID duy nhất gửi kèm thao tác ghi để server bỏ qua các lần gửi trùng"},
+      {"w": "guardrail", "f": "guardrails", "pos": "n", "ipa": "/ˈɡɑːrdreɪl/", "en": "A check that blocks or fixes unsafe inputs, actions or outputs.", "vi": "lớp kiểm tra chặn hoặc sửa input, hành động, output không an toàn"}
+    ],
+    "questions": [
+      {"q": "Each step of an agent is correct 95% of the time. Why does a 10-step task succeed only about 60% of the time?", "o": ["Because errors multiply across steps: 0.95 to the power of 10 is about 0.6.", "Because LLMs become slower after 5 steps.", "Because the recursion limit stops most tasks.", "Because tracing adds extra work to each step."], "a": 0, "vi": "Xác suất thành công của các bước nhân với nhau, nên 0,95^10 ≈ 0,6. Đây là lý do độ tin cậy phải được thiết kế và đo, không chỉ dựa vào demo."},
+      {"q": "What does trajectory evaluation check that final-result evaluation can miss?", "o": ["Whether the final JSON is valid.", "How many users visited the app.", "The latency of the vector database.", "Whether the agent took a correct and safe path, for example checking an order before a refund."], "a": 3, "vi": "Trajectory evaluation xem đường đi: tool nào được gọi, theo thứ tự nào. Một agent có thể ra kết quả đúng nhưng qua đường đi rủi ro."},
+      {"q": "A tool returns HTTP 429 (rate limit). What is the best way to handle it?", "o": ["Retry again and again with no wait until it works.", "Retry a few times with exponential backoff and jitter, then return a clear error to the agent.", "Stop the whole service.", "Ask the model to guess the tool result."], "a": 1, "vi": "429 là lỗi tạm thời: retry có backoff và jitter để không dồn tải; sau vài lần thì trả lỗi rõ ràng để agent xử lý tiếp, không bịa kết quả."},
+      {"q": "Why should a write tool, such as issue_refund, use an idempotency key when retries are on?", "o": ["To make the model choose the tool more often.", "To encrypt the refund amount.", "To make sure a retried request does not create a second refund.", "To reduce the number of tokens in the prompt."], "a": 2, "vi": "Retry có thể gửi lại cùng một thao tác ghi; idempotency key giúp backend nhận ra và bỏ qua bản trùng, tránh hoàn tiền hai lần."}
+    ],
+    "interview": [
+      {"q": ["How do you evaluate an agent before and after release?", "Bạn đánh giá một agent trước và sau khi release như thế nào?"],
+       "a": ["Before release, I build an evaluation set of about two hundred real tasks with expected results. I check both the final state and the trajectory. I use code checks first, and an LLM judge only for things like tone. I run each task several times, because agents do not give the same output every time. I put this test set in CI, so a prompt or model change cannot quietly lower the success rate. After release, I trace every run with OpenTelemetry or LangSmith. I review samples of real conversations, and I turn every failure I find into a new test case.", "Trước release, tôi xây bộ evaluation khoảng hai trăm nhiệm vụ thật có kết quả mong đợi. Tôi kiểm tra cả trạng thái cuối lẫn trajectory. Tôi ưu tiên kiểm tra bằng code, và chỉ dùng LLM judge cho những thứ như giọng điệu. Tôi chạy mỗi nhiệm vụ vài lần, vì agent không cho cùng một output mỗi lần. Tôi đưa bộ test này vào CI, để một thay đổi prompt hay model không thể âm thầm làm giảm tỉ lệ thành công. Sau release, tôi trace mọi lần chạy bằng OpenTelemetry hoặc LangSmith. Tôi xem mẫu hội thoại thật, và biến mỗi lỗi tìm được thành test case mới."]},
+      {"q": ["Your agent's cost tripled last month. How would you find the cause and fix it?", "Chi phí agent tăng gấp ba tháng trước. Bạn tìm nguyên nhân và khắc phục thế nào?"],
+       "a": ["First, I would open the traces and group cost by step, tool and prompt version. This shows if runs got longer or if each call got bigger. Usually the cause is a loop, a huge tool result, or history that is sent again at every step. Then I would add step and token limits and summarise old messages. I would cut tool outputs down to the fields we need. I would turn on prompt caching for the system prompt and tools, and send simple steps to a cheaper model. Finally, I would add a cost-per-task metric with an alert. Then we see the next jump in one day, not one month.", "Đầu tiên, tôi mở trace và nhóm chi phí theo bước, theo tool và theo phiên bản prompt. Việc này cho thấy lần chạy dài ra hay mỗi lời gọi to ra. Thường nguyên nhân là vòng lặp, một kết quả tool quá lớn, hoặc lịch sử bị gửi lại ở mỗi bước. Sau đó tôi thêm giới hạn bước và token, và tóm tắt message cũ. Tôi rút gọn output của tool chỉ còn các field cần thiết. Tôi bật prompt caching cho system prompt và tool, và chuyển các bước đơn giản sang model rẻ hơn. Cuối cùng, tôi thêm metric chi phí mỗi nhiệm vụ kèm cảnh báo. Khi đó lần tăng đột biến sau được phát hiện trong một ngày, không phải một tháng."]}
+    ]
+  }
+]

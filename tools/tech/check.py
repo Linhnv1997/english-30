@@ -80,6 +80,14 @@ def main():
         y["terms"] = [dict(v, f=v.get("f", v["w"])) for v in y["terms"]]
     (APP / "tech.js").write_text("window.TK=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";")
     print("wrote tech.js")
+    # simpler B1-B2 rewrites of older articles (tools/tech/b1/tNN.json) -> tech-b1.js, keyed by id
+    b1, berr = {}, []
+    for f in sorted((HERE / "b1").glob("*.json")):
+        for x in json.load(open(f)):
+            er, n = check(x); berr += er; b1[x["id"]] = dict(x, words=n, terms=[dict(v, f=v.get("f", v["w"])) for v in x["terms"]])
+    if berr: print("\n".join(berr)); sys.exit(1)
+    (APP / "tech-b1.js").write_text("window.TKB=" + json.dumps(b1, ensure_ascii=False, separators=(",", ":")) + ";")
+    print(f"wrote tech-b1.js ({len(b1)} articles)")
 
 
 main()

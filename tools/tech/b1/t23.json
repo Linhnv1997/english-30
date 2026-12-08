@@ -1,0 +1,565 @@
+[
+ {
+  "id": "t23",
+  "track": "infra",
+  "level": 2,
+  "title": "Kubernetes for ML workloads",
+  "title_vi": "Kubernetes cho các workload ML",
+  "tldr": [
+   "Kubernetes runs your containers on many machines and restarts them when they crash. It puts them on GPU nodes and scales them with traffic. But it is complex, and it is not always worth it.",
+   "Kubernetes chạy container của bạn trên nhiều máy và khởi động lại khi chúng crash. Nó đặt chúng lên node có GPU và scale theo traffic. Nhưng nó phức tạp, và không phải lúc nào cũng đáng dùng."
+  ],
+  "sections": [
+   {
+    "h": [
+     "From one container to fifty",
+     "Từ một container lên năm mươi"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Your model API works well in one Docker container on one GPU server.",
+        "API model của bạn chạy tốt trong một Docker container trên một server GPU."
+       ],
+       [
+        "Then traffic grows ten times, and the server restarts at 3 a.m.",
+        "Rồi traffic tăng gấp mười, và server khởi động lại lúc 3 giờ sáng."
+       ],
+       [
+        "You also need to release a new version without any downtime.",
+        "Bạn cũng cần ra phiên bản mới mà không có downtime."
+       ],
+       [
+        "If you do all of this by hand with SSH and shell scripts, it soon becomes a full-time job.",
+        "Nếu bạn làm tất cả bằng tay với SSH và shell script, nó sẽ sớm thành một công việc toàn thời gian."
+       ],
+       [
+        "Kubernetes, often written K8s, is a container orchestrator that does this work for you automatically.",
+        "Kubernetes, thường viết là K8s, là một container orchestrator tự động làm việc này cho bạn."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "You write the state you want in YAML, for example 'three copies of my API, each with one GPU'.",
+        "Bạn viết trạng thái mong muốn bằng YAML, ví dụ 'ba bản sao API của tôi, mỗi bản một GPU'."
+       ],
+       [
+        "Kubernetes then works all the time to make the real state match what you wrote.",
+        "Sau đó Kubernetes làm việc liên tục để trạng thái thực tế khớp với những gì bạn viết."
+       ],
+       [
+        "If a container crashes, it starts a new one.",
+        "Nếu một container crash, nó chạy cái mới."
+       ],
+       [
+        "If a machine dies, it moves the work to another machine.",
+        "Nếu một máy chết, nó chuyển công việc sang máy khác."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: Kubernetes is like a restaurant manager.",
+        "Ví von: Kubernetes giống như quản lý nhà hàng."
+       ],
+       [
+        "You tell the manager 'always keep three cooks on the grill'.",
+        "Bạn bảo quản lý 'luôn giữ ba đầu bếp ở bếp nướng'."
+       ],
+       [
+        "The manager hires, replaces and moves cooks to keep that rule true, even when someone is sick.",
+        "Quản lý sẽ tuyển, thay và điều phối đầu bếp để giữ đúng quy tắc đó, kể cả khi có người bị ốm."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "The main objects: pods, deployments, services",
+     "Các object chính: pod, deployment, service"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "A node is one machine in the cluster, such as a VM with four A100 GPUs.",
+        "Node là một máy trong cluster, ví dụ một VM có bốn GPU A100."
+       ],
+       [
+        "A pod is the smallest unit that Kubernetes runs.",
+        "Pod là đơn vị nhỏ nhất mà Kubernetes chạy."
+       ],
+       [
+        "It holds one or a few containers that share a network address and storage.",
+        "Nó chứa một hoặc vài container dùng chung địa chỉ mạng và storage."
+       ],
+       [
+        "A deployment keeps a set number of the same pods running and does rolling updates to new versions.",
+        "Deployment giữ một số lượng pod giống nhau luôn chạy và làm rolling update lên phiên bản mới."
+       ],
+       [
+        "A service gives a group of pods one fixed name and IP address.",
+        "Service cho một nhóm pod một tên và địa chỉ IP cố định."
+       ],
+       [
+        "It also spreads requests across those pods.",
+        "Nó cũng chia đều request cho các pod đó."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Pods do not live long, and they get a new IP address each time they restart.",
+        "Pod không sống lâu, và chúng nhận địa chỉ IP mới mỗi lần khởi động lại."
+       ],
+       [
+        "That is why clients never call pods directly.",
+        "Vì vậy client không bao giờ gọi pod trực tiếp."
+       ],
+       [
+        "They call the service instead, for example http://embedder:8000.",
+        "Thay vào đó họ gọi service, ví dụ http://embedder:8000."
+       ],
+       [
+        "You work with the cluster through kubectl, the command-line tool.",
+        "Bạn làm việc với cluster qua kubectl, công cụ dòng lệnh."
+       ],
+       [
+        "For example, kubectl apply -f deploy.yaml sends the state you want.",
+        "Ví dụ, kubectl apply -f deploy.yaml gửi trạng thái bạn muốn."
+       ],
+       [
+        "kubectl get pods shows what is running, and kubectl logs shows the output of a pod.",
+        "kubectl get pods cho thấy cái gì đang chạy, còn kubectl logs hiện output của một pod."
+       ],
+       [
+        "When a pod crashes again and again, kubectl describe pod usually tells you why.",
+        "Khi một pod crash liên tục, kubectl describe pod thường cho bạn biết lý do."
+       ],
+       [
+        "For example, it ran out of memory, or there was no GPU.",
+        "Ví dụ, nó hết bộ nhớ, hoặc không có GPU."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Giving GPUs to pods",
+     "Cấp GPU cho pod"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "By default, Kubernetes does not see GPUs.",
+        "Mặc định Kubernetes không nhìn thấy GPU."
+       ],
+       [
+        "You install the NVIDIA device plugin, or the full NVIDIA GPU Operator.",
+        "Bạn cài NVIDIA device plugin, hoặc đầy đủ NVIDIA GPU Operator."
+       ],
+       [
+        "It shows the GPUs of each node as a resource called nvidia.com/gpu.",
+        "Nó khai báo GPU của mỗi node thành tài nguyên tên nvidia.com/gpu."
+       ],
+       [
+        "Then a pod asks for GPUs in its resource limits.",
+        "Sau đó pod xin GPU trong resource limits của nó."
+       ],
+       [
+        "The scheduler puts the pod only on a node with a free GPU.",
+        "Scheduler chỉ đặt pod lên node còn GPU trống."
+       ],
+       [
+        "By default, each pod gets whole GPUs.",
+        "Mặc định mỗi pod nhận nguyên chiếc GPU."
+       ],
+       [
+        "So a small model that uses 3 GB still takes a full 80 GB card.",
+        "Nên một model nhỏ dùng 3 GB vẫn chiếm trọn một card 80 GB."
+       ],
+       [
+        "MIG on A100 and H100 cards, or time-slicing, lets several pods share one physical GPU.",
+        "MIG trên card A100 và H100, hoặc time-slicing, cho phép nhiều pod dùng chung một GPU vật lý."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "yaml",
+      "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: embedder\nspec:\n  replicas: 2\n  selector: {matchLabels: {app: embedder}}\n  template:\n    metadata: {labels: {app: embedder}}\n    spec:\n      containers:\n      - name: api\n        image: registry.example.com/embedder:1.4.0\n        ports: [{containerPort: 8000}]\n        resources:\n          limits: {nvidia.com/gpu: 1, memory: 16Gi}\n        readinessProbe:   # send traffic only after the model loads\n          httpGet: {path: /health, port: 8000}",
+      "cap": [
+       "This deployment runs two embedding-model pods, each with one GPU and a readiness probe.",
+       "Deployment này chạy hai pod model embedding, mỗi pod một GPU và có readiness probe."
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "The readiness probe is very important for ML.",
+        "Readiness probe rất quan trọng với ML."
+       ],
+       [
+        "Loading a 7B model can take 60 seconds.",
+        "Load một model 7B có thể mất 60 giây."
+       ],
+       [
+        "Without the probe, the service would send requests to a pod that cannot answer yet.",
+        "Nếu không có probe, service sẽ gửi request tới pod chưa trả lời được."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Autoscaling with HPA",
+     "Tự động scale với HPA"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "The Horizontal Pod Autoscaler (HPA) adds or removes pods based on a metric.",
+        "Horizontal Pod Autoscaler (HPA) thêm hoặc bớt pod dựa trên một metric."
+       ],
+       [
+        "The default metric is CPU usage, but CPU is a bad signal for GPU inference.",
+        "Metric mặc định là mức dùng CPU, nhưng CPU là tín hiệu tồi cho inference trên GPU."
+       ],
+       [
+        "Better signals are requests per second, queue length or GPU usage.",
+        "Tín hiệu tốt hơn là số request mỗi giây, độ dài hàng đợi hoặc mức dùng GPU."
+       ],
+       [
+        "You can get them through Prometheus or a tool like KEDA.",
+        "Bạn có thể lấy chúng qua Prometheus hoặc công cụ như KEDA."
+       ],
+       [
+        "For example, you can aim for 20 waiting requests per pod and allow 2 to 10 replicas.",
+        "Ví dụ, bạn có thể đặt mục tiêu 20 request chờ mỗi pod và cho phép từ 2 đến 10 replica."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Remember that HPA only adds pods.",
+        "Hãy nhớ HPA chỉ thêm pod."
+       ],
+       [
+        "When all GPU nodes are full, a cluster autoscaler must add new ones.",
+        "Khi mọi node GPU đã đầy, cluster autoscaler phải thêm node mới."
+       ],
+       [
+        "A new GPU node, the image pull and the model load can take 5 to 10 minutes together.",
+        "Một node GPU mới, việc pull image và load model cộng lại có thể mất 5 đến 10 phút."
+       ],
+       [
+        "So keep a few extra pods ready for sudden jumps in traffic.",
+        "Vì vậy hãy giữ sẵn vài pod dự phòng cho những lúc traffic tăng đột ngột."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Helm: packaging the YAML",
+     "Helm: đóng gói YAML"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A real ML service needs a deployment, a service, an autoscaler, config maps and secrets.",
+        "Một service ML thực tế cần deployment, service, autoscaler, config map và secret."
+       ],
+       [
+        "Helm is a package manager that puts these files together into a chart with variables.",
+        "Helm là một package manager gom các file này thành một chart có biến."
+       ],
+       [
+        "You install the same chart to staging and production.",
+        "Bạn cài cùng một chart lên staging và production."
+       ],
+       [
+        "You only change values like the image tag or the number of GPUs.",
+        "Bạn chỉ thay các giá trị như image tag hoặc số GPU."
+       ],
+       [
+        "Many tools, such as vLLM, Triton and Qdrant, have ready-to-use Helm charts.",
+        "Nhiều công cụ như vLLM, Triton và Qdrant có sẵn Helm chart dùng ngay."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "When Kubernetes is overkill",
+     "Khi nào Kubernetes là quá mức cần thiết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Kubernetes is hard to learn and costs real work to run.",
+        "Kubernetes khó học và tốn công sức thật để vận hành."
+       ],
+       [
+        "Someone must upgrade the cluster, manage the network and handle permissions.",
+        "Phải có người nâng cấp cluster, quản lý mạng và xử lý phân quyền."
+       ],
+       [
+        "They must also debug pods that stay in the Pending state.",
+        "Họ cũng phải debug các pod bị kẹt ở trạng thái Pending."
+       ],
+       [
+        "For one or two models with steady traffic, Docker Compose on one GPU VM is often enough.",
+        "Với một hai model và traffic ổn định, Docker Compose trên một VM GPU thường là đủ."
+       ],
+       [
+        "You can also use managed options like AWS SageMaker, Google Vertex AI, Modal or a hosted LLM API.",
+        "Bạn cũng có thể dùng lựa chọn managed như AWS SageMaker, Google Vertex AI, Modal hoặc LLM API hosted."
+       ],
+       [
+        "They take away most of the ops work.",
+        "Chúng gánh phần lớn công việc vận hành."
+       ],
+       [
+        "For many new AI teams, Kubernetes is simply overkill at the start.",
+        "Với nhiều team AI mới, Kubernetes đơn giản là quá mức cần thiết lúc ban đầu."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Choose Kubernetes when you have many services, a platform team and a need to run on several clouds.",
+        "Chọn Kubernetes khi bạn có nhiều service, có team platform và cần chạy được trên nhiều cloud."
+       ],
+       [
+        "Avoid it when a small team would spend more time on the cluster than on the model.",
+        "Tránh nó khi một team nhỏ sẽ tốn nhiều thời gian cho cluster hơn là cho model."
+       ],
+       [
+        "Be careful with huge images, missing readiness probes and CPU-based autoscaling.",
+        "Cẩn thận với image quá lớn, thiếu readiness probe và autoscale theo CPU."
+       ],
+       [
+        "These are the most common mistakes when you run ML on K8s.",
+        "Đây là những lỗi phổ biến nhất khi chạy ML trên K8s."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Kubernetes keeps the state you write in YAML, and it restarts and moves pods automatically.",
+    "Kubernetes giữ đúng trạng thái bạn viết trong YAML, và tự động khởi động lại và di chuyển pod."
+   ],
+   [
+    "Pods run containers, deployments manage replicas and updates, and services give fixed addresses.",
+    "Pod chạy container, deployment quản lý replica và cập nhật, service cung cấp địa chỉ cố định."
+   ],
+   [
+    "GPUs need the NVIDIA device plugin, and pods ask for them as nvidia.com/gpu, usually one whole card each.",
+    "GPU cần NVIDIA device plugin, và pod xin chúng qua nvidia.com/gpu, thường mỗi pod nguyên một card."
+   ],
+   [
+    "Autoscale ML services on queue length or request rate, not CPU, and remember that GPU nodes start slowly.",
+    "Autoscale service ML theo độ dài hàng đợi hoặc số request, không theo CPU, và nhớ rằng node GPU khởi động chậm."
+   ],
+   [
+    "For small teams with few models, simpler or managed options are often better.",
+    "Với team nhỏ và ít model, lựa chọn đơn giản hơn hoặc managed thường tốt hơn."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "orchestrator",
+    "pos": "n",
+    "ipa": "/ˈɔːkɪstreɪtə(r)/",
+    "en": "A system that automatically runs, places and manages many containers.",
+    "vi": "hệ thống tự động điều phối nhiều container"
+   },
+   {
+    "w": "cluster",
+    "pos": "n",
+    "ipa": "/ˈklʌstə(r)/",
+    "en": "A group of machines managed together as one system.",
+    "vi": "nhóm máy được quản lý như một hệ thống"
+   },
+   {
+    "w": "node",
+    "pos": "n",
+    "ipa": "/nəʊd/",
+    "en": "One machine, physical or virtual, inside a Kubernetes cluster.",
+    "vi": "một máy trong cluster"
+   },
+   {
+    "w": "pod",
+    "pos": "n",
+    "ipa": "/pɒd/",
+    "en": "The smallest deployable unit in Kubernetes, holding one or more containers.",
+    "vi": "đơn vị nhỏ nhất Kubernetes chạy, chứa container"
+   },
+   {
+    "w": "deployment",
+    "pos": "n",
+    "ipa": "/dɪˈplɔɪmənt/",
+    "en": "A Kubernetes object that keeps a set number of identical pods running.",
+    "vi": "object giữ số lượng pod giống nhau luôn chạy"
+   },
+   {
+    "w": "service",
+    "pos": "n",
+    "ipa": "/ˈsɜːvɪs/",
+    "en": "A fixed network name and IP that spreads traffic across a group of pods.",
+    "vi": "tên mạng ổn định, cân bằng tải tới nhóm pod"
+   },
+   {
+    "w": "replica",
+    "f": "replicas",
+    "pos": "n",
+    "ipa": "/ˈreplɪkə/",
+    "en": "One identical copy of a pod.",
+    "vi": "một bản sao giống hệt của pod"
+   },
+   {
+    "w": "scheduler",
+    "pos": "n",
+    "ipa": "/ˈʃedjuːlə(r)/",
+    "en": "The component that decides which node each pod runs on.",
+    "vi": "thành phần quyết định pod chạy trên node nào"
+   },
+   {
+    "w": "readiness probe",
+    "pos": "n",
+    "ipa": "/ˈredinəs prəʊb/",
+    "en": "A check that tells Kubernetes when a pod is ready to receive traffic.",
+    "vi": "kiểm tra cho biết pod sẵn sàng nhận traffic"
+   },
+   {
+    "w": "Horizontal Pod Autoscaler",
+    "pos": "n",
+    "ipa": "/ˌhɒrɪˈzɒntl pɒd ˈɔːtəʊskeɪlə(r)/",
+    "en": "A controller that changes the number of pods based on a metric.",
+    "vi": "bộ tự động tăng giảm số pod theo metric"
+   },
+   {
+    "w": "Helm",
+    "pos": "n",
+    "ipa": "/helm/",
+    "en": "A package manager that bundles Kubernetes YAML into reusable charts.",
+    "vi": "công cụ đóng gói YAML Kubernetes thành chart"
+   },
+   {
+    "w": "rolling update",
+    "pos": "n",
+    "ipa": "/ˈrəʊlɪŋ ˈʌpdeɪt/",
+    "en": "Replacing old pods with new ones step by step, so the service never stops.",
+    "vi": "thay pod cũ bằng pod mới dần dần, không downtime",
+    "f": "rolling updates"
+   },
+   {
+    "w": "overkill",
+    "pos": "n",
+    "ipa": "/ˈəʊvəkɪl/",
+    "en": "Much more than is needed for the job.",
+    "vi": "quá mức cần thiết"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why do clients call a Kubernetes service instead of a pod's IP address?",
+    "o": [
+     "Services are faster than pods",
+     "Pods cannot receive HTTP traffic",
+     "Pods are temporary and change IP, while the service name stays stable",
+     "Services include a GPU"
+    ],
+    "a": 2,
+    "vi": "Đúng là C: pod có thể chết và nhận IP mới; service cho tên ổn định và cân bằng tải."
+   },
+   {
+    "q": "A new model pod starts but users get errors for the first minute. What most likely fixes it?",
+    "o": [
+     "Adding a readiness probe that waits until the model is loaded",
+     "Using CPU-based autoscaling",
+     "Removing the service",
+     "Setting replicas to 1"
+    ],
+    "a": 0,
+    "vi": "Đúng là A: readiness probe ngăn traffic tới pod khi model chưa load xong."
+   },
+   {
+    "q": "Why is CPU usage a weak autoscaling metric for a GPU inference service?",
+    "o": [
+     "CPU usage cannot be measured in Kubernetes",
+     "HPA does not support CPU",
+     "CPU usage is always 100%",
+     "The GPU is the real limit, so CPU may stay low while many requests wait"
+    ],
+    "a": 3,
+    "vi": "Đúng là D: tải nằm ở GPU, CPU có thể thấp trong khi hàng đợi đầy; nên scale theo queue hoặc request rate."
+   },
+   {
+    "q": "A team of three runs one model with steady traffic. What is the most reasonable advice?",
+    "o": [
+     "Build a multi-cloud Kubernetes platform first",
+     "Use Docker Compose on a GPU VM or a managed service",
+     "Use MIG to split the GPU into seven parts",
+     "Write a custom scheduler"
+    ],
+    "a": 1,
+    "vi": "Đúng là B: với quy mô nhỏ, Kubernetes là overkill; giải pháp đơn giản hoặc managed tiết kiệm công vận hành."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "How would you deploy and scale an LLM inference service on Kubernetes?",
+     "Bạn sẽ deploy và scale một service inference LLM trên Kubernetes thế nào?"
+    ],
+    "a": [
+     "First, I would put the server, for example vLLM, in a container. I would deploy it with a Helm chart and ask for nvidia.com/gpu in the resource limits. I would add a readiness probe, so traffic only comes after the weights are loaded. I would keep the weights on a shared volume or cache, so pods start faster. For scaling, I would use KEDA or HPA with a custom metric, not CPU. Good metrics are queue length or the number of requests in progress. I would also use a cluster autoscaler for GPU nodes. I would keep one extra replica ready, because a new GPU node can take several minutes.",
+     "Đầu tiên, tôi đưa server, ví dụ vLLM, vào container. Tôi deploy nó bằng Helm chart và xin nvidia.com/gpu trong resource limits. Tôi thêm readiness probe để traffic chỉ đến sau khi weight đã load. Tôi để weight trên volume dùng chung hoặc cache để pod khởi động nhanh hơn. Về scale, tôi dùng KEDA hoặc HPA với metric tùy chỉnh, không dùng CPU. Metric tốt là độ dài hàng đợi hoặc số request đang xử lý. Tôi cũng dùng cluster autoscaler cho node GPU. Tôi giữ sẵn một replica dự phòng, vì một node GPU mới có thể mất vài phút."
+    ]
+   },
+   {
+    "q": [
+     "When would you NOT recommend Kubernetes?",
+     "Khi nào bạn KHÔNG khuyên dùng Kubernetes?"
+    ],
+    "a": [
+     "I would not recommend it for a small team with one or two models and steady traffic. In that case, the work to run the cluster is bigger than the benefit. This work includes upgrades, networking and permissions. One GPU VM with Docker Compose gets us to production faster. A managed platform like SageMaker or Modal is also faster. I would think about Kubernetes again when we have many services. Other reasons are a need for detailed autoscaling, or a platform team that can support it.",
+     "Tôi không khuyên dùng cho một team nhỏ với một hai model và traffic ổn định. Khi đó, công sức vận hành cluster lớn hơn lợi ích. Công sức này gồm nâng cấp, mạng và phân quyền. Một VM GPU với Docker Compose giúp lên production nhanh hơn. Một nền tảng managed như SageMaker hay Modal cũng nhanh hơn. Tôi sẽ xem xét lại Kubernetes khi có nhiều service. Lý do khác là cần autoscale chi tiết, hoặc có team platform hỗ trợ được nó."
+    ]
+   }
+  ]
+ }
+]

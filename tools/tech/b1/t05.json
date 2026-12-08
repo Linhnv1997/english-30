@@ -1,0 +1,163 @@
+[
+{
+  "id": "t05",
+  "track": "nlp",
+  "level": 2,
+  "title": "Tokenizers: how LLMs read text",
+  "title_vi": "Tokenizer: LLM đọc chữ như thế nào",
+  "tldr": ["LLMs read sub-word tokens made by methods like BPE, WordPiece and SentencePiece. The tokenizer decides your cost and how much context you can use. It also explains why Vietnamese text often needs more tokens than English.", "LLM đọc các token sub-word được tạo bởi các phương pháp như BPE, WordPiece và SentencePiece. Tokenizer quyết định chi phí và lượng context bạn dùng được. Nó cũng giải thích vì sao văn bản tiếng Việt thường tốn nhiều token hơn tiếng Anh."],
+  "sections": [
+    {
+      "h": ["The bill that surprised everyone", "Hoá đơn khiến cả team bất ngờ"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Your team launches a chatbot and guesses the API cost from the English test set.", "Team bạn ra mắt một chatbot và ước tính chi phí API dựa trên bộ test tiếng Anh."],
+          ["After a month, the bill is almost twice the guess.", "Sau một tháng, hoá đơn gần gấp đôi dự tính."],
+          ["The only change is that most real users write in Vietnamese.", "Thay đổi duy nhất là phần lớn người dùng thật viết bằng tiếng Việt."],
+          ["The reason is the tokenizer.", "Nguyên nhân là tokenizer."],
+          ["It is the small part that turns text into the units an LLM really reads.", "Đó là thành phần nhỏ biến văn bản thành những đơn vị mà LLM thực sự đọc."],
+          ["LLM providers charge per token, and context windows are measured in tokens.", "Nhà cung cấp LLM tính tiền theo token, và context window được đo bằng token."],
+          ["Latency also grows with the number of tokens.", "Latency cũng tăng theo số token."],
+          ["If you build LLM products, you need to understand tokens.", "Nếu bạn xây sản phẩm dùng LLM, bạn cần hiểu về token."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Why sub-words?", "Vì sao lại là sub-word?"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["One option is to use every word as a token.", "Một lựa chọn là coi mỗi từ là một token."],
+          ["But then the vocabulary grows to millions of entries.", "Nhưng khi đó vocabulary phình lên hàng triệu mục."],
+          ["Any new word, typo or product name becomes an unknown token, and the model cannot understand it.", "Mọi từ mới, lỗi chính tả hay tên sản phẩm đều thành token không xác định, và model không hiểu được."],
+          ["The other extreme is to use single characters.", "Thái cực còn lại là dùng từng ký tự."],
+          ["This gives a tiny vocabulary but very long sequences.", "Cách này cho vocabulary rất nhỏ nhưng chuỗi lại rất dài."],
+          ["The cost of attention grows fast with sequence length, so that is also a bad choice.", "Chi phí của attention tăng nhanh theo độ dài chuỗi, nên đó cũng là một lựa chọn tồi."],
+          ["Sub-word tokenization sits in the middle.", "Sub-word tokenization nằm ở giữa."],
+          ["Common words like \"the\" become one token, while rare words are split into pieces.", "Từ phổ biến như \"the\" thành một token, còn từ hiếm bị tách thành nhiều mảnh."],
+          ["For example, \"tokenization\" might become \"token\" + \"ization\".", "Ví dụ, \"tokenization\" có thể thành \"token\" + \"ization\"."],
+          ["A simple rule: in English, one token is about four characters, or three quarters of a word.", "Một quy tắc đơn giản: trong tiếng Anh, một token khoảng bốn ký tự, hay ba phần tư một từ."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: a tokenizer is like a set of LEGO bricks.", "Ví von: tokenizer giống một bộ gạch LEGO."],
+          ["Common shapes come as big ready-made pieces.", "Hình dạng hay gặp có sẵn dưới dạng miếng lớn."],
+          ["Unusual shapes are built from several small bricks.", "Hình dạng lạ thì phải ghép từ nhiều viên nhỏ."],
+          ["You can build anything, but unusual shapes need more bricks.", "Bạn ghép được mọi thứ, nhưng hình dạng lạ thì cần nhiều viên hơn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["BPE, WordPiece and SentencePiece", "BPE, WordPiece và SentencePiece"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Byte Pair Encoding (BPE) starts from single characters or bytes.", "Byte Pair Encoding (BPE) bắt đầu từ từng ký tự hoặc byte."],
+          ["It joins the most common pair of neighbours again and again, until the vocabulary reaches the target size.", "Nó gộp cặp đứng cạnh nhau xuất hiện nhiều nhất, lặp đi lặp lại, cho đến khi vocabulary đạt kích thước mong muốn."],
+          ["GPT models and Llama 3 use byte-level BPE.", "Các model GPT và Llama 3 dùng BPE ở mức byte."],
+          ["WordPiece, used by BERT, is similar, but it picks the merges that best fit the training data.", "WordPiece, được BERT dùng, tương tự, nhưng nó chọn phép gộp phù hợp nhất với dữ liệu train."],
+          ["WordPiece marks the second part of a word with \"##\".", "WordPiece đánh dấu phần nối tiếp của từ bằng \"##\"."],
+          ["SentencePiece is a library that reads raw text, including spaces, as a stream of characters.", "SentencePiece là một thư viện đọc văn bản thô, kể cả dấu cách, như một chuỗi ký tự."],
+          ["So it works for languages without spaces, and Llama 2, T5 and Gemma use it.", "Nên nó dùng được cho ngôn ngữ không có dấu cách, và Llama 2, T5, Gemma đều dùng nó."]
+        ]},
+        {"t": "p", "s": [
+          ["Byte-level BPE has a nice feature: it can encode every possible string.", "BPE mức byte có một ưu điểm hay: nó mã hoá được mọi chuỗi."],
+          ["So there is never an unknown token.", "Nên không bao giờ có token không xác định."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Vocabulary size and special tokens", "Kích thước vocabulary và special token"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Vocabulary sizes have grown over time.", "Kích thước vocabulary tăng dần theo thời gian."],
+          ["BERT has about 30,000 tokens, and Llama 2 has 32,000.", "BERT có khoảng 30.000 token, còn Llama 2 có 32.000."],
+          ["GPT-4 uses about 100,000, and Llama 3 has about 128,000.", "GPT-4 dùng khoảng 100.000, và Llama 3 có khoảng 128.000."],
+          ["A bigger vocabulary means shorter sequences, especially for non-English text.", "Vocabulary lớn hơn nghĩa là chuỗi ngắn hơn, nhất là với văn bản không phải tiếng Anh."],
+          ["But it also means a larger embedding table.", "Nhưng nó cũng có nghĩa là bảng embedding lớn hơn."],
+          ["In Llama 3 8B, the embedding table alone is about 128,000 × 4,096.", "Trong Llama 3 8B, riêng embedding table đã khoảng 128.000 × 4.096."],
+          ["That is about 525 million parameters.", "Tức là khoảng 525 triệu parameter."],
+          ["Tokenizers also have special tokens that are not normal text.", "Tokenizer còn có các special token không phải văn bản thông thường."],
+          ["BERT has [CLS] and [SEP].", "BERT có [CLS] và [SEP]."],
+          ["Most models have a start-of-sequence token, and an end-of-sequence token that tells the model to stop.", "Hầu hết model có token bắt đầu chuỗi, và token kết thúc chuỗi báo model dừng lại."],
+          ["There is also a padding token, used when we build batches.", "Còn có token padding, được dùng khi ta gom batch."],
+          ["Chat models add role markers for system, user and assistant turns.", "Các model chat thêm token đánh dấu vai trò cho lượt system, user và assistant."],
+          ["The chat template adds these markers for you.", "Chat template sẽ chèn các token này giúp bạn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Why Vietnamese costs more", "Vì sao tiếng Việt tốn hơn"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Tokenizers are trained mostly on English text, so English words get long, efficient tokens.", "Tokenizer được train chủ yếu trên văn bản tiếng Anh, nên từ tiếng Anh có token dài và hiệu quả."],
+          ["Vietnamese has many accented characters like \"ệ\" or \"ữ\".", "Tiếng Việt có nhiều ký tự có dấu như \"ệ\" hay \"ữ\"."],
+          ["Each one takes two or three bytes in UTF-8.", "Mỗi ký tự chiếm hai hoặc ba byte trong UTF-8."],
+          ["If the tokenizer has not seen enough Vietnamese, these syllables are split into several byte-level pieces.", "Nếu tokenizer chưa thấy đủ tiếng Việt, các âm tiết này bị tách thành nhiều mảnh ở mức byte."],
+          ["With older tokenizers, a Vietnamese message can use two to three times more tokens than in English.", "Với tokenizer cũ, một tin nhắn tiếng Việt có thể tốn gấp hai đến ba lần số token so với tiếng Anh."],
+          ["Newer tokenizers with larger vocabularies make this gap smaller.", "Tokenizer mới có vocabulary lớn hơn giúp thu hẹp khoảng cách này."],
+          ["More tokens mean a higher bill and slower answers.", "Nhiều token hơn nghĩa là hoá đơn cao hơn và trả lời chậm hơn."],
+          ["They also leave less room in the context window for documents in RAG.", "Chúng cũng để lại ít chỗ hơn trong context window cho tài liệu khi làm RAG."]
+        ]},
+        {"t": "code", "lang": "python", "code": "import tiktoken\n\nenc = tiktoken.get_encoding(\"cl100k_base\")  # GPT-4 tokenizer\nen = \"Your order has been shipped and will arrive tomorrow.\"\nvi = \"Đơn hàng của bạn đã được gửi đi và sẽ đến vào ngày mai.\"\n\nfor text in (en, vi):\n    ids = enc.encode(text)\n    print(len(text.split()), \"words ->\", len(ids), \"tokens\")\n\nprint([enc.decode([i]) for i in enc.encode(\"tokenization\")])",
+         "cap": ["Counting tokens for the same sentence in English and Vietnamese, and showing how a word is split.", "Đếm token cho cùng một câu bằng tiếng Anh và tiếng Việt, và xem một từ bị tách như thế nào."]}
+      ]
+    },
+    {
+      "h": ["Common mistakes in real systems", "Những lỗi hay gặp trong hệ thống thật"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["Guessing cost or context use from word count, instead of running the real tokenizer on real user data.", "Ước tính chi phí hoặc mức dùng context bằng số từ, thay vì chạy tokenizer thật trên dữ liệu người dùng thật."],
+          ["Using a tokenizer that does not match the model, which gives garbage output.", "Dùng tokenizer không khớp với model, khiến kết quả ra toàn rác."],
+          ["Token IDs only make sense for the model they were trained with.", "Token ID chỉ có nghĩa với model đã được train cùng nó."],
+          ["Building chat prompts by hand and forgetting special tokens.", "Tự ghép prompt chat bằng tay và quên special token."],
+          ["Use the apply_chat_template method in Hugging Face Transformers instead.", "Thay vào đó, hãy dùng hàm apply_chat_template trong Hugging Face Transformers."],
+          ["Splitting RAG documents by characters when the embedding model has a limit of 512 tokens.", "Chia chunk tài liệu RAG theo số ký tự khi model embedding giới hạn 512 token."],
+          ["Then the extra text is cut off, and you get no error.", "Khi đó phần văn bản thừa bị cắt mất, mà không có lỗi nào."],
+          ["Expecting the model to count letters or reverse strings perfectly, even though it sees tokens, not characters.", "Kỳ vọng model đếm chữ cái hay đảo ngược chuỗi chính xác, dù nó nhìn thấy token chứ không phải ký tự."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["The tokenizer is the first and last step of every LLM call.", "Tokenizer là bước đầu tiên và cuối cùng của mọi lần gọi LLM."],
+          ["Without much noise, it controls cost, speed and context size.", "Một cách lặng lẽ, nó quyết định chi phí, tốc độ và kích thước context."],
+          ["Always measure token counts on your own data, especially for Vietnamese.", "Hãy luôn đo số token trên dữ liệu của chính bạn, nhất là với tiếng Việt."],
+          ["Compare models by tokens per message, not just price per token.", "So sánh model theo số token mỗi tin nhắn, chứ không chỉ theo giá mỗi token."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["LLMs read sub-word tokens, a middle way between huge word vocabularies and very long character sequences.", "LLM đọc token sub-word, một cách ở giữa vocabulary từ khổng lồ và chuỗi ký tự quá dài."],
+    ["BPE joins common pairs, WordPiece is BERT's version, and SentencePiece works on raw text, including spaces.", "BPE gộp các cặp xuất hiện nhiều, WordPiece là phiên bản của BERT, còn SentencePiece làm việc trên văn bản thô kể cả dấu cách."],
+    ["Special tokens and chat templates must match the model, so always use the model's own tokenizer.", "Special token và chat template phải khớp với model, nên luôn dùng tokenizer đi kèm model."],
+    ["Vietnamese often needs more tokens than English, which raises cost and latency and leaves less usable context.", "Tiếng Việt thường tốn nhiều token hơn tiếng Anh, làm tăng chi phí, latency và giảm context dùng được."]
+  ],
+  "terms": [
+    {"w": "token", "f": "tokens", "pos": "n", "ipa": "/ˈtoʊkən/", "en": "A small piece of text (word, sub-word or byte) that a model reads as one unit.", "vi": "đơn vị văn bản nhỏ nhất mà model xử lý"},
+    {"w": "tokenizer", "pos": "n", "ipa": "/ˈtoʊkənaɪzər/", "en": "The part that changes text into token IDs and back.", "vi": "thành phần chuyển văn bản thành token ID và ngược lại"},
+    {"w": "context window", "f": "context windows", "pos": "n", "ipa": "/ˈkɑːntekst ˈwɪndoʊ/", "en": "The largest number of tokens a model can handle in one request.", "vi": "số token tối đa model xử lý được trong một request"},
+    {"w": "sub-word", "pos": "n", "ipa": "/ˈsʌb wɜːrd/", "en": "A piece of a word, such as a start or an ending, used as a token.", "vi": "một mảnh của từ, như tiền tố hoặc hậu tố, được dùng làm token"},
+    {"w": "Byte Pair Encoding", "pos": "n", "ipa": "/baɪt per ɪnˈkoʊdɪŋ/", "en": "A tokenizer method that joins the most common pair of neighbour symbols again and again.", "vi": "thuật toán tokenizer liên tục gộp cặp ký hiệu đứng cạnh nhau xuất hiện nhiều nhất"},
+    {"w": "WordPiece", "pos": "n", "ipa": "/ˈwɜːrdpiːs/", "en": "BERT's sub-word method, which picks the merges that best fit the training data.", "vi": "thuật toán sub-word của BERT, chọn phép gộp phù hợp nhất với dữ liệu train"},
+    {"w": "SentencePiece", "pos": "n", "ipa": "/ˈsentənspiːs/", "en": "A tokenizer library that works on raw text and treats spaces as normal symbols.", "vi": "thư viện tokenizer làm việc trên văn bản thô và coi dấu cách như ký hiệu bình thường"},
+    {"w": "special token", "f": "special tokens", "pos": "n", "ipa": "/ˈspeʃəl ˈtoʊkən/", "en": "A reserved token with a control job, such as end-of-sequence or padding.", "vi": "token dành riêng mang ý nghĩa điều khiển, như kết thúc chuỗi hoặc padding"},
+    {"w": "padding", "pos": "n", "ipa": "/ˈpædɪŋ/", "en": "Extra filler tokens added so all sequences in a batch have the same length.", "vi": "token đệm thêm vào để mọi chuỗi trong batch có cùng độ dài"},
+    {"w": "chat template", "pos": "n", "ipa": "/tʃæt ˈtemplət/", "en": "The format of one model that wraps system, user and assistant messages with special tokens.", "vi": "định dạng riêng của từng model, bọc các message system, user, assistant bằng special token"},
+    {"w": "embedding table", "pos": "n", "ipa": "/ɪmˈbedɪŋ ˈteɪbəl/", "en": "A matrix with one learned vector for each token in the vocabulary.", "vi": "ma trận chứa một vector được học cho mỗi token trong vocabulary"},
+    {"w": "UTF-8", "pos": "n", "ipa": "/ˌjuː tiː ef ˈeɪt/", "en": "A text encoding where each character uses one to four bytes.", "vi": "chuẩn mã hoá văn bản, mỗi ký tự dùng từ một đến bốn byte"}
+  ],
+  "questions": [
+    {"q": "Why do most LLMs use sub-word tokens instead of whole words?", "o": ["Sub-words are easier for humans to read", "Whole words cannot be stored in GPU memory", "Sub-words make the model ignore spelling", "Sub-words keep the vocabulary small enough and still handle new or rare words without unknown tokens"], "a": 3, "vi": "Dùng nguyên từ thì vocabulary quá lớn và từ mới thành unknown; dùng ký tự thì chuỗi quá dài. Sub-word cân bằng hai điều này và vẫn ghép được mọi từ mới."},
+    {"q": "Why does the same message in Vietnamese often cost more tokens than in English?", "o": ["Vietnamese sentences always have more words", "Tokenizers are trained mostly on English, and accented characters take several bytes, so syllables are split into more pieces", "APIs charge extra for non-English languages", "Vietnamese needs more special tokens"], "a": 1, "vi": "Tokenizer học từ dữ liệu chủ yếu tiếng Anh nên ít có token sẵn cho âm tiết tiếng Việt; ký tự có dấu chiếm 2-3 byte UTF-8, nên bị tách thành nhiều token hơn. Giá mỗi token không phụ thuộc ngôn ngữ."},
+    {"q": "What is the main trade-off of a larger vocabulary, such as 128,000 tokens instead of 32,000?", "o": ["Shorter sequences, but a bigger embedding table with more parameters", "Longer sequences, but a smaller model", "No unknown tokens, but no special tokens", "Faster training, but it only works for English"], "a": 0, "vi": "Vocabulary lớn giúp chuỗi ngắn hơn (đặc biệt với ngôn ngữ ngoài tiếng Anh), nhưng bảng embedding và lớp đầu ra lớn hơn, ví dụ khoảng 525 triệu parameter trong Llama 3 8B."},
+    {"q": "Your RAG system splits documents into 3,000-character pieces, but the embedding model accepts only 512 tokens. What happens?", "o": ["The model summarizes each chunk by itself", "The API returns an error for every chunk", "Text after the token limit may be cut off with no warning, so part of each chunk is never embedded", "Nothing, because characters and tokens are the same"], "a": 2, "vi": "Nhiều thư viện embedding tự cắt bỏ phần vượt quá giới hạn token mà không báo lỗi, nên phần sau của chunk không bao giờ được tìm thấy. Hãy chia chunk theo số token bằng chính tokenizer của model."}
+  ],
+  "interview": [
+    {"q": ["How would you estimate the monthly LLM cost for a new chatbot feature?", "Bạn sẽ ước tính chi phí LLM hàng tháng cho một tính năng chatbot mới thế nào?"],
+     "a": ["I would start from real or realistic conversations, not word counts. I would run the exact tokenizer of the target model on them. That gives me the average input and output tokens per request. This includes the system prompt and any retrieved documents, which are often the biggest part. Then I multiply by the expected requests per month and by the separate input and output prices. I also add some extra for retries. For Vietnamese users I measure separately, because token counts can be much higher than in English. Finally, I look at ways to save money. For example, prompt caching, shorter system prompts, or a smaller model for simple requests.", "Tôi sẽ bắt đầu từ các cuộc hội thoại thật hoặc sát thực tế, không dựa vào số từ. Tôi chạy đúng tokenizer của model mục tiêu trên đó. Từ đó tôi có số token input và output trung bình mỗi request. Con số này gồm cả system prompt và tài liệu truy xuất, thường là phần lớn nhất. Sau đó tôi nhân với số request dự kiến mỗi tháng và với giá input, output riêng. Tôi cũng cộng thêm một phần cho retry. Với người dùng tiếng Việt tôi đo riêng, vì số token có thể cao hơn tiếng Anh nhiều. Cuối cùng, tôi xem các cách tiết kiệm. Ví dụ như prompt caching, rút gọn system prompt, hoặc dùng model nhỏ hơn cho request đơn giản."]},
+    {"q": ["What is a chat template, and what goes wrong if you ignore it?", "Chat template là gì, và chuyện gì xảy ra nếu bạn bỏ qua nó?"],
+     "a": ["A chat template is the exact format a chat model was fine-tuned on. It uses special tokens to mark the start and end of system, user and assistant turns. If I build the prompt by hand with the wrong markers, the model sees a format it never trained on. Then it may ignore the system prompt or continue writing the user's message. It may also never stop, because it does not see the right end-of-turn token. So in Hugging Face I always use tokenizer.apply_chat_template. With serving engines like vLLM, I check that the template in the model config is correct.", "Chat template là định dạng chính xác mà model chat đã được fine-tune. Nó dùng special token để đánh dấu bắt đầu và kết thúc lượt system, user và assistant. Nếu tôi tự ghép prompt với ký hiệu sai, model sẽ thấy một định dạng nó chưa từng được train. Khi đó nó có thể bỏ qua system prompt hoặc viết tiếp tin nhắn của user. Nó cũng có thể không bao giờ dừng, vì không thấy đúng token kết thúc lượt. Vì vậy với Hugging Face tôi luôn dùng tokenizer.apply_chat_template. Với engine serving như vLLM, tôi kiểm tra template trong config của model có đúng không."]}
+  ]
+}
+]

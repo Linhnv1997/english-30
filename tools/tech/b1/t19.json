@@ -1,0 +1,164 @@
+[
+{
+  "id": "t19",
+  "track": "deploy",
+  "level": 1,
+  "title": "Deploying an AI model as an API with FastAPI",
+  "title_vi": "Deploy model AI thành API với FastAPI",
+  "tldr": ["To turn a notebook model into a service, load it once at startup and put it behind a FastAPI endpoint. Then add health checks, and choose batching and hardware based on your latency and throughput goals.", "Để biến model trong notebook thành service, hãy load nó một lần lúc khởi động và đặt nó sau một endpoint FastAPI. Sau đó thêm health check, và chọn cách batching cùng phần cứng dựa trên mục tiêu latency và throughput."],
+  "sections": [
+    {
+      "h": ["From notebook to service", "Từ notebook đến service"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Your sentiment model works perfectly in a Jupyter notebook.", "Model phân tích cảm xúc của bạn chạy hoàn hảo trong Jupyter notebook."],
+          ["Now the mobile team asks: how can our app call it?", "Giờ team mobile hỏi: app của bọn mình gọi nó thế nào?"],
+          ["They do not want your notebook.", "Họ không cần notebook của bạn."],
+          ["They want a URL that takes JSON and returns JSON in less than 200 milliseconds.", "Họ cần một URL nhận JSON và trả về JSON trong chưa đầy 200 mili giây."],
+          ["This step is called model serving, and it is one of the most common tasks for an AI engineer.", "Bước này gọi là model serving, và là một trong những việc phổ biến nhất của AI engineer."],
+          ["In this article, we build a simple API with FastAPI that is ready for production.", "Trong bài này, ta sẽ xây một API đơn giản bằng FastAPI, sẵn sàng cho production."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: your model is a great chef, and the API is the restaurant around the chef.", "Ví von: model của bạn là một đầu bếp giỏi, còn API là nhà hàng bao quanh đầu bếp đó."],
+          ["The restaurant needs more than good cooking.", "Nhà hàng cần nhiều thứ hơn là chỉ nấu ngon."],
+          ["It needs a menu, waiters, opening hours and a plan for a busy Friday night.", "Nó cần thực đơn, phục vụ, giờ mở cửa và kế hoạch cho tối thứ Sáu đông khách."]
+        ]}
+      ]
+    },
+    {
+      "h": ["A minimal FastAPI service", "Một service FastAPI tối giản"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["FastAPI is a popular Python web framework.", "FastAPI là một web framework Python phổ biến."],
+          ["It is fast, works well with async code and uses Pydantic to validate input.", "Nó nhanh, chạy tốt với code async và dùng Pydantic để kiểm tra dữ liệu đầu vào."],
+          ["It also creates interactive API docs at /docs automatically, and other teams love this.", "Nó còn tự động tạo tài liệu API tương tác ở /docs, và các team khác rất thích điều này."],
+          ["The most important rule is to load the model once when the server starts.", "Quy tắc quan trọng nhất là load model một lần khi server khởi động."],
+          ["Do not load it inside the request handler.", "Đừng load nó bên trong hàm xử lý request."],
+          ["Loading a 500 MB model can take five seconds.", "Load một model 500 MB có thể mất năm giây."],
+          ["If you do it on every request, each call becomes five seconds slower.", "Nếu làm việc đó ở mỗi request, mỗi lần gọi sẽ chậm thêm năm giây."]
+        ]},
+        {"t": "code", "lang": "python", "code": "from contextlib import asynccontextmanager\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, Field\nfrom transformers import pipeline\n\nmodels = {}\n@asynccontextmanager\nasync def lifespan(app: FastAPI):\n    models[\"clf\"] = pipeline(\"sentiment-analysis\")  # load once at startup\n    yield\n\napp = FastAPI(lifespan=lifespan)\nclass Req(BaseModel):\n    texts: list[str] = Field(max_length=64)  # at most 64 texts\n\n@app.post(\"/predict\")\ndef predict(req: Req):  # plain def: runs in a thread pool\n    return {\"results\": models[\"clf\"](req.texts, batch_size=16)}",
+         "cap": ["The model loads once in the lifespan hook. The /predict endpoint takes up to 64 texts and runs them as one batch.", "Model được load một lần trong hook lifespan. Endpoint /predict nhận tối đa 64 văn bản và chạy chúng thành một batch."]},
+        {"t": "p", "s": [
+          ["You start the server with a command such as uvicorn main:app --port 8000.", "Bạn khởi động server bằng lệnh như uvicorn main:app --port 8000."],
+          ["Then you send a POST request with a JSON body.", "Rồi bạn gửi một POST request với body JSON."],
+          ["You can add more workers with the --workers flag.", "Bạn có thể thêm worker bằng cờ --workers."],
+          ["But remember that each worker process loads its own copy of the model.", "Nhưng hãy nhớ rằng mỗi worker process sẽ load một bản sao model riêng."],
+          ["So four workers with a 2 GB model need about 8 GB of RAM.", "Vì vậy bốn worker với model 2 GB cần khoảng 8 GB RAM."],
+          ["This surprises many people the first time.", "Điều này làm nhiều người bất ngờ lần đầu."],
+          ["On a GPU, it is usually better to run one worker per GPU and use batching instead.", "Trên GPU, thường tốt hơn là chạy một worker cho mỗi GPU và dùng batching thay thế."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Latency vs throughput, and batching", "Latency và throughput, và batching"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Latency is how long one request takes, from the moment it arrives until the response is sent.", "Latency là thời gian một request mất, từ lúc nó tới đến khi response được gửi đi."],
+          ["Throughput is how many requests the service can handle per second.", "Throughput là số request service xử lý được mỗi giây."],
+          ["These two goals often pull in opposite directions.", "Hai mục tiêu này thường kéo theo hai hướng ngược nhau."],
+          ["Batching means running several inputs through the model together.", "Batching nghĩa là cho nhiều input chạy qua model cùng lúc."],
+          ["It is the main tool to raise throughput.", "Đây là công cụ chính để tăng throughput."]
+        ]},
+        {"t": "p", "s": [
+          ["Here is a typical example on a GPU.", "Đây là một ví dụ điển hình trên GPU."],
+          ["One text takes 10 ms, but a batch of 32 texts takes only 25 ms.", "Một văn bản mất 10 ms, nhưng một batch 32 văn bản chỉ mất 25 ms."],
+          ["Throughput jumps from about 100 to about 1,280 texts per second.", "Throughput tăng vọt từ khoảng 100 lên khoảng 1.280 văn bản mỗi giây."],
+          ["The cost is latency, because a request may wait a few milliseconds for the batch to fill up.", "Cái giá là latency, vì một request có thể phải chờ vài mili giây để batch đầy."],
+          ["Dynamic batching solves this.", "Dynamic batching giải quyết việc này."],
+          ["It collects requests for a short time, for example 5 ms, or until the batch is full.", "Nó gom request trong một khoảng ngắn, ví dụ 5 ms, hoặc đến khi batch đầy."],
+          ["Tools like NVIDIA Triton Inference Server and Ray Serve have dynamic batching built in.", "Các công cụ như NVIDIA Triton Inference Server và Ray Serve có sẵn dynamic batching."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Health checks and safe behaviour", "Health check và hoạt động an toàn"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["In production, your API usually runs in a Docker container.", "Trong production, API của bạn thường chạy trong một Docker container."],
+          ["Kubernetes or a cloud service manages that container.", "Kubernetes hoặc một dịch vụ cloud quản lý container đó."],
+          ["The platform needs to ask two questions: is this container alive, and is it ready for traffic?", "Nền tảng cần hỏi hai câu: container này còn sống không, và đã sẵn sàng nhận traffic chưa?"],
+          ["A liveness check answers the first question.", "Liveness check trả lời câu hỏi đầu tiên."],
+          ["If it fails, the platform restarts the container.", "Nếu nó thất bại, nền tảng khởi động lại container."],
+          ["A readiness check answers the second one.", "Readiness check trả lời câu thứ hai."],
+          ["So traffic only arrives after the model has finished loading.", "Nhờ vậy traffic chỉ tới sau khi model đã load xong."]
+        ]},
+        {"t": "list", "s": [
+          ["Limit input size, for example at most 64 texts of 2,000 characters each, to avoid out-of-memory crashes.", "Giới hạn kích thước input, ví dụ tối đa 64 văn bản, mỗi văn bản 2.000 ký tự, để tránh crash do hết bộ nhớ."],
+          ["Set timeouts so one slow request cannot block the whole server.", "Đặt timeout để một request chậm không thể chặn cả server."],
+          ["Log the model version, latency and errors for every request, so you can debug problems later.", "Ghi log phiên bản model, latency và lỗi cho mỗi request, để sau này có thể debug."],
+          ["Do not call a heavy model directly inside an async function, because it blocks the event loop.", "Đừng gọi model nặng trực tiếp trong hàm async, vì nó chặn event loop."],
+          ["Use a normal def endpoint or a worker thread instead.", "Hãy dùng endpoint def thường hoặc một worker thread."]
+        ]}
+      ]
+    },
+    {
+      "h": ["CPU or GPU?", "CPU hay GPU?"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Not every model needs a GPU.", "Không phải model nào cũng cần GPU."],
+          ["A small classifier like DistilBERT can answer a short text in about 20 to 50 ms on a modern CPU.", "Một classifier nhỏ như DistilBERT có thể xử lý một văn bản ngắn trong khoảng 20 đến 50 ms trên CPU hiện đại."],
+          ["That is fine for low traffic.", "Như vậy là đủ cho traffic thấp."],
+          ["CPU servers are cheaper, easier to scale and available everywhere.", "Server CPU rẻ hơn, dễ scale hơn và có ở khắp nơi."],
+          ["A GPU makes sense for large models, images and video, or high traffic that keeps the GPU busy.", "GPU hợp lý cho model lớn, ảnh và video, hoặc traffic cao đủ để giữ GPU luôn bận."],
+          ["A GPU that sits idle and costs one or two dollars per hour is pure waste.", "Một GPU nằm không mà tốn một hai đô la mỗi giờ là lãng phí hoàn toàn."],
+          ["So measure your real load before you choose.", "Nên hãy đo tải thực tế trước khi chọn."],
+          ["ONNX Runtime or quantization can often make CPU serving two to three times faster.", "ONNX Runtime hoặc quantization thường giúp serving trên CPU nhanh hơn hai đến ba lần."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A good model API is boring in the best way.", "Một API model tốt thì nhàm chán theo nghĩa tốt nhất."],
+          ["It starts reliably, answers quickly and tells you when something is wrong.", "Nó khởi động ổn định, trả lời nhanh và báo cho bạn khi có gì đó sai."],
+          ["Load the model once, check inputs, add health checks, and use batching when traffic is high.", "Hãy load model một lần, kiểm tra input, thêm health check, và dùng batching khi traffic cao."],
+          ["Choose hardware based on measurements, not guesses.", "Chọn phần cứng dựa trên số đo, không phải phỏng đoán."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Load the model once at startup, never inside the request handler.", "Load model một lần lúc khởi động, không bao giờ load trong hàm xử lý request."],
+    ["Latency is the time for one request, and throughput is requests per second.", "Latency là thời gian cho một request, còn throughput là số request mỗi giây."],
+    ["Batching raises throughput, but latency goes up a little.", "Batching tăng throughput, nhưng latency tăng lên một chút."],
+    ["Liveness and readiness checks let Kubernetes restart broken containers and send traffic only to ready ones.", "Liveness và readiness check giúp Kubernetes khởi động lại container hỏng và chỉ gửi traffic tới container đã sẵn sàng."],
+    ["Small models often run well on CPU. Use a GPU when the model is large or traffic keeps it busy.", "Model nhỏ thường chạy tốt trên CPU. Hãy dùng GPU khi model lớn hoặc traffic đủ để giữ nó bận."]
+  ],
+  "terms": [
+    {"w": "endpoint", "pos": "n", "ipa": "/ˈendpɔɪnt/", "en": "A URL path of an API that takes one kind of request.", "vi": "đường dẫn URL của API nhận một loại request cụ thể"},
+    {"w": "model serving", "pos": "n", "ipa": "/ˈmɒdəl ˈsɜːrvɪŋ/", "en": "Making a trained model available to other systems, usually through an API.", "vi": "đưa model đã train ra cho hệ thống khác dùng, thường qua API"},
+    {"w": "framework", "pos": "n", "ipa": "/ˈfreɪmwɜːrk/", "en": "A library that gives a ready structure for building one type of software.", "vi": "thư viện cung cấp khung sẵn để xây một loại phần mềm"},
+    {"w": "validate", "pos": "v", "ipa": "/ˈvælɪdeɪt/", "en": "To check that data is correct and in the expected format.", "vi": "kiểm tra dữ liệu đúng và đúng định dạng"},
+    {"w": "latency", "pos": "n", "ipa": "/ˈleɪtənsi/", "en": "The time one request takes from arrival to response.", "vi": "độ trễ, thời gian xử lý một request"},
+    {"w": "throughput", "pos": "n", "ipa": "/ˈθruːpʊt/", "en": "The number of requests a system handles per second.", "vi": "số request hệ thống xử lý được mỗi giây"},
+    {"w": "dynamic batching", "pos": "n", "ipa": "/daɪˈnæmɪk ˈbætʃɪŋ/", "en": "Collecting incoming requests for a short time before running them together.", "vi": "gom các request đến trong một khoảng ngắn rồi chạy cùng lúc"},
+    {"w": "liveness check", "pos": "n", "ipa": "/ˈlaɪvnəs tʃek/", "en": "A test that tells the platform whether a container is still alive.", "vi": "kiểm tra container còn sống hay không"},
+    {"w": "readiness check", "pos": "n", "ipa": "/ˈredinəs tʃek/", "en": "A test that tells the platform whether a container can receive traffic.", "vi": "kiểm tra container đã sẵn sàng nhận traffic chưa"},
+    {"w": "timeout", "f": "timeouts", "pos": "n", "ipa": "/ˈtaɪmaʊt/", "en": "A time limit; after it, the request is stopped.", "vi": "giới hạn thời gian tối đa, quá thì request bị dừng"},
+    {"w": "event loop", "pos": "n", "ipa": "/ɪˈvent luːp/", "en": "The part of an async program that switches between waiting tasks.", "vi": "vòng lặp trong chương trình async điều phối các tác vụ đang chờ"},
+    {"w": "container", "pos": "n", "ipa": "/kənˈteɪnər/", "en": "A packed, separate environment that runs an app with everything it needs.", "vi": "môi trường đóng gói, cô lập để chạy ứng dụng cùng các phụ thuộc"}
+  ],
+  "questions": [
+    {"q": "Why should you load the model at startup instead of inside the /predict function?",
+     "o": ["Because FastAPI cannot import models inside functions", "Because loading takes seconds and would slow down every request", "Because the model becomes more accurate", "Because health checks need it"], "a": 1,
+     "vi": "Load model tốn vài giây; làm ở mỗi request thì mỗi lần gọi đều chậm thêm vài giây. Load một lần lúc khởi động rồi dùng lại."},
+    {"q": "A GPU processes 1 text in 10 ms and 32 texts in 25 ms. What does batching mainly improve?",
+     "o": ["Throughput", "Model accuracy", "Input checking", "Liveness"], "a": 0,
+     "vi": "Batching cho phép xử lý nhiều input mỗi giây hơn (khoảng 100 lên 1.280), tức là tăng throughput, đổi lại latency có thể tăng chút ít."},
+    {"q": "What is the purpose of a readiness check?",
+     "o": ["To restart the container every hour", "To measure model accuracy", "To make sure traffic arrives only after the model has finished loading", "To make the model smaller"], "a": 2,
+     "vi": "Readiness check báo container đã sẵn sàng nhận traffic chưa, ví dụ model đã load xong. Còn khởi động lại container là việc của liveness check."},
+    {"q": "When is a CPU usually the better choice for serving?",
+     "o": ["For a 70B LLM with heavy traffic", "For real-time video processing", "When you need to train the model", "For a small classifier with low traffic"], "a": 3,
+     "vi": "Model nhỏ với traffic thấp chạy đủ nhanh trên CPU và rẻ hơn; GPU nằm không là lãng phí. LLM lớn và video thì cần GPU."}
+  ],
+  "interview": [
+    {"q": ["How would you turn a trained model into a production API?", "Bạn sẽ biến một model đã train thành API production như thế nào?"],
+     "a": ["First, I would wrap the model in a FastAPI service and load it once at startup. I would define clear request and response schemas with Pydantic. Then I would add input limits, timeouts and structured logs with the model version. I would also add separate liveness and readiness endpoints. After that, I would package it in a Docker image. I would load-test it to find the right batch size and hardware, and deploy it behind a load balancer. Finally, I would monitor latency, error rate and the spread of predictions, so we see problems early.", "Đầu tiên, tôi bọc model trong một service FastAPI và load nó một lần lúc khởi động. Tôi định nghĩa schema request và response rõ ràng bằng Pydantic. Sau đó tôi thêm giới hạn input, timeout và log có cấu trúc kèm phiên bản model. Tôi cũng thêm endpoint liveness và readiness riêng biệt. Tiếp theo, tôi đóng gói vào một Docker image. Tôi load-test để tìm batch size và phần cứng phù hợp, rồi deploy sau load balancer. Cuối cùng, tôi theo dõi latency, tỉ lệ lỗi và phân phối dự đoán, để phát hiện vấn đề sớm."]},
+    {"q": ["How do you balance latency and throughput for a model API?", "Bạn cân bằng latency và throughput cho một API model như thế nào?"],
+     "a": ["I start from the product requirement, for example p95 latency under 200 ms. I treat it as a hard limit. Then I use dynamic batching. During load tests, I slowly increase the maximum batch size and the waiting time. I stop when p95 latency gets close to the limit. That point gives the best throughput we can afford. If we still need more capacity, I add replicas. I can also speed up the model with ONNX Runtime or quantization, instead of making users wait longer.", "Tôi bắt đầu từ yêu cầu sản phẩm, ví dụ latency p95 dưới 200 ms. Tôi coi đó là giới hạn cứng. Sau đó tôi dùng dynamic batching. Trong lúc load-test, tôi tăng dần kích thước batch tối đa và thời gian chờ. Tôi dừng lại khi latency p95 gần chạm giới hạn. Điểm đó cho throughput tốt nhất mà ta chấp nhận được. Nếu vẫn cần thêm năng lực, tôi thêm replica. Tôi cũng có thể tăng tốc model bằng ONNX Runtime hay quantization, thay vì bắt người dùng chờ lâu hơn."]}
+  ]
+}
+]

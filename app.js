@@ -719,7 +719,11 @@ const tkMin = x => Math.max(3, Math.round(x.words / 170));
 function loadTK(){
   if (TKD || tkLoading) return; tkLoading = true;
   const s = document.createElement("script"); s.src = "tech.js";
-  s.onload = () => { TKD = window.TK.filter(x => TTRACK[x.track]).sort((a, b) => TORDER.indexOf(a.track) - TORDER.indexOf(b.track) || (a.id < b.id ? -1 : 1)); render(); };
+  // tech-b1.js = the same articles rewritten in simpler B1-B2 English; used for articles not read yet (or read in that version)
+  const done = () => { const B = window.TKB || {};
+    TKD = window.TK.filter(x => TTRACK[x.track]).map(x => { const r = tkrec(x.id); return B[x.id] && (!r.read || r.b1) ? Object.assign({}, B[x.id], {b1: 1}) : x; })
+      .sort((a, b) => TORDER.indexOf(a.track) - TORDER.indexOf(b.track) || (a.id < b.id ? -1 : 1)); render(); };
+  s.onload = () => { const b = document.createElement("script"); b.src = "tech-b1.js"; b.onload = b.onerror = done; document.head.appendChild(b); };
   s.onerror = () => { tkLoading = false; const el = $("#tkload"); if (el) el.textContent = "Chưa tải được bài viết. Kiểm tra mạng rồi mở lại tab."; };
   document.head.appendChild(s);
 }
@@ -837,7 +841,7 @@ function bindTech(on){
     tksub = true;
   });
   const rt = $("#tkretry"); if (rt) rt.onclick = () => keep(() => { tkans = {}; tksub = false; });
-  const rd = $("#tkread"); if (rd) rd.onclick = () => keep(() => { const r = tkrec(x.id); put("tk:" + x.id, Object.assign({}, r, {read: !r.read})); });
+  const rd = $("#tkread"); if (rd) rd.onclick = () => keep(() => { const r = tkrec(x.id); put("tk:" + x.id, Object.assign({}, r, {read: !r.read, b1: !!x.b1})); });
 }
 
 /* ---------- Dịch câu: Vietnamese prompt → listen → fill in the English, then see the sentence analysed word by word ---------- */
@@ -1117,7 +1121,7 @@ function bind(){
     K.pron.forEach((_, i) => urls.push(`audio/pron/pron${pad(i + 1)}.mp3`));
     for (const p of [3, 4]) for (let i = 1; i <= 30; i++) urls.push(`audio/l/p${p}-${pad(i)}.mp3`);
     of.disabled = true; let n = 0, fail = 0;
-    await Promise.all(["vocab3000.js", "listening.js", "reading.js", "tech.js", "sent.js"].map(u => fetch(u).catch(() => {})));   // the service worker keeps a copy
+    await Promise.all(["vocab3000.js", "listening.js", "reading.js", "tech.js", "tech-b1.js", "sent.js"].map(u => fetch(u).catch(() => {})));   // the service worker keeps a copy
     const c = await caches.open("en30-audio");
     const work = urls.slice();
     await Promise.all(Array.from({length: 6}, async () => { while (work.length){ const u = work.shift();

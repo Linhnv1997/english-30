@@ -1,0 +1,174 @@
+[
+  {
+    "id": "t14",
+    "track": "train",
+    "level": 2,
+    "title": "Fine-tuning LLMs with LoRA and QLoRA",
+    "title_vi": "Fine-tune LLM với LoRA và QLoRA",
+    "tldr": [
+      "Fine-tuning changes a model's weights to teach it a behaviour or format, not new facts. With LoRA and QLoRA you train only small adapter matrices. So you can tune a 7B model on a single 24 GB GPU with Hugging Face PEFT and TRL.",
+      "Fine-tune thay đổi weight của model để dạy nó một hành vi hay format, chứ không phải kiến thức mới. Với LoRA và QLoRA bạn chỉ train các ma trận adapter nhỏ. Nên bạn có thể tune model 7B trên một GPU 24 GB bằng Hugging Face PEFT và TRL."
+    ],
+    "sections": [
+      {
+        "h": ["Should you fine-tune at all?", "Có thực sự cần fine-tune không?"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["A product manager says: \"The model does not know our products, so let's fine-tune it.\"", "Một PM nói: \"Model không biết sản phẩm của mình, vậy fine-tune nó đi.\""],
+            ["This sounds logical, but it is often the wrong tool.", "Nghe thì hợp lý, nhưng đây thường là sai công cụ."],
+            ["Fine-tuning means you keep training a pre-trained model on your own examples.", "Fine-tune nghĩa là bạn tiếp tục train một model đã pre-train trên các ví dụ của bạn."],
+            ["As a result, its weights change.", "Kết quả là weight của nó thay đổi."],
+            ["It is great at teaching behaviour: a format, a tone, a narrow task or a certain way of reasoning.", "Nó rất giỏi dạy hành vi: một format, một giọng văn, một nhiệm vụ hẹp hoặc một kiểu suy luận cụ thể."],
+            ["It is bad at adding facts that change often, such as prices or policies.", "Nó kém trong việc thêm các thông tin hay thay đổi, như giá cả hay chính sách."]
+          ]},
+          {"t": "list", "s": [
+            ["Try prompting first, because it is cheap, fast and easy to change.", "Hãy thử prompt trước, vì nó rẻ, nhanh và dễ thay đổi."],
+            ["Use RAG when the model needs new or private knowledge with sources.", "Dùng RAG khi model cần kiến thức mới hoặc nội bộ kèm nguồn trích dẫn."],
+            ["Fine-tune when prompts get very long or outputs keep changing in style.", "Fine-tune khi prompt quá dài hoặc output cứ thay đổi về phong cách."],
+            ["Also fine-tune when you want a small, cheap model to match a big one on one task.", "Cũng fine-tune khi bạn muốn một model nhỏ, rẻ đạt chất lượng bằng model lớn trên một nhiệm vụ."]
+          ]},
+          {"t": "note", "s": [
+            ["Analogy: RAG is like giving a doctor the patient's file.", "Ví von: RAG giống như đưa cho bác sĩ hồ sơ bệnh nhân."],
+            ["Fine-tuning is like sending the doctor to a special training course.", "Fine-tune giống như gửi bác sĩ đi học một khoá chuyên khoa."],
+            ["The course changes how the doctor works.", "Khoá học thay đổi cách bác sĩ làm việc."],
+            ["But it will not tell them today's test results.", "Nhưng nó không cho họ biết kết quả xét nghiệm hôm nay."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Supervised fine-tuning and the dataset", "Supervised fine-tuning và dataset"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["The most common method is supervised fine-tuning (SFT).", "Phương pháp phổ biến nhất là supervised fine-tuning (SFT)."],
+            ["You show the model pairs of prompts and ideal answers.", "Bạn cho model xem các cặp prompt và câu trả lời lý tưởng."],
+            ["The loss is usually computed only on the answer tokens.", "Loss thường chỉ được tính trên các token của câu trả lời."],
+            ["So the model learns to answer, not to repeat the questions.", "Nhờ vậy model học cách trả lời, chứ không học lặp lại câu hỏi."],
+            ["Data is usually stored as JSONL, with one conversation per line in the chat \"messages\" format.", "Dữ liệu thường lưu dạng JSONL, mỗi dòng một hội thoại theo format chat \"messages\"."],
+            ["The trainer then applies the model's chat template.", "Trainer sau đó áp dụng chat template của model."],
+            ["This template adds the special tokens that the model expects.", "Template này thêm vào các special token mà model cần."]
+          ]},
+          {"t": "code", "lang": "json", "code": "{\"messages\": [\n  {\"role\": \"system\", \"content\": \"You classify support tickets.\"},\n  {\"role\": \"user\", \"content\": \"My card was charged twice for order 5521.\"},\n  {\"role\": \"assistant\", \"content\": \"{\\\"category\\\": \\\"billing\\\", \\\"priority\\\": \\\"high\\\"}\"}\n]}",
+           "cap": ["One training example in the chat messages format; a real dataset has hundreds or thousands of lines like this.", "Một ví dụ train theo format chat messages; dataset thật có hàng trăm hoặc hàng nghìn dòng như thế này."]},
+          {"t": "p", "s": [
+            ["Quality is more important than quantity.", "Chất lượng quan trọng hơn số lượng."],
+            ["500 to 2,000 clean, consistent examples often work better than 50,000 noisy ones.", "500 đến 2.000 ví dụ sạch, nhất quán thường tốt hơn 50.000 ví dụ nhiễu."],
+            ["Always keep a separate validation set and a test set that the model never trains on.", "Luôn giữ riêng một validation set và một test set mà model không bao giờ được train trên đó."]
+          ]}
+        ]
+      },
+      {
+        "h": ["LoRA: training a tiny part of the model", "LoRA: chỉ train một phần rất nhỏ của model"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Full fine-tuning updates every weight, and that is expensive.", "Full fine-tuning cập nhật mọi weight, và điều đó rất tốn kém."],
+            ["With the Adam optimizer and mixed precision, you need about 16 bytes per parameter.", "Với optimizer Adam và mixed precision, bạn cần khoảng 16 byte cho mỗi tham số."],
+            ["So a 7B model needs more than 110 GB of GPU memory.", "Nên model 7B cần hơn 110 GB bộ nhớ GPU."],
+            ["LoRA stands for Low-Rank Adaptation.", "LoRA là viết tắt của Low-Rank Adaptation."],
+            ["It freezes the original weights and learns a small update instead.", "Nó đóng băng weight gốc và chỉ học một phần cập nhật nhỏ."],
+            ["For a weight matrix W, it adds the product of two thin matrices, B times A.", "Với một ma trận weight W, nó cộng thêm tích của hai ma trận mỏng, B nhân A."],
+            ["These matrices have a small rank r, such as 8 or 16.", "Các ma trận này có rank r nhỏ, như 8 hoặc 16."],
+            ["Take a 4096 by 4096 layer as an example.", "Lấy ví dụ một layer 4096 x 4096."],
+            ["Full training changes about 16.8 million numbers, but LoRA with r = 16 trains only about 131,000.", "Train toàn bộ thay đổi khoảng 16,8 triệu số, nhưng LoRA với r = 16 chỉ train khoảng 131.000."],
+            ["Across the model, that is often less than 1% of the parameters.", "Tính trên cả model, con số đó thường dưới 1% số tham số."],
+            ["The result is a small adapter file of tens of megabytes.", "Kết quả là một file adapter nhỏ cỡ vài chục MB."],
+            ["You can load it on top of the base model or merge it into the model.", "Bạn có thể load nó lên trên base model hoặc merge nó vào model."]
+          ]},
+          {"t": "p", "s": [
+            ["QLoRA goes one step further.", "QLoRA tiến thêm một bước."],
+            ["It loads the frozen base model in 4-bit precision with bitsandbytes.", "Nó load base model đã đóng băng ở độ chính xác 4-bit với bitsandbytes."],
+            ["Then it trains LoRA adapters on top.", "Sau đó nó train LoRA adapter bên trên."],
+            ["The 7B base model then takes only about 4 to 5 GB.", "Khi đó base model 7B chỉ chiếm khoảng 4 đến 5 GB."],
+            ["So the whole training run fits on one 24 GB card like an RTX 4090.", "Nên cả quá trình train vừa trên một card 24 GB như RTX 4090."],
+            ["The quality is usually very close to normal LoRA, but training is a bit slower.", "Chất lượng thường rất sát LoRA thường, nhưng train chậm hơn một chút."]
+          ]}
+        ]
+      },
+      {
+        "h": ["A practical example with PEFT and TRL", "Ví dụ thực tế với PEFT và TRL"],
+        "blocks": [
+          {"t": "p", "s": [
+            ["Hugging Face PEFT provides LoRA.", "Hugging Face PEFT cung cấp LoRA."],
+            ["TRL provides an SFTTrainer that handles chat templates and training loops.", "TRL cung cấp SFTTrainer lo phần chat template và vòng lặp train."],
+            ["The script below tunes Qwen2.5-7B-Instruct to classify support tickets.", "Script dưới đây tune Qwen2.5-7B-Instruct để phân loại ticket hỗ trợ."]
+          ]},
+          {"t": "code", "lang": "python", "code": "from datasets import load_dataset\nfrom peft import LoraConfig\nfrom trl import SFTConfig, SFTTrainer\n\ndata = load_dataset(\"json\", data_files={\"train\": \"train.jsonl\", \"eval\": \"val.jsonl\"})\n\npeft_config = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05,\n                         target_modules=\"all-linear\", task_type=\"CAUSAL_LM\")\nargs = SFTConfig(output_dir=\"ticket-lora\", num_train_epochs=2,\n                 per_device_train_batch_size=4, gradient_accumulation_steps=4,\n                 learning_rate=2e-4, bf16=True, eval_strategy=\"epoch\")\n\ntrainer = SFTTrainer(model=\"Qwen/Qwen2.5-7B-Instruct\", args=args,\n                     train_dataset=data[\"train\"], eval_dataset=data[\"eval\"],\n                     peft_config=peft_config)\ntrainer.train()\ntrainer.save_model(\"ticket-lora\")  # saves only the small adapter",
+           "cap": ["SFT with LoRA in about 15 lines: the base model stays frozen, and only the adapter is trained and saved.", "SFT với LoRA trong khoảng 15 dòng: base model giữ nguyên, chỉ adapter được train và lưu."]},
+          {"t": "p", "s": [
+            ["LoRA usually needs a higher learning rate than full fine-tuning, often around 1e-4 to 2e-4.", "LoRA thường cần learning rate cao hơn full fine-tuning, khoảng 1e-4 đến 2e-4."],
+            ["One to three epochs are usually enough.", "Một đến ba epoch thường là đủ."],
+            ["More epochs often lead to overfitting.", "Nhiều epoch hơn thường dẫn đến overfitting."]
+          ]}
+        ]
+      },
+      {
+        "h": ["Common mistakes and wrap-up", "Những lỗi thường gặp và tổng kết"],
+        "blocks": [
+          {"t": "list", "s": [
+            ["Catastrophic forgetting: a model tuned hard on one task can lose its general skills.", "Catastrophic forgetting: model bị tune quá mạnh vào một nhiệm vụ có thể mất kỹ năng chung."],
+            ["So test its general ability too.", "Vì vậy hãy test cả năng lực tổng quát của nó."],
+            ["A different chat template in training and serving silently breaks the model's output.", "Chat template khác nhau giữa lúc train và lúc serve sẽ âm thầm làm hỏng output của model."],
+            ["If test examples get into the training data, your results look much better than reality.", "Nếu ví dụ test lọt vào dữ liệu train, kết quả trông tốt hơn nhiều so với thực tế."],
+            ["Labels that do not agree with each other teach the model to be inconsistent.", "Nhãn không nhất quán với nhau sẽ dạy model trở nên không nhất quán."],
+            ["Check the base model's licence before you sell a fine-tuned version.", "Kiểm tra licence của base model trước khi bán một bản fine-tune."]
+          ]},
+          {"t": "p", "s": [
+            ["In real systems, LoRA has a nice extra benefit: one base model can serve many adapters.", "Trong hệ thống thực tế, LoRA còn có một lợi ích hay: một base model có thể phục vụ nhiều adapter."],
+            ["For example, vLLM can load a support adapter, a legal adapter and a sales adapter on one GPU.", "Ví dụ, vLLM có thể load một adapter cho support, một cho pháp lý và một cho sales trên một GPU."],
+            ["It then picks the right adapter for each request.", "Sau đó nó chọn đúng adapter cho từng request."],
+            ["This is much cheaper than running three separate 7B models, each on its own GPU.", "Cách này rẻ hơn nhiều so với chạy ba model 7B riêng biệt, mỗi model trên một GPU."]
+          ]},
+          {"t": "p", "s": [
+            ["Fine-tuning is a powerful tool, but it should come after prompting and RAG, not before.", "Fine-tune là công cụ mạnh, nhưng nên đến sau prompt và RAG, không phải trước."],
+            ["When you do need it, LoRA and QLoRA make it cheap enough.", "Khi thật sự cần, LoRA và QLoRA làm nó đủ rẻ."],
+            ["A clean dataset and a good test set matter more than any hyperparameter.", "Một dataset sạch và một bộ test tốt quan trọng hơn bất kỳ hyperparameter nào."]
+          ]}
+        ]
+      }
+    ],
+    "takeaways": [
+      ["Fine-tuning teaches behaviour and format; RAG gives changing facts; try prompting first.", "Fine-tune dạy hành vi và format; RAG cung cấp thông tin hay thay đổi; hãy thử prompt trước."],
+      ["SFT trains on prompt-answer pairs, usually JSONL in chat format, with loss on the answer tokens.", "SFT train trên cặp prompt-câu trả lời, thường là JSONL dạng chat, loss tính trên token câu trả lời."],
+      ["LoRA trains small low-rank adapters (often under 1% of parameters); QLoRA adds a frozen 4-bit base model.", "LoRA train các adapter low-rank nhỏ (thường dưới 1% tham số); QLoRA thêm base model đóng băng ở 4-bit."],
+      ["With QLoRA, a 7B model fits on a single 24 GB GPU.", "Với QLoRA, model 7B vừa trên một GPU 24 GB."],
+      ["Data quality, the right chat template and a clean test set matter more than tuning tricks.", "Chất lượng dữ liệu, đúng chat template và test set sạch quan trọng hơn các mẹo tinh chỉnh."]
+    ],
+    "terms": [
+      {"w": "fine-tuning", "pos": "n", "ipa": "/ˌfaɪn ˈtjuːnɪŋ/", "en": "Training a pre-trained model more on new examples so its weights fit a task.", "vi": "train tiếp model đã pre-train trên dữ liệu mới để thích nghi với nhiệm vụ"},
+      {"w": "supervised fine-tuning", "pos": "n", "ipa": "/ˈsuːpəvaɪzd ˌfaɪn ˈtjuːnɪŋ/", "en": "Fine-tuning on pairs of inputs and ideal outputs (SFT).", "vi": "fine-tune trên các cặp input và output mẫu (SFT)"},
+      {"w": "LoRA", "pos": "n", "ipa": "/ˈlɔːrə/", "en": "Low-Rank Adaptation: the base weights stay frozen, and only small low-rank matrices are trained.", "vi": "đóng băng weight gốc và chỉ train các ma trận low-rank nhỏ"},
+      {"w": "QLoRA", "pos": "n", "ipa": "/ˈkjuː ˌlɔːrə/", "en": "LoRA training on top of a base model loaded in 4-bit precision to save memory.", "vi": "LoRA trên base model load ở 4-bit để tiết kiệm bộ nhớ"},
+      {"w": "adapter", "pos": "n", "ipa": "/əˈdæptə/", "en": "A small set of extra weights that you train and add to a frozen model.", "vi": "bộ weight nhỏ có thể train, gắn thêm vào model đã đóng băng"},
+      {"w": "rank", "pos": "n", "ipa": "/ræŋk/", "en": "In LoRA, the inner size r of the two small matrices; a higher rank means more trainable parameters.", "vi": "kích thước r trong LoRA; rank càng cao càng nhiều tham số train"},
+      {"w": "freeze", "f": "freezes", "pos": "v", "ipa": "/friːz/", "en": "To keep some weights fixed so they do not change during training.", "vi": "đóng băng, giữ cố định weight khi train"},
+      {"w": "chat template", "pos": "n", "ipa": "/tʃæt ˈtempleɪt/", "en": "Each model's own way to turn a list of messages into one text with special tokens.", "vi": "cách riêng của mỗi model để ghép các message thành text kèm special token"},
+      {"w": "JSONL", "pos": "n", "ipa": "/ˈdʒeɪ sən ˈel/", "en": "JSON Lines: a text file with one JSON object per line.", "vi": "file text, mỗi dòng là một JSON object"},
+      {"w": "catastrophic forgetting", "pos": "n", "ipa": "/ˌkætəˈstrɒfɪk fəˈɡetɪŋ/", "en": "When a model loses older skills after training on a new task.", "vi": "model quên kỹ năng cũ sau khi train cho nhiệm vụ mới"},
+      {"w": "overfitting", "pos": "n", "ipa": "/ˌəʊvəˈfɪtɪŋ/", "en": "When a model learns the training data by heart and does worse on new data.", "vi": "model học thuộc dữ liệu train và kém trên dữ liệu mới"},
+      {"w": "learning rate", "pos": "n", "ipa": "/ˈlɜːnɪŋ reɪt/", "en": "The step size used when updating weights during training.", "vi": "độ lớn bước cập nhật weight khi train"}
+    ],
+    "questions": [
+      {"q": "Your product prices change every week, and the chatbot must give them correctly. What is the best approach?",
+       "o": ["Fine-tune the model every week.", "Increase the LoRA rank.", "Use RAG to get current prices at query time.", "Train a model from scratch."],
+       "a": 2,
+       "vi": "Thông tin thay đổi thường xuyên nên lấy qua RAG lúc truy vấn. Fine-tune dạy hành vi/format, không phù hợp để cập nhật dữ kiện liên tục."},
+      {"q": "Why can QLoRA fine-tune a 7B model on a single 24 GB GPU?",
+       "o": ["The frozen base model is stored in 4-bit, and only small LoRA adapters need gradients and optimizer states.", "It removes half of the layers.", "It trains on the CPU instead.", "It uses a smaller vocabulary."],
+       "a": 0,
+       "vi": "Base model 4-bit chỉ tốn ~4-5 GB, và chỉ adapter nhỏ cần gradient và trạng thái optimizer, nên tổng bộ nhớ giảm mạnh so với full fine-tuning (~110 GB+)."},
+      {"q": "After fine-tuning, the model answers well in your notebook but gives strange output in the serving system. What should you check first?",
+       "o": ["The number of GPUs.", "The LoRA dropout.", "The size of the validation set.", "Whether training and serving use the same chat template and special tokens."],
+       "a": 3,
+       "vi": "Chat template khác nhau giữa lúc train và lúc serve là lỗi rất hay gặp và làm hỏng output âm thầm. Hãy đảm bảo hai bên dùng cùng template."},
+      {"q": "Why does LoRA train far fewer parameters than full fine-tuning?",
+       "o": ["It skips the attention layers.", "It learns each weight update as two thin low-rank matrices, and the original weights stay frozen.", "It only trains the embedding layer.", "It uses fewer training examples."],
+       "a": 1,
+       "vi": "LoRA biểu diễn phần cập nhật bằng B×A với rank nhỏ; với layer 4096×4096 và r=16, chỉ ~131 nghìn tham số thay vì ~16,8 triệu."}
+    ],
+    "interview": [
+      {"q": ["How do you decide between prompting, RAG and fine-tuning?", "Bạn quyết định giữa prompt, RAG và fine-tune thế nào?"],
+       "a": ["I look at what is really missing. If the model has the skill but needs clearer instructions, I improve the prompt. That is the cheapest and fastest option. If it lacks knowledge, I use RAG. This is true especially for private knowledge or knowledge that changes often. With RAG, answers stay current and can name their sources. I fine-tune when I need a stable format or style, or a shorter prompt. I also fine-tune when I want a smaller, cheaper model for one narrow task. In practice these work well together. For example, a small model tuned with LoRA can also use RAG.", "Tôi xem thực sự đang thiếu gì. Nếu model có kỹ năng nhưng cần chỉ dẫn rõ hơn, tôi cải thiện prompt. Đó là cách rẻ và nhanh nhất. Nếu nó thiếu kiến thức, tôi dùng RAG. Điều này càng đúng với kiến thức nội bộ hoặc hay thay đổi. Với RAG, câu trả lời luôn cập nhật và có thể ghi rõ nguồn. Tôi fine-tune khi cần format hoặc văn phong ổn định, hoặc prompt ngắn hơn. Tôi cũng fine-tune khi muốn một model nhỏ, rẻ hơn cho một nhiệm vụ hẹp. Thực tế các cách này kết hợp rất tốt. Ví dụ, một model nhỏ tune bằng LoRA vẫn có thể dùng RAG."]},
+      {"q": ["Walk me through how you would fine-tune a 7B model for ticket classification.", "Hãy trình bày cách bạn fine-tune một model 7B để phân loại ticket."],
+       "a": ["First, I would collect about 1,000 to 2,000 real tickets with clean, consistent labels. I would split them into train, validation and test sets with no overlap. Then I would format them as chat messages in JSONL. I would run SFT with TRL and PEFT. If we only have a 24 GB GPU, I would use QLoRA. I would start with rank 16 and a learning rate of about 2e-4 for two epochs. Then I would compare the result with a prompt-only baseline on the test set. I would look at precision and recall per class, not just accuracy. Finally, I would serve the adapter with the exact same chat template, for example in vLLM. I would also watch real traffic for drift.", "Đầu tiên, tôi sẽ thu thập khoảng 1.000 đến 2.000 ticket thật với nhãn sạch, nhất quán. Tôi chia chúng thành tập train, validation và test không trùng nhau. Sau đó tôi format chúng thành chat messages dạng JSONL. Tôi chạy SFT bằng TRL và PEFT. Nếu chỉ có GPU 24 GB, tôi sẽ dùng QLoRA. Tôi bắt đầu với rank 16 và learning rate khoảng 2e-4 trong hai epoch. Sau đó tôi so sánh kết quả với baseline chỉ dùng prompt trên test set. Tôi xem precision và recall từng lớp, chứ không chỉ accuracy. Cuối cùng, tôi serve adapter với đúng chat template đó, ví dụ trên vLLM. Tôi cũng theo dõi traffic thật để phát hiện drift."]}
+    ]
+  }
+]
