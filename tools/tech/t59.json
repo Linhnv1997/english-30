@@ -1,0 +1,556 @@
+[
+ {
+  "id": "t59",
+  "track": "cf",
+  "level": 1,
+  "added": "2026-12-17",
+  "title": "Creative Force: the operating system for content production",
+  "title_vi": "Creative Force: \"hệ điều hành\" cho sản xuất nội dung",
+  "tldr": [
+   "Creative Force is a Danish software company whose platform runs the whole e-commerce content workflow, from planning a photo shoot to delivering approved images and videos, and AI now sits inside every step.",
+   "Creative Force là công ty phần mềm Đan Mạch có nền tảng vận hành toàn bộ quy trình sản xuất nội dung e-commerce, từ lên kế hoạch buổi chụp đến giao ảnh và video đã duyệt, và AI giờ nằm trong mọi bước."
+  ],
+  "sections": [
+   {
+    "h": [
+     "Two thousand products before Friday",
+     "Hai nghìn sản phẩm trước thứ Sáu"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Imagine a fashion brand that launches a new season next week.",
+        "Hãy tưởng tượng một thương hiệu thời trang sắp ra mắt bộ sưu tập mới vào tuần sau."
+       ],
+       [
+        "It has 2,000 new products, and each one needs photos before it can go online.",
+        "Họ có 2.000 sản phẩm mới, và mỗi sản phẩm cần có ảnh trước khi lên web."
+       ],
+       [
+        "A white T-shirt needs a front shot, a back shot and a detail shot of the fabric.",
+        "Một chiếc áo phông trắng cần ảnh mặt trước, mặt sau và ảnh cận chất vải."
+       ],
+       [
+        "It also needs an on-model photo, and maybe a short video for social media.",
+        "Nó cũng cần ảnh mặc trên người mẫu, và có thể thêm một video ngắn cho mạng xã hội."
+       ],
+       [
+        "Every marketplace and country wants a different size, crop and background.",
+        "Mỗi sàn và mỗi quốc gia lại muốn kích thước, cách crop và phông nền khác nhau."
+       ],
+       [
+        "Soon one product turns into ten or twenty files.",
+        "Chẳng mấy chốc một sản phẩm biến thành mười hay hai mươi file."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "This work is called content production, and online shops cannot sell without it.",
+        "Công việc này gọi là sản xuất nội dung (content production), và shop online không thể bán hàng nếu thiếu nó."
+       ],
+       [
+        "Shoppers cannot touch the product, so the images must show colour, shape and detail clearly.",
+        "Người mua không chạm được vào sản phẩm, nên ảnh phải thể hiện rõ màu sắc, hình dáng và chi tiết."
+       ],
+       [
+        "If the red dress looks orange on screen, the customer may send it back.",
+        "Nếu chiếc váy đỏ trông như màu cam trên màn hình, khách có thể trả hàng."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "The old way: spreadsheets and emails",
+     "Cách cũ: spreadsheet và email"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "For many years, studios ran this work with spreadsheets, shared folders and long email threads.",
+        "Nhiều năm liền, các studio vận hành công việc này bằng spreadsheet, thư mục chung và những chuỗi email dài."
+       ],
+       [
+        "A sample arrives, but nobody knows which shot list belongs to it.",
+        "Một mẫu hàng về tới nơi, nhưng không ai biết shot list nào thuộc về nó."
+       ],
+       [
+        "A photographer shoots the wrong colour, and the mistake is found two days later.",
+        "Thợ chụp chụp nhầm màu, và lỗi chỉ bị phát hiện hai ngày sau."
+       ],
+       [
+        "A retoucher gets feedback by email, and an old file version goes to the website.",
+        "Thợ retouch nhận góp ý qua email, và một phiên bản file cũ lại được đưa lên web."
+       ],
+       [
+        "Each handoff from one team to the next adds delay and risk.",
+        "Mỗi lần bàn giao từ team này sang team khác lại thêm chậm trễ và rủi ro."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: an operating system on a laptop decides which program runs and where each file lives.",
+        "Ví von: hệ điều hành trên laptop quyết định chương trình nào chạy và mỗi file nằm ở đâu."
+       ],
+       [
+        "Creative Force wants to play the same role for a content team.",
+        "Creative Force muốn đóng vai trò tương tự cho một team sản xuất nội dung."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Plan, Capture, Post-production, Deliver",
+     "Lên kế hoạch, Chụp, Hậu kỳ, Giao hàng"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Creative Force calls its product the operating system for content production.",
+        "Creative Force gọi sản phẩm của mình là hệ điều hành cho sản xuất nội dung."
+       ],
+       [
+        "The platform follows a product through four stages.",
+        "Nền tảng này theo dõi một sản phẩm qua bốn giai đoạn."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Plan: samples get barcodes, and the team sets style guides, shot lists and the studio schedule.",
+        "Plan: mẫu hàng được gắn barcode, và team thiết lập style guide, shot list và lịch studio."
+       ],
+       [
+        "Capture: the Kelvin app links the camera to the platform, so photographers see a live shot list.",
+        "Capture: app Kelvin kết nối máy ảnh với nền tảng, nên thợ chụp thấy shot list theo thời gian thực."
+       ],
+       [
+        "Post-production: images go to retouch vendors with markup, then reviewers approve them side by side.",
+        "Post-production: ảnh được chuyển cho bên retouch kèm ghi chú đánh dấu, rồi người duyệt so sánh và duyệt cạnh nhau."
+       ],
+       [
+        "Deliver: approved assets live in the Asset Hub and go out to each channel in the right format.",
+        "Deliver: asset đã duyệt nằm trong Asset Hub và được gửi tới từng kênh đúng định dạng."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "A style guide holds the brand rules, such as the background colour and the model pose.",
+        "Style guide chứa các quy tắc của thương hiệu, như màu phông nền và tư thế người mẫu."
+       ],
+       [
+        "Delivery can go straight to a PIM, a DAM or an FTP server.",
+        "Việc giao có thể đi thẳng tới PIM, DAM hoặc server FTP."
+       ],
+       [
+        "A PIM stores product data, and a DAM stores digital files like images and videos.",
+        "PIM lưu dữ liệu sản phẩm, còn DAM lưu file số như ảnh và video."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Four capabilities",
+     "Bốn năng lực cốt lõi"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "On top of the workflow, the platform describes four capabilities.",
+        "Bên trên quy trình đó, nền tảng mô tả bốn năng lực."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Orchestration is the workflow engine that moves each task to the next person or step.",
+        "Orchestration là workflow engine chuyển từng việc tới người hoặc bước tiếp theo."
+       ],
+       [
+        "Agentic means automation that routes assets, tags products, applies rules and handles exceptions.",
+        "Agentic nghĩa là tự động hoá: điều phối asset, gắn tag sản phẩm, áp quy tắc và xử lý ngoại lệ."
+       ],
+       [
+        "Governance keeps brand standards, approvals and audit trails, so you know who changed what.",
+        "Governance giữ chuẩn thương hiệu, quy trình duyệt và audit trail, để biết ai đã đổi gì."
+       ],
+       [
+        "Intelligence keeps product data and creative history together in one record.",
+        "Intelligence giữ dữ liệu sản phẩm và lịch sử sáng tạo cùng nhau trong một bản ghi."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "For an AI engineer, the last point matters a lot.",
+        "Với một AI engineer, ý cuối cùng rất quan trọng."
+       ],
+       [
+        "Years of approved images, rejections and product attributes form a rich dataset.",
+        "Nhiều năm ảnh đã duyệt, ảnh bị từ chối và thuộc tính sản phẩm tạo thành một bộ dữ liệu rất giàu."
+       ],
+       [
+        "The company also has SOC 2 Type II certification, which matters for big brands.",
+        "Công ty cũng có chứng nhận SOC 2 Type II, điều quan trọng với các thương hiệu lớn."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "The company behind it",
+     "Công ty đứng sau"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Thomas Kragelund and Tejs Rasmussen founded Creative Force in 2019.",
+        "Thomas Kragelund và Tejs Rasmussen thành lập Creative Force năm 2019."
+       ],
+       [
+        "Before that, they built Pixelz, a service that retouches product images with help from AI.",
+        "Trước đó, họ xây dựng Pixelz, dịch vụ retouch ảnh sản phẩm với sự hỗ trợ của AI."
+       ],
+       [
+        "So they knew the pain of studio work from the inside.",
+        "Vì vậy họ hiểu nỗi khổ của công việc studio từ bên trong."
+       ],
+       [
+        "The headquarters is in Holstebro, Denmark, with offices in Hanoi and Boston.",
+        "Trụ sở chính ở Holstebro, Đan Mạch, cùng văn phòng ở Hà Nội và Boston."
+       ],
+       [
+        "In 2023, TechCrunch reported a Series A round of $8.9 million.",
+        "Năm 2023, TechCrunch đưa tin vòng gọi vốn Series A trị giá 8,9 triệu USD."
+       ],
+       [
+        "At that time, the platform managed more than 10 million creative assets a year.",
+        "Khi đó, nền tảng quản lý hơn 10 triệu asset sáng tạo mỗi năm."
+       ],
+       [
+        "Customers include Columbia Sportswear, Tommy Hilfiger, Calvin Klein, OTTO, ALDO and Boohoo.",
+        "Khách hàng gồm Columbia Sportswear, Tommy Hilfiger, Calvin Klein, OTTO, ALDO và Boohoo."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Where AI fits, and where you fit",
+     "AI nằm ở đâu, và bạn nằm ở đâu"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Today the platform mixes studio photos, hybrid content and AI-generated content in one workflow.",
+        "Ngày nay nền tảng kết hợp ảnh studio, nội dung lai và nội dung do AI tạo trong cùng một quy trình."
+       ],
+       [
+        "Product Tagging reads attributes like neckline or sleeve length from studio images.",
+        "Product Tagging đọc các thuộc tính như kiểu cổ áo hay độ dài tay từ ảnh studio."
+       ],
+       [
+        "Label Recognition reads care symbols and materials from photos of garment labels.",
+        "Label Recognition đọc ký hiệu giặt là và chất liệu từ ảnh nhãn quần áo."
+       ],
+       [
+        "AI Copywriting writes product descriptions from the style guide and those attributes.",
+        "AI Copywriting viết mô tả sản phẩm từ style guide và các thuộc tính đó."
+       ],
+       [
+        "The biggest AI piece is dreem, a generative engine that makes new images and videos from one product photo.",
+        "Mảnh AI lớn nhất là dreem, một engine tạo sinh làm ra ảnh và video mới từ một ảnh sản phẩm."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "dreem started as an AI incubator inside the company, backed by the AI team in Vietnam.",
+        "dreem bắt đầu như một vườn ươm AI bên trong công ty, với sự hậu thuẫn của team AI ở Việt Nam."
+       ],
+       [
+        "The Hanoi AI team evaluates models, fine-tunes generative models and builds demos with product teams.",
+        "Team AI ở Hà Nội đánh giá model, fine-tune model tạo sinh và làm demo cùng các team sản phẩm."
+       ],
+       [
+        "The job ads mention Python, PyTorch, LangChain, RAG and MCP.",
+        "Tin tuyển dụng nhắc tới Python, PyTorch, LangChain, RAG và MCP."
+       ],
+       [
+        "Because generated images enter the same approval flow, quality and brand rules always come first.",
+        "Vì ảnh do AI tạo đi vào cùng luồng duyệt, chất lượng và quy tắc thương hiệu luôn được đặt lên hàng đầu."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Tip: learn the workflow words, such as sample, shot list, retouch, approval and delivery.",
+        "Mẹo: hãy học các từ trong quy trình như sample, shot list, retouch, approval và delivery."
+       ],
+       [
+        "Your users speak this language every day.",
+        "Người dùng của bạn nói thứ ngôn ngữ này mỗi ngày."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Creative Force turns a messy, manual process into one tracked workflow.",
+        "Creative Force biến một quy trình thủ công lộn xộn thành một luồng công việc được theo dõi."
+       ],
+       [
+        "AI is not a side feature here, because it plugs into planning, capture, review and delivery.",
+        "AI ở đây không phải tính năng phụ, vì nó gắn vào lên kế hoạch, chụp, duyệt và giao hàng."
+       ],
+       [
+        "Next, we look at dreem and the AI features in more detail.",
+        "Tiếp theo, ta sẽ xem kỹ hơn về dreem và các tính năng AI."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "E-commerce brands need many images and videos per product, for many channels and markets.",
+    "Thương hiệu e-commerce cần nhiều ảnh và video cho mỗi sản phẩm, cho nhiều kênh và thị trường."
+   ],
+   [
+    "Creative Force replaces spreadsheets and emails with one workflow: Plan, Capture, Post-production, Deliver.",
+    "Creative Force thay spreadsheet và email bằng một quy trình: Plan, Capture, Post-production, Deliver."
+   ],
+   [
+    "Its four capabilities are orchestration, agentic automation, governance and intelligence.",
+    "Bốn năng lực là orchestration, tự động hoá agentic, governance và intelligence."
+   ],
+   [
+    "The founders built Pixelz first; the company is based in Denmark with offices in Hanoi and Boston.",
+    "Các nhà sáng lập từng xây Pixelz; công ty đặt trụ sở ở Đan Mạch với văn phòng ở Hà Nội và Boston."
+   ],
+   [
+    "AI features and dreem run inside the same approval flow as studio work.",
+    "Các tính năng AI và dreem chạy trong cùng luồng duyệt như ảnh studio."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "content production",
+    "pos": "n",
+    "ipa": "/ˈkɒntent prəˈdʌkʃn/",
+    "en": "Planning, shooting, editing and delivering product images and videos.",
+    "vi": "sản xuất nội dung: lên kế hoạch, chụp, chỉnh sửa và giao ảnh/video sản phẩm"
+   },
+   {
+    "w": "shot list",
+    "pos": "n",
+    "ipa": "/ʃɒt lɪst/",
+    "en": "The list of photos that must be taken for each product.",
+    "vi": "danh sách các ảnh cần chụp cho mỗi sản phẩm"
+   },
+   {
+    "w": "handoff",
+    "pos": "n",
+    "ipa": "/ˈhændɒf/",
+    "en": "The moment work passes from one person or team to the next.",
+    "vi": "lúc công việc được chuyển từ người/team này sang người/team khác"
+   },
+   {
+    "w": "style guide",
+    "pos": "n",
+    "ipa": "/staɪl ɡaɪd/",
+    "en": "A document with a brand's visual rules, like background, pose and crop.",
+    "vi": "tài liệu quy tắc hình ảnh của thương hiệu như phông, tư thế, crop"
+   },
+   {
+    "w": "post-production",
+    "pos": "n",
+    "ipa": "/pəʊst prəˈdʌkʃn/",
+    "en": "Work done after the shoot, such as retouching and review.",
+    "vi": "công việc sau khi chụp như retouch và duyệt ảnh"
+   },
+   {
+    "w": "retouch",
+    "f": "retouches",
+    "pos": "v",
+    "ipa": "/ˌriːˈtʌtʃ/",
+    "en": "To edit a photo to fix colour, dust, wrinkles or background.",
+    "vi": "chỉnh sửa ảnh để sửa màu, bụi, nếp nhăn hoặc phông nền"
+   },
+   {
+    "w": "asset",
+    "f": "assets",
+    "pos": "n",
+    "ipa": "/ˈæset/",
+    "en": "Any finished digital file, such as an image or video.",
+    "vi": "bất kỳ file số hoàn chỉnh nào như ảnh hoặc video"
+   },
+   {
+    "w": "orchestration",
+    "pos": "n",
+    "ipa": "/ˌɔːkɪˈstreɪʃn/",
+    "en": "Coordinating tasks so each one goes to the right person or step in order.",
+    "vi": "điều phối các việc để mỗi việc tới đúng người hoặc bước theo thứ tự"
+   },
+   {
+    "w": "governance",
+    "pos": "n",
+    "ipa": "/ˈɡʌvənəns/",
+    "en": "Rules, approvals and records that keep work correct and traceable.",
+    "vi": "quy tắc, phê duyệt và ghi chép giúp công việc đúng chuẩn và truy vết được"
+   },
+   {
+    "w": "audit trail",
+    "f": "audit trails",
+    "pos": "n",
+    "ipa": "/ˈɔːdɪt treɪl/",
+    "en": "A record of who did what and when.",
+    "vi": "bản ghi ai đã làm gì và khi nào"
+   },
+   {
+    "w": "PIM",
+    "pos": "n",
+    "ipa": "/pɪm/",
+    "en": "Product Information Management: a system that stores product data.",
+    "vi": "hệ thống quản lý thông tin sản phẩm"
+   },
+   {
+    "w": "DAM",
+    "pos": "n",
+    "ipa": "/dæm/",
+    "en": "Digital Asset Management: a system that stores and organises media files.",
+    "vi": "hệ thống quản lý tài sản số (ảnh, video)"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why does one product often turn into ten or twenty image files?",
+    "o": [
+     "Cameras save each photo many times by default.",
+     "Each channel and market needs different shots, sizes, crops and backgrounds.",
+     "Retouchers always make twenty versions to choose from.",
+     "Search engines need duplicate images to rank a page."
+    ],
+    "a": 1,
+    "vi": "Một sản phẩm cần nhiều góc chụp, ảnh người mẫu, video, và mỗi sàn/quốc gia lại cần kích thước, crop, phông khác nhau."
+   },
+   {
+    "q": "In which stage does the Kelvin app show photographers a live shot list?",
+    "o": [
+     "Plan",
+     "Deliver",
+     "Post-production",
+     "Capture"
+    ],
+    "a": 3,
+    "vi": "Kelvin kết nối máy ảnh với nền tảng ở bước Capture, nên thợ chụp thấy shot list ngay khi chụp."
+   },
+   {
+    "q": "Which capability keeps approvals and a record of who changed what?",
+    "o": [
+     "Governance",
+     "Orchestration",
+     "Intelligence",
+     "Capture"
+    ],
+    "a": 0,
+    "vi": "Governance lo chuẩn thương hiệu, phê duyệt và audit trail; Orchestration là workflow engine, Intelligence là dữ liệu hợp nhất."
+   },
+   {
+    "q": "Why is the Intelligence capability interesting for an AI engineer?",
+    "o": [
+     "It removes the need for human review.",
+     "It makes cameras take better photos.",
+     "It keeps product data and creative history together, which is useful training and evaluation data.",
+     "It translates the website into many languages."
+    ],
+    "a": 2,
+    "vi": "Dữ liệu sản phẩm và lịch sử ảnh duyệt/từ chối nằm chung một chỗ là nguồn dữ liệu quý để train và đánh giá model."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "Why do you want to work at Creative Force?",
+     "Vì sao bạn muốn làm việc ở Creative Force?"
+    ],
+    "a": [
+     "First, I like that the company solves a real, daily problem for brands, not a demo problem. Content production is full of manual steps, so AI can save real time and money. Second, the platform already holds the whole workflow, from samples to delivery, so a model can plug into real data and real approvals. Finally, dreem lets me work on generative image and video models, and I can see the results in production quickly. I want my work to be measured by what customers actually publish.",
+     "Đầu tiên, tôi thích việc công ty giải quyết một vấn đề thật, hằng ngày của các thương hiệu, chứ không phải bài toán demo. Sản xuất nội dung đầy các bước thủ công, nên AI có thể tiết kiệm thời gian và tiền thật. Thứ hai, nền tảng đã nắm toàn bộ quy trình, từ mẫu hàng đến giao ảnh, nên model có thể gắn vào dữ liệu thật và quy trình duyệt thật. Cuối cùng, dreem cho tôi làm việc với model tạo sinh ảnh và video, và tôi thấy kết quả trên production rất nhanh. Tôi muốn công việc của mình được đo bằng những gì khách hàng thực sự đăng lên."
+    ]
+   },
+   {
+    "q": [
+     "How could AI improve an e-commerce photo studio?",
+     "AI có thể cải thiện một studio chụp ảnh e-commerce thế nào?"
+    ],
+    "a": [
+     "I would go step by step through the workflow. In planning, a model can read product data and suggest shot lists. During capture, a vision model can check each photo against the style guide, for example the crop or a missing back shot, before the sample leaves the set. In post-production, it can flag colour problems, like a red dress that looks orange, and tag attributes automatically. Generative models can also create on-model or lifestyle variants, but those must still pass the same human approval.",
+     "Tôi sẽ đi từng bước của quy trình. Ở khâu lên kế hoạch, model có thể đọc dữ liệu sản phẩm và gợi ý shot list. Lúc chụp, một vision model có thể kiểm tra từng ảnh theo style guide, ví dụ cách crop hay thiếu ảnh mặt sau, trước khi mẫu hàng rời khỏi set. Ở hậu kỳ, nó có thể cảnh báo lỗi màu, như váy đỏ trông như màu cam, và tự gắn thuộc tính. Model tạo sinh cũng có thể tạo biến thể ảnh người mẫu hay lifestyle, nhưng vẫn phải qua cùng bước duyệt của con người."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "Creative Force — homepage",
+    "https://www.creativeforce.io/"
+   ],
+   [
+    "Creative Force Platform — Creative Force",
+    "https://www.creativeforce.io/platform"
+   ],
+   [
+    "Creative Force, now with $8.9M, gives e-commerce workflows an AI treatment — TechCrunch",
+    "https://techcrunch.com/2023/10/16/creative-force-8-9m-e-commerce-workflow-ai/"
+   ]
+  ]
+ }
+]

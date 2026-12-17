@@ -705,7 +705,7 @@ function bindRead(on){
 /* ---------- AI engineer knowledge: Medium-style technical articles, every sentence translated, key terms, quiz + interview Q&A ---------- */
 let TKD = null, tkLoading = false, tktr = "all", tkcur = null, tkbi = false, tkOpen = new Set(), tkans = {}, tksub = false, tkSpeak = null;
 // Track order = learning path; the article list and "Đọc tiếp" follow it.
-const TTRACK = {basics:["Nền tảng ML & Deep Learning","Machine learning foundations"], python:["Python nâng cao","Advanced Python"],
+const TTRACK = {cf:["Creative Force Knowledge","Team products & job skills"], basics:["Nền tảng ML & Deep Learning","Machine learning foundations"], python:["Python nâng cao","Advanced Python"],
   nlp:["NLP & LLM","Language models"], cv:["Computer Vision & VLM","Vision models"],
   apply:["Xây ứng dụng LLM","Building LLM apps"], rag:["RAG nâng cao","Advanced RAG"], eval:["Evals, an toàn & chi phí LLM","LLM evals, safety & cost"], agent:["AI Agent: LangChain, LangGraph, MCP","Agent frameworks"],
   vibe:["Code cùng AI: vibe coding, Claude Code, Skills","AI-assisted coding"],
@@ -759,7 +759,7 @@ function vTech(){
   </div>
   ${fresh.length && tktr === "all" ? `<div class="card"><p class="mute" style="margin:0">Có <b>${fresh.length}</b> bài mới thêm, gắn nhãn <span class="tag new">Mới</span>. <button class="btn sm" id="tknew">Xem riêng bài mới</button></p></div>` : ""}
   ${tktr === "new" ? `<div class="card"><h3>Bài mới thêm</h3><div class="wl">${fresh.map(li).join("")}</div></div>`
-  : tracks.filter(t => tktr === "all" || tktr === t).map(t => `<div class="card"><h3>${TTRACK[t][0]}</h3><div class="wl">${TKD.filter(x => x.track === t).map(li).join("")}</div></div>`).join("")}`;
+  : tracks.filter(t => tktr === "all" || tktr === t).map(t => `<div class="card"><h3>${TTRACK[t][0]}</h3>${t === "cf" ? `<p class="mute">Sản phẩm của Creative Force và dreem, cùng các kỹ năng cần ôn cho vị trí Senior AI Engineer: diffusion, fine-tune, đánh giá ảnh sinh ra, train và deploy model, system design.</p>` : ""}<div class="wl">${TKD.filter(x => x.track === t).map(li).join("")}</div></div>`).join("")}`;
 }
 function tkMark(html, x, seen){            // highlight the first use of each glossary term in the article
   const forms = x.terms.map((v, i) => [v.f, i]).filter(f => !seen.has(f[1])).sort((a, b) => b[0].length - a[0].length);

@@ -1,0 +1,185 @@
+[
+ {
+  "id": "t71",
+  "track": "cf",
+  "level": 2,
+  "title": "Being a senior AI engineer: from demo to product",
+  "title_vi": "Làm senior AI engineer: từ demo đến sản phẩm",
+  "tldr": [
+    "A senior AI engineer starts from the business problem, turns quick demos into reliable products, sets metrics with Product, uses user feedback to improve models, and helps the whole team through clear writing and mentoring.",
+    "Một senior AI engineer bắt đầu từ bài toán kinh doanh, biến demo nhanh thành sản phẩm ổn định, cùng Product đặt metric, dùng phản hồi người dùng để cải thiện model, và giúp cả team bằng cách viết rõ ràng và kèm cặp người khác."
+  ],
+  "sections": [
+    {
+      "h": ["The demo was amazing, and then nothing happened", "Demo rất ấn tượng, rồi chẳng có gì xảy ra"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["You build a demo in two days that puts a T-shirt on a virtual model.", "Bạn làm một demo trong hai ngày, mặc chiếc áo phông lên người mẫu ảo."],
+          ["Everyone in the meeting loves it.", "Mọi người trong buổi họp đều thích."],
+          ["Three months later, it is still not used by a single customer.", "Ba tháng sau, vẫn chưa có khách hàng nào dùng nó."],
+          ["The model was not the problem.", "Vấn đề không nằm ở model."],
+          ["Nobody decided what \"good enough\" meant, who would pay, or how it would fit the studio workflow.", "Không ai quyết định thế nào là \"đủ tốt\", ai sẽ trả tiền, hay nó lắp vào quy trình studio ra sao."],
+          ["Closing this gap is a big part of the senior job.", "Lấp khoảng trống này là một phần lớn của công việc senior."]
+        ]},
+        {"t": "p", "s": [
+          ["The Creative Force job ad for a Senior AI Researcher in Hanoi gives a useful frame.", "Tin tuyển dụng Senior AI Researcher ở Hà Nội của Creative Force cho ta một khung tham chiếu hữu ích."],
+          ["It asks the person to study the business, find where AI can help and judge market solutions.", "Nó yêu cầu người làm tìm hiểu hoạt động kinh doanh, tìm chỗ AI có thể giúp và đánh giá các giải pháp trên thị trường."],
+          ["It also asks for fine-tuning, end-to-end demos, model benchmarks and feedback loops.", "Nó cũng yêu cầu fine-tune, làm demo end-to-end, benchmark model và vòng lặp phản hồi."],
+          ["Finally, it asks for work with Product, Sales and Marketing, and clear talks for non-technical people.", "Cuối cùng, nó yêu cầu làm việc với Product, Sales và Marketing, và trình bày rõ ràng cho người không chuyên kỹ thuật."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Start from the problem, not the model", "Bắt đầu từ bài toán, không phải từ model"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A junior engineer often asks, \"Which model should I use?\"", "Một kỹ sư junior thường hỏi: \"Mình nên dùng model nào?\""],
+          ["A senior engineer first asks, \"What problem costs the studio time or money today?\"", "Một kỹ sư senior trước tiên hỏi: \"Hôm nay vấn đề nào đang làm studio tốn thời gian hay tiền bạc?\""],
+          ["Maybe retouchers spend hours fixing the colour of a red dress.", "Có thể thợ retouch mất hàng giờ để sửa màu một chiếc váy đỏ."],
+          ["Maybe writers copy the same product description for every colour of a shoe.", "Có thể người viết đang chép cùng một mô tả cho mọi màu của một đôi giày."],
+          ["Google's Rules of Machine Learning gives similar advice: measure first, and do not be afraid to launch without ML.", "Bộ Rules of Machine Learning của Google cũng khuyên tương tự: đo lường trước, và đừng ngại ra mắt mà chưa có ML."],
+          ["A simple rule, called a heuristic, sometimes gives half the value for a tiny part of the work.", "Một quy tắc đơn giản, gọi là heuristic, đôi khi mang lại một nửa giá trị với rất ít công sức."]
+        ]},
+        {"t": "p", "s": [
+          ["After that, a quick proof of concept, or POC, answers one question: can this work at all?", "Sau đó, một proof of concept, hay POC, trả lời một câu hỏi: việc này có khả thi không?"],
+          ["A good POC uses real studio images, not only the nice ones from a paper.", "Một POC tốt dùng ảnh studio thật, không chỉ những ảnh đẹp trong paper."],
+          ["If it works, you write down the path to production: data, serving, cost, monitoring and review.", "Nếu nó chạy được, bạn viết ra con đường lên production: dữ liệu, serving, chi phí, monitoring và khâu duyệt."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Build vs buy, and the one-page design doc", "Tự xây hay mua, và design doc một trang"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Build vs buy is a daily decision in AI work.", "Tự xây hay mua là quyết định hằng ngày trong công việc AI."],
+          ["A third-party API can give good background removal in one afternoon.", "Một API bên thứ ba có thể cho kết quả xóa nền tốt chỉ trong một buổi chiều."],
+          ["Your own fine-tuned model may be cheaper at scale and better on your products, but it costs months.", "Model tự fine-tune có thể rẻ hơn khi chạy số lượng lớn và tốt hơn trên sản phẩm của bạn, nhưng tốn nhiều tháng."],
+          ["Compare quality on your test set, cost per image, data privacy and how locked-in you become.", "Hãy so sánh chất lượng trên bộ test của bạn, chi phí mỗi ảnh, quyền riêng tư dữ liệu và mức độ bị phụ thuộc."],
+          ["Creative Force already connects to partners such as Gemini, Kling, Bria and Photoroom, so buying is often a real option.", "Creative Force đã kết nối với các đối tác như Gemini, Kling, Bria và Photoroom, nên mua thường là lựa chọn thực tế."]
+        ]},
+        {"t": "p", "s": [
+          ["Write the decision down in a one-page design doc before you write much code.", "Hãy viết quyết định ra một design doc một trang trước khi viết nhiều code."],
+          ["It should cover the problem, the goal, two or three options, the risks and the plan.", "Nó nên gồm bài toán, mục tiêu, hai ba phương án, rủi ro và kế hoạch."],
+          ["A short doc lets people in Denmark comment while you sleep in Hanoi.", "Một doc ngắn cho phép người ở Đan Mạch góp ý trong lúc bạn đang ngủ ở Hà Nội."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Metrics, estimates and saying \"not yet\"", "Metric, ước lượng và nói \"chưa phải lúc\""],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Agree on a success metric with Product before you start.", "Hãy thống nhất success metric với Product trước khi bắt đầu."],
+          ["\"Better images\" is not a metric.", "\"Ảnh đẹp hơn\" không phải là metric."],
+          ["\"Fewer than 10% of generated images rejected at QC\" is a metric.", "\"Dưới 10% ảnh sinh ra bị loại ở khâu QC\" mới là metric."],
+          ["Add a guardrail metric too, such as cost per product or time to delivery.", "Thêm cả guardrail metric, như chi phí mỗi sản phẩm hay thời gian giao hàng."]
+        ]},
+        {"t": "p", "s": [
+          ["AI work is hard to estimate, because you do not know if the model will reach the bar.", "Công việc AI khó ước lượng, vì bạn không biết model có đạt ngưỡng hay không."],
+          ["So you de-risk: you do the most uncertain part first, in a small time box.", "Nên bạn giảm rủi ro: làm phần bấp bênh nhất trước, trong một khung thời gian nhỏ."],
+          ["For example, spend one week testing whether logos on sneakers survive generation.", "Ví dụ, dành một tuần để thử xem logo trên sneaker có còn nguyên sau khi sinh ảnh không."],
+          ["If they do not, saying \"not yet\" early saves the team two months.", "Nếu không, nói \"chưa phải lúc\" sớm sẽ giúp team tiết kiệm hai tháng."],
+          ["A good \"no\" always comes with a reason and another option.", "Một lời \"không\" tốt luôn đi kèm lý do và một phương án khác."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Feedback loops and people", "Vòng lặp phản hồi và con người"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["In a studio, every QC rejection is free training data.", "Trong studio, mỗi lần bị loại ở QC là dữ liệu huấn luyện miễn phí."],
+          ["If reviewers pick a reason, like \"wrong colour\" or \"broken hands\", you learn where the model fails.", "Nếu người duyệt chọn lý do như \"sai màu\" hay \"tay bị lỗi\", bạn biết model hỏng ở đâu."],
+          ["This feedback loop helps you choose the next fix, the next test cases and the next fine-tuning data.", "Vòng lặp phản hồi này giúp bạn chọn chỗ sửa tiếp theo, ca test tiếp theo và dữ liệu fine-tune tiếp theo."]
+        ]},
+        {"t": "list", "s": [
+          ["In code review, explain the why, and separate must-fix items from small preferences.", "Khi review code, hãy giải thích lý do, và tách việc bắt buộc sửa khỏi sở thích nhỏ."],
+          ["When mentoring juniors, give them real tasks with clear goals, not only small bug fixes.", "Khi kèm junior, hãy giao việc thật có mục tiêu rõ, không chỉ sửa bug lặt vặt."],
+          ["With sales and marketing, describe AI limits in plain words and with real examples.", "Với sales và marketing, hãy mô tả giới hạn của AI bằng lời đơn giản và ví dụ thật."],
+          ["For example, say \"the model can change small text on a label\" instead of \"it hallucinates\".", "Ví dụ, nói \"model có thể làm sai chữ nhỏ trên nhãn\" thay vì \"nó bị hallucinate\"."]
+        ]},
+        {"t": "note", "s": [
+          ["Analogy: a senior engineer is like a good head chef.", "Ví von: một kỹ sư senior giống một bếp trưởng giỏi."],
+          ["They still cook, but they also plan the menu, train the team and talk to the guests.", "Họ vẫn nấu, nhưng còn lên thực đơn, dạy đội bếp và nói chuyện với khách."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Working across time zones and staying current", "Làm việc khác múi giờ và theo kịp công nghệ"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Creative Force has offices in Holstebro, Hanoi and Boston.", "Creative Force có văn phòng ở Holstebro, Hà Nội và Boston."],
+          ["Hanoi is about six hours ahead of Denmark in winter, and about twelve hours ahead of Boston.", "Vào mùa đông, Hà Nội đi trước Đan Mạch khoảng sáu tiếng và đi trước Boston khoảng mười hai tiếng."],
+          ["So most work happens through async communication, which means written messages that people read later.", "Vì vậy phần lớn công việc diễn ra qua giao tiếp async, tức tin nhắn viết để người khác đọc sau."],
+          ["Write messages that stand alone: the context, the question, the options and your proposal.", "Hãy viết tin nhắn đọc là hiểu ngay: bối cảnh, câu hỏi, các phương án và đề xuất của bạn."],
+          ["Short, clear English is better than long, perfect English.", "Tiếng Anh ngắn và rõ tốt hơn tiếng Anh dài và hoàn hảo."]
+        ]},
+        {"t": "p", "s": [
+          ["New models come out every week, and it is easy to chase every one.", "Tuần nào cũng có model mới, và rất dễ bị cuốn theo từng cái."],
+          ["The StaffEng guide warns about \"snacking\", which means easy work that feels busy but has little impact.", "Hướng dẫn của StaffEng cảnh báo về \"snacking\", tức việc dễ làm cảm giác bận rộn nhưng ít tác động."],
+          ["Test a new model only when it may move your metric, and test it on your own data.", "Chỉ thử model mới khi nó có thể cải thiện metric của bạn, và thử trên dữ liệu của chính bạn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Being senior is not about knowing the newest model.", "Làm senior không phải là biết model mới nhất."],
+          ["It is about turning a problem into a product that people use and trust.", "Mà là biến một bài toán thành sản phẩm người ta dùng và tin tưởng."],
+          ["Clear metrics, honest estimates, good writing and strong teammates make that possible.", "Metric rõ ràng, ước lượng trung thực, viết tốt và đồng đội vững vàng giúp điều đó thành hiện thực."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Start from a costly business problem, and try a simple heuristic before a big model.", "Bắt đầu từ một bài toán kinh doanh tốn kém, và thử heuristic đơn giản trước khi dùng model lớn."],
+    ["A POC proves it can work; a design doc plans the path to production, including build vs buy.", "POC chứng minh là khả thi; design doc lên kế hoạch đường lên production, gồm cả tự xây hay mua."],
+    ["Agree on a success metric and a guardrail metric with Product, and de-risk the hardest part first.", "Thống nhất success metric và guardrail metric với Product, và giảm rủi ro phần khó nhất trước."],
+    ["Turn QC rejections into a feedback loop that guides the next improvement.", "Biến các lần bị loại ở QC thành vòng lặp phản hồi dẫn đường cho lần cải thiện tiếp theo."],
+    ["In a team across time zones, clear async writing in English is a core skill.", "Trong team khác múi giờ, viết async rõ ràng bằng tiếng Anh là kỹ năng cốt lõi."]
+  ],
+  "terms": [
+    {"w": "proof of concept", "pos": "n", "ipa": "/pruːf əv ˈkɒnsept/", "en": "A small, quick build that shows whether an idea can work.", "vi": "bản làm thử nhỏ, nhanh để xem ý tưởng có khả thi không"},
+    {"w": "heuristic", "pos": "n", "ipa": "/hjʊˈrɪstɪk/", "en": "A simple hand-written rule that solves a problem well enough.", "vi": "quy tắc đơn giản viết tay, giải quyết vấn đề ở mức tạm đủ"},
+    {"w": "build vs buy", "pos": "n", "ipa": "/bɪld vɜːsəs baɪ/", "en": "The choice between making a solution yourself and paying for an existing one.", "vi": "lựa chọn giữa tự làm giải pháp và trả tiền dùng cái có sẵn"},
+    {"w": "design doc", "pos": "n", "ipa": "/dɪˈzaɪn dɒk/", "en": "A short document that explains a problem, options and the chosen plan.", "vi": "tài liệu ngắn giải thích bài toán, các phương án và kế hoạch được chọn"},
+    {"w": "success metric", "pos": "n", "ipa": "/səkˈses ˈmetrɪk/", "en": "A number that tells you if a project reached its goal.", "vi": "con số cho biết dự án có đạt mục tiêu không"},
+    {"w": "guardrail metric", "pos": "n", "ipa": "/ˈɡɑːdreɪl ˈmetrɪk/", "en": "A number that must not get worse while you improve the main metric.", "vi": "con số không được xấu đi trong khi bạn cải thiện metric chính"},
+    {"w": "de-risk", "pos": "v", "ipa": "/diː ˈrɪsk/", "en": "To reduce uncertainty early by testing the riskiest part first.", "vi": "giảm bất định sớm bằng cách thử phần rủi ro nhất trước"},
+    {"w": "time box", "pos": "n", "ipa": "/taɪm bɒks/", "en": "A fixed amount of time given to a task before you decide what to do next.", "vi": "khoảng thời gian cố định cho một việc trước khi quyết định bước tiếp"},
+    {"w": "feedback loop", "pos": "n", "ipa": "/ˈfiːdbæk luːp/", "en": "Using results and user reactions to improve the next version.", "vi": "dùng kết quả và phản ứng người dùng để cải thiện phiên bản sau"},
+    {"w": "code review", "pos": "n", "ipa": "/kəʊd rɪˈvjuː/", "en": "Reading a teammate's code changes to find problems and share knowledge.", "vi": "đọc thay đổi code của đồng đội để tìm lỗi và chia sẻ kiến thức"},
+    {"w": "async communication", "pos": "n", "ipa": "/ˈeɪsɪŋk kəˌmjuːnɪˈkeɪʃn/", "en": "Working through written messages that people read and answer later.", "vi": "làm việc qua tin nhắn viết mà người khác đọc và trả lời sau"},
+    {"w": "snacking", "pos": "n", "ipa": "/ˈsnækɪŋ/", "en": "Doing easy, low-impact tasks that feel productive.", "vi": "làm việc dễ, ít tác động nhưng cảm giác năng suất"}
+  ],
+  "questions": [
+    {"q": "Your team has a great virtual-model demo, but no customer uses it after three months. What is the most likely cause?",
+     "o": ["The GPU was too small.", "Nobody defined \"good enough\", the business value or how it fits the workflow.", "The demo used Python instead of C++.", "The model had too many parameters."],
+     "a": 1,
+     "vi": "Khoảng cách từ demo đến sản phẩm thường do thiếu định nghĩa chất lượng, giá trị kinh doanh và chỗ đứng trong quy trình, không phải do model."},
+    {"q": "Which is a good success metric for AI on-model images?",
+     "o": ["\"The images look better.\"", "\"We use the newest model.\"", "\"The team works harder.\"", "\"Fewer than 10% of generated images are rejected at QC.\""],
+     "a": 3,
+     "vi": "Metric tốt phải đo được và gắn với kết quả thật; tỉ lệ bị loại ở QC đo được, còn \"đẹp hơn\" hay \"model mới nhất\" thì không."},
+    {"q": "You are not sure logos on sneakers will survive image generation. What should you do first?",
+     "o": ["Test that risky part in a one-week time box before planning the full project.", "Promise a launch date to Sales.", "Build the whole review UI first.", "Ignore it and hope it works."],
+     "a": 0,
+     "vi": "De-risk nghĩa là làm phần bấp bênh nhất trước trong một time box nhỏ; nếu thất bại thì nói \"chưa phải lúc\" sớm."},
+    {"q": "Why do written, self-contained messages matter so much in this team?",
+     "o": ["Because meetings are not allowed.", "Because English grammar must be perfect.", "Because Hanoi, Denmark and Boston are hours apart, so people read messages later.", "Because chat tools delete old messages."],
+     "a": 2,
+     "vi": "Do lệch múi giờ, phần lớn công việc là async; tin nhắn đủ bối cảnh, câu hỏi và đề xuất giúp người kia trả lời ngay mà không cần hỏi lại."}
+  ],
+  "interview": [
+    {"q": ["Tell me about a time you turned an AI prototype into a production feature.", "Hãy kể về một lần bạn đưa một prototype AI lên thành tính năng production."],
+     "a": ["In my last project, we had a demo that extracted product attributes from images. First, I agreed with Product on a target: 90% accuracy on ten key attributes and less than two seconds per image. Then I built a test set from real customer images and found that the demo only worked on clean photos. I wrote a one-page design doc comparing a hosted API with a fine-tuned open model, and we chose the API to launch faster. After launch, we logged every user correction, and those corrections became the data for our later fine-tuned model.", "Trong dự án gần nhất, chúng tôi có một demo trích xuất thuộc tính sản phẩm từ ảnh. Đầu tiên, tôi thống nhất với Product một mục tiêu: độ chính xác 90% trên mười thuộc tính chính và dưới hai giây mỗi ảnh. Sau đó tôi làm bộ test từ ảnh khách hàng thật và phát hiện demo chỉ chạy tốt với ảnh sạch. Tôi viết một design doc một trang so sánh API có sẵn với model mở tự fine-tune, và chúng tôi chọn API để ra mắt nhanh hơn. Sau khi ra mắt, chúng tôi ghi lại mọi chỉnh sửa của người dùng, và những chỉnh sửa đó trở thành dữ liệu cho model fine-tune sau này."]},
+    {"q": ["A sales manager wants to promise customers that AI images will need no human review. How do you respond?", "Một quản lý sales muốn hứa với khách rằng ảnh AI không cần người duyệt. Bạn phản hồi thế nào?"],
+     "a": ["I would not just say no; I would show the data. I would share our current QC rejection rate and a few real failure examples, like a changed logo or a wrong shade of red. Then I would explain that for brand assets, one bad image can cost more than the review time. Instead, I would suggest a message we can keep: AI makes assets much faster, and human approval keeps them on brand. If the rejection rate drops a lot later, we can revisit the review step for low-risk products.", "Tôi sẽ không chỉ nói không; tôi sẽ đưa ra dữ liệu. Tôi chia sẻ tỉ lệ bị loại ở QC hiện tại và vài ví dụ lỗi thật, như logo bị đổi hay màu đỏ bị lệch. Sau đó tôi giải thích rằng với asset của thương hiệu, một ảnh hỏng có thể tốn kém hơn thời gian duyệt. Thay vào đó, tôi đề xuất một thông điệp giữ được lời hứa: AI tạo asset nhanh hơn nhiều, còn bước duyệt của con người giữ cho chúng đúng chuẩn thương hiệu. Nếu sau này tỉ lệ bị loại giảm mạnh, ta có thể xem lại bước duyệt cho các sản phẩm ít rủi ro."]}
+  ],
+  "ref": [
+    ["Senior AI Researcher — Creative Force Careers", "https://www.creativeforce.io/jobs/senior-ai-researcher"],
+    ["Rules of Machine Learning — Google for Developers", "https://developers.google.com/machine-learning/guides/rules-of-ml"],
+    ["Work on what matters — StaffEng", "https://staffeng.com/guides/work-on-what-matters/"]
+  ],
+  "added": "2026-12-17"
+ }
+]

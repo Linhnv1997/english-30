@@ -170,3 +170,22 @@ Extra rules for these articles:
 - t56 · train · 3 · From RLHF to reasoning models: reward models, PPO, DPO, GRPO, verifiable rewards, chain of thought
 - t57 · agent · 2 · Building effective agents: workflows vs agents, prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer
 - t58 · agent · 3 · Context engineering and tools for agents: the context window as a budget, compaction, memory/notes, sub-agents, writing good tools
+
+## Batch 3 (t59-t71): Creative Force Knowledge (track `cf`)
+
+For the Senior AI Engineer role at Creative Force Hanoi (dreem / AI team). Same rules as Batch 2 (B1-B2, `ref`, `added`).
+Product facts only from public Creative Force / dreem pages listed in `ref`; example designs are labelled as examples.
+
+- t59 · cf · 1 · Creative Force: the content production platform — Plan/Capture/Post/Deliver, customers, history, where AI fits
+- t60 · cf · 2 · dreem: one product photo to a full content kit — on-model, virtual models, digital twins, video, QC, ethics
+- t61 · cf · 2 · Product Tagging & Label Recognition — schemas, abstain instead of guess, VLM + structured output, per-attribute eval
+- t62 · cf · 2 · The CF MCP server & agentic automation — read-first tools, OAuth, least privilege, building an MCP tool
+- t63 · cf · 2 · Building on third-party AI models — vendor choice, fallbacks, data retention, C2PA & EU AI Act
+- t64 · cf · 2 · Diffusion models explained for product images
+- t65 · cf · 3 · Controlling generation: inpainting, ControlNet, IP-Adapter, keeping the product exactly right
+- t66 · cf · 3 · Fine-tuning image models: LoRA & DreamBooth for brands, models and products
+- t67 · cf · 2 · Evaluating generated images: FID/CLIP limits, fidelity checks, VLM judge, golden sets
+- t68 · cf · 3 · Training a model end to end: data, leakage, tracking, DDP/FSDP, checkpoints
+- t69 · cf · 3 · Deploying image generation models: async jobs, GPU workers, optimisation, cost per image
+- t70 · cf · 3 · System design: an AI content pipeline for an e-commerce studio
+- t71 · cf · 2 · Being a senior AI engineer: from demo to product

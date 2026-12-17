@@ -7,7 +7,7 @@ from collections import Counter
 
 HERE = pathlib.Path(__file__).parent
 APP = HERE.parent.parent
-TRACKS = ["basics", "python", "nlp", "cv", "apply", "rag", "eval", "agent", "vibe", "train", "optimize", "deploy", "infra", "aws", "github"]
+TRACKS = ["cf", "basics", "python", "nlp", "cv", "apply", "rag", "eval", "agent", "vibe", "train", "optimize", "deploy", "infra", "aws", "github"]
 BLOCKS = {"p", "list", "note", "code"}
 
 

@@ -1,0 +1,193 @@
+[
+ {
+  "id": "t70",
+  "track": "cf",
+  "level": 3,
+  "title": "System design: an AI content pipeline for an e-commerce studio",
+  "title_vi": "System design: pipeline nội dung AI cho một studio e-commerce",
+  "tldr": [
+    "A practice design exercise: how you could build a pipeline that turns 2,000 product photos a day into tags, copy, on-model images and videos, with humans approving every asset.",
+    "Một bài tập thiết kế để luyện tập: bạn có thể xây pipeline biến 2.000 ảnh sản phẩm mỗi ngày thành tag, copy, ảnh on-model và video, với con người duyệt từng asset như thế nào."
+  ],
+  "sections": [
+    {
+      "h": ["The interview question", "Câu hỏi phỏng vấn"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["An interviewer says: \"Design a system that creates AI content for a fashion studio.\"", "Người phỏng vấn nói: \"Hãy thiết kế một hệ thống tạo nội dung AI cho một studio thời trang.\""],
+          ["This is a classic senior question, and there is no single right answer.", "Đây là câu hỏi kinh điển cho vị trí senior, và không có một đáp án đúng duy nhất."],
+          ["The interviewer wants to see how you ask questions, split the problem and talk about trade-offs.", "Người phỏng vấn muốn xem bạn đặt câu hỏi, chia nhỏ vấn đề và nói về trade-off ra sao."],
+          ["Important: this article is an example design for practice.", "Lưu ý quan trọng: bài này là một thiết kế ví dụ để luyện tập."],
+          ["It is not Creative Force's real architecture, which we do not know.", "Đây không phải kiến trúc thật của Creative Force, thứ mà ta không biết."]
+        ]},
+        {"t": "note", "s": [
+          ["Tip: spend the first five minutes on requirements, not on boxes and arrows.", "Mẹo: dành năm phút đầu cho requirement, đừng vội vẽ hộp và mũi tên."],
+          ["A good design for the wrong problem still fails the interview.", "Một thiết kế tốt cho sai bài toán thì vẫn trượt phỏng vấn."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Requirements and rough numbers", "Requirement và các con số ước lượng"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Let us agree on some numbers with the interviewer.", "Hãy thống nhất vài con số với người phỏng vấn."],
+          ["The studio shoots 2,000 products a day, such as a white T-shirt on a ghost mannequin.", "Studio chụp 2.000 sản phẩm mỗi ngày, ví dụ một chiếc áo phông trắng trên ghost mannequin."],
+          ["Each product needs attribute tags, a short product description, four on-model images and one short video.", "Mỗi sản phẩm cần tag thuộc tính, một đoạn mô tả ngắn, bốn ảnh on-model và một video ngắn."],
+          ["A human must approve every asset before it goes to the online shop.", "Con người phải duyệt mọi asset trước khi chúng lên cửa hàng online."],
+          ["Assets should be ready for review on the same working day.", "Asset nên sẵn sàng để duyệt ngay trong ngày làm việc."]
+        ]},
+        {"t": "p", "s": [
+          ["Now do the math out loud.", "Giờ hãy tính nhẩm thành tiếng."],
+          ["Four images per product gives 8,000 generated images a day, plus 2,000 videos.", "Bốn ảnh mỗi sản phẩm cho ra 8.000 ảnh sinh mỗi ngày, cộng thêm 2.000 video."],
+          ["Assume one image takes about 10 seconds on one GPU, including retries.", "Giả sử mỗi ảnh mất khoảng 10 giây trên một GPU, tính cả lần thử lại."],
+          ["That is about 80,000 GPU seconds, or 22 GPU hours, every day.", "Như vậy là khoảng 80.000 giây GPU, tức 22 giờ GPU, mỗi ngày."],
+          ["To finish inside an eight-hour window, you need at least three or four GPUs.", "Để xong trong khung tám tiếng, bạn cần ít nhất ba hoặc bốn GPU."],
+          ["Videos usually come from a third-party API, so they cost money per clip, not GPU time.", "Video thường đến từ API bên thứ ba, nên tốn tiền theo từng clip chứ không tốn giờ GPU của mình."]
+        ]}
+      ]
+    },
+    {
+      "h": ["The main components", "Các thành phần chính"],
+      "blocks": [
+        {"t": "code", "lang": "text", "code": "[Studio upload] --> [Ingest API] --> [Object storage (S3)]\n                          |\n                          v\n                  [Workflow orchestrator]  (Temporal / Step Functions)\n                   |        |         |          |\n                   v        v         v          v\n               [Tagging] [Copy]  [Image gen]  [Video gen]\n                (LLM API) (LLM)  (GPU workers) (3rd-party API)\n                   |        |         |          |\n                   +--------+----+----+----------+\n                                 v\n                  [Metadata DB + lineage records]\n                                 |\n                                 v\n                     [Human review UI] --reject--> back to step\n                                 | approve\n                                 v\n                  [Delivery: PIM / DAM / shop, C2PA signed]",
+         "cap": ["An example design: one workflow per product, with parallel AI steps and a human gate before delivery.", "Một thiết kế ví dụ: mỗi sản phẩm là một workflow, các bước AI chạy song song và có cổng duyệt của con người trước khi giao."]},
+        {"t": "list", "s": [
+          ["The ingest API receives the photo, checks the file and writes it to object storage such as Amazon S3.", "Ingest API nhận ảnh, kiểm tra file và ghi vào object storage như Amazon S3."],
+          ["A workflow orchestration tool runs the steps for each product, with retries and saved state.", "Một công cụ workflow orchestration chạy các bước cho từng sản phẩm, có retry và lưu trạng thái."],
+          ["Temporal and AWS Step Functions are common choices, while Celery with a job queue is simpler but keeps less state.", "Temporal và AWS Step Functions là lựa chọn phổ biến, còn Celery với một job queue thì đơn giản hơn nhưng lưu ít trạng thái hơn."],
+          ["Each GPU worker pulls image jobs from a queue and runs a diffusion model, for example with diffusers or ComfyUI.", "Mỗi GPU worker lấy job sinh ảnh từ queue và chạy một diffusion model, ví dụ bằng diffusers hoặc ComfyUI."],
+          ["Tagging and copywriting call third-party LLM APIs through one gateway that handles keys, limits and fallbacks.", "Tagging và copywriting gọi API LLM bên thứ ba qua một gateway chung lo key, giới hạn và fallback."],
+          ["A metadata database stores every asset, its status and which model made it.", "Một metadata database lưu mọi asset, trạng thái của nó và model nào đã tạo ra nó."],
+          ["The human review UI shows the original and the generated image side by side.", "Giao diện duyệt hiện ảnh gốc và ảnh sinh ra cạnh nhau."]
+        ]},
+        {"t": "note", "s": [
+          ["This human-in-the-loop step is not a weakness of the design.", "Bước human-in-the-loop này không phải điểm yếu của thiết kế."],
+          ["A wrong logo on a sneaker or the wrong red on a dress can cost a brand real money.", "Logo sai trên đôi sneaker hay màu đỏ lệch trên chiếc váy có thể làm thương hiệu mất tiền thật."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Idempotency and back-pressure", "Idempotency và back-pressure"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["In a real system, messages get delivered twice and workers crash halfway.", "Trong hệ thống thật, message có thể bị giao hai lần và worker có thể chết giữa chừng."],
+          ["Idempotency means that running the same step twice gives the same result as running it once.", "Idempotency nghĩa là chạy cùng một bước hai lần cho kết quả giống như chạy một lần."],
+          ["One common trick is a job key built from the product ID, the step name and the model version.", "Một cách phổ biến là dùng job key ghép từ product ID, tên bước và phiên bản model."],
+          ["Before a worker starts, it checks whether a result with that key already exists.", "Trước khi bắt đầu, worker kiểm tra xem đã có kết quả với key đó chưa."],
+          ["Without this, a retry could create eight images instead of four, and you pay twice.", "Nếu không có nó, một lần retry có thể tạo tám ảnh thay vì bốn, và bạn trả tiền hai lần."]
+        ]},
+        {"t": "p", "s": [
+          ["Back-pressure means the system slows down the input when the workers cannot keep up.", "Back-pressure nghĩa là hệ thống làm chậm đầu vào khi worker không theo kịp."],
+          ["Imagine a big brand uploads 6,000 products on Monday morning.", "Hãy tưởng tượng một thương hiệu lớn upload 6.000 sản phẩm vào sáng thứ Hai."],
+          ["The queue absorbs the spike, and the orchestrator limits how many jobs run at the same time.", "Queue hấp thụ đợt tăng đột biến, còn orchestrator giới hạn số job chạy cùng lúc."],
+          ["Third-party APIs also have rate limits, so each provider needs its own concurrency limit.", "API bên thứ ba cũng có rate limit, nên mỗi nhà cung cấp cần giới hạn đồng thời riêng."],
+          ["Jobs that fail many times go to a dead-letter queue, where an engineer can look at them later.", "Job thất bại nhiều lần sẽ vào dead-letter queue, nơi kỹ sư có thể xem lại sau."]
+        ]},
+        {"t": "code", "lang": "python", "code": "def job_key(product_id: str, step: str, model_version: str) -> str:\n    return f\"{product_id}:{step}:{model_version}\"\n\ndef run_image_step(product_id: str, model_version: str = \"onmodel-v3\"):\n    key = job_key(product_id, \"onmodel_images\", model_version)\n    if results.exists(key):          # already done: safe to skip\n        return results.get(key)\n    images = generate_on_model(product_id, n=4)\n    results.put(key, images)         # write once, keyed by the job\n    return images",
+         "cap": ["A simple idempotent step: a retry with the same key returns the saved result instead of paying again.", "Một bước idempotent đơn giản: retry với cùng key sẽ trả về kết quả đã lưu thay vì trả tiền lần nữa."]}
+      ]
+    },
+    {
+      "h": ["Budgets, observability and provenance", "Ngân sách, observability và provenance"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["Set a cost budget and a latency budget for each product early.", "Hãy đặt sớm ngân sách chi phí và latency budget cho mỗi sản phẩm."],
+          ["For example, you might allow one dollar and four hours per product, end to end.", "Ví dụ, bạn có thể cho phép một đô la và bốn giờ cho mỗi sản phẩm, tính từ đầu đến cuối."],
+          ["Then you split the budget across steps, so every team knows its limit.", "Sau đó chia ngân sách cho từng bước, để mỗi team biết giới hạn của mình."],
+          ["Observability means you can see what the system is doing from metrics, logs and traces.", "Observability nghĩa là bạn nhìn thấy hệ thống đang làm gì qua metric, log và trace."],
+          ["Useful metrics are queue length, cost per product, time per step and the human rejection rate.", "Các metric hữu ích là độ dài queue, chi phí mỗi sản phẩm, thời gian mỗi bước và tỉ lệ bị người duyệt từ chối."]
+        ]},
+        {"t": "p", "s": [
+          ["Data lineage records where each asset came from.", "Data lineage ghi lại mỗi asset đến từ đâu."],
+          ["It stores the source photo, the prompt, the model version, the seed and the reviewer.", "Nó lưu ảnh gốc, prompt, phiên bản model, seed và người duyệt."],
+          ["When a customer asks why a model wore the wrong shoes, you can find the answer quickly.", "Khi khách hỏi vì sao người mẫu đi nhầm giày, bạn tìm ra câu trả lời nhanh chóng."],
+          ["Provenance is the public side of this record.", "Provenance là mặt công khai của bản ghi này."],
+          ["C2PA is an open standard that attaches signed information to a file, including whether AI was used.", "C2PA là một chuẩn mở gắn thông tin có chữ ký vào file, kể cả việc có dùng AI hay không."],
+          ["Creative Force says its platform supports C2PA provenance, so a design for this space should include it.", "Creative Force cho biết nền tảng của họ hỗ trợ provenance C2PA, nên thiết kế cho lĩnh vực này nên có nó."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Failures and rolling out a new model", "Xử lý lỗi và rollout model mới"],
+      "blocks": [
+        {"t": "list", "s": [
+          ["If the video API is down, the workflow waits and retries with backoff while other steps continue.", "Nếu API video sập, workflow chờ và retry với backoff trong khi các bước khác vẫn chạy tiếp."],
+          ["If the main image model fails, a fallback model or a \"needs manual work\" status keeps the product moving.", "Nếu image model chính lỗi, một model dự phòng hoặc trạng thái \"cần làm tay\" giúp sản phẩm vẫn đi tiếp."],
+          ["If a reviewer rejects an image, only that step runs again, not the whole product.", "Nếu người duyệt từ chối một ảnh, chỉ bước đó chạy lại, không phải cả sản phẩm."]
+        ]},
+        {"t": "p", "s": [
+          ["A new image model can look great in a demo and still break on real products.", "Một image model mới có thể rất đẹp trong demo nhưng vẫn hỏng trên sản phẩm thật."],
+          ["First, run it offline on a fixed test set with hard cases, like knitwear, logos and bright colours.", "Trước tiên, chạy offline trên một bộ test cố định có các ca khó như đồ len, logo và màu sáng."],
+          ["Next, run it in shadow mode, where it generates images that nobody sees.", "Tiếp theo, chạy ở shadow mode, nơi nó sinh ảnh mà không ai nhìn thấy."],
+          ["Then use a canary release and send five percent of real products to the new model.", "Sau đó dùng canary release và gửi năm phần trăm sản phẩm thật sang model mới."],
+          ["Compare the rejection rate and cost with the old model before you go to 100 percent.", "So sánh tỉ lệ bị từ chối và chi phí với model cũ trước khi lên 100 phần trăm."],
+          ["Keep the old model version ready, so rollback is one config change.", "Giữ sẵn phiên bản model cũ, để rollback chỉ là một lần đổi config."]
+        ]}
+      ]
+    },
+    {
+      "h": ["Wrap-up", "Tổng kết"],
+      "blocks": [
+        {"t": "p", "s": [
+          ["A strong answer moves from requirements to numbers, then to components and failure cases.", "Một câu trả lời tốt đi từ requirement sang con số, rồi đến các thành phần và các ca lỗi."],
+          ["The AI models are only one part of the system.", "Các model AI chỉ là một phần của hệ thống."],
+          ["Queues, retries, review, lineage and safe rollouts are what make it a product.", "Queue, retry, duyệt, lineage và rollout an toàn mới là thứ biến nó thành sản phẩm."]
+        ]}
+      ]
+    }
+  ],
+  "takeaways": [
+    ["Start with requirements and rough numbers: 8,000 images a day needs about 22 GPU hours.", "Bắt đầu từ requirement và con số ước lượng: 8.000 ảnh mỗi ngày cần khoảng 22 giờ GPU."],
+    ["Use a workflow orchestrator with retries, and make every step idempotent with a job key.", "Dùng workflow orchestrator có retry, và làm mọi bước idempotent bằng job key."],
+    ["Queues and concurrency limits give back-pressure for spikes and rate-limited APIs.", "Queue và giới hạn đồng thời tạo back-pressure cho các đợt tăng đột biến và API có rate limit."],
+    ["Record lineage for every asset and sign outputs with C2PA provenance.", "Ghi lineage cho mọi asset và ký đầu ra bằng provenance C2PA."],
+    ["Roll out new models with offline tests, shadow mode, a canary and an easy rollback.", "Rollout model mới bằng test offline, shadow mode, canary và rollback dễ dàng."]
+  ],
+  "terms": [
+    {"w": "object storage", "pos": "n", "ipa": "/ˈɒbdʒɪkt ˈstɔːrɪdʒ/", "en": "A service that stores files as objects with keys, such as Amazon S3.", "vi": "dịch vụ lưu file dạng object theo key, như Amazon S3"},
+    {"w": "job queue", "pos": "n", "ipa": "/dʒɒb kjuː/", "en": "A list of waiting tasks that workers take one by one.", "vi": "hàng đợi các tác vụ để worker lấy ra xử lý lần lượt"},
+    {"w": "workflow orchestration", "pos": "n", "ipa": "/ˈwɜːkfləʊ ˌɔːkɪˈstreɪʃn/", "en": "Running many steps in the right order, with saved state and retries.", "vi": "điều phối nhiều bước đúng thứ tự, có lưu trạng thái và retry"},
+    {"w": "GPU worker", "pos": "n", "ipa": "/ˌdʒiː piː ˈjuː ˈwɜːkə/", "en": "A process on a GPU machine that takes jobs and runs a model.", "vi": "tiến trình trên máy GPU nhận job và chạy model"},
+    {"w": "idempotency", "pos": "n", "ipa": "/ˌaɪdemˈpəʊtənsi/", "en": "The property that doing an action twice has the same effect as doing it once.", "vi": "tính chất làm một việc hai lần có tác dụng như làm một lần"},
+    {"w": "back-pressure", "pos": "n", "ipa": "/ˈbæk ˌpreʃə/", "en": "Slowing down incoming work when the next part of the system is full.", "vi": "làm chậm việc đầu vào khi phần phía sau đã quá tải"},
+    {"w": "dead-letter queue", "pos": "n", "ipa": "/ded ˈletə kjuː/", "en": "A separate queue for jobs that failed too many times.", "vi": "hàng đợi riêng cho các job thất bại quá nhiều lần"},
+    {"w": "latency budget", "pos": "n", "ipa": "/ˈleɪtənsi ˈbʌdʒɪt/", "en": "The maximum time allowed for a task, split across its steps.", "vi": "thời gian tối đa cho một tác vụ, chia cho từng bước"},
+    {"w": "observability", "pos": "n", "ipa": "/əbˌzɜːvəˈbɪləti/", "en": "Seeing what a system does from its metrics, logs and traces.", "vi": "khả năng thấy hệ thống đang làm gì qua metric, log và trace"},
+    {"w": "data lineage", "pos": "n", "ipa": "/ˈdeɪtə ˈlɪniɪdʒ/", "en": "A record of where data came from and which steps changed it.", "vi": "bản ghi dữ liệu đến từ đâu và qua những bước nào"},
+    {"w": "provenance", "pos": "n", "ipa": "/ˈprɒvənəns/", "en": "Information about the origin and history of a file.", "vi": "thông tin về nguồn gốc và lịch sử của một file"},
+    {"w": "C2PA", "pos": "n", "ipa": "/ˌsiː tuː piː ˈeɪ/", "en": "An open standard for signed content credentials that show how a file was made.", "vi": "chuẩn mở về thông tin có chữ ký cho biết file được tạo ra thế nào"},
+    {"w": "human-in-the-loop", "pos": "adj", "ipa": "/ˈhjuːmən ɪn ðə luːp/", "en": "Describes a process where a person checks or approves AI output.", "vi": "quy trình có người kiểm tra hoặc duyệt đầu ra của AI"},
+    {"w": "canary release", "pos": "n", "ipa": "/kəˈneəri rɪˈliːs/", "en": "Sending a small share of real traffic to a new version first.", "vi": "cho một phần nhỏ traffic thật đi qua phiên bản mới trước"}
+  ],
+  "questions": [
+    {"q": "Why should the design use a job key made from product ID, step name and model version?",
+     "o": ["It makes the images higher quality.", "It lets the GPU run two jobs at once.", "A retry can find the saved result and skip paying again.", "It replaces the need for human review."],
+     "a": 2,
+     "vi": "Job key giúp bước xử lý idempotent: khi message bị giao lại hoặc worker retry, hệ thống thấy kết quả đã có và không sinh (và trả tiền) thêm lần nữa."},
+    {"q": "A brand uploads 6,000 products at once. What protects the third-party video API?",
+     "o": ["A queue plus a concurrency limit for that provider.", "Calling the API as fast as possible.", "Deleting half of the products.", "Turning off retries completely."],
+     "a": 0,
+     "vi": "Đây là back-pressure: queue hấp thụ đợt tăng đột biến, giới hạn đồng thời theo từng provider giúp không vượt rate limit."},
+    {"q": "What is the safest order for rolling out a new image model?",
+     "o": ["Switch all traffic at once, then watch complaints.", "Canary first, then offline tests.", "Shadow mode only, never real traffic.", "Offline test set, shadow mode, small canary, then full rollout with rollback ready."],
+     "a": 3,
+     "vi": "Đi từ rủi ro thấp đến cao: test offline trên ca khó, chạy shadow không ai thấy, canary 5%, so sánh tỉ lệ từ chối và chi phí rồi mới lên 100%, luôn giữ sẵn rollback."},
+    {"q": "A customer asks why a generated image shows the wrong shoes. What helps most?",
+     "o": ["A bigger GPU.", "Data lineage that records the source photo, prompt, model version and reviewer.", "A longer product description.", "A faster job queue."],
+     "a": 1,
+     "vi": "Lineage lưu nguồn gốc từng asset (ảnh gốc, prompt, model, seed, người duyệt), nên truy được nguyên nhân lỗi nhanh."}
+  ],
+  "interview": [
+    {"q": ["Design a pipeline that creates on-model images for 2,000 products a day. Where do you start?", "Hãy thiết kế pipeline tạo ảnh on-model cho 2.000 sản phẩm mỗi ngày. Bạn bắt đầu từ đâu?"],
+     "a": ["First, I clarify requirements: outputs per product, the deadline, the quality bar and who approves. Then I do rough math, for example 8,000 images at about 10 seconds each is 22 GPU hours, so three or four GPUs for an eight-hour window. Next, I draw the flow: upload to S3, one orchestrated workflow per product, GPU workers behind a queue, third-party APIs behind a gateway, a metadata database and a human review step. After that, I cover idempotency, back-pressure and failure handling. Finally, I talk about cost per product, lineage and how to roll out new models safely.", "Đầu tiên, tôi làm rõ requirement: mỗi sản phẩm cần đầu ra gì, deadline, ngưỡng chất lượng và ai duyệt. Sau đó tôi ước lượng, ví dụ 8.000 ảnh mỗi ảnh khoảng 10 giây là 22 giờ GPU, nên cần ba bốn GPU cho khung tám tiếng. Tiếp theo, tôi vẽ luồng: upload lên S3, mỗi sản phẩm một workflow được điều phối, GPU worker đứng sau queue, API bên thứ ba qua gateway, metadata database và bước người duyệt. Sau đó tôi nói về idempotency, back-pressure và xử lý lỗi. Cuối cùng, tôi bàn về chi phí mỗi sản phẩm, lineage và cách rollout model mới an toàn."]},
+    {"q": ["Would you use Celery or a tool like Temporal for this workflow?", "Bạn sẽ dùng Celery hay một công cụ như Temporal cho workflow này?"],
+     "a": ["It depends on how long and complex the workflow is. Celery is simple and fine for short, independent tasks like resizing an image. But here one product has many steps, some wait hours for human review, and some call slow external APIs. Temporal or Step Functions keep the state of each workflow, handle retries and timers, and show where every product is. So I would start with a durable workflow engine and keep Celery-style queues only for simple background jobs.", "Còn tùy workflow dài và phức tạp đến đâu. Celery đơn giản và ổn cho tác vụ ngắn, độc lập như resize ảnh. Nhưng ở đây một sản phẩm có nhiều bước, có bước chờ người duyệt hàng giờ, có bước gọi API bên ngoài chậm. Temporal hay Step Functions lưu trạng thái từng workflow, lo retry và timer, và cho thấy mỗi sản phẩm đang ở đâu. Vì vậy tôi sẽ bắt đầu với một workflow engine bền vững và chỉ giữ queue kiểu Celery cho các job nền đơn giản."]}
+  ],
+  "ref": [
+    ["Building A Generative AI Platform — Chip Huyen", "https://huyenchip.com/2024/07/25/genai-platform.html"],
+    ["MLOps: Continuous delivery and automation pipelines in machine learning — Google Cloud", "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning"],
+    ["Creative Force platform", "https://www.creativeforce.io/platform"]
+  ],
+  "added": "2026-12-17"
+ }
+]

@@ -1,0 +1,604 @@
+[
+ {
+  "id": "t64",
+  "track": "cf",
+  "level": 2,
+  "title": "Diffusion models explained for product images",
+  "title_vi": "Hiểu diffusion model qua bài toán ảnh sản phẩm",
+  "tldr": [
+   "A diffusion model learns to remove noise step by step, and modern image generators like SDXL and FLUX run this process in a small latent space, guided by a text prompt.",
+   "Diffusion model học cách khử nhiễu từng bước, và các model sinh ảnh hiện đại như SDXL hay FLUX chạy quá trình này trong một latent space nhỏ, được dẫn hướng bởi text prompt."
+  ],
+  "sections": [
+   {
+    "h": [
+     "From static noise to a T-shirt photo",
+     "Từ nhiễu trắng đến ảnh chiếc áo phông"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Imagine a studio that shoots 2,000 products a day.",
+        "Hãy tưởng tượng một studio chụp 2.000 sản phẩm mỗi ngày."
+       ],
+       [
+        "The team wants lifestyle images too, but there is no time for a beach shoot.",
+        "Team muốn có cả ảnh lifestyle, nhưng không có thời gian đi chụp ở bãi biển."
+       ],
+       [
+        "A generative model can create a new scene from one product photo and a short text.",
+        "Một generative model có thể tạo cảnh mới từ một ảnh sản phẩm và một đoạn text ngắn."
+       ],
+       [
+        "Most of these models today are diffusion models.",
+        "Phần lớn các model như vậy hiện nay là diffusion model."
+       ],
+       [
+        "Creative Force's dreem, for example, turns one product image into on-model and lifestyle images.",
+        "Ví dụ, dreem của Creative Force biến một ảnh sản phẩm thành ảnh on-model và ảnh lifestyle."
+       ],
+       [
+        "To build or debug such a system, you need to know what happens inside the model.",
+        "Để xây dựng hay debug một hệ thống như vậy, bạn cần biết bên trong model xảy ra chuyện gì."
+       ],
+       [
+        "This article explains the core ideas without heavy math.",
+        "Bài này giải thích các ý chính mà không cần nhiều toán."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Add noise, then learn to remove it",
+     "Thêm nhiễu, rồi học cách gỡ nhiễu"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Training has two parts.",
+        "Quá trình train có hai phần."
+       ],
+       [
+        "The forward process takes a real photo and adds a little Gaussian noise many times.",
+        "Forward process lấy một ảnh thật và thêm một chút nhiễu Gaussian nhiều lần."
+       ],
+       [
+        "After about 1,000 small steps, the photo becomes pure random noise.",
+        "Sau khoảng 1.000 bước nhỏ, bức ảnh trở thành nhiễu ngẫu nhiên hoàn toàn."
+       ],
+       [
+        "This part needs no learning, because it is just a fixed recipe.",
+        "Phần này không cần học, vì nó chỉ là một công thức cố định."
+       ],
+       [
+        "The reverse process goes the other way, from noise back to a clean image.",
+        "Reverse process đi theo chiều ngược lại, từ nhiễu về ảnh sạch."
+       ],
+       [
+        "We cannot write this direction by hand, so a neural network learns it.",
+        "Ta không thể tự viết công thức cho chiều này, nên một neural network học nó."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "The training task is simple.",
+        "Bài toán khi train khá đơn giản."
+       ],
+       [
+        "We take a photo, add a random amount of noise, and ask the network to predict that noise.",
+        "Ta lấy một ảnh, thêm một lượng nhiễu ngẫu nhiên, rồi bắt network đoán ra phần nhiễu đó."
+       ],
+       [
+        "The loss is the difference between the real noise and the predicted noise.",
+        "Loss là độ chênh giữa nhiễu thật và nhiễu được dự đoán."
+       ],
+       [
+        "This network is called the denoiser.",
+        "Network này được gọi là denoiser."
+       ],
+       [
+        "At generation time, we start from random noise and remove a bit of predicted noise at each step.",
+        "Khi sinh ảnh, ta bắt đầu từ nhiễu ngẫu nhiên và gỡ bớt một ít nhiễu dự đoán ở mỗi bước."
+       ],
+       [
+        "Each step is easy, and many easy steps together make a hard job possible.",
+        "Mỗi bước đều dễ, và nhiều bước dễ cộng lại giúp làm được một việc khó."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: think of a sculptor who removes a little stone at a time.",
+        "Ví von: hãy nghĩ đến một nhà điêu khắc đục bớt từng chút đá một."
+       ],
+       [
+        "Nobody can carve a statue in one cut, but small careful cuts reach the shape.",
+        "Không ai tạc được bức tượng chỉ bằng một nhát, nhưng nhiều nhát nhỏ cẩn thận sẽ ra hình."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Latent diffusion: the three parts of the engine",
+     "Latent diffusion: ba bộ phận của cỗ máy"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Running diffusion on full pixels is slow and uses a lot of memory.",
+        "Chạy diffusion trực tiếp trên pixel rất chậm và tốn nhiều bộ nhớ."
+       ],
+       [
+        "Latent diffusion solves this by working on a compressed version of the image.",
+        "Latent diffusion giải quyết bằng cách làm việc trên một phiên bản nén của ảnh."
+       ],
+       [
+        "Stable Diffusion, SDXL and FLUX all use this idea.",
+        "Stable Diffusion, SDXL và FLUX đều dùng ý tưởng này."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "The VAE encodes an image into a small latent and decodes a latent back into pixels.",
+        "VAE nén ảnh thành một latent nhỏ và giải nén latent trở lại thành pixel."
+       ],
+       [
+        "The denoiser works in latent space; older models use a U-Net, newer ones use a transformer called DiT.",
+        "Denoiser làm việc trong latent space; model cũ dùng U-Net, model mới dùng một transformer gọi là DiT."
+       ],
+       [
+        "The text encoder turns the prompt into embeddings that the denoiser reads through cross-attention.",
+        "Text encoder biến prompt thành embedding để denoiser đọc qua cross-attention."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Here is a concrete number.",
+        "Đây là một con số cụ thể."
+       ],
+       [
+        "The VAE shrinks each side by 8, so a 1,024 × 1,024 image becomes a 128 × 128 latent.",
+        "VAE thu nhỏ mỗi chiều 8 lần, nên ảnh 1.024 × 1.024 thành latent 128 × 128."
+       ],
+       [
+        "That latent has only 4 channels in SDXL, so it is about 48 times smaller than the RGB pixels.",
+        "Latent đó chỉ có 4 kênh ở SDXL, nên nhỏ hơn khoảng 48 lần so với pixel RGB."
+       ],
+       [
+        "SDXL uses a U-Net of about 2.6 billion parameters and two CLIP text encoders.",
+        "SDXL dùng một U-Net khoảng 2,6 tỷ tham số và hai text encoder CLIP."
+       ],
+       [
+        "FLUX.1 uses a 12-billion-parameter transformer with CLIP and T5 text encoders.",
+        "FLUX.1 dùng một transformer 12 tỷ tham số cùng các text encoder CLIP và T5."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "The knobs you will touch every day",
+     "Những núm chỉnh bạn sẽ dùng hằng ngày"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Classifier-free guidance makes the image follow the prompt more closely.",
+        "Classifier-free guidance giúp ảnh bám sát prompt hơn."
+       ],
+       [
+        "During training, the prompt is sometimes dropped, so the model also learns to generate with no prompt.",
+        "Khi train, prompt thỉnh thoảng bị bỏ đi, nên model cũng học sinh ảnh khi không có prompt."
+       ],
+       [
+        "At each step, the pipeline predicts noise twice, with and without the prompt.",
+        "Ở mỗi bước, pipeline dự đoán nhiễu hai lần, có prompt và không có prompt."
+       ],
+       [
+        "It then pushes the result further in the direction of the prompt.",
+        "Sau đó nó đẩy kết quả đi xa hơn theo hướng của prompt."
+       ],
+       [
+        "The guidance scale sets how far it pushes.",
+        "Guidance scale quyết định đẩy xa đến mức nào."
+       ],
+       [
+        "Values around 5 to 8 are common for SDXL, while very high values give burnt colours.",
+        "Giá trị khoảng 5 đến 8 là phổ biến với SDXL, còn giá trị quá cao làm màu bị cháy."
+       ],
+       [
+        "Two passes per step also mean roughly double the compute.",
+        "Hai lượt mỗi bước cũng có nghĩa là tốn gần gấp đôi tính toán."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "The scheduler, also called a sampler, decides how much noise to remove at each step.",
+        "Scheduler, còn gọi là sampler, quyết định gỡ bao nhiêu nhiễu ở mỗi bước."
+       ],
+       [
+        "The model trains with 1,000 noise levels, but good samplers like DPM-Solver++ need only 20 to 30 steps.",
+        "Model được train với 1.000 mức nhiễu, nhưng sampler tốt như DPM-Solver++ chỉ cần 20 đến 30 bước."
+       ],
+       [
+        "Distilled models such as FLUX.1-schnell work in only 1 to 4 steps.",
+        "Các model đã distill như FLUX.1-schnell chỉ cần 1 đến 4 bước."
+       ],
+       [
+        "The seed fixes the starting noise.",
+        "Seed cố định nhiễu ban đầu."
+       ],
+       [
+        "With the same seed, prompt and settings, you get the same image again.",
+        "Với cùng seed, prompt và thiết lập, bạn sẽ nhận lại đúng bức ảnh đó."
+       ],
+       [
+        "Always log the seed, because a client may ask for that exact shot with a small change.",
+        "Luôn ghi lại seed, vì khách hàng có thể muốn đúng bức đó với một chỉnh sửa nhỏ."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "import torch\nfrom diffusers import AutoPipelineForText2Image, DPMSolverMultistepScheduler\n\npipe = AutoPipelineForText2Image.from_pretrained(\n    \"stabilityai/stable-diffusion-xl-base-1.0\",\n    torch_dtype=torch.float16, variant=\"fp16\",\n).to(\"cuda\")\n# swap the sampler: good quality in about 25 steps\npipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)\n\nimage = pipe(\n    prompt=\"studio photo of a white cotton T-shirt on a ghost mannequin, soft light, white background\",\n    negative_prompt=\"blurry, wrinkled, text, watermark\",\n    num_inference_steps=25,     # denoising steps\n    guidance_scale=6.0,         # how strongly to follow the prompt\n    generator=torch.Generator(\"cuda\").manual_seed(42),  # same seed = same image\n    height=1024, width=1024,\n).images[0]\nimage.save(\"tshirt_seed42.png\")",
+      "cap": [
+       "Text-to-image with SDXL in diffusers: a faster sampler, 25 steps, a guidance scale and a fixed seed.",
+       "Sinh ảnh từ text với SDXL trong diffusers: sampler nhanh hơn, 25 bước, guidance scale và seed cố định."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Image-to-image and strength",
+     "Image-to-image và strength"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "In e-commerce, we rarely start from pure noise.",
+        "Trong e-commerce, ta hiếm khi bắt đầu từ nhiễu thuần."
+       ],
+       [
+        "We usually have a real product photo.",
+        "Thường ta đã có sẵn một ảnh sản phẩm thật."
+       ],
+       [
+        "Image-to-image, or img2img, encodes that photo, adds only part of the noise, and denoises from there.",
+        "Image-to-image, hay img2img, nén ảnh đó, chỉ thêm một phần nhiễu, rồi khử nhiễu từ đó."
+       ],
+       [
+        "The strength setting controls how much noise is added.",
+        "Thiết lập strength điều khiển lượng nhiễu được thêm vào."
+       ],
+       [
+        "With strength 0.3, the output stays close to the input.",
+        "Với strength 0.3, ảnh ra vẫn rất giống ảnh vào."
+       ],
+       [
+        "With strength 0.9, the model can change almost everything.",
+        "Với strength 0.9, model có thể thay đổi gần như mọi thứ."
+       ],
+       [
+        "Strength also saves time: 0.6 with 30 steps runs only about 18 real steps.",
+        "Strength còn tiết kiệm thời gian: 0.6 với 30 bước thì chỉ chạy thật khoảng 18 bước."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Speed, memory and what it means for product images",
+     "Tốc độ, bộ nhớ và ý nghĩa với ảnh sản phẩm"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Numbers depend a lot on the GPU, so treat these as rough ranges.",
+        "Con số phụ thuộc nhiều vào GPU, nên hãy coi đây là khoảng ước lượng."
+       ],
+       [
+        "SDXL in FP16 runs comfortably on a GPU with 12 to 16 GB of VRAM.",
+        "SDXL ở FP16 chạy thoải mái trên GPU có 12 đến 16 GB VRAM."
+       ],
+       [
+        "One 1,024-pixel image with 25 to 30 steps takes a few seconds on an A100 or RTX 4090.",
+        "Một ảnh 1.024 pixel với 25 đến 30 bước mất vài giây trên A100 hoặc RTX 4090."
+       ],
+       [
+        "FLUX.1-dev weights alone are about 24 GB in BF16, before the T5 encoder.",
+        "Riêng weight của FLUX.1-dev đã khoảng 24 GB ở BF16, chưa tính T5 encoder."
+       ],
+       [
+        "On a 24 GB card, teams use CPU offloading or FP8 and 4-bit quantization.",
+        "Trên card 24 GB, các team dùng CPU offloading hoặc quantization FP8 và 4-bit."
+       ],
+       [
+        "Licences matter too, because FLUX.1-dev is not free for commercial use, while FLUX.1-schnell is Apache 2.0.",
+        "Licence cũng quan trọng, vì FLUX.1-dev không miễn phí cho mục đích thương mại, còn FLUX.1-schnell là Apache 2.0."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Diffusion is random, so a red dress may come out orange; product pixels need extra control.",
+        "Diffusion có tính ngẫu nhiên, nên váy đỏ có thể ra màu cam; pixel sản phẩm cần được kiểm soát thêm."
+       ],
+       [
+        "Small text and logos are hard, because the VAE loses fine detail.",
+        "Chữ nhỏ và logo rất khó, vì VAE làm mất chi tiết nhỏ."
+       ],
+       [
+        "Cost per image is mostly GPU seconds, so steps and resolution drive the bill.",
+        "Chi phí mỗi ảnh chủ yếu là số giây GPU, nên số bước và độ phân giải quyết định hóa đơn."
+       ],
+       [
+        "Every output should still pass the same QC as a studio photo.",
+        "Mọi ảnh sinh ra vẫn phải qua cùng quy trình QC như ảnh chụp ở studio."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A diffusion model is a denoiser that we run many times.",
+        "Diffusion model là một denoiser mà ta chạy nhiều lần."
+       ],
+       [
+        "Latent diffusion makes it fast by working in a small latent space.",
+        "Latent diffusion làm nó nhanh hơn bằng cách làm việc trong latent space nhỏ."
+       ],
+       [
+        "Prompt, guidance scale, sampler, steps, seed and strength are your main controls.",
+        "Prompt, guidance scale, sampler, số bước, seed và strength là các công cụ điều khiển chính."
+       ],
+       [
+        "The next article shows how to keep the product itself exactly right.",
+        "Bài tiếp theo sẽ chỉ cách giữ cho chính sản phẩm luôn chính xác."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Training adds noise to real images; the model learns to predict and remove that noise.",
+    "Khi train, ta thêm nhiễu vào ảnh thật; model học dự đoán và gỡ phần nhiễu đó."
+   ],
+   [
+    "Latent diffusion has three parts: a VAE, a denoiser (U-Net or DiT) and a text encoder.",
+    "Latent diffusion có ba phần: VAE, denoiser (U-Net hoặc DiT) và text encoder."
+   ],
+   [
+    "Guidance scale trades prompt-following against natural colours and costs two passes per step.",
+    "Guidance scale đánh đổi giữa bám prompt và màu tự nhiên, và tốn hai lượt mỗi bước."
+   ],
+   [
+    "Good samplers need 20-30 steps; the seed makes results repeatable.",
+    "Sampler tốt cần 20-30 bước; seed giúp tái tạo lại kết quả."
+   ],
+   [
+    "In img2img, strength sets how far the output may move from the input photo.",
+    "Trong img2img, strength quyết định ảnh ra được phép khác ảnh vào đến đâu."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "diffusion model",
+    "f": "diffusion models",
+    "pos": "n",
+    "ipa": "/dɪˈfjuːʒn ˈmɒdl/",
+    "en": "A model that creates images by removing noise step by step.",
+    "vi": "model sinh ảnh bằng cách khử nhiễu từng bước"
+   },
+   {
+    "w": "forward process",
+    "pos": "n",
+    "ipa": "/ˈfɔːwəd ˈprəʊses/",
+    "en": "The fixed recipe that slowly turns a real image into noise.",
+    "vi": "quá trình cố định biến dần ảnh thật thành nhiễu"
+   },
+   {
+    "w": "reverse process",
+    "pos": "n",
+    "ipa": "/rɪˈvɜːs ˈprəʊses/",
+    "en": "The learned process that turns noise back into a clean image.",
+    "vi": "quá trình được học để biến nhiễu trở lại thành ảnh sạch"
+   },
+   {
+    "w": "denoiser",
+    "pos": "n",
+    "ipa": "/diːˈnɔɪzə/",
+    "en": "The network that predicts the noise in a noisy image or latent.",
+    "vi": "network dự đoán phần nhiễu trong ảnh hoặc latent bị nhiễu"
+   },
+   {
+    "w": "latent",
+    "pos": "n",
+    "ipa": "/ˈleɪtnt/",
+    "en": "A small compressed form of an image that the model works on.",
+    "vi": "dạng nén nhỏ của ảnh mà model làm việc trên đó"
+   },
+   {
+    "w": "VAE",
+    "pos": "n",
+    "ipa": "/ˌviː eɪ ˈiː/",
+    "en": "Variational autoencoder; it compresses images to latents and back.",
+    "vi": "variational autoencoder; nén ảnh thành latent và giải nén ngược lại"
+   },
+   {
+    "w": "U-Net",
+    "pos": "n",
+    "ipa": "/ˈjuː net/",
+    "en": "A convolutional network shaped like a U, used as the denoiser in Stable Diffusion and SDXL.",
+    "vi": "mạng tích chập hình chữ U, dùng làm denoiser trong Stable Diffusion và SDXL"
+   },
+   {
+    "w": "text encoder",
+    "pos": "n",
+    "ipa": "/tekst ɪnˈkəʊdə/",
+    "en": "A model such as CLIP or T5 that turns the prompt into embeddings.",
+    "vi": "model như CLIP hay T5 biến prompt thành embedding"
+   },
+   {
+    "w": "classifier-free guidance",
+    "pos": "n",
+    "ipa": "/ˈklæsɪfaɪə friː ˈɡaɪdns/",
+    "en": "Mixing predictions with and without the prompt to follow the prompt more strongly.",
+    "vi": "trộn dự đoán có và không có prompt để bám prompt mạnh hơn"
+   },
+   {
+    "w": "guidance scale",
+    "pos": "n",
+    "ipa": "/ˈɡaɪdns skeɪl/",
+    "en": "The number that sets how strongly guidance pushes toward the prompt.",
+    "vi": "con số quyết định guidance đẩy về phía prompt mạnh đến đâu"
+   },
+   {
+    "w": "scheduler",
+    "pos": "n",
+    "ipa": "/ˈʃedjuːlə/",
+    "en": "The algorithm that decides the noise level at each step; also called a sampler.",
+    "vi": "thuật toán quyết định mức nhiễu ở mỗi bước; còn gọi là sampler"
+   },
+   {
+    "w": "seed",
+    "pos": "n",
+    "ipa": "/siːd/",
+    "en": "A number that fixes the random starting noise.",
+    "vi": "con số cố định nhiễu ngẫu nhiên ban đầu"
+   },
+   {
+    "w": "strength",
+    "pos": "n",
+    "ipa": "/streŋθ/",
+    "en": "In img2img, how much noise is added to the input image.",
+    "vi": "trong img2img, lượng nhiễu được thêm vào ảnh đầu vào"
+   }
+  ],
+  "questions": [
+   {
+    "q": "What does the denoiser learn to predict during training?",
+    "o": [
+     "The text prompt that matches the image.",
+     "The noise that was added to the image.",
+     "The final colour of every pixel.",
+     "The best number of steps."
+    ],
+    "a": 1,
+    "vi": "Ta thêm nhiễu ngẫu nhiên vào ảnh và train network đoán đúng phần nhiễu đó; loss là chênh lệch giữa nhiễu thật và nhiễu dự đoán."
+   },
+   {
+    "q": "Why do Stable Diffusion, SDXL and FLUX run diffusion in a latent space?",
+    "o": [
+     "Latents make the text encoder unnecessary.",
+     "Latents always keep logos sharper than pixels.",
+     "It removes the need for a seed.",
+     "The latent is much smaller, so it is faster and uses less memory."
+    ],
+    "a": 3,
+    "vi": "VAE thu nhỏ mỗi chiều 8 lần (1.024 → 128), nên denoiser xử lý ít dữ liệu hơn nhiều; đổi lại chi tiết nhỏ như chữ có thể bị mất."
+   },
+   {
+    "q": "You raise the guidance scale from 6 to 20. What is the most likely result?",
+    "o": [
+     "The image follows the prompt harder but colours may look burnt and unnatural.",
+     "Generation becomes twice as fast.",
+     "The output becomes identical for every seed.",
+     "The model ignores the prompt."
+    ],
+    "a": 0,
+    "vi": "Guidance cao đẩy mạnh về phía prompt; quá cao thì màu bị cháy, ảnh mất tự nhiên. Tốc độ không đổi vì luôn có hai lượt mỗi bước."
+   },
+   {
+    "q": "In img2img with 30 steps, what does strength 0.3 mean?",
+    "o": [
+     "The model runs 90 steps.",
+     "The prompt is ignored.",
+     "Only a little noise is added, so the output stays close to the input photo.",
+     "The seed is reset at every step."
+    ],
+    "a": 2,
+    "vi": "Strength thấp chỉ thêm ít nhiễu và chỉ chạy khoảng 9 bước cuối, nên ảnh ra rất giống ảnh vào."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "Explain how a latent diffusion model generates an image, as if to a product manager.",
+     "Hãy giải thích latent diffusion model sinh ảnh thế nào, như thể nói với một product manager."
+    ],
+    "a": [
+     "First, the text encoder turns the prompt into numbers the model understands. Then we start from random noise in a small compressed space called the latent. A denoiser, a U-Net or a transformer, removes a bit of noise at each step while it reads the prompt. After about 25 steps, the VAE decodes the latent into a full-size image. The seed fixes the starting noise, so we can repeat any image exactly.",
+     "Đầu tiên, text encoder biến prompt thành các con số mà model hiểu. Sau đó ta bắt đầu từ nhiễu ngẫu nhiên trong một không gian nén nhỏ gọi là latent. Một denoiser, là U-Net hoặc transformer, gỡ bớt một chút nhiễu ở mỗi bước trong khi đọc prompt. Sau khoảng 25 bước, VAE giải nén latent thành ảnh kích thước đầy đủ. Seed cố định nhiễu ban đầu, nên ta có thể tái tạo chính xác bất kỳ ảnh nào."
+    ]
+   },
+   {
+    "q": [
+     "Generation takes 12 seconds per image and the studio needs thousands a day. How would you make it faster?",
+     "Mỗi ảnh mất 12 giây mà studio cần hàng nghìn ảnh mỗi ngày. Bạn sẽ làm nhanh hơn thế nào?"
+    ],
+    "a": [
+     "First, I would profile where the time goes: text encoding, denoising steps or VAE decoding. Usually the steps dominate, so I would try a better sampler with fewer steps, or a distilled or LCM-style model, and check quality on a fixed test set. Next, I would use FP16 or BF16, torch.compile and batching on the GPU. If memory is the limit, I would try FP8 quantization before CPU offloading, because offloading is slow. Finally, I would measure cost per approved image, not only seconds per image.",
+     "Đầu tiên, tôi profile xem thời gian tốn ở đâu: encode text, các bước khử nhiễu hay bước decode của VAE. Thường các bước khử nhiễu chiếm nhiều nhất, nên tôi thử sampler tốt hơn với ít bước hơn, hoặc model đã distill hay kiểu LCM, và kiểm tra chất lượng trên một bộ test cố định. Tiếp theo, tôi dùng FP16 hoặc BF16, torch.compile và batching trên GPU. Nếu bộ nhớ là giới hạn, tôi thử quantization FP8 trước khi dùng CPU offloading, vì offloading chậm. Cuối cùng, tôi đo chi phí trên mỗi ảnh được duyệt, chứ không chỉ số giây mỗi ảnh."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "Understanding pipelines, models and schedulers — Hugging Face Diffusers",
+    "https://huggingface.co/docs/diffusers/en/using-diffusers/write_own_pipeline"
+   ],
+   [
+    "What are Diffusion Models? — Lilian Weng",
+    "https://lilianweng.github.io/posts/2021-07-11-diffusion-models/"
+   ]
+  ],
+  "added": "2026-12-17"
+ }
+]

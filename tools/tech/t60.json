@@ -1,0 +1,537 @@
+[
+ {
+  "id": "t60",
+  "track": "cf",
+  "level": 2,
+  "added": "2026-12-17",
+  "title": "dreem: from one product photo to a full content kit",
+  "title_vi": "dreem: từ một ảnh sản phẩm đến cả bộ nội dung",
+  "tldr": [
+   "dreem is Creative Force's generative engine: from one product image it makes product shots, on-model and lifestyle images and short videos, which then go through the same QC and approval as studio photos.",
+   "dreem là engine tạo sinh của Creative Force: từ một ảnh sản phẩm, nó tạo ảnh sản phẩm, ảnh người mẫu, ảnh lifestyle và video ngắn, rồi tất cả đi qua cùng bước QC và duyệt như ảnh studio."
+  ],
+  "sections": [
+   {
+    "h": [
+     "A phone photo of a jacket",
+     "Một bức ảnh chụp áo khoác bằng điện thoại"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A small Shopify brand has a new jacket but no budget for a studio day.",
+        "Một thương hiệu nhỏ trên Shopify có chiếc áo khoác mới nhưng không có ngân sách thuê studio một ngày."
+       ],
+       [
+        "The owner lays it flat on a table and takes one photo with a phone.",
+        "Chủ shop trải phẳng nó trên bàn và chụp một tấm bằng điện thoại."
+       ],
+       [
+        "An hour later, the shop has clean front and back shots on white.",
+        "Một giờ sau, shop đã có ảnh mặt trước và mặt sau sạch sẽ trên nền trắng."
+       ],
+       [
+        "It also has the jacket on three different models, a street lifestyle scene and a short video.",
+        "Shop còn có ảnh chiếc áo trên ba người mẫu khác nhau, một cảnh lifestyle ngoài phố và một video ngắn."
+       ],
+       [
+        "This is the promise of dreem.",
+        "Đây là lời hứa của dreem."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "dreem began as an AI incubator inside Creative Force, backed by the AI team in Vietnam.",
+        "dreem bắt đầu như một vườn ươm AI trong Creative Force, được hậu thuẫn bởi team AI ở Việt Nam."
+       ],
+       [
+        "Today it is the generation engine inside the platform and also a standalone virtual studio at dreem.ai.",
+        "Ngày nay nó là engine tạo sinh bên trong nền tảng, đồng thời là một studio ảo độc lập tại dreem.ai."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "What dreem makes",
+     "dreem tạo ra những gì"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "The input is a single product image, such as a JPG, PNG, WEBP or AVIF file up to 20 MB.",
+        "Đầu vào là một ảnh sản phẩm, như file JPG, PNG, WEBP hoặc AVIF tối đa 20 MB."
+       ],
+       [
+        "It can be a studio photo, a phone photo or a flat lay.",
+        "Đó có thể là ảnh studio, ảnh điện thoại hoặc ảnh flat lay."
+       ],
+       [
+        "A flat lay is a photo of the product lying flat, taken from above.",
+        "Flat lay là ảnh chụp sản phẩm trải phẳng, chụp từ trên xuống."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Product shots show the item alone, front and back, on a clean background.",
+        "Ảnh sản phẩm thể hiện riêng món đồ, mặt trước và sau, trên nền sạch."
+       ],
+       [
+        "On-model images show the item worn by a virtual model.",
+        "Ảnh on-model thể hiện món đồ được một người mẫu ảo mặc."
+       ],
+       [
+        "Lifestyle images place the product in a real-looking scene, like a café or a beach.",
+        "Ảnh lifestyle đặt sản phẩm vào một khung cảnh trông như thật, như quán cà phê hay bãi biển."
+       ],
+       [
+        "Short videos for product pages bring the item to life with movement.",
+        "Video ngắn cho trang sản phẩm làm món đồ sống động bằng chuyển động."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Together these outputs form a content kit for one product.",
+        "Gộp lại, các đầu ra này tạo thành một content kit cho một sản phẩm."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Virtual models and art direction in plain words",
+     "Người mẫu ảo và chỉ đạo nghệ thuật bằng lời thường"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "dreem offers more than 400 pre-approved virtual models.",
+        "dreem cung cấp hơn 400 người mẫu ảo đã được duyệt sẵn."
+       ],
+       [
+        "A virtual model is a person created by AI, not a real person in a studio.",
+        "Người mẫu ảo là người do AI tạo ra, không phải người thật trong studio."
+       ],
+       [
+        "Brands can also use a digital twin, which is an AI copy of a real model they work with.",
+        "Thương hiệu cũng có thể dùng digital twin, tức bản sao AI của một người mẫu thật họ đang hợp tác."
+       ],
+       [
+        "The same face and body then appear across the whole season.",
+        "Nhờ đó cùng một khuôn mặt và vóc dáng xuất hiện xuyên suốt cả mùa."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Users describe the result in plain language instead of drawing masks or writing code.",
+        "Người dùng mô tả kết quả bằng lời thường thay vì vẽ mask hay viết code."
+       ],
+       [
+        "For example, they can ask for soft morning light, a grey studio wall and the jacket in navy.",
+        "Ví dụ, họ có thể yêu cầu ánh sáng buổi sáng dịu, tường studio xám và chiếc áo màu xanh navy."
+       ],
+       [
+        "This is art direction: choices about lighting, background, pose, colourway and mood.",
+        "Đó là art direction: các lựa chọn về ánh sáng, phông nền, tư thế, phối màu và cảm xúc."
+       ],
+       [
+        "Styles such as relaxed, casual or formal give quick starting points.",
+        "Các phong cách như relaxed, casual hay formal giúp bắt đầu nhanh."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: dreem is like a photo studio that lives inside a computer.",
+        "Ví von: dreem giống một studio chụp ảnh nằm trong máy tính."
+       ],
+       [
+        "You are the art director, and the models are the photographer, the set and the cast.",
+        "Bạn là art director, còn các model AI là thợ chụp, set chụp và dàn người mẫu."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "What kinds of models make this possible",
+     "Những loại model nào làm được điều này"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Creative Force does not publish its internal design, so here we only describe the general model families.",
+        "Creative Force không công bố thiết kế nội bộ, nên ở đây ta chỉ mô tả các họ model nói chung."
+       ],
+       [
+        "Diffusion models create images by starting from noise and removing it step by step.",
+        "Diffusion model tạo ảnh bằng cách bắt đầu từ nhiễu và khử nhiễu từng bước."
+       ],
+       [
+        "A text prompt and a reference image guide each step, so the output matches the request.",
+        "Một prompt văn bản và một ảnh tham chiếu dẫn dắt từng bước, để đầu ra khớp với yêu cầu."
+       ],
+       [
+        "The hard part is keeping the product exact, like a sneaker logo or the true red of a dress.",
+        "Phần khó là giữ sản phẩm chính xác, như logo trên giày sneaker hay đúng sắc đỏ của chiếc váy."
+       ],
+       [
+        "A system like this could use the product photo as a strong condition and paste back real pixels where needed.",
+        "Một hệ thống như vậy có thể dùng ảnh sản phẩm làm điều kiện mạnh và dán lại pixel thật ở chỗ cần."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "A VLM, or vision-language model, reads an image and answers in text.",
+        "VLM, hay vision-language model, đọc ảnh và trả lời bằng văn bản."
+       ],
+       [
+        "It can describe the garment, write prompts or check whether an output follows the brief.",
+        "Nó có thể mô tả món đồ, viết prompt hoặc kiểm tra đầu ra có theo đúng brief không."
+       ],
+       [
+        "Image-to-video models turn a still image into a short clip.",
+        "Model image-to-video biến một ảnh tĩnh thành một clip ngắn."
+       ],
+       [
+        "dreem connects to Google Veo 3.1 and Kling 3 for this step.",
+        "dreem kết nối với Google Veo 3.1 và Kling 3 cho bước này."
+       ],
+       [
+        "Engineers often prototype such pipelines with Hugging Face diffusers, PyTorch or ComfyUI.",
+        "Kỹ sư thường dựng thử những pipeline như vậy bằng Hugging Face diffusers, PyTorch hoặc ComfyUI."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Still checked by people",
+     "Vẫn được con người kiểm tra"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Generated images are not published straight away.",
+        "Ảnh tạo bằng AI không được đăng ngay."
+       ],
+       [
+        "They go through the same QC and approval steps as studio photos.",
+        "Chúng đi qua cùng các bước QC và duyệt như ảnh studio."
+       ],
+       [
+        "QC, or quality control, catches extra fingers, a wrong zip, a changed print or a colour shift.",
+        "QC, tức kiểm soát chất lượng, bắt các lỗi như thừa ngón tay, sai khoá kéo, đổi hoạ tiết hay lệch màu."
+       ],
+       [
+        "A shopper who gets a different product from the photo will return it.",
+        "Người mua nhận món hàng khác với ảnh sẽ trả lại."
+       ],
+       [
+        "The platform also supports C2PA provenance, a signed record that says how an image was made.",
+        "Nền tảng cũng hỗ trợ C2PA provenance, một bản ghi có chữ ký cho biết ảnh được tạo ra thế nào."
+       ],
+       [
+        "This helps brands be open about AI content and fits the direction of the EU AI Act.",
+        "Điều này giúp thương hiệu minh bạch về nội dung AI và phù hợp với định hướng của EU AI Act."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Benefits and real concerns",
+     "Lợi ích và những mối lo thật sự"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Cost and speed: a content kit takes minutes, not a full studio day.",
+        "Chi phí và tốc độ: một content kit mất vài phút chứ không phải cả ngày studio."
+       ],
+       [
+        "Diversity: brands can show more body types and skin tones.",
+        "Đa dạng: thương hiệu có thể thể hiện nhiều vóc dáng và màu da hơn."
+       ],
+       [
+        "Local variants: each market can get its own models and scenes.",
+        "Biến thể theo thị trường: mỗi thị trường có thể có người mẫu và bối cảnh riêng."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Jobs: real models, photographers and stylists may get less work.",
+        "Việc làm: người mẫu thật, thợ chụp và stylist có thể ít việc hơn."
+       ],
+       [
+        "Disclosure: shoppers may want to know when a photo is AI-generated.",
+        "Công khai: người mua có thể muốn biết khi nào ảnh do AI tạo."
+       ],
+       [
+        "Copyright: in the US, purely AI-made images may not get copyright without human authorship.",
+        "Bản quyền: ở Mỹ, ảnh hoàn toàn do AI tạo có thể không được bảo hộ nếu thiếu yếu tố tác giả là con người."
+       ],
+       [
+        "Likeness consent: a digital twin needs clear permission and payment terms from the real person.",
+        "Đồng ý về hình ảnh: digital twin cần sự cho phép và điều khoản trả tiền rõ ràng từ người thật."
+       ],
+       [
+        "Fake diversity: showing diverse virtual models is not the same as hiring diverse people.",
+        "Đa dạng giả: hiển thị người mẫu ảo đa dạng không giống với việc thuê người đa dạng thật."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "A good AI engineer on this product keeps both lists in mind.",
+        "Một AI engineer giỏi trên sản phẩm này luôn ghi nhớ cả hai danh sách."
+       ],
+       [
+        "Product accuracy, consent and clear labels are part of the engineering work, not extra tasks.",
+        "Độ chính xác sản phẩm, sự đồng ý và gắn nhãn rõ ràng là một phần công việc kỹ thuật, không phải việc thêm."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "dreem turns one product image, even a phone photo or flat lay, into a content kit of shots, on-model, lifestyle and video.",
+    "dreem biến một ảnh sản phẩm, kể cả ảnh điện thoại hay flat lay, thành content kit gồm ảnh sản phẩm, người mẫu, lifestyle và video."
+   ],
+   [
+    "Virtual models, digital twins and plain-language art direction replace much of a studio day.",
+    "Người mẫu ảo, digital twin và art direction bằng lời thường thay thế phần lớn một ngày studio."
+   ],
+   [
+    "Diffusion models, VLMs and image-to-video models are the main families behind such tools.",
+    "Diffusion model, VLM và model image-to-video là các họ model chính đứng sau những công cụ như vậy."
+   ],
+   [
+    "Generated output still goes through QC and approval, and C2PA records how it was made.",
+    "Đầu ra AI vẫn qua QC và duyệt, và C2PA ghi lại cách nó được tạo."
+   ],
+   [
+    "Consent, disclosure, copyright and jobs are real concerns that engineers must take seriously.",
+    "Sự đồng ý, công khai, bản quyền và việc làm là những mối lo thật mà kỹ sư phải nghiêm túc xem xét."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "flat lay",
+    "pos": "n",
+    "ipa": "/flæt leɪ/",
+    "en": "A photo of a product lying flat, taken from directly above.",
+    "vi": "ảnh sản phẩm trải phẳng chụp thẳng từ trên xuống"
+   },
+   {
+    "w": "content kit",
+    "pos": "n",
+    "ipa": "/ˈkɒntent kɪt/",
+    "en": "A full set of images and videos for one product.",
+    "vi": "trọn bộ ảnh và video cho một sản phẩm"
+   },
+   {
+    "w": "virtual model",
+    "f": "virtual models",
+    "pos": "n",
+    "ipa": "/ˈvɜːtʃuəl ˈmɒdl/",
+    "en": "A person created by AI to wear products in images.",
+    "vi": "người mẫu do AI tạo để mặc sản phẩm trong ảnh"
+   },
+   {
+    "w": "digital twin",
+    "pos": "n",
+    "ipa": "/ˈdɪdʒɪtl twɪn/",
+    "en": "An AI copy of a real person's look, used with their permission.",
+    "vi": "bản sao AI ngoại hình của người thật, dùng khi có sự cho phép"
+   },
+   {
+    "w": "art direction",
+    "pos": "n",
+    "ipa": "/ɑːt dəˈrekʃn/",
+    "en": "Creative choices about light, background, pose and mood.",
+    "vi": "các lựa chọn sáng tạo về ánh sáng, phông nền, tư thế và cảm xúc"
+   },
+   {
+    "w": "diffusion model",
+    "f": "Diffusion models",
+    "pos": "n",
+    "ipa": "/dɪˈfjuːʒn ˈmɒdl/",
+    "en": "A generative model that makes images by removing noise step by step.",
+    "vi": "model tạo sinh tạo ảnh bằng cách khử nhiễu từng bước"
+   },
+   {
+    "w": "VLM",
+    "pos": "n",
+    "ipa": "/ˌviː el ˈem/",
+    "en": "Vision-language model: a model that reads images and answers in text.",
+    "vi": "model đọc ảnh và trả lời bằng văn bản"
+   },
+   {
+    "w": "image-to-video",
+    "pos": "adj",
+    "ipa": "/ˈɪmɪdʒ tə ˈvɪdiəʊ/",
+    "en": "Describes models that turn a still image into a short video clip.",
+    "vi": "chỉ các model biến ảnh tĩnh thành clip video ngắn"
+   },
+   {
+    "w": "QC",
+    "pos": "n",
+    "ipa": "/ˌkjuː ˈsiː/",
+    "en": "Quality control: checking output for errors before it is used.",
+    "vi": "kiểm soát chất lượng trước khi dùng"
+   },
+   {
+    "w": "C2PA",
+    "pos": "n",
+    "ipa": "/ˌsiː tuː piː ˈeɪ/",
+    "en": "An open standard for signed records that show how media was created.",
+    "vi": "chuẩn mở ghi lại có chữ ký cách một file media được tạo ra"
+   },
+   {
+    "w": "provenance",
+    "pos": "n",
+    "ipa": "/ˈprɒvənəns/",
+    "en": "The history of where a file came from and how it was made.",
+    "vi": "nguồn gốc và lịch sử tạo ra một file"
+   },
+   {
+    "w": "disclosure",
+    "pos": "n",
+    "ipa": "/dɪsˈkləʊʒə/",
+    "en": "Telling people openly that content was made with AI.",
+    "vi": "việc công khai rằng nội dung được tạo bằng AI"
+   },
+   {
+    "w": "likeness",
+    "pos": "n",
+    "ipa": "/ˈlaɪknəs/",
+    "en": "A person's face, body and look, which they have rights over.",
+    "vi": "khuôn mặt, vóc dáng, ngoại hình của một người mà họ có quyền với nó"
+   }
+  ],
+  "questions": [
+   {
+    "q": "A brand only has a phone photo of a jacket lying on a table. Can it use dreem?",
+    "o": [
+     "No, dreem needs RAW files from a studio camera.",
+     "No, dreem only works with ghost-mannequin images.",
+     "Yes, dreem accepts a single image such as a phone photo or flat lay.",
+     "Yes, but only if the file is larger than 20 MB."
+    ],
+    "a": 2,
+    "vi": "dreem nhận một ảnh duy nhất, kể cả ảnh điện thoại hay flat lay, định dạng JPG/PNG/WEBP/AVIF tối đa 20 MB."
+   },
+   {
+    "q": "Why must generated images still go through QC and approval?",
+    "o": [
+     "Because the model can change product details like a logo, a zip or a colour, and shoppers would get a different item.",
+     "Because generated images are always lower resolution.",
+     "Because the law bans publishing AI images without a photographer.",
+     "Because QC makes the images load faster."
+    ],
+    "a": 0,
+    "vi": "Model tạo sinh có thể làm sai chi tiết sản phẩm; ảnh không đúng thực tế dẫn tới trả hàng, nên vẫn cần QC như ảnh studio."
+   },
+   {
+    "q": "What does a diffusion model do?",
+    "o": [
+     "It reads an image and writes a caption.",
+     "It compresses video for the web.",
+     "It stores the history of an image.",
+     "It creates an image by removing noise step by step, guided by a prompt or reference image."
+    ],
+    "a": 3,
+    "vi": "Diffusion model bắt đầu từ nhiễu rồi khử dần, có prompt/ảnh tham chiếu dẫn dắt; đọc ảnh viết chữ là việc của VLM, lịch sử ảnh là C2PA."
+   },
+   {
+    "q": "Which concern is most directly linked to using a digital twin of a real model?",
+    "o": [
+     "File size limits.",
+     "Likeness consent and fair payment for the real person.",
+     "Background colour accuracy.",
+     "The speed of image-to-video models."
+    ],
+    "a": 1,
+    "vi": "Digital twin dùng ngoại hình của người thật, nên cần sự đồng ý rõ ràng và điều khoản trả tiền công bằng."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "How would you keep a product exact when generating on-model images?",
+     "Bạn sẽ giữ sản phẩm chính xác thế nào khi tạo ảnh on-model?"
+    ],
+    "a": [
+     "First, I would treat the product image as the ground truth, not just a hint. I would condition the model strongly on it, and where possible paste back the real product pixels after generation. Then I would add automatic checks: colour difference against the original in a colour space like Lab, logo and print matching, and a VLM that compares key details like zips and buttons. Finally, I would measure the failure rate on a fixed test set of hard products, such as patterned dresses and sneakers with logos, and keep human approval as the last gate.",
+     "Đầu tiên, tôi coi ảnh sản phẩm là sự thật gốc, không chỉ là gợi ý. Tôi sẽ cho model bám mạnh vào ảnh đó, và khi có thể thì dán lại pixel sản phẩm thật sau khi tạo. Sau đó tôi thêm kiểm tra tự động: độ lệch màu so với ảnh gốc trong không gian màu như Lab, so khớp logo và hoạ tiết, và một VLM so sánh các chi tiết chính như khoá kéo, cúc áo. Cuối cùng, tôi đo tỉ lệ lỗi trên một bộ test cố định gồm các sản phẩm khó, như váy có hoạ tiết và giày có logo, và giữ bước duyệt của con người là chốt cuối."
+    ]
+   },
+   {
+    "q": [
+     "A customer worries that AI models will replace their real models. How would you answer?",
+     "Một khách hàng lo người mẫu AI sẽ thay thế người mẫu thật của họ. Bạn trả lời thế nào?"
+    ],
+    "a": [
+     "I would be honest that some studio work will change. Then I would explain that the best use is often to extend real shoots, not replace them. For example, a brand can shoot hero images with real models and use digital twins, with clear consent and payment, for colour variants and local markets. I would also point to disclosure and C2PA provenance, so the brand can be open with shoppers. The goal is more content at the same quality, with people still in control of the creative decisions.",
+     "Tôi sẽ thành thật rằng một phần công việc studio sẽ thay đổi. Sau đó tôi giải thích rằng cách dùng tốt nhất thường là mở rộng buổi chụp thật, không phải thay thế. Ví dụ, thương hiệu có thể chụp ảnh chính với người mẫu thật và dùng digital twin, với sự đồng ý và trả tiền rõ ràng, cho các biến thể màu và thị trường địa phương. Tôi cũng nhắc tới việc công khai và C2PA provenance, để thương hiệu minh bạch với người mua. Mục tiêu là nhiều nội dung hơn với cùng chất lượng, và con người vẫn kiểm soát các quyết định sáng tạo."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "dreem — AI virtual studio for e-commerce",
+    "https://dreem.ai/"
+   ],
+   [
+    "Creative Force Platform — Creative Force",
+    "https://www.creativeforce.io/platform"
+   ],
+   [
+    "Virtual models and the future of e-commerce content creation — Creative Force blog",
+    "https://www.creativeforce.io/blog/virtual-models-future-ecommerce-content-creation"
+   ]
+  ]
+ }
+]

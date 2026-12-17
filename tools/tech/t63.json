@@ -1,0 +1,573 @@
+[
+ {
+  "id": "t63",
+  "track": "cf",
+  "level": 2,
+  "title": "Building on third-party AI models: vendors, data and governance",
+  "title_vi": "Xây sản phẩm trên model AI của bên thứ ba: nhà cung cấp, dữ liệu và quản trị",
+  "tldr": [
+   "Creative Force uses partner models from Anthropic, OpenAI, Google and others, so a senior AI engineer must compare vendors on real data, hide them behind a provider layer with fallbacks, track cost, protect customer data and mark AI content with C2PA.",
+   "Creative Force dùng model của các đối tác như Anthropic, OpenAI, Google và nhiều bên khác, nên một senior AI engineer phải so sánh nhà cung cấp trên dữ liệu thật, giấu họ sau một lớp provider có fallback, theo dõi chi phí, bảo vệ dữ liệu khách hàng và đánh dấu nội dung AI bằng C2PA."
+  ],
+  "sections": [
+   {
+    "h": [
+     "One product, four vendors",
+     "Một sản phẩm, bốn nhà cung cấp"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A brand uploads a photo of a red dress and its care label.",
+        "Một thương hiệu tải lên ảnh một chiếc váy đỏ và nhãn hướng dẫn giặt của nó."
+       ],
+       [
+        "Within minutes, the platform writes a product description, adds tags and reads the label.",
+        "Chỉ vài phút sau, nền tảng viết mô tả sản phẩm, gắn tag và đọc nhãn."
+       ],
+       [
+        "Later, it can even turn the photo into a short video.",
+        "Sau đó, nó còn có thể biến ảnh thành một đoạn video ngắn."
+       ],
+       [
+        "Behind these features, there is not one model but several vendors.",
+        "Đằng sau các tính năng này không phải một model mà là nhiều nhà cung cấp."
+       ],
+       [
+        "No single model is the best choice for every one of these tasks.",
+        "Không có model nào là lựa chọn tốt nhất cho tất cả các tác vụ này."
+       ],
+       [
+        "So the platform builds on partner models and adds workflow, data and rules around them.",
+        "Vì vậy nền tảng xây trên model của đối tác và thêm workflow, dữ liệu và quy tắc xung quanh."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Who does what at Creative Force",
+     "Ai làm gì ở Creative Force"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "The help centre lists the AI partners and what each one is used for.",
+        "Help centre liệt kê các đối tác AI và việc mỗi bên được dùng."
+       ],
+       [
+        "Retention means how many days the vendor keeps the data it receives.",
+        "Retention là số ngày nhà cung cấp giữ lại dữ liệu mà họ nhận."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Anthropic Claude Sonnet models handle AI Copywriting and Product Tagging, with data in the US and 7-day retention.",
+        "Các model Claude Sonnet của Anthropic lo AI Copywriting và Product Tagging, dữ liệu ở Mỹ, giữ 7 ngày."
+       ],
+       [
+        "OpenAI models such as o4-mini and GPT-4o handle copywriting and Label Recognition, with 30-day retention.",
+        "Các model OpenAI như o4-mini và GPT-4o lo copywriting và Label Recognition, giữ 30 ngày."
+       ],
+       [
+        "Google Gemini models handle Label Recognition and image-to-video, also with 30-day retention.",
+        "Các model Google Gemini lo Label Recognition và image-to-video, cũng giữ 30 ngày."
+       ],
+       [
+        "Kling models, listed under Amazon, handle image-to-video, with data in Singapore.",
+        "Các model Kling, được liệt kê dưới Amazon, lo image-to-video, dữ liệu ở Singapore."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "For every partner, the page says customer data is not used for training.",
+        "Với mọi đối tác, trang này ghi rằng dữ liệu khách hàng không được dùng để train."
+       ],
+       [
+        "It also says customers own both their input and output data.",
+        "Trang cũng ghi rằng khách hàng sở hữu cả dữ liệu đầu vào lẫn đầu ra."
+       ],
+       [
+        "The dreem engine also connects to video models like Veo 3.1 and Kling 3.",
+        "Engine dreem cũng kết nối với các model video như Veo 3.1 và Kling 3."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Build or buy, and how to compare vendors",
+     "Tự xây hay đi mua, và so sánh nhà cung cấp thế nào"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Build vs buy is the first question for every AI feature.",
+        "Build vs buy là câu hỏi đầu tiên cho mọi tính năng AI."
+       ],
+       [
+        "Buying an API is fast and gives you the best general models.",
+        "Mua API thì nhanh và có ngay những model tổng quát tốt nhất."
+       ],
+       [
+        "Building or fine-tuning your own model makes sense when the task is narrow and the volume is huge.",
+        "Tự xây hoặc fine-tune model riêng hợp lý khi bài toán hẹp và khối lượng rất lớn."
+       ],
+       [
+        "For millions of images, a small 'ghost mannequin or on-model' classifier could be cheaper than a big API.",
+        "Với hàng triệu ảnh, một classifier nhỏ phân biệt 'ghost mannequin hay on-model' có thể rẻ hơn một API lớn."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "When you compare vendors, do not trust public leaderboards alone.",
+        "Khi so sánh nhà cung cấp, đừng chỉ tin vào bảng xếp hạng công khai."
+       ],
+       [
+        "Build your own eval set, a fixed list of real inputs with expected outputs.",
+        "Hãy tự xây eval set, một danh sách cố định gồm đầu vào thật và đầu ra mong đợi."
+       ],
+       [
+        "For label recognition, that could be 300 label photos, including blurry and non-English ones.",
+        "Với label recognition, đó có thể là 300 ảnh nhãn, gồm cả ảnh mờ và nhãn không phải tiếng Anh."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Quality: the score on your own eval set, not on a benchmark.",
+        "Chất lượng: điểm trên eval set của bạn, không phải trên benchmark."
+       ],
+       [
+        "Latency: how long a user waits, measured at the 95th percentile.",
+        "Latency: người dùng phải chờ bao lâu, đo ở phân vị thứ 95."
+       ],
+       [
+        "Cost per request: for example, $0.004 per image means $8 a day at 2,000 products.",
+        "Chi phí mỗi request: ví dụ 0,004 đô mỗi ảnh nghĩa là 8 đô mỗi ngày với 2.000 sản phẩm."
+       ],
+       [
+        "Data terms: retention days, training use and the region where data is processed.",
+        "Điều khoản dữ liệu: số ngày lưu, có dùng để train không và khu vực xử lý dữ liệu."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "A provider layer with fallbacks",
+     "Một lớp provider có fallback"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Vendors change prices, retire models and sometimes go down.",
+        "Nhà cung cấp đổi giá, khai tử model và đôi khi bị sập."
+       ],
+       [
+        "So your product code should not call a vendor SDK directly in fifty places.",
+        "Vì vậy code sản phẩm không nên gọi thẳng SDK của nhà cung cấp ở năm mươi chỗ."
+       ],
+       [
+        "One common design is a provider abstraction, a small interface that every vendor adapter follows.",
+        "Một thiết kế phổ biến là provider abstraction, một interface nhỏ mà mọi adapter của nhà cung cấp đều tuân theo."
+       ],
+       [
+        "Each call gets a timeout, a few retries with backoff, and a fallback to a second provider.",
+        "Mỗi lần gọi có timeout, vài lần retry với backoff, và fallback sang nhà cung cấp thứ hai."
+       ],
+       [
+        "Every call also logs the model name, tokens, latency and cost.",
+        "Mỗi lần gọi cũng log tên model, số token, latency và chi phí."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "import time\nfrom typing import Protocol\n\nclass CopyModel(Protocol):\n    name: str\n    def write(self, prompt: str, timeout: float) -> str: ...\n\ndef write_with_fallback(providers: list[CopyModel], prompt: str, retries: int = 2) -> str:\n    errors = []\n    for model in providers:                      # primary first, then backups\n        for attempt in range(retries):\n            try:\n                start = time.monotonic()\n                text = model.write(prompt, timeout=20)\n                log_usage(model.name, time.monotonic() - start)  # latency + cost\n                return text\n            except (TimeoutError, ConnectionError) as err:\n                errors.append((model.name, repr(err)))\n                time.sleep(2 ** attempt)         # back off before retrying\n    raise RuntimeError(f\"all providers failed: {errors}\")",
+      "cap": [
+       "A generic sketch, not Creative Force code: try each provider in order, retry short failures, and log cost.",
+       "Bản phác thảo chung, không phải code của Creative Force: thử lần lượt từng provider, retry lỗi tạm thời và log chi phí."
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: a provider layer is like a power socket with an adapter.",
+        "Ví von: lớp provider giống ổ điện có bộ chuyển đổi."
+       ],
+       [
+        "Your devices do not care which power company sends the electricity.",
+        "Thiết bị của bạn không quan tâm công ty điện nào cấp điện."
+       ],
+       [
+        "A fallback is the backup generator that starts when the main line fails.",
+        "Fallback là máy phát dự phòng tự chạy khi đường điện chính mất."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Be careful with fallbacks, because a backup model may write in a different style.",
+        "Hãy cẩn thận với fallback, vì model dự phòng có thể viết theo phong cách khác."
+       ],
+       [
+        "Run your eval set on the backup too, and check it against the brand's style guide.",
+        "Hãy chạy eval set trên cả model dự phòng, và đối chiếu với style guide của thương hiệu."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Customer data and governance",
+     "Dữ liệu khách hàng và quản trị"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Customers send unreleased products, so their images are sensitive.",
+        "Khách hàng gửi sản phẩm chưa ra mắt, nên ảnh của họ rất nhạy cảm."
+       ],
+       [
+        "Creative Force has SOC 2 Type II, an audit that checks security controls over a period of time.",
+        "Creative Force có SOC 2 Type II, một cuộc audit kiểm tra các biện pháp bảo mật trong một khoảng thời gian."
+       ],
+       [
+        "GDPR is the European law on personal data, and it matters for faces of real models.",
+        "GDPR là luật châu Âu về dữ liệu cá nhân, và nó quan trọng với khuôn mặt của người mẫu thật."
+       ],
+       [
+        "A good engineer sends only the data a task needs, like a crop of the label.",
+        "Kỹ sư giỏi chỉ gửi đúng dữ liệu tác vụ cần, như ảnh cắt riêng phần nhãn."
+       ],
+       [
+        "Keep a vendor register that lists each model, its region, retention and owner.",
+        "Hãy giữ một danh sách nhà cung cấp ghi rõ từng model, khu vực, thời gian lưu và người phụ trách."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Marking AI content with C2PA",
+     "Đánh dấu nội dung AI bằng C2PA"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Shoppers and regulators want to know when an image was made by AI.",
+        "Người mua sắm và cơ quan quản lý muốn biết khi nào một ảnh do AI tạo ra."
+       ],
+       [
+        "C2PA is an open standard for recording where digital content came from and how it was edited.",
+        "C2PA là một chuẩn mở để ghi lại nội dung số đến từ đâu và đã được chỉnh sửa thế nào."
+       ],
+       [
+        "Its records are called Content Credentials, and they work like a nutrition label for media.",
+        "Các bản ghi của nó gọi là Content Credentials, và hoạt động như nhãn dinh dưỡng cho media."
+       ],
+       [
+        "A credential holds statements called assertions, and it is signed with a certificate.",
+        "Một credential chứa các tuyên bố gọi là assertion, và được ký bằng một chứng chỉ."
+       ],
+       [
+        "Hashes bind it to the file, so any change to the image or the record breaks the match.",
+        "Hash gắn nó với file, nên mọi thay đổi trên ảnh hay bản ghi đều làm mất khớp."
+       ],
+       [
+        "An AI-generated image is marked with the source type trainedAlgorithmicMedia.",
+        "Ảnh do AI tạo được đánh dấu bằng source type trainedAlgorithmicMedia."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "C2PA does not say whether an image is true; it only shows that the record is intact.",
+        "C2PA không nói ảnh có đúng sự thật hay không; nó chỉ cho thấy bản ghi còn nguyên vẹn."
+       ],
+       [
+        "Metadata can also be stripped, so invisible watermarks can help find the record again.",
+        "Metadata cũng có thể bị xoá, nên watermark vô hình giúp tìm lại bản ghi."
+       ],
+       [
+        "The EU AI Act adds transparency rules that ask for AI-generated images to be marked in a machine-readable way.",
+        "EU AI Act bổ sung quy định minh bạch, yêu cầu ảnh do AI tạo được đánh dấu theo cách máy đọc được."
+       ],
+       [
+        "Creative Force says its C2PA provenance is aligned with these rules.",
+        "Creative Force cho biết provenance C2PA của họ phù hợp với các quy định này."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Building on third-party models is not just calling an API.",
+        "Xây trên model của bên thứ ba không chỉ là gọi một API."
+       ],
+       [
+        "You choose vendors with your own data, hide them behind a clean interface and plan for failure.",
+        "Bạn chọn nhà cung cấp bằng dữ liệu của mình, giấu họ sau một interface gọn và tính trước tình huống lỗi."
+       ],
+       [
+        "You also protect customer data and label AI output honestly.",
+        "Bạn cũng bảo vệ dữ liệu khách hàng và ghi nhãn đầu ra AI một cách trung thực."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Creative Force uses several partner models, each for specific features, with clear retention and no training use.",
+    "Creative Force dùng nhiều model đối tác, mỗi model cho tính năng riêng, với thời gian lưu rõ ràng và không dùng để train."
+   ],
+   [
+    "Compare vendors on your own eval set, latency, cost per request and data terms.",
+    "So sánh nhà cung cấp trên eval set của bạn, latency, chi phí mỗi request và điều khoản dữ liệu."
+   ],
+   [
+    "Put vendors behind a provider abstraction with timeouts, retries, fallbacks and cost logs.",
+    "Đặt nhà cung cấp sau provider abstraction có timeout, retry, fallback và log chi phí."
+   ],
+   [
+    "Send only the data a task needs and keep a vendor register.",
+    "Chỉ gửi dữ liệu tác vụ cần và giữ danh sách nhà cung cấp."
+   ],
+   [
+    "C2PA Content Credentials record provenance and mark AI-generated media, but they do not prove truth.",
+    "Content Credentials của C2PA ghi lại nguồn gốc và đánh dấu media do AI tạo, nhưng không chứng minh sự thật."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "build vs buy",
+    "pos": "n",
+    "ipa": "/bɪld vɜːsəs baɪ/",
+    "en": "The choice between making your own model or using a vendor's API.",
+    "vi": "lựa chọn giữa tự làm model hay dùng API của nhà cung cấp"
+   },
+   {
+    "w": "vendor",
+    "pos": "n",
+    "ipa": "/ˈvendə/",
+    "en": "A company that sells a product or service, here an AI model API.",
+    "vi": "công ty bán sản phẩm hay dịch vụ, ở đây là API model AI",
+    "f": "vendors"
+   },
+   {
+    "w": "retention",
+    "pos": "n",
+    "ipa": "/rɪˈtenʃn/",
+    "en": "How long a vendor keeps the data it receives.",
+    "vi": "thời gian nhà cung cấp giữ dữ liệu nhận được"
+   },
+   {
+    "w": "eval set",
+    "pos": "n",
+    "ipa": "/ɪˈvæl set/",
+    "en": "A fixed list of real inputs and expected outputs used to score models.",
+    "vi": "danh sách cố định đầu vào thật và đầu ra mong đợi để chấm điểm model"
+   },
+   {
+    "w": "latency",
+    "pos": "n",
+    "ipa": "/ˈleɪtənsi/",
+    "en": "The time between a request and its answer.",
+    "vi": "thời gian từ lúc gửi request đến lúc có trả lời"
+   },
+   {
+    "w": "provider abstraction",
+    "pos": "n",
+    "ipa": "/prəˈvaɪdə æbˈstrækʃn/",
+    "en": "A shared interface that hides which AI vendor is used.",
+    "vi": "interface chung che đi việc đang dùng nhà cung cấp AI nào"
+   },
+   {
+    "w": "fallback",
+    "pos": "n",
+    "ipa": "/ˈfɔːlbæk/",
+    "en": "A backup option used when the main one fails.",
+    "vi": "phương án dự phòng dùng khi phương án chính lỗi"
+   },
+   {
+    "w": "timeout",
+    "pos": "n",
+    "ipa": "/ˈtaɪmaʊt/",
+    "en": "The longest time you wait for a call before giving up.",
+    "vi": "thời gian chờ tối đa cho một lần gọi trước khi bỏ cuộc"
+   },
+   {
+    "w": "backoff",
+    "pos": "n",
+    "ipa": "/ˈbækɒf/",
+    "en": "Waiting longer between each retry so you do not overload a service.",
+    "vi": "chờ lâu dần giữa các lần retry để không làm quá tải dịch vụ"
+   },
+   {
+    "w": "SOC 2 Type II",
+    "pos": "n",
+    "ipa": "/sɒk tuː taɪp tuː/",
+    "en": "An audit report on security controls over a period of months.",
+    "vi": "báo cáo audit về các biện pháp bảo mật trong nhiều tháng"
+   },
+   {
+    "w": "GDPR",
+    "pos": "n",
+    "ipa": "/ˌdʒiː diː piː ˈɑː/",
+    "en": "The EU law that protects personal data.",
+    "vi": "luật của EU bảo vệ dữ liệu cá nhân"
+   },
+   {
+    "w": "C2PA",
+    "pos": "n",
+    "ipa": "/siː tuː piː eɪ/",
+    "en": "An open standard for recording the origin and edits of digital content.",
+    "vi": "chuẩn mở ghi lại nguồn gốc và lịch sử chỉnh sửa nội dung số"
+   },
+   {
+    "w": "Content Credentials",
+    "pos": "n",
+    "ipa": "/ˈkɒntent krəˈdenʃlz/",
+    "en": "Signed C2PA records attached to a file that show its history.",
+    "vi": "bản ghi C2PA có chữ ký gắn với file, cho thấy lịch sử của nó"
+   },
+   {
+    "w": "assertion",
+    "pos": "n",
+    "ipa": "/əˈsɜːʃn/",
+    "en": "One statement inside a credential, such as 'made by AI'.",
+    "vi": "một tuyên bố trong credential, ví dụ 'do AI tạo'",
+    "f": "assertions"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why should you test vendors on your own eval set instead of public leaderboards?",
+    "o": [
+     "Leaderboards are always fake.",
+     "Your own eval set is cheaper to run than any API.",
+     "Public benchmarks do not show how a model handles your real inputs, like blurry care labels.",
+     "Vendors forbid you from reading leaderboards."
+    ],
+    "a": 2,
+    "vi": "Benchmark công khai không phản ánh dữ liệu thật của bạn (ảnh nhãn mờ, nhãn nhiều ngôn ngữ); eval set riêng cho biết model nào hợp với bài toán của bạn."
+   },
+   {
+    "q": "What is the main benefit of a provider abstraction?",
+    "o": [
+     "You can switch or add vendors and add fallbacks without changing product code everywhere.",
+     "It makes every model give the same output.",
+     "It removes the need to pay vendors.",
+     "It trains the vendor's model on your data."
+    ],
+    "a": 0,
+    "vi": "Một interface chung giúp đổi hay thêm nhà cung cấp, thêm timeout/retry/fallback và log chi phí ở một chỗ duy nhất."
+   },
+   {
+    "q": "What does a valid C2PA Content Credential tell you?",
+    "o": [
+     "That the image shows a true event.",
+     "That the image has no copyright.",
+     "That the image was never edited.",
+     "That the provenance record is signed and has not been changed since signing."
+    ],
+    "a": 3,
+    "vi": "C2PA chỉ xác nhận bản ghi nguồn gốc còn nguyên vẹn, có chữ ký; nó không phán xét nội dung đúng hay sai, và ảnh vẫn có thể đã được chỉnh sửa (được ghi lại)."
+   },
+   {
+    "q": "A label recognition feature sends the whole photo shoot to a vendor. What is a better practice?",
+    "o": [
+     "Send the shoot twice to be safe.",
+     "Send only what the task needs, such as a crop of the label.",
+     "Turn off retention by deleting the logs locally.",
+     "Ask the vendor to train on it for better quality."
+    ],
+    "a": 1,
+    "vi": "Nguyên tắc tối thiểu hoá dữ liệu: chỉ gửi đúng phần cần thiết, giảm rủi ro lộ sản phẩm chưa ra mắt và dữ liệu cá nhân."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "We are choosing a model for AI copywriting. How would you compare two vendors?",
+     "Chúng tôi đang chọn model cho AI copywriting. Bạn so sánh hai nhà cung cấp thế nào?"
+    ],
+    "a": [
+     "First, I would build an eval set of about 200 real products with their attributes and style guides, plus good reference descriptions. Then I would run both vendors with the same prompt and score the outputs with a rubric: facts correct, brand tone, length and banned words, using an LLM judge checked against a human reviewer. Next, I would measure p95 latency and cost per description at our real volume. I would also compare data terms, like retention, training use and region. Finally, I would pick a primary and a fallback, and keep the eval set to re-test when vendors release new models.",
+     "Đầu tiên, tôi xây eval set khoảng 200 sản phẩm thật kèm thuộc tính và style guide, cộng các mô tả mẫu tốt. Sau đó tôi chạy cả hai nhà cung cấp với cùng prompt và chấm theo rubric: đúng dữ kiện, giọng thương hiệu, độ dài và từ cấm, dùng LLM judge đã đối chiếu với người review. Tiếp theo, tôi đo latency p95 và chi phí mỗi mô tả ở khối lượng thật. Tôi cũng so sánh điều khoản dữ liệu như thời gian lưu, có dùng để train không và khu vực. Cuối cùng, tôi chọn một model chính và một fallback, và giữ eval set để test lại khi nhà cung cấp ra model mới."
+    ]
+   },
+   {
+    "q": [
+     "A customer asks how we make sure AI-generated images are clearly marked. What would you say?",
+     "Một khách hàng hỏi làm sao chúng tôi đảm bảo ảnh do AI tạo được đánh dấu rõ ràng. Bạn trả lời thế nào?"
+    ],
+    "a": [
+     "I would explain that we attach C2PA Content Credentials to generated assets. The credential is signed and bound to the file with hashes, and it marks the source as AI-generated, so tools can detect it. I would be honest that metadata can be stripped by some platforms, so watermarks and our own asset records act as a backup. I would also say that every AI image still goes through the same QC and approval as studio photos. This supports the transparency rules in the EU AI Act.",
+     "Tôi sẽ giải thích rằng chúng tôi gắn Content Credentials của C2PA vào các asset được tạo ra. Credential có chữ ký, được gắn với file bằng hash, và đánh dấu nguồn là do AI tạo, nên các công cụ phát hiện được. Tôi sẽ thẳng thắn rằng một số nền tảng có thể xoá metadata, nên watermark và bản ghi asset của chúng tôi đóng vai trò dự phòng. Tôi cũng nói rằng mọi ảnh AI vẫn qua cùng quy trình QC và duyệt như ảnh chụp studio. Điều này hỗ trợ các quy định minh bạch trong EU AI Act."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "Third-party AI partners — Creative Force Help Centre",
+    "https://help.creativeforce.io/en/articles/13530392-third-party-ai-partners"
+   ],
+   [
+    "Creative Force platform — Creative Force",
+    "https://www.creativeforce.io/platform"
+   ],
+   [
+    "C2PA Explainer — Coalition for Content Provenance and Authenticity",
+    "https://spec.c2pa.org/specifications/specifications/2.2/explainer/Explainer.html"
+   ]
+  ],
+  "added": "2026-12-17"
+ }
+]

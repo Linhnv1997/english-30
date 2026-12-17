@@ -1,0 +1,619 @@
+[
+ {
+  "id": "t68",
+  "track": "cf",
+  "level": 3,
+  "added": "2026-12-17",
+  "title": "Training a model end to end: from data to a checkpoint you trust",
+  "title_vi": "Train model từ đầu đến cuối: từ dữ liệu đến một checkpoint đáng tin",
+  "tldr": [
+   "A trustworthy model comes from a boring, careful process: choose the metric first, split data by product, beat a baseline, track every run, make it reproducible, scale with DDP or FSDP, save resumable checkpoints and study the errors.",
+   "Một model đáng tin đến từ một quy trình nhàm chán nhưng cẩn thận: chọn metric trước, chia dữ liệu theo sản phẩm, vượt qua baseline, theo dõi mọi lần chạy, đảm bảo tái lập được, mở rộng bằng DDP hoặc FSDP, lưu checkpoint có thể chạy tiếp và phân tích lỗi."
+  ],
+  "sections": [
+   {
+    "h": [
+     "The 98% model that failed in the studio",
+     "Model 98% thất bại khi vào studio"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Imagine you train a model that reads product attributes from studio photos.",
+        "Hãy tưởng tượng bạn train một model đọc thuộc tính sản phẩm từ ảnh studio."
+       ],
+       [
+        "It predicts sleeve length, neckline and pattern for each garment.",
+        "Nó dự đoán độ dài tay áo, kiểu cổ và họa tiết cho mỗi món đồ."
+       ],
+       [
+        "Your validation accuracy is 98%, and everyone is happy.",
+        "Độ chính xác trên tập validation là 98%, và mọi người đều vui."
+       ],
+       [
+        "Then the model goes live, and on new products it is right only 81% of the time.",
+        "Rồi model chạy thật, và trên sản phẩm mới nó chỉ đúng 81%."
+       ],
+       [
+        "Nothing crashed, and there was no error message.",
+        "Không có gì bị crash, và không có thông báo lỗi nào."
+       ],
+       [
+        "Andrej Karpathy calls this the main danger of neural networks: they fail silently.",
+        "Andrej Karpathy gọi đây là mối nguy chính của mạng nơ-ron: chúng hỏng một cách im lặng."
+       ],
+       [
+        "A senior engineer protects against silent failure with process, not luck.",
+        "Một kỹ sư senior chống lại lỗi im lặng bằng quy trình, không phải bằng may mắn."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Start with the metric and the data",
+     "Bắt đầu từ metric và dữ liệu"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Decide how you will measure success before you write any model code.",
+        "Hãy quyết định cách đo thành công trước khi viết dòng code model nào."
+       ],
+       [
+        "For attribute tagging, plain accuracy hides rare classes, so macro F1 per attribute is often better.",
+        "Với gắn thuộc tính, accuracy đơn thuần che mất các lớp hiếm, nên macro F1 theo từng thuộc tính thường tốt hơn."
+       ],
+       [
+        "Also ask what a mistake costs.",
+        "Hãy hỏi thêm một lỗi sai thì tốn kém thế nào."
+       ],
+       [
+        "The Creative Force help centre says Product Tagging leaves an attribute blank when it is not confident.",
+        "Trung tâm trợ giúp của Creative Force cho biết Product Tagging để trống thuộc tính khi không chắc chắn."
+       ],
+       [
+        "That design values precision over coverage, and your metric should reflect a choice like that.",
+        "Thiết kế đó coi trọng precision hơn độ phủ, và metric của bạn nên phản ánh lựa chọn kiểu như vậy."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Next, spend real time with the data.",
+        "Tiếp theo, dành thời gian thật sự để xem dữ liệu."
+       ],
+       [
+        "Look at hundreds of images and their labels.",
+        "Xem hàng trăm ảnh cùng nhãn của chúng."
+       ],
+       [
+        "You will find duplicates, wrong labels and odd cases, like a jacket labelled as a dress.",
+        "Bạn sẽ thấy ảnh trùng, nhãn sai và ca lạ, như áo khoác bị gán nhãn là váy."
+       ],
+       [
+        "Write a short labelling guide with examples, because two labellers often disagree on words like \"midi\".",
+        "Viết một hướng dẫn gán nhãn ngắn có ví dụ, vì hai người gán nhãn thường hiểu khác nhau về những từ như \"midi\"."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Now the bug from our story.",
+        "Giờ đến lỗi trong câu chuyện của chúng ta."
+       ],
+       [
+        "Each product has several images: front, back, detail and on-model.",
+        "Mỗi sản phẩm có nhiều ảnh: mặt trước, mặt sau, cận cảnh và on-model."
+       ],
+       [
+        "If you split by image, the front goes to training and the back goes to validation.",
+        "Nếu chia theo ảnh, mặt trước vào tập train và mặt sau vào tập validation."
+       ],
+       [
+        "The model then recognises the product, not the attribute.",
+        "Khi đó model nhận ra sản phẩm, chứ không phải thuộc tính."
+       ],
+       [
+        "This is called data leakage, and it makes validation scores look far too good.",
+        "Hiện tượng này gọi là data leakage, và nó làm điểm validation đẹp hơn thực tế rất nhiều."
+       ],
+       [
+        "Always split by product ID, so every image of one product stays on one side.",
+        "Luôn chia theo product ID, để mọi ảnh của một sản phẩm nằm cùng một phía."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "from sklearn.model_selection import GroupShuffleSplit\n\nsplit = GroupShuffleSplit(n_splits=1, test_size=0.15, random_state=42)\ntrain_idx, val_idx = next(split.split(df, groups=df[\"product_id\"]))\n# every image of one product lands on the same side of the split",
+      "cap": [
+       "A group split by product ID stops the same product from appearing in both train and validation.",
+       "Chia theo nhóm product ID giúp một sản phẩm không xuất hiện ở cả train lẫn validation."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Baseline first, then a simple loop",
+     "Baseline trước, rồi một vòng lặp đơn giản"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A baseline is the simplest thing that could work.",
+        "Baseline là cách đơn giản nhất có thể chạy được."
+       ],
+       [
+        "For tagging, it might be a frozen CLIP model with a small linear head on top.",
+        "Với gắn thuộc tính, đó có thể là model CLIP đóng băng với một lớp linear nhỏ ở trên."
+       ],
+       [
+        "If your big custom model cannot beat it, the problem is the data or the pipeline.",
+        "Nếu model lớn tự xây không vượt được nó, vấn đề nằm ở dữ liệu hoặc pipeline."
+       ],
+       [
+        "Karpathy also suggests a simple test: make the model overfit one small batch.",
+        "Karpathy cũng gợi ý một phép thử đơn giản: cho model overfit một batch nhỏ."
+       ],
+       [
+        "If the loss cannot go near zero on eight images, there is a bug.",
+        "Nếu loss không thể gần về 0 trên tám ảnh, chắc chắn có bug."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "The training loop itself is short.",
+        "Bản thân vòng lặp training khá ngắn."
+       ],
+       [
+        "Each step loads a batch, runs the forward pass, computes the loss and runs backward.",
+        "Mỗi bước nạp một batch, chạy forward, tính loss rồi chạy backward."
+       ],
+       [
+        "Then the optimizer updates the weights, and the scheduler changes the learning rate.",
+        "Sau đó optimizer cập nhật trọng số, và scheduler thay đổi learning rate."
+       ],
+       [
+        "A common learning-rate schedule is a short warmup, then a cosine decay towards zero.",
+        "Một learning-rate schedule phổ biến là warmup ngắn, rồi giảm dần theo hàm cosine về gần 0."
+       ],
+       [
+        "Warmup stops large, unstable updates at the start, when the weights are still random.",
+        "Warmup tránh các bước cập nhật lớn và bất ổn lúc đầu, khi trọng số còn ngẫu nhiên."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Track everything and make it reproducible",
+     "Theo dõi mọi thứ và đảm bảo tái lập được"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "After a month, you will have run 200 experiments.",
+        "Sau một tháng, bạn sẽ chạy khoảng 200 thí nghiệm."
+       ],
+       [
+        "Without experiment tracking, nobody will remember which run made the good checkpoint.",
+        "Không có experiment tracking, sẽ không ai nhớ lần chạy nào tạo ra checkpoint tốt."
+       ],
+       [
+        "Tools like Weights & Biases or MLflow store the config, metrics, charts and files of every run.",
+        "Các công cụ như Weights & Biases hay MLflow lưu config, metric, biểu đồ và file của mọi lần chạy."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Fix the random seeds for Python, NumPy and PyTorch.",
+        "Cố định random seed cho Python, NumPy và PyTorch."
+       ],
+       [
+        "Keep every setting in a config file, not in hard-coded values.",
+        "Giữ mọi thiết lập trong file config, không viết cứng trong code."
+       ],
+       [
+        "Record the data version, for example a dataset hash or a DVC tag.",
+        "Ghi lại phiên bản dữ liệu, ví dụ hash của dataset hoặc tag DVC."
+       ],
+       [
+        "Log the Git commit, so you can rebuild the exact code.",
+        "Ghi lại Git commit, để dựng lại đúng phiên bản code."
+       ],
+       [
+        "Pin library versions in a lock file or a Docker image.",
+        "Cố định phiên bản thư viện trong lock file hoặc Docker image."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: a good run is like a recipe written on a card.",
+        "Ví von: một lần chạy tốt giống như công thức nấu ăn ghi trên thẻ."
+       ],
+       [
+        "Anyone on the team should be able to cook the same dish again.",
+        "Bất kỳ ai trong team cũng phải nấu lại được đúng món đó."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Scaling up: mixed precision, DDP and FSDP",
+     "Mở rộng: mixed precision, DDP và FSDP"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Mixed precision runs most maths in bf16 or fp16 while keeping a few sensitive parts in fp32.",
+        "Mixed precision chạy phần lớn phép tính ở bf16 hoặc fp16, giữ vài phần nhạy cảm ở fp32."
+       ],
+       [
+        "It often makes training close to two times faster and saves memory.",
+        "Nó thường giúp training nhanh gần gấp đôi và tiết kiệm bộ nhớ."
+       ],
+       [
+        "With fp16 you also need a gradient scaler, while bf16 usually does not.",
+        "Với fp16 bạn cần thêm gradient scaler, còn bf16 thường không cần."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "DDP, or DistributedDataParallel, starts one process per GPU.",
+        "DDP, hay DistributedDataParallel, khởi động một process cho mỗi GPU."
+       ],
+       [
+        "Each process holds a full copy of the model and reads a different part of the data.",
+        "Mỗi process giữ một bản sao đầy đủ của model và đọc một phần dữ liệu khác nhau."
+       ],
+       [
+        "During backward, DDP averages the gradients across all GPUs, so every copy stays identical.",
+        "Trong lúc backward, DDP lấy trung bình gradient trên tất cả GPU, nên mọi bản sao luôn giống nhau."
+       ],
+       [
+        "DDP is simple and fast, but each GPU must fit the whole model and its optimizer state.",
+        "DDP đơn giản và nhanh, nhưng mỗi GPU phải chứa được cả model và optimizer state."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Let us do the memory math for a model with 1 billion parameters.",
+        "Hãy tính bộ nhớ cho một model có 1 tỷ tham số."
+       ],
+       [
+        "With Adam and mixed precision, training needs about 16 bytes per parameter.",
+        "Với Adam và mixed precision, training cần khoảng 16 byte cho mỗi tham số."
+       ],
+       [
+        "That covers weights, gradients and the two Adam states.",
+        "Con số đó gồm trọng số, gradient và hai trạng thái của Adam."
+       ],
+       [
+        "So you need about 16 GB before activations, on every GPU with DDP.",
+        "Vậy bạn cần khoảng 16 GB trước cả activation, trên mỗi GPU khi dùng DDP."
+       ],
+       [
+        "FSDP, or Fully Sharded Data Parallel, splits these states across GPUs instead.",
+        "FSDP, hay Fully Sharded Data Parallel, thì chia các trạng thái này ra nhiều GPU."
+       ],
+       [
+        "On 8 GPUs, each one keeps only about 2 GB and gathers full layers just when it needs them.",
+        "Trên 8 GPU, mỗi GPU chỉ giữ khoảng 2 GB và gom đủ các layer chỉ khi cần."
+       ],
+       [
+        "FSDP adds communication, so use DDP when the model fits and FSDP when it does not.",
+        "FSDP tốn thêm giao tiếp giữa các GPU, nên dùng DDP khi model vừa và FSDP khi không vừa."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "# train.py  -- launch with: accelerate launch --num_processes 8 train.py\nimport yaml, torch\nfrom accelerate import Accelerator\nfrom accelerate.utils import set_seed\n\ncfg = yaml.safe_load(open(\"configs/tagger_v3.yaml\"))  # lr, epochs, data_version...\nset_seed(cfg[\"seed\"])\nacc = Accelerator(mixed_precision=\"bf16\", log_with=\"wandb\")\nacc.init_trackers(\"attribute-tagger\", config=cfg)\n\nmodel, opt, train_dl, val_dl, sched = acc.prepare(\n    build_model(cfg), build_optimizer(cfg), train_loader(cfg), val_loader(cfg), build_scheduler(cfg))\n\nfor epoch in range(cfg[\"epochs\"]):\n    model.train()\n    for step, batch in enumerate(train_dl):\n        loss = model(**batch).loss\n        acc.backward(loss)          # DDP syncs gradients across GPUs here\n        opt.step(); sched.step(); opt.zero_grad()\n    f1 = evaluate(model, val_dl)    # the metric you chose first\n    acc.log({\"val_macro_f1\": f1, \"epoch\": epoch})\n    acc.save_state(f\"ckpt/epoch_{epoch}\")  # model, optimizer, scheduler, RNG",
+      "cap": [
+       "Hugging Face Accelerate wraps DDP, mixed precision, tracking and resumable checkpoints in a few lines.",
+       "Hugging Face Accelerate gói DDP, mixed precision, tracking và checkpoint có thể chạy tiếp chỉ trong vài dòng."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Checkpoints, error analysis and when to stop",
+     "Checkpoint, phân tích lỗi và khi nào dừng"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A checkpoint must hold more than the weights.",
+        "Một checkpoint phải chứa nhiều hơn trọng số."
+       ],
+       [
+        "Save the optimizer, the scheduler, the step number and the random state too.",
+        "Hãy lưu cả optimizer, scheduler, số bước và trạng thái random."
+       ],
+       [
+        "Then a job that dies at hour 30 can resume, instead of starting again.",
+        "Khi đó một job chết ở giờ thứ 30 có thể chạy tiếp, thay vì bắt đầu lại."
+       ],
+       [
+        "With DDP, save from rank 0 only, so eight processes do not write the same file.",
+        "Với DDP, chỉ lưu từ rank 0, để tám process không cùng ghi một file."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "When the run ends, do error analysis.",
+        "Khi lần chạy kết thúc, hãy phân tích lỗi."
+       ],
+       [
+        "Sort the validation mistakes by attribute and by product category.",
+        "Sắp xếp lỗi trên tập validation theo thuộc tính và theo nhóm sản phẩm."
+       ],
+       [
+        "You may find that most errors are on dark garments or on flat-lay photos.",
+        "Bạn có thể thấy phần lớn lỗi nằm ở đồ tối màu hoặc ảnh flat lay."
+       ],
+       [
+        "That tells you what data to collect next, which usually helps more than a new architecture.",
+        "Điều đó cho biết nên thu thập dữ liệu gì tiếp, và việc này thường hiệu quả hơn đổi kiến trúc."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Stop training when the validation metric stops improving for a few evaluations.",
+        "Hãy dừng training khi metric validation không cải thiện sau vài lần đánh giá."
+       ],
+       [
+        "Stop the project when you beat the baseline and the business target on a fresh test set.",
+        "Dừng dự án khi bạn vượt baseline và mục tiêu kinh doanh trên một tập test mới."
+       ],
+       [
+        "A checkpoint you trust is one you can explain, rebuild and test on data it has never seen.",
+        "Một checkpoint đáng tin là checkpoint bạn giải thích được, dựng lại được và test được trên dữ liệu nó chưa từng thấy."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Choose the metric first, and match it to the cost of mistakes.",
+    "Chọn metric trước, và cho nó khớp với cái giá của lỗi sai."
+   ],
+   [
+    "Split by product, not by image, or leakage will fake your scores.",
+    "Chia theo sản phẩm, không theo ảnh, nếu không leakage sẽ làm điểm số giả tạo."
+   ],
+   [
+    "Beat a simple baseline, and track every run with its config, data version and commit.",
+    "Vượt một baseline đơn giản, và theo dõi mọi lần chạy cùng config, phiên bản dữ liệu và commit."
+   ],
+   [
+    "Use DDP when the model fits on one GPU and FSDP when it does not.",
+    "Dùng DDP khi model vừa một GPU và FSDP khi không vừa."
+   ],
+   [
+    "Save resumable checkpoints and let error analysis decide the next data to collect.",
+    "Lưu checkpoint có thể chạy tiếp và để phân tích lỗi quyết định dữ liệu cần thu thập tiếp theo."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "macro F1",
+    "pos": "n",
+    "ipa": "/ˈmækrəʊ ef wʌn/",
+    "en": "The average F1 score across classes, so rare classes count as much as common ones.",
+    "vi": "trung bình F1 của các lớp, để lớp hiếm có trọng số ngang lớp phổ biến"
+   },
+   {
+    "w": "data leakage",
+    "pos": "n",
+    "ipa": "/ˈdeɪtə ˈliːkɪdʒ/",
+    "en": "When information from the validation or test data gets into training, so scores look better than reality.",
+    "vi": "khi thông tin từ tập validation/test lọt vào training, khiến điểm đẹp hơn thực tế"
+   },
+   {
+    "w": "baseline",
+    "pos": "n",
+    "ipa": "/ˈbeɪslaɪn/",
+    "en": "The simplest working solution, used as the score to beat.",
+    "vi": "giải pháp đơn giản nhất chạy được, dùng làm mốc để vượt qua"
+   },
+   {
+    "w": "overfit",
+    "pos": "v",
+    "ipa": "/ˌəʊvəˈfɪt/",
+    "en": "To learn the training data so closely that the model does not work on new data.",
+    "vi": "học thuộc dữ liệu train đến mức không dùng được trên dữ liệu mới"
+   },
+   {
+    "w": "learning-rate schedule",
+    "pos": "n",
+    "ipa": "/ˈlɜːnɪŋ reɪt ˈʃedjuːl/",
+    "en": "A rule that changes the learning rate during training, such as warmup then cosine decay.",
+    "vi": "quy tắc thay đổi learning rate trong quá trình train, ví dụ warmup rồi giảm theo cosine"
+   },
+   {
+    "w": "warmup",
+    "pos": "n",
+    "ipa": "/ˈwɔːmʌp/",
+    "en": "A short period at the start where the learning rate rises slowly from a small value.",
+    "vi": "giai đoạn ngắn đầu tiên khi learning rate tăng dần từ giá trị nhỏ"
+   },
+   {
+    "w": "experiment tracking",
+    "pos": "n",
+    "ipa": "/ɪkˈsperɪmənt ˈtrækɪŋ/",
+    "en": "Recording the config, metrics and outputs of every training run.",
+    "vi": "ghi lại config, metric và kết quả của mọi lần chạy training"
+   },
+   {
+    "w": "random seed",
+    "f": "random seeds",
+    "pos": "n",
+    "ipa": "/ˈrændəm siːd/",
+    "en": "A starting number for random generators, so results can be repeated.",
+    "vi": "số khởi tạo cho bộ sinh ngẫu nhiên, để kết quả lặp lại được"
+   },
+   {
+    "w": "mixed precision",
+    "pos": "n",
+    "ipa": "/mɪkst prɪˈsɪʒn/",
+    "en": "Training with 16-bit numbers for most maths and 32-bit numbers where accuracy matters.",
+    "vi": "train dùng số 16-bit cho phần lớn phép tính và 32-bit ở chỗ cần chính xác"
+   },
+   {
+    "w": "DDP",
+    "pos": "n",
+    "ipa": "/diː diː piː/",
+    "en": "DistributedDataParallel: one process per GPU, each with a full model copy, with gradients averaged every step.",
+    "vi": "mỗi GPU một process giữ bản sao model đầy đủ, gradient được lấy trung bình mỗi bước"
+   },
+   {
+    "w": "FSDP",
+    "pos": "n",
+    "ipa": "/ef es diː piː/",
+    "en": "Fully Sharded Data Parallel: splits weights, gradients and optimizer states across GPUs to save memory.",
+    "vi": "chia trọng số, gradient và optimizer state ra nhiều GPU để tiết kiệm bộ nhớ"
+   },
+   {
+    "w": "checkpoint",
+    "pos": "n",
+    "ipa": "/ˈtʃekpɔɪnt/",
+    "en": "A saved state of training that you can load to resume or to serve the model.",
+    "vi": "trạng thái training được lưu lại để chạy tiếp hoặc để serve model"
+   },
+   {
+    "w": "error analysis",
+    "pos": "n",
+    "ipa": "/ˈerə əˈnæləsɪs/",
+    "en": "Studying the model's mistakes in groups to decide what to fix next.",
+    "vi": "phân tích các lỗi của model theo nhóm để quyết định sửa gì tiếp"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Validation accuracy is 98% but production accuracy is 81%. Images were split randomly. What is the most likely cause?",
+    "o": [
+     "The learning rate was too low.",
+     "Images of the same product were in both train and validation, so the model memorised products.",
+     "The GPU was too slow.",
+     "The model used bf16 instead of fp32."
+    ],
+    "a": 1,
+    "vi": "Chia ngẫu nhiên theo ảnh làm mặt trước và mặt sau của cùng sản phẩm rơi vào hai tập; đây là data leakage, cần chia theo product ID."
+   },
+   {
+    "q": "Why should you check that the model can overfit one small batch?",
+    "o": [
+     "It makes the final model more accurate.",
+     "It replaces the need for a validation set.",
+     "It is required by DDP.",
+     "If the loss cannot go near zero on a few images, there is a bug in the pipeline."
+    ],
+    "a": 3,
+    "vi": "Một model đủ lớn phải học thuộc được vài ảnh; nếu không, lỗi nằm ở dữ liệu, nhãn hoặc code, cần sửa trước khi train lớn."
+   },
+   {
+    "q": "A 1-billion-parameter model needs about 16 GB for weights, gradients and Adam states. What changes with FSDP on 8 GPUs?",
+    "o": [
+     "Each GPU keeps about 2 GB of these states and gathers full layers only when needed.",
+     "Each GPU still needs the full 16 GB.",
+     "The model needs no optimizer state at all.",
+     "Training becomes single-GPU."
+    ],
+    "a": 0,
+    "vi": "FSDP chia (shard) trọng số, gradient và optimizer state ra các GPU, nên mỗi GPU giữ khoảng 16/8 = 2 GB; DDP thì mỗi GPU phải giữ đủ 16 GB."
+   },
+   {
+    "q": "Your job crashes after 30 hours. Which checkpoint lets you continue exactly where you stopped?",
+    "o": [
+     "A file with only the model weights.",
+     "The final W&B chart.",
+     "Model weights plus optimizer, scheduler, step number and random state.",
+     "The config file alone."
+    ],
+    "a": 2,
+    "vi": "Để chạy tiếp đúng chỗ, cần cả trạng thái optimizer, scheduler, số bước và RNG; chỉ có trọng số thì learning rate và momentum bị reset."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "Walk me through how you would train a model to tag product attributes from studio images.",
+     "Hãy trình bày cách bạn train một model gắn thuộc tính sản phẩm từ ảnh studio."
+    ],
+    "a": [
+     "First, I agree on the metric with the product team, for example macro F1 per attribute, plus a rule that a blank is better than a wrong answer. Then I look at the data, write a labelling guide and split by product ID to avoid leakage. I start with a baseline, such as a frozen CLIP encoder with linear heads, and only move to fine-tuning if it is not good enough. Every run is tracked in W&B or MLflow with its config, data version and commit. Finally, I do error analysis by category and use it to decide what data to collect next.",
+     "Đầu tiên, tôi thống nhất metric với team product, ví dụ macro F1 theo từng thuộc tính, kèm quy tắc để trống tốt hơn trả lời sai. Sau đó tôi xem dữ liệu, viết hướng dẫn gán nhãn và chia theo product ID để tránh leakage. Tôi bắt đầu với một baseline, như CLIP encoder đóng băng với các linear head, và chỉ chuyển sang fine-tune nếu chưa đủ tốt. Mọi lần chạy đều được theo dõi trên W&B hoặc MLflow với config, phiên bản dữ liệu và commit. Cuối cùng, tôi phân tích lỗi theo nhóm hàng và dùng kết quả đó để quyết định thu thập dữ liệu gì tiếp."
+    ]
+   },
+   {
+    "q": [
+     "When would you choose FSDP over DDP?",
+     "Khi nào bạn chọn FSDP thay vì DDP?"
+    ],
+    "a": [
+     "I start with DDP because it is simpler and has less communication. DDP keeps a full copy of the model, gradients and optimizer state on every GPU. So the question is memory: with Adam and mixed precision, that is about 16 bytes per parameter before activations. If a model of a few billion parameters does not fit on one GPU, I switch to FSDP, which shards those states across GPUs. I also try cheaper tricks first, like gradient checkpointing or a smaller batch with gradient accumulation.",
+     "Tôi bắt đầu với DDP vì nó đơn giản hơn và ít giao tiếp hơn. DDP giữ bản sao đầy đủ của model, gradient và optimizer state trên mỗi GPU. Nên câu hỏi là bộ nhớ: với Adam và mixed precision, khoảng 16 byte mỗi tham số, chưa tính activation. Nếu một model vài tỷ tham số không vừa một GPU, tôi chuyển sang FSDP để chia các trạng thái đó ra nhiều GPU. Tôi cũng thử các cách rẻ hơn trước, như gradient checkpointing hoặc batch nhỏ hơn kèm gradient accumulation."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "Getting Started with Distributed Data Parallel — PyTorch Tutorials",
+    "https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html"
+   ],
+   [
+    "A Recipe for Training Neural Networks — Andrej Karpathy",
+    "https://karpathy.github.io/2019/04/25/recipe/"
+   ]
+  ]
+ }
+]

@@ -1,0 +1,556 @@
+[
+ {
+  "id": "t62",
+  "track": "cf",
+  "level": 2,
+  "title": "The Creative Force MCP server and agentic automation",
+  "title_vi": "MCP server của Creative Force và agentic automation",
+  "tldr": [
+   "The Creative Force MCP server lets AI assistants like Claude, ChatGPT and Copilot answer plain-language questions about live studio data, with read-first tools, the user's own permissions and a separate switch for writes.",
+   "MCP server của Creative Force cho phép các AI assistant như Claude, ChatGPT và Copilot trả lời câu hỏi bằng ngôn ngữ thường về dữ liệu studio đang chạy, với tool ưu tiên đọc, đúng quyền của chính người dùng và một công tắc riêng cho thao tác ghi."
+  ],
+  "sections": [
+   {
+    "h": [
+     "A question at 9 a.m.",
+     "Một câu hỏi lúc 9 giờ sáng"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A studio manager starts her day with a simple question.",
+        "Một quản lý studio bắt đầu ngày làm việc bằng một câu hỏi đơn giản."
+       ],
+       [
+        "How many products for the spring catalogue are still in photography?",
+        "Còn bao nhiêu sản phẩm cho catalogue mùa xuân đang ở khâu chụp?"
+       ],
+       [
+        "Before, she had to open several screens, filter lists and count by hand.",
+        "Trước đây, chị phải mở vài màn hình, lọc danh sách và đếm bằng tay."
+       ],
+       [
+        "Now she can type the question into Claude or ChatGPT and get an answer from live data.",
+        "Giờ chị có thể gõ câu hỏi vào Claude hoặc ChatGPT và nhận câu trả lời từ dữ liệu thật đang chạy."
+       ],
+       [
+        "This is what the Creative Force MCP server does.",
+        "Đó chính là việc MCP server của Creative Force làm."
+       ],
+       [
+        "In this article, we look at how it works and what an AI engineer can learn from its design.",
+        "Trong bài này, ta xem nó hoạt động thế nào và một AI engineer học được gì từ thiết kế của nó."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "What the MCP server is",
+     "MCP server là gì"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "MCP stands for Model Context Protocol, an open standard for connecting AI assistants to tools and data.",
+        "MCP là viết tắt của Model Context Protocol, một chuẩn mở để kết nối AI assistant với tool và dữ liệu."
+       ],
+       [
+        "An MCP server offers a list of tools, and the assistant decides which tool to call for each question.",
+        "Một MCP server cung cấp danh sách tool, và assistant tự quyết định gọi tool nào cho từng câu hỏi."
+       ],
+       [
+        "The Creative Force server works with Claude, ChatGPT, Microsoft Copilot, Notion and other MCP clients.",
+        "Server của Creative Force chạy được với Claude, ChatGPT, Microsoft Copilot, Notion và các MCP client khác."
+       ],
+       [
+        "It is not a BI connector, so it does not plug into Power BI or Looker.",
+        "Nó không phải BI connector, nên không cắm thẳng vào Power BI hay Looker được."
+       ],
+       [
+        "It also has no screen of its own, because it always needs a connected AI tool.",
+        "Nó cũng không có giao diện riêng, vì luôn cần một AI tool được kết nối."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Login uses OAuth, the standard flow where you sign in on the real site and the app gets a token.",
+        "Đăng nhập dùng OAuth, luồng chuẩn trong đó bạn đăng nhập trên trang thật và ứng dụng nhận về một token."
+       ],
+       [
+        "The public docs say it uses the authorization code flow with PKCE, which protects the code from being stolen.",
+        "Tài liệu công khai nói nó dùng authorization code flow với PKCE, cơ chế bảo vệ mã khỏi bị đánh cắp."
+       ],
+       [
+        "The access token is cached on the device, and it expires and refreshes automatically.",
+        "Access token được lưu tạm trên thiết bị, tự hết hạn và tự làm mới."
+       ],
+       [
+        "The server sees the same data and permissions as the user's Creative Force account.",
+        "Server thấy đúng dữ liệu và quyền như tài khoản Creative Force của người dùng."
+       ],
+       [
+        "It is also studio-scoped, so a question only touches data from the user's own studio.",
+        "Nó cũng giới hạn theo studio, nên một câu hỏi chỉ chạm tới dữ liệu của studio mà người dùng thuộc về."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "42 tools, read first",
+     "42 tool, ưu tiên đọc"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "The server has 42 tools, and 38 of them are read-only.",
+        "Server có 42 tool, trong đó 38 tool chỉ đọc."
+       ],
+       [
+        "They cover production, assets, jobs, products, samples, tasks, style guides, workflows, event logs and more.",
+        "Chúng bao phủ sản xuất, asset, job, sản phẩm, sample, task, style guide, workflow, event log và nhiều thứ khác."
+       ],
+       [
+        "Only four tools can write anything.",
+        "Chỉ có bốn tool được phép ghi."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Three tools create, update or delete a planning session.",
+        "Ba tool tạo, sửa hoặc xoá một planning session."
+       ],
+       [
+        "The delete tool is marked as destructive, so clients can warn the user.",
+        "Tool xoá được đánh dấu là destructive, để client có thể cảnh báo người dùng."
+       ],
+       [
+        "The fourth tool, send_feedback, sends feedback to the Creative Force team and does not change studio data.",
+        "Tool thứ tư, send_feedback, gửi góp ý cho team Creative Force và không thay đổi dữ liệu studio."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Write tools sit in their own permission group, and they are off by default for every role.",
+        "Các tool ghi nằm trong nhóm quyền riêng, và mặc định bị tắt với mọi vai trò."
+       ],
+       [
+        "An admin must turn them on in Studio Settings.",
+        "Admin phải tự bật chúng trong Studio Settings."
+       ],
+       [
+        "Good questions are specific, for example: which products from the last three months have fewer than two approved images?",
+        "Câu hỏi tốt là câu hỏi cụ thể, ví dụ: sản phẩm nào trong ba tháng qua có ít hơn hai ảnh đã duyệt?"
+       ],
+       [
+        "Another example is: which samples still need model shots?",
+        "Một ví dụ khác: sample nào vẫn còn thiếu ảnh chụp người mẫu?"
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: the MCP server is like a librarian who can read every shelf you are allowed to see.",
+        "Ví von: MCP server giống một thủ thư đọc được mọi kệ sách mà bạn được phép xem."
+       ],
+       [
+        "The librarian can also write notes in the planning book, but only with a special key.",
+        "Thủ thư cũng có thể ghi chú vào sổ kế hoạch, nhưng chỉ khi có một chiếc chìa khoá riêng."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Agentic automation inside the platform",
+     "Agentic automation bên trong nền tảng"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "MCP brings studio data to outside assistants, but Creative Force also has automation inside the platform.",
+        "MCP đưa dữ liệu studio ra các assistant bên ngoài, nhưng Creative Force còn có automation ngay bên trong nền tảng."
+       ],
+       [
+        "The company calls this capability Agentic.",
+        "Công ty gọi năng lực này là Agentic."
+       ],
+       [
+        "In plain words, agentic automation is software that takes some workflow steps on its own.",
+        "Nói đơn giản, agentic automation là phần mềm tự thực hiện một số bước trong workflow."
+       ],
+       [
+        "It routes assets to the right next step, for example to a retouch vendor.",
+        "Nó chuyển asset sang bước tiếp theo phù hợp, ví dụ tới một vendor retouch."
+       ],
+       [
+        "It catches style violations before QC, such as a shoe shot at the wrong angle for the brand's style guide.",
+        "Nó bắt lỗi vi phạm style trước khâu QC, như một chiếc giày chụp sai góc so với style guide của thương hiệu."
+       ],
+       [
+        "It reopens variants that failed a check and closes tasks that are finished.",
+        "Nó mở lại các variant không đạt kiểm tra và đóng các task đã xong."
+       ],
+       [
+        "For a studio that shoots 2,000 products a day, each small step saved adds up quickly.",
+        "Với một studio chụp 2.000 sản phẩm mỗi ngày, mỗi bước nhỏ được tiết kiệm cộng dồn lại rất nhanh."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Engineering lessons from this design",
+     "Bài học kỹ thuật từ thiết kế này"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Read-first design means most tools only read, so a confused model cannot break production data.",
+        "Thiết kế read-first nghĩa là đa số tool chỉ đọc, nên model có nhầm cũng không phá được dữ liệu sản xuất."
+       ],
+       [
+        "Least privilege means the agent gets only the rights it needs, and never more than the user has.",
+        "Least privilege nghĩa là agent chỉ nhận đúng quyền cần thiết, và không bao giờ nhiều hơn quyền của người dùng."
+       ],
+       [
+        "Clear tool names and descriptions matter, because the model chooses tools by reading them.",
+        "Tên và mô tả tool rõ ràng rất quan trọng, vì model chọn tool bằng cách đọc chúng."
+       ],
+       [
+        "Pagination and small results protect the context window, the limited text the model can read at once.",
+        "Pagination và kết quả nhỏ giúp bảo vệ context window, tức lượng chữ có hạn mà model đọc được một lần."
+       ],
+       [
+        "An audit log records who called which tool and when, so you can explain every change later.",
+        "Audit log ghi lại ai gọi tool nào và lúc nào, để sau này giải thích được mọi thay đổi."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Imagine a tool that returns all 50,000 products as raw JSON.",
+        "Hãy hình dung một tool trả về toàn bộ 50.000 sản phẩm dưới dạng JSON thô."
+       ],
+       [
+        "That could be millions of tokens, far more than any context window.",
+        "Như vậy có thể là hàng triệu token, vượt xa mọi context window."
+       ],
+       [
+        "A better tool returns a count, the first 20 SKUs and a flag that says more results exist.",
+        "Tool tốt hơn trả về một con số đếm, 20 SKU đầu tiên và một cờ báo còn kết quả khác."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "from mcp.server.fastmcp import FastMCP\nfrom my_studio_db import products_missing_images  # your own read-only query\n\nmcp = FastMCP(\"studio-insights\")\n\n@mcp.tool()\ndef count_products_missing_images(days: int = 30, limit: int = 20) -> dict:\n    \"\"\"Count products shot in the last `days` days that have fewer\n    than two approved images. Read-only: it never changes data.\"\"\"\n    days = max(1, min(days, 365))            # keep the query bounded\n    rows = products_missing_images(days=days, min_approved=2)\n    return {\n        \"total\": len(rows),\n        \"skus\": [r[\"sku\"] for r in rows[:limit]],  # small result\n        \"truncated\": len(rows) > limit,\n    }\n\nif __name__ == \"__main__\":\n    mcp.run()  # stdio transport by default",
+      "cap": [
+       "An illustration, not Creative Force code: a small read-only MCP tool built with the official Python SDK.",
+       "Chỉ là ví dụ minh hoạ, không phải code của Creative Force: một MCP tool chỉ đọc viết bằng Python SDK chính thức."
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "The docstring becomes the tool description, so write it for the model, not only for humans.",
+        "Docstring trở thành mô tả của tool, nên hãy viết nó cho model đọc, không chỉ cho người đọc."
+       ],
+       [
+        "The limits on days and results keep each call cheap and safe.",
+        "Giới hạn số ngày và số kết quả giúp mỗi lần gọi rẻ và an toàn."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "How to evaluate an agent",
+     "Đánh giá một agent thế nào"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A tool server is only useful if the model picks the right tool and reads the result correctly.",
+        "Một tool server chỉ có ích nếu model chọn đúng tool và đọc đúng kết quả."
+       ],
+       [
+        "A simple eval set could hold 50 real questions from studio managers, each with a known correct answer.",
+        "Một bộ eval đơn giản có thể gồm 50 câu hỏi thật từ quản lý studio, mỗi câu có đáp án đúng đã biết."
+       ],
+       [
+        "You check three things: the chosen tools, the final answer and the number of calls.",
+        "Bạn kiểm tra ba thứ: tool được chọn, câu trả lời cuối và số lần gọi."
+       ],
+       [
+        "You also test risky prompts, such as a question that tries to read another studio's data.",
+        "Bạn cũng test các prompt rủi ro, như câu hỏi cố đọc dữ liệu của studio khác."
+       ],
+       [
+        "Run the set again every time you rename a tool or change a description.",
+        "Hãy chạy lại bộ này mỗi khi đổi tên tool hoặc sửa mô tả."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "The Creative Force MCP server shows a careful way to give AI access to real business data.",
+        "MCP server của Creative Force cho thấy một cách cẩn thận để cho AI truy cập dữ liệu kinh doanh thật."
+       ],
+       [
+        "It reads a lot, writes very little and always acts as the signed-in user.",
+        "Nó đọc nhiều, ghi rất ít và luôn hành động với tư cách người dùng đã đăng nhập."
+       ],
+       [
+        "When you build your own tools, start read-only, keep results small and measure with real questions.",
+        "Khi bạn tự làm tool, hãy bắt đầu chỉ đọc, giữ kết quả nhỏ và đo bằng câu hỏi thật."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "The CF MCP server lets AI assistants answer plain-language questions about live studio data.",
+    "MCP server của CF cho AI assistant trả lời câu hỏi ngôn ngữ thường về dữ liệu studio đang chạy."
+   ],
+   [
+    "It uses OAuth, the user's own permissions and studio scope.",
+    "Nó dùng OAuth, đúng quyền của người dùng và giới hạn theo studio."
+   ],
+   [
+    "38 of 42 tools are read-only; the four write tools need a separate permission that is off by default.",
+    "38 trên 42 tool chỉ đọc; bốn tool ghi cần quyền riêng, mặc định tắt."
+   ],
+   [
+    "Good agent tools have clear descriptions, small paginated results and audit logs.",
+    "Tool tốt cho agent có mô tả rõ, kết quả nhỏ có phân trang và audit log."
+   ],
+   [
+    "Evaluate agents with real questions, checking tool choice, answers and risky cases.",
+    "Đánh giá agent bằng câu hỏi thật, kiểm tra việc chọn tool, câu trả lời và các tình huống rủi ro."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "MCP server",
+    "pos": "n",
+    "ipa": "/ˌem siː ˈpiː ˈsɜːvə/",
+    "en": "A program that offers tools and data to AI assistants through the Model Context Protocol.",
+    "vi": "chương trình cung cấp tool và dữ liệu cho AI assistant qua Model Context Protocol"
+   },
+   {
+    "w": "OAuth",
+    "pos": "n",
+    "ipa": "/ˈəʊ ɔːθ/",
+    "en": "A standard login flow where an app gets a token instead of your password.",
+    "vi": "luồng đăng nhập chuẩn, ứng dụng nhận token thay vì mật khẩu của bạn"
+   },
+   {
+    "w": "access token",
+    "pos": "n",
+    "ipa": "/ˈækses ˈtəʊkən/",
+    "en": "A short-lived key that proves who you are when calling an API.",
+    "vi": "khoá ngắn hạn chứng minh bạn là ai khi gọi API"
+   },
+   {
+    "w": "PKCE",
+    "pos": "n",
+    "ipa": "/ˈpɪksi/",
+    "en": "An extra OAuth step that stops a stolen login code from being used.",
+    "vi": "bước bổ sung của OAuth chặn việc dùng mã đăng nhập bị đánh cắp"
+   },
+   {
+    "w": "studio-scoped",
+    "pos": "n",
+    "ipa": "/ˈstjuːdiəʊ skəʊpt/",
+    "en": "Limited to the data of one studio only.",
+    "vi": "chỉ giới hạn trong dữ liệu của một studio"
+   },
+   {
+    "w": "read-only",
+    "pos": "n",
+    "ipa": "/ˌriːd ˈəʊnli/",
+    "en": "Able to read data but not change it.",
+    "vi": "chỉ đọc được, không sửa được dữ liệu"
+   },
+   {
+    "w": "destructive",
+    "pos": "n",
+    "ipa": "/dɪˈstrʌktɪv/",
+    "en": "Describes an action that deletes or cannot easily undo data.",
+    "vi": "mô tả thao tác xoá hoặc khó hoàn tác dữ liệu"
+   },
+   {
+    "w": "agentic automation",
+    "pos": "n",
+    "ipa": "/eɪˈdʒentɪk ˌɔːtəˈmeɪʃn/",
+    "en": "Software that takes workflow steps on its own, like routing assets or reopening tasks.",
+    "vi": "phần mềm tự thực hiện các bước workflow như chuyển asset hay mở lại task"
+   },
+   {
+    "w": "style violation",
+    "pos": "n",
+    "ipa": "/staɪl ˌvaɪəˈleɪʃn/",
+    "en": "An image that breaks the brand's style guide rules.",
+    "vi": "ảnh vi phạm quy tắc trong style guide của thương hiệu",
+    "f": "style violations"
+   },
+   {
+    "w": "least privilege",
+    "pos": "n",
+    "ipa": "/liːst ˈprɪvəlɪdʒ/",
+    "en": "Giving a user or agent only the rights it really needs.",
+    "vi": "chỉ cấp cho người dùng hay agent đúng quyền thật sự cần"
+   },
+   {
+    "w": "pagination",
+    "pos": "n",
+    "ipa": "/ˌpædʒɪˈneɪʃn/",
+    "en": "Returning results in small pages instead of all at once.",
+    "vi": "trả kết quả theo từng trang nhỏ thay vì một lần"
+   },
+   {
+    "w": "context window",
+    "pos": "n",
+    "ipa": "/ˈkɒntekst ˈwɪndəʊ/",
+    "en": "The limited amount of text a model can read at one time.",
+    "vi": "lượng văn bản có hạn mà model đọc được một lần"
+   },
+   {
+    "w": "audit log",
+    "pos": "n",
+    "ipa": "/ˈɔːdɪt lɒɡ/",
+    "en": "A record of who did what and when.",
+    "vi": "bản ghi ai làm gì và lúc nào"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why can a studio manager safely let an AI assistant query the MCP server?",
+    "o": [
+     "The assistant gets admin rights to all studios.",
+     "The server uses the user's own permissions, studio scope and mostly read-only tools.",
+     "The server copies all data into the assistant's training set.",
+     "The assistant can only see public marketing pages."
+    ],
+    "a": 1,
+    "vi": "Server hành động đúng như tài khoản người dùng, giới hạn theo studio, và 38/42 tool chỉ đọc; tool ghi còn cần quyền riêng."
+   },
+   {
+    "q": "What must happen before an assistant can create a planning session through MCP?",
+    "o": [
+     "Nothing, writes are on for every role.",
+     "The user must paste their password into the chat.",
+     "The studio must connect Power BI first.",
+     "An admin must turn on the separate write permission in Studio Settings."
+    ],
+    "a": 3,
+    "vi": "Tool ghi nằm trong nhóm quyền riêng, mặc định tắt với mọi vai trò, phải bật trong Studio Settings."
+   },
+   {
+    "q": "A tool returns all 50,000 products as raw JSON. What is the main problem?",
+    "o": [
+     "It can overflow the context window and waste tokens.",
+     "JSON cannot hold product names.",
+     "MCP does not allow lists.",
+     "It makes the OAuth token expire."
+    ],
+    "a": 0,
+    "vi": "Kết quả quá lớn vượt context window và tốn token; nên trả về con số đếm, vài dòng đầu và cờ báo còn dữ liệu (pagination)."
+   },
+   {
+    "q": "Why are tool names and descriptions so important for an MCP server?",
+    "o": [
+     "They decide the price of the API.",
+     "They are shown only in the audit log.",
+     "The model reads them to choose which tool to call.",
+     "They replace the need for authentication."
+    ],
+    "a": 2,
+    "vi": "Model chọn tool dựa trên tên và mô tả; mô tả mơ hồ khiến model gọi sai tool hoặc truyền sai tham số."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "We want to let customers ask an AI about their production data. How would you design the tools?",
+     "Chúng tôi muốn khách hàng hỏi AI về dữ liệu sản xuất của họ. Bạn thiết kế tool thế nào?"
+    ],
+    "a": [
+     "First, I would start read-only and act with the signed-in user's token, so the agent never has more rights than the user. Then I would design a few focused tools with clear names, typed parameters and short descriptions written for the model. Each tool would return small, paginated results, like a count plus the first 20 SKUs. Writes would come later, behind a separate permission that is off by default, and destructive actions would be marked. Finally, I would log every call and build an eval set of real customer questions before launch.",
+     "Đầu tiên, tôi bắt đầu với tool chỉ đọc và hành động bằng token của người dùng đã đăng nhập, để agent không bao giờ có nhiều quyền hơn người dùng. Sau đó tôi thiết kế vài tool tập trung, tên rõ ràng, tham số có kiểu và mô tả ngắn viết cho model đọc. Mỗi tool trả về kết quả nhỏ có phân trang, như con số đếm kèm 20 SKU đầu. Thao tác ghi làm sau, nằm sau một quyền riêng mặc định tắt, và thao tác phá huỷ được đánh dấu. Cuối cùng, tôi log mọi lần gọi và xây bộ eval từ câu hỏi thật của khách hàng trước khi ra mắt."
+    ]
+   },
+   {
+    "q": [
+     "How would you know if our MCP agent is getting better or worse after a change?",
+     "Làm sao bạn biết agent MCP của chúng tôi tốt lên hay tệ đi sau một thay đổi?"
+    ],
+    "a": [
+     "I would keep a fixed eval set of about 50 to 100 real questions with known answers. For each run, I would check if the agent called the right tools, if the final answer was correct, and how many calls and tokens it used. I would also include safety cases, like trying to read another studio's data or delete something without permission. I would run this set in CI whenever we change a tool name, a description or the model. In production, I would watch traces and user feedback to add new failing cases to the set.",
+     "Tôi giữ một bộ eval cố định khoảng 50 đến 100 câu hỏi thật có đáp án sẵn. Mỗi lần chạy, tôi kiểm tra agent có gọi đúng tool không, câu trả lời cuối có đúng không, và dùng bao nhiêu lần gọi, bao nhiêu token. Tôi cũng thêm các ca an toàn, như cố đọc dữ liệu của studio khác hoặc xoá thứ gì đó khi không có quyền. Tôi chạy bộ này trong CI mỗi khi đổi tên tool, mô tả hay model. Trên production, tôi theo dõi trace và phản hồi người dùng để bổ sung các ca lỗi mới vào bộ test."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "MCP Server overview — Creative Force Help Centre",
+    "https://help.creativeforce.io/en/articles/14743712-mcp-server-overview"
+   ],
+   [
+    "Creative Force MCP docs — GitHub",
+    "https://github.com/creative-force-io/mcp-docs"
+   ],
+   [
+    "Creative Force platform — Creative Force",
+    "https://www.creativeforce.io/platform"
+   ]
+  ],
+  "added": "2026-12-17"
+ }
+]

@@ -1,0 +1,534 @@
+[
+ {
+  "id": "t65",
+  "track": "cf",
+  "level": 3,
+  "title": "Controlling generation: keeping the product exactly right",
+  "title_vi": "Kiểm soát việc sinh ảnh: giữ sản phẩm chính xác tuyệt đối",
+  "tldr": [
+   "In product imagery, a pretty image with the wrong colour or logo is a failure, so production systems combine masks, inpainting, ControlNet, IP-Adapter and compositing, then check every output with automatic tests and human QC.",
+   "Với ảnh sản phẩm, một bức ảnh đẹp nhưng sai màu hay sai logo là thất bại, nên các hệ thống production kết hợp mask, inpainting, ControlNet, IP-Adapter và compositing, rồi kiểm tra mọi ảnh ra bằng test tự động và QC thủ công."
+  ],
+  "sections": [
+   {
+    "h": [
+     "A beautiful image of the wrong dress",
+     "Một bức ảnh đẹp của chiếc váy sai"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A brand uploads a photo of a red dress and asks for an on-model beach image.",
+        "Một brand tải lên ảnh một chiếc váy đỏ và muốn có ảnh on-model ở bãi biển."
+       ],
+       [
+        "The model returns a lovely picture, but the dress is now orange-red.",
+        "Model trả về một bức ảnh rất đẹp, nhưng chiếc váy giờ thành màu đỏ cam."
+       ],
+       [
+        "The floral print is different, and the neckline has changed shape.",
+        "Họa tiết hoa đã khác, và cổ váy cũng đổi hình dáng."
+       ],
+       [
+        "For art, this is fine.",
+        "Với nghệ thuật, chuyện này không sao."
+       ],
+       [
+        "For e-commerce, it is a returned order and an angry customer.",
+        "Với e-commerce, đó là một đơn hàng bị trả lại và một khách hàng bực mình."
+       ],
+       [
+        "This is the central problem for any product generation engine, including tools like dreem.",
+        "Đây là bài toán trung tâm của mọi engine sinh ảnh sản phẩm, kể cả công cụ như dreem."
+       ],
+       [
+        "The background, the model and the light may change, but the product must stay true.",
+        "Bối cảnh, người mẫu và ánh sáng có thể đổi, nhưng sản phẩm phải giữ đúng như thật."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Rule one: do not let the model draw the product",
+     "Nguyên tắc một: đừng để model vẽ sản phẩm"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "The safest product pixels are the real ones from the photo.",
+        "Pixel sản phẩm an toàn nhất là pixel thật từ bức ảnh."
+       ],
+       [
+        "So the first step is segmentation, which means finding exactly which pixels belong to the product.",
+        "Vì vậy bước đầu tiên là segmentation, tức là tìm chính xác pixel nào thuộc về sản phẩm."
+       ],
+       [
+        "Tools such as Meta's SAM or background-removal models like BiRefNet produce this product mask.",
+        "Các công cụ như SAM của Meta hay model xóa nền như BiRefNet tạo ra mask sản phẩm này."
+       ],
+       [
+        "Hair, lace and transparent fabric are the hard cases, so check those edges carefully.",
+        "Tóc, ren và vải trong suốt là các ca khó, nên hãy kiểm tra kỹ các mép đó."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Next comes inpainting.",
+        "Tiếp theo là inpainting."
+       ],
+       [
+        "Inpainting regenerates only the area inside a mask and keeps the rest.",
+        "Inpainting chỉ sinh lại vùng bên trong mask và giữ nguyên phần còn lại."
+       ],
+       [
+        "In diffusers, white mask pixels are repainted and black pixels are kept.",
+        "Trong diffusers, pixel trắng của mask được vẽ lại còn pixel đen được giữ."
+       ],
+       [
+        "To change the background of a sneaker photo, we invert the product mask and repaint everything else.",
+        "Để đổi nền ảnh một đôi giày, ta đảo ngược mask sản phẩm và vẽ lại mọi thứ khác."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Warning: even the kept area passes through the VAE, which can shift colours and blur small text.",
+        "Cảnh báo: ngay cả vùng được giữ cũng đi qua VAE, nên có thể bị lệch màu và mờ chữ nhỏ."
+       ],
+       [
+        "The fix is compositing: paste the original product pixels back on top of the result.",
+        "Cách sửa là compositing: dán lại pixel sản phẩm gốc lên trên kết quả."
+       ],
+       [
+        "A soft edge on the mask helps the product blend into the new scene.",
+        "Làm mềm mép mask giúp sản phẩm hòa vào cảnh mới."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "import torch\nfrom PIL import ImageOps\nfrom diffusers import AutoPipelineForInpainting\nfrom diffusers.utils import load_image\n\npipe = AutoPipelineForInpainting.from_pretrained(\n    \"diffusers/stable-diffusion-xl-1.0-inpainting-0.1\",\n    torch_dtype=torch.float16, variant=\"fp16\",\n).to(\"cuda\")\n\nphoto = load_image(\"sneaker_on_white.png\").resize((1024, 1024))\nproduct = load_image(\"sneaker_mask.png\").convert(\"L\").resize((1024, 1024))  # white = sneaker\nmask = ImageOps.invert(product)  # white = area to repaint (the background)\n\nout = pipe(prompt=\"sneaker on a wet city street at night, neon reflections\",\n           image=photo, mask_image=mask, strength=0.99, guidance_scale=6.0,\n           generator=torch.Generator(\"cuda\").manual_seed(7)).images[0]\n\n# paste the original product pixels back, so the VAE cannot change them\nfinal = pipe.image_processor.apply_overlay(mask, photo, out)\nfinal.save(\"sneaker_street.png\")",
+      "cap": [
+       "SDXL inpainting that repaints only the background, then pastes the original sneaker pixels back with apply_overlay.",
+       "Inpainting SDXL chỉ vẽ lại phần nền, rồi dán lại pixel đôi giày gốc bằng apply_overlay."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "When the product must change pose: ControlNet and IP-Adapter",
+     "Khi sản phẩm phải đổi tư thế: ControlNet và IP-Adapter"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Compositing works for a shoe on a new floor.",
+        "Compositing hiệu quả với một đôi giày trên nền mới."
+       ],
+       [
+        "It does not work when a flat-lay T-shirt must appear on a walking model.",
+        "Nó không hiệu quả khi một chiếc áo chụp flat lay phải xuất hiện trên người mẫu đang bước đi."
+       ],
+       [
+        "Here the garment must bend and fold, so the model has to draw it.",
+        "Lúc này áo phải uốn và có nếp gấp, nên model buộc phải vẽ nó."
+       ],
+       [
+        "We then need ways to guide the drawing.",
+        "Khi đó ta cần cách để dẫn dắt việc vẽ."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "ControlNet adds a trainable copy of the encoder that reads a control image while the base model stays frozen.",
+        "ControlNet thêm một bản sao có thể train của encoder để đọc ảnh điều khiển, trong khi model gốc được giữ nguyên."
+       ],
+       [
+        "A pose map fixes the body position, a Canny edge map fixes outlines, and a depth map fixes 3D shape.",
+        "Pose map cố định tư thế cơ thể, Canny edge map cố định đường viền, còn depth map cố định hình khối 3D."
+       ],
+       [
+        "The controlnet_conditioning_scale value sets how strictly the image follows the control; 0.5 to 0.8 is common.",
+        "Giá trị controlnet_conditioning_scale quyết định ảnh bám ảnh điều khiển chặt đến đâu; khoảng 0.5 đến 0.8 là phổ biến."
+       ],
+       [
+        "IP-Adapter lets you use an image as a prompt, through extra cross-attention layers.",
+        "IP-Adapter cho phép dùng một bức ảnh làm prompt, qua các lớp cross-attention bổ sung."
+       ],
+       [
+        "It is good at style and general look, but it does not copy a logo pixel by pixel.",
+        "Nó giỏi giữ phong cách và vẻ ngoài chung, nhưng không chép logo từng pixel."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Virtual try-on goes one step further.",
+        "Virtual try-on còn đi thêm một bước."
+       ],
+       [
+        "It takes a garment image and a person image and dresses the person in that garment.",
+        "Nó nhận ảnh trang phục và ảnh người, rồi mặc trang phục đó lên người."
+       ],
+       [
+        "Research models like IDM-VTON and CatVTON use the garment as a strong reference inside the denoiser.",
+        "Các model nghiên cứu như IDM-VTON và CatVTON dùng trang phục làm tham chiếu mạnh bên trong denoiser."
+       ],
+       [
+        "A real system could combine try-on with a pose ControlNet and then fix the logo area by compositing.",
+        "Một hệ thống thật có thể kết hợp try-on với ControlNet tư thế, rồi sửa vùng logo bằng compositing."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Trust, but verify: automatic checks",
+     "Tin, nhưng phải kiểm: các bước kiểm tra tự động"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "No control method is perfect, so every image needs checks after generation.",
+        "Không có cách điều khiển nào hoàn hảo, nên mọi ảnh đều cần kiểm tra sau khi sinh."
+       ],
+       [
+        "Cheap tests run first, and expensive ones run only on images that pass.",
+        "Test rẻ chạy trước, test đắt chỉ chạy trên các ảnh đã qua."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Colour: compare the product area in the input and output with ΔE in the CIELAB colour space.",
+        "Màu sắc: so sánh vùng sản phẩm ở ảnh vào và ảnh ra bằng ΔE trong không gian màu CIELAB."
+       ],
+       [
+        "A ΔE below about 2 is hard for most people to see, while values above 5 are clearly different.",
+        "ΔE dưới khoảng 2 thì đa số người khó nhận ra, còn trên 5 là khác biệt rõ."
+       ],
+       [
+        "Logo and text: run OCR on the logo area and compare the result with the original text.",
+        "Logo và chữ: chạy OCR trên vùng logo và so kết quả với chữ gốc."
+       ],
+       [
+        "Shape: compare the product mask of the input and output, for example with IoU.",
+        "Hình dáng: so mask sản phẩm của ảnh vào và ảnh ra, ví dụ bằng IoU."
+       ],
+       [
+        "Semantics: ask a VLM simple yes or no questions, like whether the model has five fingers on each hand.",
+        "Ngữ nghĩa: hỏi một VLM các câu có hoặc không đơn giản, như người mẫu có đủ năm ngón mỗi tay không."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Here is an example with numbers.",
+        "Đây là một ví dụ có số liệu."
+       ],
+       [
+        "A batch of 500 dress images is generated.",
+        "Một batch 500 ảnh váy được sinh ra."
+       ],
+       [
+        "Thirty fail the ΔE test, and twelve fail the VLM review.",
+        "Ba mươi ảnh trượt test ΔE, và mười hai ảnh trượt bước VLM review."
+       ],
+       [
+        "The system retries those 42 with new seeds, and humans review the rest.",
+        "Hệ thống chạy lại 42 ảnh đó với seed mới, còn con người duyệt phần còn lại."
+       ],
+       [
+        "Track the failure rate per check, because it shows which part of the pipeline to fix next.",
+        "Theo dõi tỷ lệ lỗi theo từng bước kiểm tra, vì nó cho thấy phần nào của pipeline cần sửa tiếp."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Humans stay in the loop",
+     "Con người vẫn nằm trong vòng lặp"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Automatic checks catch the obvious errors, but brand taste is hard to measure.",
+        "Kiểm tra tự động bắt được lỗi rõ ràng, nhưng gu thẩm mỹ của brand rất khó đo."
+       ],
+       [
+        "According to Creative Force, dreem outputs go through the same QC and approval flow as studio photos.",
+        "Theo Creative Force, ảnh do dreem tạo ra đi qua cùng quy trình QC và phê duyệt như ảnh studio."
+       ],
+       [
+        "This is a good design, because one review process is easier to trust than two.",
+        "Đây là một thiết kế tốt, vì một quy trình duyệt dễ tin cậy hơn hai quy trình."
+       ],
+       [
+        "Every rejection should be saved with a reason, such as wrong colour or extra finger.",
+        "Mỗi lần từ chối nên được lưu kèm lý do, như sai màu hay thừa ngón tay."
+       ],
+       [
+        "These labels become your evaluation set and tell you where to improve.",
+        "Những nhãn này trở thành bộ evaluation và cho bạn biết cần cải thiện ở đâu."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Keep real product pixels whenever you can, using segmentation, inpainting and compositing.",
+        "Giữ pixel sản phẩm thật bất cứ khi nào có thể, bằng segmentation, inpainting và compositing."
+       ],
+       [
+        "When the product must change shape, guide the model with ControlNet, IP-Adapter or try-on models.",
+        "Khi sản phẩm phải đổi hình dáng, dẫn dắt model bằng ControlNet, IP-Adapter hoặc model try-on."
+       ],
+       [
+        "Then check colour, logo, shape and meaning before a human gives the final approval.",
+        "Sau đó kiểm tra màu, logo, hình dáng và ngữ nghĩa trước khi con người duyệt lần cuối."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Product fidelity, not beauty, is the main quality bar for e-commerce generation.",
+    "Độ trung thực của sản phẩm, chứ không phải độ đẹp, là thước đo chất lượng chính khi sinh ảnh e-commerce."
+   ],
+   [
+    "Segment the product, inpaint only the rest, and composite the original pixels back.",
+    "Tách sản phẩm, chỉ inpaint phần còn lại, rồi dán lại pixel gốc."
+   ],
+   [
+    "ControlNet fixes pose, edges or depth; IP-Adapter passes the look of a reference image.",
+    "ControlNet cố định tư thế, đường viền hoặc độ sâu; IP-Adapter truyền vẻ ngoài của ảnh tham chiếu."
+   ],
+   [
+    "Check every output with ΔE, OCR, mask IoU and a VLM before human QC.",
+    "Kiểm tra mọi ảnh ra bằng ΔE, OCR, IoU của mask và VLM trước khi QC thủ công."
+   ],
+   [
+    "Save human rejection reasons; they become your evaluation data.",
+    "Lưu lý do từ chối của con người; chúng sẽ thành dữ liệu evaluation."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "segmentation",
+    "pos": "n",
+    "ipa": "/ˌseɡmenˈteɪʃn/",
+    "en": "Finding which pixels in an image belong to an object.",
+    "vi": "xác định pixel nào trong ảnh thuộc về một vật thể"
+   },
+   {
+    "w": "mask",
+    "pos": "n",
+    "ipa": "/mɑːsk/",
+    "en": "A black-and-white image that marks which area to keep or change.",
+    "vi": "ảnh đen trắng đánh dấu vùng cần giữ hoặc cần thay đổi"
+   },
+   {
+    "w": "inpainting",
+    "pos": "n",
+    "ipa": "/ˈɪnpeɪntɪŋ/",
+    "en": "Regenerating only the masked part of an image.",
+    "vi": "sinh lại chỉ phần được mask của bức ảnh"
+   },
+   {
+    "w": "compositing",
+    "pos": "n",
+    "ipa": "/ˈkɒmpəzɪtɪŋ/",
+    "en": "Combining layers, such as pasting real product pixels onto a generated scene.",
+    "vi": "ghép các lớp ảnh, như dán pixel sản phẩm thật lên cảnh được sinh ra"
+   },
+   {
+    "w": "ControlNet",
+    "pos": "n",
+    "ipa": "/kənˈtrəʊl net/",
+    "en": "An add-on network that guides generation with a control image like a pose or edge map.",
+    "vi": "mạng bổ sung dẫn dắt việc sinh ảnh bằng ảnh điều khiển như pose hay edge map"
+   },
+   {
+    "w": "pose map",
+    "pos": "n",
+    "ipa": "/pəʊz mæp/",
+    "en": "An image of body keypoints that tells the model where arms and legs go.",
+    "vi": "ảnh các điểm khớp cơ thể cho model biết tay chân đặt ở đâu"
+   },
+   {
+    "w": "depth map",
+    "pos": "n",
+    "ipa": "/depθ mæp/",
+    "en": "A grey image where brightness shows distance from the camera.",
+    "vi": "ảnh xám mà độ sáng thể hiện khoảng cách tới camera"
+   },
+   {
+    "w": "IP-Adapter",
+    "pos": "n",
+    "ipa": "/ˌaɪ ˈpiː əˈdæptə/",
+    "en": "A small adapter that lets a reference image act as a prompt.",
+    "vi": "adapter nhỏ cho phép ảnh tham chiếu đóng vai trò như prompt"
+   },
+   {
+    "w": "virtual try-on",
+    "pos": "n",
+    "ipa": "/ˈvɜːtʃuəl ˈtraɪ ɒn/",
+    "en": "Generating an image of a person wearing a given garment.",
+    "vi": "sinh ảnh một người mặc một trang phục cho trước"
+   },
+   {
+    "w": "ΔE",
+    "pos": "n",
+    "ipa": "/ˈdeltə iː/",
+    "en": "Delta E, a number for how different two colours look to people.",
+    "vi": "Delta E, con số đo hai màu khác nhau thế nào trong mắt người"
+   },
+   {
+    "w": "OCR",
+    "pos": "n",
+    "ipa": "/ˌəʊ siː ˈɑː/",
+    "en": "Optical character recognition; reading text from an image.",
+    "vi": "nhận dạng ký tự quang học; đọc chữ từ ảnh"
+   },
+   {
+    "w": "VLM",
+    "pos": "n",
+    "ipa": "/ˌviː el ˈem/",
+    "en": "A vision-language model that can answer questions about an image.",
+    "vi": "model thị giác-ngôn ngữ có thể trả lời câu hỏi về bức ảnh"
+   },
+   {
+    "w": "QC",
+    "pos": "n",
+    "ipa": "/ˌkjuː ˈsiː/",
+    "en": "Quality control; the review step before images are approved.",
+    "vi": "kiểm soát chất lượng; bước duyệt trước khi ảnh được phê duyệt"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why paste the original product pixels back after inpainting the background?",
+    "o": [
+     "It makes the background more creative.",
+     "It reduces the number of denoising steps.",
+     "The kept area still passes through the VAE, which can shift colours and blur text.",
+     "Diffusers requires it for every pipeline."
+    ],
+    "a": 2,
+    "vi": "Kể cả vùng giữ lại cũng bị encode/decode qua VAE nên có thể lệch màu, mờ chữ; compositing pixel gốc đảm bảo sản phẩm đúng tuyệt đối."
+   },
+   {
+    "q": "A flat-lay T-shirt must appear on a walking model. Which tool helps fix the body position?",
+    "o": [
+     "A pose ControlNet.",
+     "A higher seed value.",
+     "Background removal only.",
+     "OCR on the logo."
+    ],
+    "a": 0,
+    "vi": "Áo phải uốn theo cơ thể nên model phải vẽ; ControlNet với pose map cố định tư thế người mẫu. Xóa nền hay OCR không điều khiển tư thế."
+   },
+   {
+    "q": "The product area has ΔE = 6 between input and output. What should the pipeline do?",
+    "o": [
+     "Approve it, because ΔE only measures sharpness.",
+     "Send it straight to the customer.",
+     "Lower the image resolution.",
+     "Flag it as a colour failure and retry or send it to review."
+    ],
+    "a": 3,
+    "vi": "ΔE trên khoảng 5 là khác biệt màu rõ ràng với mắt người, nên ảnh phải bị đánh dấu lỗi màu, chạy lại hoặc chuyển cho người duyệt."
+   },
+   {
+    "q": "What is IP-Adapter good at, and what is its limit?",
+    "o": [
+     "It fixes exact pixel positions but ignores style.",
+     "It passes the general look of a reference image but does not copy logos exactly.",
+     "It replaces the VAE.",
+     "It checks colour accuracy after generation."
+    ],
+    "a": 1,
+    "vi": "IP-Adapter dùng ảnh làm prompt qua cross-attention, giỏi truyền phong cách và vẻ ngoài chung, nhưng không đảm bảo chi tiết như logo đúng từng pixel."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "How would you design a pipeline that puts a customer's sneaker into a lifestyle scene without changing the product?",
+     "Bạn thiết kế pipeline đặt đôi giày của khách vào cảnh lifestyle mà không làm thay đổi sản phẩm thế nào?"
+    ],
+    "a": [
+     "First, I segment the sneaker with a strong background-removal or SAM model and check the mask edges. Then I inpaint only the background, maybe with a depth or edge ControlNet so the floor and shadows match the shoe. After that, I composite the original sneaker pixels back and add a soft contact shadow. Before review, I run automatic checks: ΔE on the product area, OCR on the logo and a VLM for obvious errors. Failed images are retried with new seeds, and the rest go to human QC.",
+     "Đầu tiên, tôi tách đôi giày bằng một model xóa nền tốt hoặc SAM và kiểm tra mép mask. Sau đó tôi chỉ inpaint phần nền, có thể kèm ControlNet depth hoặc edge để sàn và bóng khớp với giày. Tiếp theo, tôi dán lại pixel gốc của đôi giày và thêm bóng đổ mềm ở chỗ tiếp xúc. Trước khi duyệt, tôi chạy kiểm tra tự động: ΔE trên vùng sản phẩm, OCR trên logo và một VLM để bắt lỗi rõ ràng. Ảnh trượt được chạy lại với seed mới, phần còn lại chuyển cho QC thủ công."
+    ]
+   },
+   {
+    "q": [
+     "Customers complain that generated on-model images show slightly wrong colours. How do you investigate?",
+     "Khách phàn nàn ảnh on-model sinh ra bị sai màu nhẹ. Bạn điều tra thế nào?"
+    ],
+    "a": [
+     "First, I collect the complaints and measure ΔE on the product area for those images, so I have a number, not a feeling. Then I check each stage: colour profiles on input, the VAE round trip, the guidance scale and any colour change in post-processing. Often the cause is a missing sRGB conversion or a high guidance scale. Next, I add a ΔE gate with a threshold agreed with the brand, around 2 to 3. Finally, I track the failure rate over time to confirm the fix works.",
+     "Đầu tiên, tôi gom các phàn nàn và đo ΔE trên vùng sản phẩm của những ảnh đó, để có con số chứ không phải cảm giác. Sau đó tôi kiểm tra từng bước: color profile của ảnh vào, vòng encode/decode qua VAE, guidance scale và mọi chỉnh màu ở hậu kỳ. Nguyên nhân thường là thiếu bước chuyển sang sRGB hoặc guidance scale quá cao. Tiếp theo, tôi thêm một cổng kiểm tra ΔE với ngưỡng thống nhất với brand, khoảng 2 đến 3. Cuối cùng, tôi theo dõi tỷ lệ lỗi theo thời gian để xác nhận cách sửa hiệu quả."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "Inpainting — Hugging Face Diffusers",
+    "https://huggingface.co/docs/diffusers/en/using-diffusers/inpaint"
+   ],
+   [
+    "ControlNet — Hugging Face Diffusers",
+    "https://huggingface.co/docs/diffusers/en/using-diffusers/controlnet"
+   ],
+   [
+    "IP-Adapter — Hugging Face Diffusers",
+    "https://huggingface.co/docs/diffusers/en/using-diffusers/ip_adapter"
+   ]
+  ],
+  "added": "2026-12-17"
+ }
+]

@@ -1,0 +1,546 @@
+[
+ {
+  "id": "t61",
+  "track": "cf",
+  "level": 2,
+  "added": "2026-12-17",
+  "title": "Product Tagging and Label Recognition: turning images into product data",
+  "title_vi": "Product Tagging và Label Recognition: biến ảnh thành dữ liệu sản phẩm",
+  "tldr": [
+   "Creative Force uses AI to read product attributes from studio images and care, material and origin data from garment labels; under the hood, features like these can be built with a VLM, a JSON schema, a rule to abstain, and careful per-attribute evaluation.",
+   "Creative Force dùng AI để đọc thuộc tính sản phẩm từ ảnh studio và thông tin giặt là, chất liệu, xuất xứ từ nhãn quần áo; bên dưới, những tính năng như vậy có thể xây bằng VLM, JSON schema, quy tắc bỏ trống khi không chắc, và đánh giá cẩn thận theo từng thuộc tính."
+  ],
+  "sections": [
+   {
+    "h": [
+     "Nobody wants to type 'crew neck' 2,000 times",
+     "Không ai muốn gõ 'crew neck' 2.000 lần"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A studio shoots 2,000 tops this week.",
+        "Một studio chụp 2.000 chiếc áo trong tuần này."
+       ],
+       [
+        "For each one, someone must type the neckline, sleeve length, colour, fit and pattern.",
+        "Với mỗi chiếc, ai đó phải gõ kiểu cổ, độ dài tay, màu, form dáng và hoạ tiết."
+       ],
+       [
+        "Then someone else copies the care and material data from the sewn-in label.",
+        "Rồi một người khác chép thông tin giặt là và chất liệu từ nhãn may trên áo."
+       ],
+       [
+        "This data powers website filters, search and product descriptions.",
+        "Dữ liệu này phục vụ bộ lọc trên web, tìm kiếm và mô tả sản phẩm."
+       ],
+       [
+        "It is slow, boring work, and tired people make mistakes.",
+        "Đây là việc chậm, nhàm chán, và người mệt thì dễ mắc lỗi."
+       ],
+       [
+        "Creative Force has two AI features for this: Product Tagging and Label Recognition.",
+        "Creative Force có hai tính năng AI cho việc này: Product Tagging và Label Recognition."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Product Tagging: schemas and attributes",
+     "Product Tagging: schema và thuộc tính"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Product Tagging reads attributes from studio images, and ghost-mannequin images work best.",
+        "Product Tagging đọc thuộc tính từ ảnh studio, và ảnh ghost-mannequin cho kết quả tốt nhất."
+       ],
+       [
+        "An attribute is one fact about a product, such as 'sleeve length: short'.",
+        "Thuộc tính là một thông tin về sản phẩm, như 'độ dài tay: ngắn'."
+       ],
+       [
+        "There are about 80 default attributes in five groups: Consumer, Design, Physical, Style and Usage.",
+        "Có khoảng 80 thuộc tính mặc định trong năm nhóm: Consumer, Design, Physical, Style và Usage."
+       ],
+       [
+        "Brands can also add custom attributes for their own needs.",
+        "Thương hiệu cũng có thể thêm thuộc tính tuỳ chỉnh theo nhu cầu riêng."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "The attributes live in a schema, which is the set of rules for what to extract.",
+        "Các thuộc tính nằm trong một schema, tức bộ quy tắc về những gì cần trích xuất."
+       ],
+       [
+        "Each attribute has a return type, either a single value or a list.",
+        "Mỗi thuộc tính có kiểu trả về, hoặc một giá trị hoặc một danh sách."
+       ],
+       [
+        "It can have a fixed set of allowed values, or free text.",
+        "Nó có thể có một tập giá trị cho phép cố định, hoặc văn bản tự do."
+       ],
+       [
+        "Its description is used as the prompt for the AI.",
+        "Phần mô tả của nó được dùng làm prompt cho AI."
+       ],
+       [
+        "Good descriptions include positive and negative examples, like 'a polo collar has buttons; a crew neck does not'.",
+        "Mô tả tốt có cả ví dụ đúng và ví dụ sai, như 'cổ polo có cúc; cổ tròn thì không'."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "If the model is not confident, it leaves the field blank instead of guessing.",
+        "Nếu model không chắc, nó để trống trường đó thay vì đoán."
+       ],
+       [
+        "Existing product data from the brand wins over what the model sees.",
+        "Dữ liệu sản phẩm có sẵn của thương hiệu được ưu tiên hơn những gì model thấy."
+       ],
+       [
+        "People can edit results, see the change history and regenerate with another schema.",
+        "Người dùng có thể sửa kết quả, xem lịch sử thay đổi và tạo lại với schema khác."
+       ],
+       [
+        "Teams can test a schema on sample products before using it in production.",
+        "Team có thể thử schema trên vài sản phẩm mẫu trước khi dùng trên production."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Results become metadata, filter columns and merge fields for AI copywriting.",
+        "Kết quả trở thành metadata, cột lọc và merge field cho AI copywriting."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Label Recognition: reading the small print",
+     "Label Recognition: đọc chữ nhỏ trên nhãn"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Label Recognition works on photos of garment labels.",
+        "Label Recognition làm việc với ảnh chụp nhãn quần áo."
+       ],
+       [
+        "Staff can take up to ten photos per sample with the Chroma mobile app, or upload them.",
+        "Nhân viên có thể chụp tối đa mười ảnh mỗi mẫu bằng app di động Chroma, hoặc tải lên."
+       ],
+       [
+        "The feature extracts care instructions, material composition, country of origin, warnings and package contents.",
+        "Tính năng này trích xuất hướng dẫn giặt là, thành phần chất liệu, xuất xứ, cảnh báo và thành phần gói hàng."
+       ],
+       [
+        "Care text and laundry symbols are read separately, then merged into one result.",
+        "Chữ hướng dẫn giặt và ký hiệu giặt là được đọc riêng, rồi gộp thành một kết quả."
+       ],
+       [
+        "The result is split into washing, bleaching, drying, ironing and professional care.",
+        "Kết quả được chia thành giặt, tẩy, sấy, là ủi và giặt chuyên nghiệp."
+       ],
+       [
+        "Materials come with percentages, such as '95% cotton, 5% elastane'.",
+        "Chất liệu đi kèm phần trăm, như '95% cotton, 5% elastane'."
+       ],
+       [
+        "Care and material data are translated to English, but the country stays as written.",
+        "Thông tin giặt là và chất liệu được dịch sang tiếng Anh, còn xuất xứ giữ nguyên như trên nhãn."
+       ],
+       [
+        "If a photo is blurry, the result is 'No Data', and the user should take a new photo.",
+        "Nếu ảnh bị mờ, kết quả là 'No Data', và người dùng nên chụp lại."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Tip: 'No Data' is a feature, not a failure.",
+        "Mẹo: 'No Data' là một tính năng, không phải lỗi."
+       ],
+       [
+        "A wrong care symbol on a website is worse than an empty field.",
+        "Một ký hiệu giặt sai trên website còn tệ hơn một ô trống."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "The engineering view: how you could build it",
+     "Góc nhìn kỹ thuật: bạn có thể xây nó thế nào"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "The help centre does not describe the internal design, so this section shows one common approach.",
+        "Help centre không mô tả thiết kế nội bộ, nên phần này chỉ trình bày một cách làm phổ biến."
+       ],
+       [
+        "Creative Force lists Anthropic Claude, OpenAI and Google Gemini among its AI partners for these features.",
+        "Creative Force liệt kê Anthropic Claude, OpenAI và Google Gemini trong số đối tác AI cho các tính năng này."
+       ],
+       [
+        "A system like this could send each image to a VLM, a model that reads images and answers in text.",
+        "Một hệ thống như vậy có thể gửi từng ảnh tới một VLM, model đọc ảnh và trả lời bằng văn bản."
+       ],
+       [
+        "It asks for structured output, which means the answer must follow a JSON schema.",
+        "Nó yêu cầu structured output, nghĩa là câu trả lời phải theo một JSON schema."
+       ],
+       [
+        "An enum in the schema limits each field to allowed values, so the model cannot invent 'crewish neck'.",
+        "Enum trong schema giới hạn mỗi trường vào các giá trị cho phép, nên model không thể bịa ra 'crewish neck'."
+       ],
+       [
+        "Allowing null gives the model a clean way to abstain when it cannot see the detail.",
+        "Cho phép null giúp model có cách gọn gàng để bỏ trống khi không nhìn rõ chi tiết."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "import base64, json\nfrom openai import OpenAI  # example only: any VLM API with JSON schema output works\n\nschema = {\n    \"type\": \"object\",\n    \"properties\": {\n        \"neckline\": {\"type\": [\"string\", \"null\"], \"enum\": [\"crew\", \"v-neck\", \"polo\", \"turtleneck\", None]},\n        \"sleeve_length\": {\"type\": [\"string\", \"null\"], \"enum\": [\"sleeveless\", \"short\", \"long\", None]},\n        \"colors\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}},\n    },\n    \"required\": [\"neckline\", \"sleeve_length\", \"colors\"],\n    \"additionalProperties\": False,\n}\nimg = base64.b64encode(open(\"tshirt_front.jpg\", \"rb\").read()).decode()\nresp = OpenAI().chat.completions.create(\n    model=\"gpt-4o\",\n    messages=[\n        {\"role\": \"system\", \"content\": \"Tag apparel attributes. Return null if you cannot see an attribute clearly. Do not guess.\"},\n        {\"role\": \"user\", \"content\": [{\"type\": \"image_url\", \"image_url\": {\"url\": f\"data:image/jpeg;base64,{img}\"}}]},\n    ],\n    response_format={\"type\": \"json_schema\", \"json_schema\": {\"name\": \"apparel_tags\", \"strict\": True, \"schema\": schema}},\n)\ntags = json.loads(resp.choices[0].message.content)  # e.g. {\"neckline\": \"crew\", \"sleeve_length\": \"short\", \"colors\": [\"white\"]}",
+      "cap": [
+       "A generic example: one VLM call that returns tags as JSON, with fixed values and null for 'not sure'.",
+       "Ví dụ chung: một lần gọi VLM trả về tag dạng JSON, với giá trị cố định và null cho trường hợp 'không chắc'."
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "After the call, normal code applies the business rules.",
+        "Sau lời gọi, code thông thường áp các quy tắc nghiệp vụ."
+       ],
+       [
+        "For example, it keeps the brand's existing colour if one is already stored.",
+        "Ví dụ, nó giữ màu có sẵn của thương hiệu nếu đã được lưu."
+       ],
+       [
+        "Some APIs also return token log-probabilities, which can act as a rough confidence score.",
+        "Một số API còn trả về log-probability của token, có thể dùng làm điểm tin cậy tương đối."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Evaluate per attribute, and watch the cost",
+     "Đánh giá theo từng thuộc tính, và để ý chi phí"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "One overall accuracy number hides the real problems.",
+        "Một con số accuracy tổng sẽ che mất các vấn đề thật."
+       ],
+       [
+        "Instead, measure each attribute on a labelled test set of a few hundred products.",
+        "Thay vào đó, hãy đo từng thuộc tính trên một bộ test có nhãn gồm vài trăm sản phẩm."
+       ],
+       [
+        "Precision asks: when the model says 'v-neck', how often is it right?",
+        "Precision hỏi: khi model nói 'v-neck', bao nhiêu lần nó đúng?"
+       ],
+       [
+        "Recall asks: of all real v-necks, how many did the model find?",
+        "Recall hỏi: trong tất cả áo cổ tim thật, model tìm được bao nhiêu?"
+       ],
+       [
+        "Also track the blank rate, because a model that abstains on everything has perfect precision and no value.",
+        "Hãy theo dõi cả tỉ lệ bỏ trống, vì model bỏ trống mọi thứ sẽ có precision hoàn hảo nhưng vô dụng."
+       ],
+       [
+        "Neckline might reach 97% precision, while fabric weight from a photo might be much lower.",
+        "Kiểu cổ có thể đạt precision 97%, trong khi độ dày vải nhìn từ ảnh có thể thấp hơn nhiều."
+       ],
+       [
+        "Low attributes need better descriptions, better images or a human check.",
+        "Các thuộc tính thấp cần mô tả tốt hơn, ảnh tốt hơn hoặc người kiểm tra."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Cost matters at studio scale.",
+        "Chi phí rất quan trọng ở quy mô studio."
+       ],
+       [
+        "As an example, if one call costs half a US cent, 2,000 products a day cost about $10.",
+        "Ví dụ, nếu một lần gọi tốn nửa cent, 2.000 sản phẩm mỗi ngày tốn khoảng 10 USD."
+       ],
+       [
+        "Asking for all attributes in one call is cheaper than one call per attribute.",
+        "Hỏi tất cả thuộc tính trong một lần gọi rẻ hơn mỗi thuộc tính một lần gọi."
+       ],
+       [
+        "Smaller images and a smaller model for easy attributes can cut the bill further.",
+        "Ảnh nhỏ hơn và model nhỏ hơn cho các thuộc tính dễ có thể giảm chi phí thêm nữa."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Product Tagging and Label Recognition turn pixels into searchable product data.",
+        "Product Tagging và Label Recognition biến pixel thành dữ liệu sản phẩm tìm kiếm được."
+       ],
+       [
+        "The key ideas are clear schemas, fixed values, abstaining instead of guessing, and human review.",
+        "Các ý chính là schema rõ ràng, giá trị cố định, bỏ trống thay vì đoán, và con người duyệt lại."
+       ],
+       [
+        "Measure each attribute, and you will know exactly where to improve.",
+        "Hãy đo từng thuộc tính, và bạn sẽ biết chính xác cần cải thiện ở đâu."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Product Tagging uses a schema of about 80 attributes in five groups, plus custom ones.",
+    "Product Tagging dùng schema khoảng 80 thuộc tính trong năm nhóm, cộng thêm thuộc tính tuỳ chỉnh."
+   ],
+   [
+    "Good attribute descriptions act as prompts, with positive and negative examples.",
+    "Mô tả thuộc tính tốt đóng vai trò prompt, có cả ví dụ đúng và sai."
+   ],
+   [
+    "Blank or 'No Data' is better than a wrong guess; existing brand data wins.",
+    "Để trống hoặc 'No Data' tốt hơn đoán sai; dữ liệu có sẵn của thương hiệu được ưu tiên."
+   ],
+   [
+    "A VLM with a strict JSON schema, enums and null values is one common way to build this.",
+    "VLM với JSON schema chặt, enum và giá trị null là một cách phổ biến để xây tính năng này."
+   ],
+   [
+    "Evaluate precision, recall and blank rate per attribute, and plan the cost per product.",
+    "Đánh giá precision, recall và tỉ lệ bỏ trống theo từng thuộc tính, và tính trước chi phí mỗi sản phẩm."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "attribute",
+    "pos": "n",
+    "ipa": "/ˈætrɪbjuːt/",
+    "en": "One fact about a product, such as colour or sleeve length.",
+    "vi": "một thông tin về sản phẩm như màu hay độ dài tay"
+   },
+   {
+    "w": "schema",
+    "pos": "n",
+    "ipa": "/ˈskiːmə/",
+    "en": "A set of rules that defines which fields to return and their allowed values.",
+    "vi": "bộ quy tắc định nghĩa các trường cần trả về và giá trị cho phép"
+   },
+   {
+    "w": "ghost mannequin",
+    "f": "ghost-mannequin",
+    "pos": "n",
+    "ipa": "/ɡəʊst ˈmænɪkɪn/",
+    "en": "A shooting method where the mannequin is removed in editing, so the garment looks worn but empty.",
+    "vi": "kỹ thuật chụp trên ma-nơ-canh rồi xoá ma-nơ-canh khi chỉnh sửa, áo trông như đang mặc nhưng rỗng"
+   },
+   {
+    "w": "custom attribute",
+    "f": "custom attributes",
+    "pos": "n",
+    "ipa": "/ˈkʌstəm ˈætrɪbjuːt/",
+    "en": "An attribute that a brand defines for its own needs.",
+    "vi": "thuộc tính do thương hiệu tự định nghĩa"
+   },
+   {
+    "w": "negative example",
+    "f": "negative examples",
+    "pos": "n",
+    "ipa": "/ˈneɡətɪv ɪɡˈzɑːmpl/",
+    "en": "An example that shows what an attribute is not.",
+    "vi": "ví dụ cho thấy thuộc tính KHÔNG phải là gì"
+   },
+   {
+    "w": "material composition",
+    "pos": "n",
+    "ipa": "/məˈtɪəriəl ˌkɒmpəˈzɪʃn/",
+    "en": "The list of fibres in a garment and their percentages.",
+    "vi": "danh sách sợi vải trong sản phẩm và tỉ lệ phần trăm"
+   },
+   {
+    "w": "structured output",
+    "pos": "n",
+    "ipa": "/ˈstrʌktʃəd ˈaʊtpʊt/",
+    "en": "Model output that must follow a fixed format, such as a JSON schema.",
+    "vi": "đầu ra của model phải theo định dạng cố định như JSON schema"
+   },
+   {
+    "w": "enum",
+    "pos": "n",
+    "ipa": "/ˈiːnʌm/",
+    "en": "A field that may only take one of a fixed list of values.",
+    "vi": "trường chỉ được nhận một trong danh sách giá trị cố định"
+   },
+   {
+    "w": "abstain",
+    "pos": "v",
+    "ipa": "/əbˈsteɪn/",
+    "en": "To give no answer when not confident, instead of guessing.",
+    "vi": "không trả lời khi không chắc chắn, thay vì đoán"
+   },
+   {
+    "w": "precision",
+    "pos": "n",
+    "ipa": "/prɪˈsɪʒn/",
+    "en": "Of the items the model labelled X, the share that really are X.",
+    "vi": "trong các mẫu model gán X, tỉ lệ thực sự là X"
+   },
+   {
+    "w": "recall",
+    "pos": "n",
+    "ipa": "/rɪˈkɔːl/",
+    "en": "Of all items that really are X, the share the model found.",
+    "vi": "trong tất cả mẫu thực sự là X, tỉ lệ model tìm được"
+   },
+   {
+    "w": "blank rate",
+    "pos": "n",
+    "ipa": "/blæŋk reɪt/",
+    "en": "The share of fields the model leaves empty.",
+    "vi": "tỉ lệ trường bị model để trống"
+   },
+   {
+    "w": "merge field",
+    "f": "merge fields",
+    "pos": "n",
+    "ipa": "/mɜːdʒ fiːld/",
+    "en": "A placeholder in a text template that is filled with product data.",
+    "vi": "chỗ giữ chỗ trong mẫu văn bản được điền bằng dữ liệu sản phẩm"
+   }
+  ],
+  "questions": [
+   {
+    "q": "The brand already stored 'navy' as the colour, but the model sees 'black'. What does Product Tagging keep?",
+    "o": [
+     "Black, because the model looked at the real image.",
+     "Both values in a list.",
+     "Nothing, the field is cleared.",
+     "Navy, because existing product data wins over the model."
+    ],
+    "a": 3,
+    "vi": "Dữ liệu sản phẩm có sẵn của thương hiệu được ưu tiên hơn kết quả model."
+   },
+   {
+    "q": "Why does the schema in the code example allow null for neckline?",
+    "o": [
+     "To make the JSON file smaller.",
+     "So the model can abstain when it cannot see the neckline clearly, instead of guessing.",
+     "Because null is the default neckline for T-shirts.",
+     "Because the API rejects enums without null."
+    ],
+    "a": 1,
+    "vi": "null là cách để model bỏ trống khi không chắc, đúng tinh thần 'để trống thay vì đoán'."
+   },
+   {
+    "q": "A label photo is too blurry to read. What is the expected result?",
+    "o": [
+     "The model guesses the most common care instructions.",
+     "The label is translated into English anyway.",
+     "'No Data', and the user should take a new photo.",
+     "The garment is marked as 100% cotton."
+    ],
+    "a": 2,
+    "vi": "Ảnh mờ cho kết quả 'No Data' và cần chụp lại; đoán bừa ký hiệu giặt là còn tệ hơn để trống."
+   },
+   {
+    "q": "A tagging model leaves 90% of fields blank but is almost never wrong. What does this show?",
+    "o": [
+     "You must also track recall and blank rate, not only precision.",
+     "The model is perfect and ready for production.",
+     "Precision is the only metric that matters.",
+     "The schema has too many enums."
+    ],
+    "a": 0,
+    "vi": "Precision cao nhưng bỏ trống gần hết thì recall thấp và vô dụng; cần đo cả recall và tỉ lệ bỏ trống theo từng thuộc tính."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "How would you design an attribute-extraction feature with a VLM?",
+     "Bạn sẽ thiết kế tính năng trích xuất thuộc tính bằng VLM thế nào?"
+    ],
+    "a": [
+     "First, I would define a clear schema with fixed values for each attribute, short descriptions, and positive and negative examples. Then I would call the VLM with strict structured output, and allow null so it can abstain. After that, plain code applies business rules, such as keeping existing product data. Before launch, I would build a labelled test set of a few hundred products and measure precision, recall and blank rate per attribute. Weak attributes get better prompts, a stronger model or human review.",
+     "Đầu tiên, tôi định nghĩa schema rõ ràng với giá trị cố định cho từng thuộc tính, mô tả ngắn, và ví dụ đúng lẫn sai. Sau đó tôi gọi VLM với structured output chặt, và cho phép null để nó có thể bỏ trống. Tiếp theo, code thông thường áp quy tắc nghiệp vụ, như giữ dữ liệu sản phẩm có sẵn. Trước khi ra mắt, tôi làm bộ test có nhãn vài trăm sản phẩm và đo precision, recall, tỉ lệ bỏ trống theo từng thuộc tính. Thuộc tính yếu sẽ được cải thiện prompt, dùng model mạnh hơn hoặc cho người duyệt."
+    ]
+   },
+   {
+    "q": [
+     "Tagging 2,000 products a day is getting expensive. What would you do?",
+     "Gắn tag 2.000 sản phẩm mỗi ngày đang tốn kém. Bạn sẽ làm gì?"
+    ],
+    "a": [
+     "I would first measure the cost per product and see where the tokens go. Often the image is the biggest part, so I would test smaller image sizes and check that accuracy stays the same per attribute. Next, I would ask for all attributes in one call instead of many calls. I could route easy attributes, like colour, to a cheaper model and keep the strong model for hard ones. Finally, I would cache results, so the same image is never tagged twice.",
+     "Trước tiên tôi đo chi phí mỗi sản phẩm và xem token đi đâu. Thường ảnh chiếm phần lớn, nên tôi thử kích thước ảnh nhỏ hơn và kiểm tra accuracy từng thuộc tính vẫn giữ nguyên. Tiếp theo, tôi hỏi tất cả thuộc tính trong một lần gọi thay vì nhiều lần. Tôi có thể chuyển các thuộc tính dễ như màu sang model rẻ hơn và giữ model mạnh cho thuộc tính khó. Cuối cùng, tôi cache kết quả để cùng một ảnh không bao giờ bị gắn tag hai lần."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "Product Tagging — Creative Force Help Center",
+    "https://help.creativeforce.io/en/articles/11874431-product-tagging"
+   ],
+   [
+    "Label Recognition — Creative Force Help Center",
+    "https://help.creativeforce.io/en/articles/11793446-label-recognition"
+   ],
+   [
+    "Third-party AI partners — Creative Force Help Center",
+    "https://help.creativeforce.io/en/articles/13530392-third-party-ai-partners"
+   ]
+  ]
+ }
+]

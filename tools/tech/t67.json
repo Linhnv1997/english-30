@@ -1,0 +1,587 @@
+[
+ {
+  "id": "t67",
+  "track": "cf",
+  "level": 2,
+  "added": "2026-12-17",
+  "title": "Evaluating generated images before customers see them",
+  "title_vi": "Đánh giá ảnh AI tạo ra trước khi đến tay khách hàng",
+  "tldr": [
+   "\"Looks good to me\" does not scale, so a generated product image needs automatic metrics, product-fidelity checks, a VLM judge with a binary checklist, human review and a golden test set that you track over time.",
+   "\"Nhìn ổn đấy\" không dùng được khi số lượng lớn, nên ảnh sản phẩm do AI tạo cần metric tự động, kiểm tra độ trung thực với sản phẩm, một VLM làm giám khảo với checklist đúng/sai, người duyệt và một bộ golden test set được theo dõi theo thời gian."
+  ],
+  "sections": [
+   {
+    "h": [
+     "The red dress that turned orange",
+     "Chiếc váy đỏ hóa thành màu cam"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A brand sends one studio photo of a red dress.",
+        "Một thương hiệu gửi một tấm ảnh studio của chiếc váy đỏ."
+       ],
+       [
+        "Your pipeline creates ten on-model images and three lifestyle images from it.",
+        "Pipeline của bạn tạo ra mười ảnh on-model và ba ảnh lifestyle từ tấm ảnh đó."
+       ],
+       [
+        "You open a few of them, and they look great.",
+        "Bạn mở vài tấm ra xem, và chúng trông rất đẹp."
+       ],
+       [
+        "A week later, the customer complains that the dress is slightly orange in half of the images.",
+        "Một tuần sau, khách hàng phàn nàn rằng chiếc váy hơi ngả cam trong một nửa số ảnh."
+       ],
+       [
+        "A shopper who buys a red dress and gets a different colour will send it back.",
+        "Người mua đặt váy đỏ mà nhận màu khác thì sẽ trả hàng."
+       ],
+       [
+        "This is why \"looks good to me\" is not an evaluation method.",
+        "Đó là lý do \"tôi thấy ổn\" không phải là một cách đánh giá."
+       ],
+       [
+        "Your eyes get tired, you only see a few samples, and your taste is not the brand's rule book.",
+        "Mắt bạn sẽ mỏi, bạn chỉ xem được vài mẫu, và gu của bạn không phải bộ quy tắc của thương hiệu."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Creative Force says that dreem output goes through the same QC and approval steps as studio photos.",
+        "Creative Force cho biết ảnh từ dreem đi qua cùng các bước QC và duyệt như ảnh chụp studio."
+       ],
+       [
+        "That human check is the last safety net.",
+        "Bước kiểm tra của con người đó là lưới an toàn cuối cùng."
+       ],
+       [
+        "Our job as engineers is to catch most problems before an image reaches it.",
+        "Việc của kỹ sư là bắt được phần lớn lỗi trước khi ảnh đến bước đó."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Automatic metrics and their limits",
+     "Metric tự động và giới hạn của chúng"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Research papers often report a few standard numbers.",
+        "Các bài báo nghiên cứu thường báo cáo vài con số chuẩn."
+       ],
+       [
+        "They are useful, but each one answers only a narrow question.",
+        "Chúng có ích, nhưng mỗi con số chỉ trả lời một câu hỏi hẹp."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "FID compares the statistics of many real images with many generated images, and lower is better.",
+        "FID so sánh thống kê của nhiều ảnh thật với nhiều ảnh AI tạo, càng thấp càng tốt."
+       ],
+       [
+        "FID needs thousands of images, and it changes with the image format, the code version and the number of samples.",
+        "FID cần hàng nghìn ảnh, và nó thay đổi theo định dạng ảnh, phiên bản code và số lượng mẫu."
+       ],
+       [
+        "CLIP score measures how well an image matches a text prompt, using the CLIP model.",
+        "CLIP score đo mức độ ảnh khớp với text prompt, dùng model CLIP."
+       ],
+       [
+        "LPIPS measures how different two images look to a neural network, and lower means more similar.",
+        "LPIPS đo hai ảnh trông khác nhau thế nào dưới mắt một mạng nơ-ron, càng thấp càng giống."
+       ],
+       [
+        "SSIM compares structure, light and contrast pixel by pixel, and 1.0 means identical.",
+        "SSIM so sánh cấu trúc, độ sáng và độ tương phản theo từng điểm ảnh, 1.0 nghĩa là giống hệt."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "FID can tell you that model B is better than model A on average.",
+        "FID có thể cho biết model B tốt hơn model A về trung bình."
+       ],
+       [
+        "It cannot tell you that one sneaker lost its logo.",
+        "Nó không thể cho biết một chiếc giày sneaker bị mất logo."
+       ],
+       [
+        "CLIP score is biased by the CLIP model itself, and it barely notices small details.",
+        "CLIP score bị ảnh hưởng bởi chính model CLIP, và nó gần như không để ý chi tiết nhỏ."
+       ],
+       [
+        "LPIPS and SSIM are good when the output should stay close to the input, such as a background swap.",
+        "LPIPS và SSIM hữu ích khi ảnh đầu ra phải giữ gần ảnh gốc, ví dụ khi thay nền."
+       ],
+       [
+        "Use these metrics to compare model versions, not to approve single images.",
+        "Hãy dùng các metric này để so sánh phiên bản model, không phải để duyệt từng ảnh."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: FID is like the average exam score of a whole class.",
+        "Ví von: FID giống như điểm trung bình của cả lớp."
+       ],
+       [
+        "It shows whether the class improved, but it does not tell you which student failed.",
+        "Nó cho thấy cả lớp có tiến bộ không, nhưng không cho biết học sinh nào trượt."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Product-fidelity checks",
+     "Kiểm tra độ trung thực với sản phẩm"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "In e-commerce, the most important question is simple: is it still the same product?",
+        "Trong e-commerce, câu hỏi quan trọng nhất rất đơn giản: đây có còn là đúng sản phẩm không?"
+       ],
+       [
+        "Product fidelity means that colour, shape, logo and text stay true to the real item.",
+        "Product fidelity nghĩa là màu, dáng, logo và chữ vẫn đúng như món hàng thật."
+       ],
+       [
+        "You can measure much of it with plain computer vision.",
+        "Phần lớn có thể đo bằng computer vision thông thường."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Colour: segment the garment, take its average colour in Lab space, and compute ΔE against the studio photo.",
+        "Màu: tách vùng quần áo, lấy màu trung bình trong không gian Lab, rồi tính ΔE so với ảnh studio."
+       ],
+       [
+        "Most people cannot see a ΔE below about 2, so many teams set a limit near 2 or 3.",
+        "Đa số người không nhận ra ΔE dưới khoảng 2, nên nhiều team đặt ngưỡng quanh 2 hoặc 3."
+       ],
+       [
+        "Logo and text: run OCR or a logo detector on both images and compare the results.",
+        "Logo và chữ: chạy OCR hoặc bộ phát hiện logo trên cả hai ảnh rồi so sánh kết quả."
+       ],
+       [
+        "Shape: compare segmentation masks with IoU, the overlap divided by the union of the two masks.",
+        "Dáng: so sánh segmentation mask bằng IoU, tức phần giao chia cho phần hợp của hai mask."
+       ],
+       [
+        "For a ghost-mannequin T-shirt placed on a model, the sleeve length and neckline should not change.",
+        "Với áo phông chụp ghost mannequin rồi mặc lên người mẫu, độ dài tay áo và cổ áo không được thay đổi."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "import numpy as np, torch\nfrom PIL import Image\nfrom skimage.color import rgb2lab, deltaE_ciede2000\nfrom torchmetrics.multimodal.clip_score import CLIPScore\n\nclip = CLIPScore(model_name_or_path=\"openai/clip-vit-base-patch16\")\n\ndef clip_match(img: Image.Image, prompt: str) -> float:\n    x = torch.from_numpy(np.array(img.convert(\"RGB\"))).permute(2, 0, 1)\n    return float(clip(x.unsqueeze(0), [prompt]))  # about 0-100, higher = better match\n\ndef colour_delta_e(ref_rgb, gen_rgb) -> float:\n    # mean RGB (0-1) of the garment pixels, taken with the same mask\n    ref = rgb2lab(np.array(ref_rgb, dtype=float).reshape(1, 1, 3))\n    gen = rgb2lab(np.array(gen_rgb, dtype=float).reshape(1, 1, 3))\n    return float(deltaE_ciede2000(ref, gen)[0, 0])\n\ndE = colour_delta_e([0.78, 0.07, 0.12], [0.74, 0.09, 0.15])\nprint(\"colour OK\" if dE < 2.5 else f\"colour FAIL, dE={dE:.1f}\")",
+      "cap": [
+       "A CLIP score for prompt match and a CIEDE2000 colour check for a red dress.",
+       "CLIP score để đo độ khớp với prompt và kiểm tra màu CIEDE2000 cho một chiếc váy đỏ."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "VLM as a judge, with a binary checklist",
+     "VLM làm giám khảo, với checklist đúng/sai"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Some problems are easy to see but hard to code, such as six fingers or a melted zipper.",
+        "Có những lỗi nhìn là thấy nhưng khó viết code, như sáu ngón tay hay khóa kéo bị chảy."
+       ],
+       [
+        "A vision-language model, or VLM, can look at the image and answer questions about it.",
+        "Vision-language model, hay VLM, có thể nhìn ảnh và trả lời câu hỏi về ảnh."
+       ],
+       [
+        "Do not ask it for a score from 1 to 10.",
+        "Đừng bảo nó chấm điểm từ 1 đến 10."
+       ],
+       [
+        "Scores like that drift, and nobody knows what a 7 means.",
+        "Kiểu điểm đó hay bị trôi, và không ai biết điểm 7 nghĩa là gì."
+       ],
+       [
+        "Instead, give it a binary checklist: each question has only PASS or FAIL.",
+        "Thay vào đó, đưa nó một checklist nhị phân: mỗi câu chỉ có PASS hoặc FAIL."
+       ],
+       [
+        "Ask for a short reason too, because the reasons help you debug.",
+        "Yêu cầu thêm một lý do ngắn, vì lý do giúp bạn debug."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "text",
+      "code": "You check an AI-generated product photo against the original studio photo.\nAnswer each question with PASS or FAIL and one short reason. Return JSON.\n1. Is the product the same item (shape, length, neckline, pockets)?\n2. Is the logo present, in the same place, and not distorted?\n3. Is all text on the product readable and spelled the same?\n4. Does the image contain extra fingers, broken hands or melted objects?\n5. Does the background follow the brief: pure white, soft shadow?",
+      "cap": [
+       "A judge prompt with yes/no checks that map to real QC rules.",
+       "Một prompt giám khảo với các câu kiểm tra có/không gắn với quy tắc QC thật."
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "A judge is also a model, so it makes mistakes.",
+        "Giám khảo cũng là một model, nên nó cũng sai."
+       ],
+       [
+        "Label about 100 images by hand, then measure how often the judge agrees with the human.",
+        "Gán nhãn tay khoảng 100 ảnh, rồi đo xem giám khảo đồng ý với người bao nhiêu lần."
+       ],
+       [
+        "Improve the prompt until the agreement is high, and check it again after every model change.",
+        "Sửa prompt đến khi mức đồng thuận cao, và kiểm tra lại sau mỗi lần đổi model."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Humans, golden sets and pass rates",
+     "Con người, golden set và tỷ lệ đạt"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Human rating is still the gold standard for taste.",
+        "Đánh giá của con người vẫn là chuẩn vàng về thẩm mỹ."
+       ],
+       [
+        "Side-by-side preference works best: show two images from two versions and ask which one is better.",
+        "So sánh cạnh nhau là hiệu quả nhất: đưa hai ảnh từ hai phiên bản và hỏi ảnh nào tốt hơn."
+       ],
+       [
+        "People agree more on \"A or B\" than on a score.",
+        "Người ta đồng ý với nhau về \"A hay B\" nhiều hơn là về một con số."
+       ],
+       [
+        "Hide which version made which image, so nobody favours the new model.",
+        "Giấu thông tin phiên bản nào tạo ảnh nào, để không ai thiên vị model mới."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Next, build a golden test set: a fixed group of products that you run on every new version.",
+        "Tiếp theo, xây một golden test set: một nhóm sản phẩm cố định chạy lại với mọi phiên bản mới."
+       ],
+       [
+        "Include hard cases on purpose.",
+        "Cố tình đưa vào những ca khó."
+       ],
+       [
+        "Add a white shoe on white, a shiny watch and a striped shirt.",
+        "Thêm giày trắng trên nền trắng, đồng hồ sáng bóng và áo sơ mi kẻ sọc."
+       ],
+       [
+        "Add small text on a care label and a sneaker with a big logo.",
+        "Thêm chữ nhỏ trên nhãn giặt và giày sneaker có logo to."
+       ],
+       [
+        "Then track the pass rate per category, not one global number.",
+        "Sau đó theo dõi tỷ lệ đạt theo từng nhóm hàng, không phải một con số chung."
+       ],
+       [
+        "A model may pass 95% of T-shirts but only 70% of jewellery.",
+        "Một model có thể đạt 95% với áo phông nhưng chỉ 70% với trang sức."
+       ],
+       [
+        "The global average hides that problem.",
+        "Con số trung bình chung sẽ che mất vấn đề đó."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Finally, connect your eval to QC rejection data.",
+        "Cuối cùng, nối hệ thống eval với dữ liệu từ chối ở bước QC."
+       ],
+       [
+        "Every image that a reviewer rejects is a free labelled example.",
+        "Mỗi ảnh bị người duyệt từ chối là một mẫu có nhãn miễn phí."
+       ],
+       [
+        "Read the rejection reasons, group them, and turn the top reasons into new checks.",
+        "Đọc lý do từ chối, gom nhóm, và biến những lý do phổ biến nhất thành các phép kiểm tra mới."
+       ],
+       [
+        "Add the rejected products to the golden set, so the same mistake cannot come back unnoticed.",
+        "Thêm các sản phẩm bị từ chối vào golden set, để lỗi cũ không quay lại mà không ai biết."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Good evaluation is layered.",
+        "Đánh giá tốt là đánh giá nhiều lớp."
+       ],
+       [
+        "Cheap automatic checks run on every image, a VLM judge catches visual errors, and humans decide on taste.",
+        "Kiểm tra tự động rẻ chạy trên mọi ảnh, VLM bắt lỗi hình ảnh, còn con người quyết định về thẩm mỹ."
+       ],
+       [
+        "Most of all, look at the images and the failures often.",
+        "Quan trọng nhất là thường xuyên nhìn vào ảnh và các ca lỗi."
+       ],
+       [
+        "That habit turns a demo into a product that brands can trust.",
+        "Thói quen đó biến một bản demo thành sản phẩm mà thương hiệu có thể tin tưởng."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "\"Looks good to me\" fails because it does not scale and does not follow brand rules.",
+    "\"Tôi thấy ổn\" không dùng được vì không mở rộng được và không theo quy tắc thương hiệu."
+   ],
+   [
+    "FID and CLIP score compare model versions; they do not approve single images.",
+    "FID và CLIP score dùng để so sánh phiên bản model, không dùng để duyệt từng ảnh."
+   ],
+   [
+    "Product-fidelity checks (ΔE colour, OCR, logo, mask IoU) protect what the shopper actually buys.",
+    "Kiểm tra độ trung thực (màu ΔE, OCR, logo, IoU của mask) bảo vệ đúng thứ người mua sẽ nhận."
+   ],
+   [
+    "Use a VLM judge with binary PASS/FAIL questions, and measure its agreement with humans.",
+    "Dùng VLM làm giám khảo với câu hỏi PASS/FAIL, và đo mức đồng thuận của nó với con người."
+   ],
+   [
+    "Keep a golden test set with hard cases, track pass rate per category, and feed QC rejections back in.",
+    "Giữ golden test set có ca khó, theo dõi tỷ lệ đạt theo nhóm hàng, và đưa dữ liệu QC từ chối quay lại."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "FID",
+    "pos": "n",
+    "ipa": "/ef aɪ diː/",
+    "en": "Fréchet Inception Distance: compares feature statistics of real and generated image sets; lower is better.",
+    "vi": "chỉ số so sánh thống kê đặc trưng giữa tập ảnh thật và ảnh tạo; càng thấp càng tốt"
+   },
+   {
+    "w": "CLIP score",
+    "pos": "n",
+    "ipa": "/klɪp skɔː/",
+    "en": "A number that shows how well an image matches a text, based on the CLIP model.",
+    "vi": "điểm cho biết ảnh khớp với văn bản thế nào, dựa trên model CLIP"
+   },
+   {
+    "w": "LPIPS",
+    "pos": "n",
+    "ipa": "/ˈel pɪps/",
+    "en": "A perceptual distance between two images computed with a neural network; lower means more similar.",
+    "vi": "khoảng cách cảm nhận giữa hai ảnh tính bằng mạng nơ-ron; càng thấp càng giống"
+   },
+   {
+    "w": "SSIM",
+    "pos": "n",
+    "ipa": "/es es aɪ em/",
+    "en": "Structural similarity index; compares structure, light and contrast, with 1.0 for identical images.",
+    "vi": "chỉ số tương đồng cấu trúc; 1.0 là hai ảnh giống hệt"
+   },
+   {
+    "w": "product fidelity",
+    "pos": "n",
+    "ipa": "/ˈprɒdʌkt fɪˈdeləti/",
+    "en": "How true a generated image stays to the real product's colour, shape, logo and text.",
+    "vi": "mức độ ảnh tạo ra giữ đúng màu, dáng, logo và chữ của sản phẩm thật"
+   },
+   {
+    "w": "ΔE",
+    "f": "ΔE",
+    "pos": "n",
+    "ipa": "/ˈdeltə iː/",
+    "en": "Delta E: a number for the visible difference between two colours, often CIEDE2000 in Lab space.",
+    "vi": "con số thể hiện độ khác biệt nhìn thấy được giữa hai màu, thường tính theo CIEDE2000"
+   },
+   {
+    "w": "segmentation mask",
+    "f": "segmentation masks",
+    "pos": "n",
+    "ipa": "/ˌseɡmenˈteɪʃn mɑːsk/",
+    "en": "An image that marks which pixels belong to an object, such as the garment.",
+    "vi": "ảnh đánh dấu điểm ảnh nào thuộc về vật thể, ví dụ món đồ"
+   },
+   {
+    "w": "IoU",
+    "pos": "n",
+    "ipa": "/aɪ əʊ juː/",
+    "en": "Intersection over union: the overlap of two masks divided by their combined area.",
+    "vi": "tỷ lệ phần giao trên phần hợp của hai mask"
+   },
+   {
+    "w": "VLM",
+    "pos": "n",
+    "ipa": "/viː el em/",
+    "en": "Vision-language model: a model that reads images and text and answers in text.",
+    "vi": "model đọc được cả ảnh và chữ, trả lời bằng chữ"
+   },
+   {
+    "w": "binary checklist",
+    "pos": "n",
+    "ipa": "/ˈbaɪnəri ˈtʃeklɪst/",
+    "en": "A list of checks where each answer is only PASS or FAIL.",
+    "vi": "danh sách kiểm tra mà mỗi câu chỉ có PASS hoặc FAIL"
+   },
+   {
+    "w": "side-by-side preference",
+    "pos": "n",
+    "ipa": "/saɪd baɪ saɪd ˈprefrəns/",
+    "en": "A human test that shows two outputs and asks which one is better.",
+    "vi": "cách đánh giá cho người xem hai kết quả và hỏi cái nào tốt hơn"
+   },
+   {
+    "w": "golden test set",
+    "pos": "n",
+    "ipa": "/ˈɡəʊldən test set/",
+    "en": "A fixed set of inputs, including hard cases, that every new version must be tested on.",
+    "vi": "bộ đầu vào cố định, có cả ca khó, mà mọi phiên bản mới đều phải chạy qua"
+   },
+   {
+    "w": "pass rate",
+    "pos": "n",
+    "ipa": "/pɑːs reɪt/",
+    "en": "The share of outputs that pass all checks.",
+    "vi": "tỷ lệ kết quả vượt qua mọi phép kiểm tra"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why is FID a poor tool for approving one generated image of a sneaker?",
+    "o": [
+     "FID only works on black-and-white images.",
+     "FID is always higher for shoes than for clothes.",
+     "FID compares large image sets on average, so it cannot spot one missing logo.",
+     "FID needs a text prompt for every image."
+    ],
+    "a": 2,
+    "vi": "FID so sánh thống kê của hai tập ảnh lớn, nên chỉ hữu ích để so sánh phiên bản model; nó không phát hiện được lỗi trên một ảnh cụ thể như mất logo."
+   },
+   {
+    "q": "A generated image of a red dress has a ΔE of 6 against the studio photo. What does this most likely mean?",
+    "o": [
+     "The colour difference is clearly visible, so the image should fail the colour check.",
+     "The dress is the same colour, because ΔE under 10 is invisible.",
+     "The image is blurry.",
+     "The prompt did not mention the colour."
+    ],
+    "a": 0,
+    "vi": "ΔE dưới khoảng 2 thì khó thấy; ΔE 6 là khác biệt rõ ràng, vượt ngưỡng 2-3 mà nhiều team dùng, nên ảnh phải bị đánh trượt."
+   },
+   {
+    "q": "Why should a VLM judge answer PASS/FAIL questions instead of giving a score from 1 to 10?",
+    "o": [
+     "Because VLMs cannot output numbers.",
+     "Because scores are cheaper to compute.",
+     "Because a score from 1 to 10 is required by law.",
+     "Because binary answers are clear and stable, while scores drift and are hard to interpret."
+    ],
+    "a": 3,
+    "vi": "Câu hỏi nhị phân rõ ràng, dễ đo độ đồng thuận với người; điểm 1-10 dễ trôi và không ai biết điểm 7 nghĩa là gì."
+   },
+   {
+    "q": "Your new model has a 92% overall pass rate, up from 90%. Why should you still check the pass rate per category?",
+    "o": [
+     "Because the overall number is always wrong.",
+     "Because a drop in one category, such as jewellery, can hide behind a better average.",
+     "Because categories make the model faster.",
+     "Because customers only buy T-shirts."
+    ],
+    "a": 1,
+    "vi": "Con số trung bình có thể tăng trong khi một nhóm hàng như trang sức giảm mạnh; theo dõi theo nhóm giúp không bỏ sót vấn đề."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "How would you decide whether a new image generation model is ready to replace the current one?",
+     "Bạn quyết định thế nào xem một model tạo ảnh mới đã sẵn sàng thay model hiện tại chưa?"
+    ],
+    "a": [
+     "First, I run both models on our golden test set, which covers each product category and includes hard cases like white-on-white shoes and small label text. Then I compare automatic checks: colour ΔE, logo and text with OCR, and mask IoU for shape. Next, a VLM judge with a binary checklist scores visual errors, and I confirm the judge still agrees with human labels. After that, reviewers do a blind side-by-side comparison on a sample. I only ship if no category gets worse, and I start with a small share of real traffic while I watch QC rejection rates.",
+     "Đầu tiên, tôi chạy cả hai model trên golden test set, bộ này phủ mọi nhóm hàng và có cả ca khó như giày trắng trên nền trắng hay chữ nhỏ trên nhãn. Sau đó tôi so sánh các phép kiểm tra tự động: màu ΔE, logo và chữ bằng OCR, và IoU của mask cho dáng. Tiếp theo, một VLM với checklist nhị phân chấm lỗi hình ảnh, và tôi xác nhận giám khảo vẫn khớp với nhãn của người. Rồi người duyệt so sánh cạnh nhau kiểu ẩn danh trên một mẫu. Tôi chỉ release khi không nhóm hàng nào kém đi, và bắt đầu với một phần nhỏ traffic thật trong khi theo dõi tỷ lệ bị QC từ chối."
+    ]
+   },
+   {
+    "q": [
+     "QC reviewers reject many generated images, but your metrics look fine. What do you do?",
+     "Người duyệt QC từ chối nhiều ảnh AI tạo, nhưng metric của bạn vẫn đẹp. Bạn làm gì?"
+    ],
+    "a": [
+     "That means my metrics measure the wrong things. I would pull the rejected images and their reasons, and read a few hundred of them myself. Then I group the reasons, for example wrong colour, changed logo or bad hands, and count each group. For the top groups, I add a specific check, either a code check like ΔE or a new question for the VLM judge. I also add those products to the golden set. Finally, I track how well my checks predict QC rejections, so the metrics and the reviewers stay aligned.",
+     "Điều đó nghĩa là metric của tôi đang đo sai thứ. Tôi sẽ lấy các ảnh bị từ chối cùng lý do, và tự đọc vài trăm ảnh. Sau đó tôi gom nhóm lý do, ví dụ sai màu, logo bị đổi hay tay bị lỗi, và đếm từng nhóm. Với các nhóm lớn nhất, tôi thêm một phép kiểm tra riêng, hoặc bằng code như ΔE, hoặc thêm câu hỏi cho VLM giám khảo. Tôi cũng thêm các sản phẩm đó vào golden set. Cuối cùng, tôi theo dõi mức độ các phép kiểm tra dự đoán đúng việc QC từ chối, để metric và người duyệt luôn khớp nhau."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "Evaluating Diffusion Models — Hugging Face Diffusers docs",
+    "https://huggingface.co/docs/diffusers/main/en/conceptual/evaluation"
+   ],
+   [
+    "Your AI Product Needs Evals — Hamel Husain",
+    "https://hamel.dev/blog/posts/evals/"
+   ]
+  ]
+ }
+]

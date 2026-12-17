@@ -1,0 +1,599 @@
+[
+ {
+  "id": "t66",
+  "track": "cf",
+  "level": 3,
+  "title": "Fine-tuning image models: LoRA and DreamBooth for brands, models and products",
+  "title_vi": "Fine-tune model sinh ảnh: LoRA và DreamBooth cho brand, người mẫu và sản phẩm",
+  "tldr": [
+   "DreamBooth and LoRA teach a diffusion model a new face, style or product from a small set of images, but they need clean data, careful settings, real evaluation and clear consent from the people involved.",
+   "DreamBooth và LoRA dạy diffusion model một khuôn mặt, phong cách hay sản phẩm mới từ một bộ ảnh nhỏ, nhưng cần dữ liệu sạch, thiết lập cẩn thận, evaluation thật sự và sự đồng ý rõ ràng của những người liên quan."
+  ],
+  "sections": [
+   {
+    "h": [
+     "The model who is always slightly different",
+     "Người mẫu lúc nào cũng hơi khác một chút"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A fashion brand books one real model, Anna, for its spring campaign.",
+        "Một brand thời trang thuê một người mẫu thật, Anna, cho chiến dịch mùa xuân."
+       ],
+       [
+        "Later, it wants 300 more on-model images without a new shoot.",
+        "Sau đó, họ muốn thêm 300 ảnh on-model mà không phải chụp lại."
+       ],
+       [
+        "A prompt like 'a woman with brown hair' gives a different face every time.",
+        "Một prompt như 'a woman with brown hair' cho ra khuôn mặt khác nhau mỗi lần."
+       ],
+       [
+        "An IP-Adapter with Anna's photo helps, but the face is still not quite her.",
+        "IP-Adapter với ảnh của Anna có giúp, nhưng khuôn mặt vẫn chưa thật sự là cô ấy."
+       ],
+       [
+        "This is where fine-tuning comes in.",
+        "Đây là lúc cần đến fine-tuning."
+       ],
+       [
+        "dreem offers more than 400 virtual models, and also digital twins of real models.",
+        "dreem có hơn 400 người mẫu ảo, và cả digital twin của người mẫu thật."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Fine-tune, prompt or adapter?",
+     "Fine-tune, viết prompt hay dùng adapter?"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Fine-tuning has a cost, so try cheaper tools first.",
+        "Fine-tuning có chi phí, nên hãy thử công cụ rẻ hơn trước."
+       ],
+       [
+        "Each option fits a different job.",
+        "Mỗi lựa chọn phù hợp với một việc khác nhau."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Use a prompt when a general look is enough, such as 'soft morning light, beige background'.",
+        "Dùng prompt khi chỉ cần vẻ ngoài chung, như 'soft morning light, beige background'."
+       ],
+       [
+        "Use an adapter like IP-Adapter for a quick, rough likeness from one image with no training.",
+        "Dùng adapter như IP-Adapter để có độ giống tương đối nhanh từ một ảnh mà không cần train."
+       ],
+       [
+        "Fine-tune when you need the same identity or brand style across hundreds of images.",
+        "Fine-tune khi bạn cần cùng một danh tính hoặc phong cách brand trên hàng trăm ảnh."
+       ],
+       [
+        "For a single product, prefer inpainting and compositing, because training one LoRA per SKU does not scale.",
+        "Với một sản phẩm đơn lẻ, nên ưu tiên inpainting và compositing, vì train một LoRA cho mỗi SKU không mở rộng được."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "DreamBooth and LoRA in plain words",
+     "DreamBooth và LoRA bằng lời đơn giản"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "DreamBooth teaches a model a new subject from a few photos.",
+        "DreamBooth dạy model một đối tượng mới từ vài bức ảnh."
+       ],
+       [
+        "You link the subject to a rare token, a word the model knows almost nothing about.",
+        "Bạn gắn đối tượng với một rare token, tức một từ mà model gần như không biết gì."
+       ],
+       [
+        "The training prompt looks like 'a photo of ohwx woman', and 'ohwx' now means Anna.",
+        "Prompt khi train trông như 'a photo of ohwx woman', và 'ohwx' giờ có nghĩa là Anna."
+       ],
+       [
+        "A common word like 'anna' is a bad choice, because the model already has ideas about it.",
+        "Một từ thông dụng như 'anna' là lựa chọn tồi, vì model đã có sẵn hiểu biết về nó."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "There is a risk called language drift.",
+        "Có một rủi ro gọi là language drift."
+       ],
+       [
+        "After training, every 'woman' in every prompt may start to look like Anna.",
+        "Sau khi train, mọi 'woman' trong mọi prompt có thể bắt đầu trông giống Anna."
+       ],
+       [
+        "Prior preservation fixes this.",
+        "Prior preservation khắc phục điều này."
+       ],
+       [
+        "Before training, the base model generates about 100 to 200 class images for 'a photo of a woman'.",
+        "Trước khi train, model gốc sinh khoảng 100 đến 200 class image cho 'a photo of a woman'."
+       ],
+       [
+        "During training, the model must still produce those normal women, so it keeps its general knowledge.",
+        "Khi train, model vẫn phải tạo ra những người phụ nữ bình thường đó, nên nó giữ được kiến thức chung."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Full DreamBooth updates all the weights, which is slow and creates a file of several gigabytes.",
+        "DreamBooth đầy đủ cập nhật toàn bộ weight, vừa chậm vừa tạo ra file nặng vài gigabyte."
+       ],
+       [
+        "LoRA freezes the base model and trains two small matrices next to the attention layers.",
+        "LoRA giữ nguyên model gốc và chỉ train hai ma trận nhỏ bên cạnh các lớp attention."
+       ],
+       [
+        "The rank sets the size of these matrices, often 4 to 32.",
+        "Rank quyết định kích thước các ma trận này, thường từ 4 đến 32."
+       ],
+       [
+        "A LoRA file is a few megabytes to a few hundred megabytes, not gigabytes.",
+        "Một file LoRA chỉ từ vài megabyte đến vài trăm megabyte, không phải gigabyte."
+       ],
+       [
+        "You can load several LoRAs at once, such as Anna's face plus a brand lighting style.",
+        "Bạn có thể nạp nhiều LoRA cùng lúc, như khuôn mặt Anna cộng phong cách ánh sáng của brand."
+       ],
+       [
+        "Each LoRA gets its own weight, so you can make the style stronger or weaker.",
+        "Mỗi LoRA có trọng số riêng, nên bạn có thể làm phong cách mạnh hơn hoặc nhẹ hơn."
+       ]
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: the base model is a skilled photographer, and a LoRA is a small notebook about one client.",
+        "Ví von: model gốc là một nhiếp ảnh gia giỏi, còn LoRA là một cuốn sổ nhỏ ghi về một khách hàng."
+       ],
+       [
+        "You do not retrain the photographer; you just hand over the right notebook.",
+        "Bạn không đào tạo lại nhiếp ảnh gia; bạn chỉ đưa đúng cuốn sổ."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Data and settings that matter",
+     "Dữ liệu và thiết lập quan trọng"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "The data matters more than any setting.",
+        "Dữ liệu quan trọng hơn mọi thiết lập."
+       ],
+       [
+        "The DreamBooth paper worked with only 3 to 5 images, but production twins usually use 10 to 50 or more.",
+        "Bài báo DreamBooth chỉ dùng 3 đến 5 ảnh, nhưng digital twin trong production thường dùng 10 đến 50 ảnh hoặc hơn."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Vary angles, light, clothes and backgrounds, or the model will learn the grey studio wall as part of Anna.",
+        "Đa dạng góc chụp, ánh sáng, trang phục và nền, nếu không model sẽ học luôn bức tường xám của studio như một phần của Anna."
+       ],
+       [
+        "Use sharp images at least 1,024 pixels on the short side for SDXL.",
+        "Dùng ảnh sắc nét, cạnh ngắn ít nhất 1.024 pixel cho SDXL."
+       ],
+       [
+        "Crop with care, because a centre crop can cut off feet, hands or the top of a hat.",
+        "Cắt ảnh cẩn thận, vì center crop có thể cắt mất bàn chân, bàn tay hay đỉnh mũ."
+       ],
+       [
+        "Write captions that describe what should change, such as clothes and background, but not the identity itself.",
+        "Viết caption mô tả những gì nên thay đổi, như trang phục và nền, nhưng không mô tả chính danh tính."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "For settings, LoRA usually uses a learning rate around 1e-4, while full DreamBooth needs about 5e-6.",
+        "Về thiết lập, LoRA thường dùng learning rate khoảng 1e-4, còn DreamBooth đầy đủ cần khoảng 5e-6."
+       ],
+       [
+        "A run of 500 to 1,500 steps is typical for one subject.",
+        "Một lượt train 500 đến 1.500 bước là điển hình cho một đối tượng."
+       ],
+       [
+        "Save a checkpoint every 200 steps, because the best one is often not the last.",
+        "Lưu checkpoint mỗi 200 bước, vì checkpoint tốt nhất thường không phải cái cuối."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "bash",
+      "code": "accelerate launch train_dreambooth_lora_sdxl.py \\\n  --pretrained_model_name_or_path=\"stabilityai/stable-diffusion-xl-base-1.0\" \\\n  --pretrained_vae_model_name_or_path=\"madebyollin/sdxl-vae-fp16-fix\" \\\n  --instance_data_dir=\"./data/anna_twin\" \\\n  --instance_prompt=\"a photo of ohwx woman\" \\\n  --with_prior_preservation --prior_loss_weight=1.0 \\\n  --class_data_dir=\"./data/woman_class\" --class_prompt=\"a photo of a woman\" \\\n  --num_class_images=200 \\\n  --resolution=1024 --train_batch_size=1 --gradient_accumulation_steps=4 \\\n  --rank=16 --learning_rate=1e-4 --lr_scheduler=\"constant\" --lr_warmup_steps=0 \\\n  --max_train_steps=800 --checkpointing_steps=200 \\\n  --mixed_precision=\"fp16\" --gradient_checkpointing --use_8bit_adam \\\n  --validation_prompt=\"a photo of ohwx woman wearing a red dress on a beach\" \\\n  --seed=0 --output_dir=\"./lora/anna_twin_v1\"",
+      "cap": [
+       "DreamBooth LoRA training for SDXL with diffusers: rare token, prior preservation, rank 16 and memory-saving flags.",
+       "Train DreamBooth LoRA cho SDXL bằng diffusers: rare token, prior preservation, rank 16 và các flag tiết kiệm bộ nhớ."
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "On the GPU side, an SDXL LoRA with gradient checkpointing and 8-bit Adam fits on a 24 GB card.",
+        "Về GPU, LoRA cho SDXL với gradient checkpointing và 8-bit Adam chạy vừa trên card 24 GB."
+       ],
+       [
+        "It usually takes well under an hour on an A100 or RTX 4090.",
+        "Thường mất chưa tới một giờ trên A100 hoặc RTX 4090."
+       ],
+       [
+        "Full DreamBooth on SDXL needs much more memory, often a 40 or 80 GB card.",
+        "DreamBooth đầy đủ trên SDXL cần nhiều bộ nhớ hơn nhiều, thường là card 40 hoặc 80 GB."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Signs that training went wrong",
+     "Dấu hiệu việc train đã hỏng"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Overfitting: every image copies a training pose, outfit or background, even when the prompt asks for a beach.",
+        "Overfitting: mọi ảnh đều chép tư thế, trang phục hay nền từ ảnh train, kể cả khi prompt yêu cầu bãi biển."
+       ],
+       [
+        "Overfitting also shows as burnt colours, plastic skin and strange textures.",
+        "Overfitting còn thể hiện qua màu cháy, da như nhựa và texture lạ."
+       ],
+       [
+        "Language drift: plain prompts without the token now show the subject too.",
+        "Language drift: prompt thường không có token giờ cũng hiện ra đối tượng."
+       ],
+       [
+        "Underfitting: the face looks only a little like the person, so train longer or use more images.",
+        "Underfitting: khuôn mặt chỉ hơi giống người thật, nên train lâu hơn hoặc dùng thêm ảnh."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Evaluation and consent",
+     "Evaluation và sự đồng ý"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Never judge a LoRA by its four best images.",
+        "Đừng bao giờ đánh giá một LoRA bằng bốn ảnh đẹp nhất của nó."
+       ],
+       [
+        "Build a fixed set of held-out prompts that the training captions never used, with new clothes, poses and scenes.",
+        "Xây một bộ held-out prompt cố định mà caption train chưa từng dùng, với trang phục, tư thế và bối cảnh mới."
+       ],
+       [
+        "Generate each prompt with the same seeds for every checkpoint.",
+        "Sinh ảnh cho mỗi prompt với cùng seed cho mọi checkpoint."
+       ],
+       [
+        "Measure identity similarity with face embeddings, such as ArcFace cosine similarity against the real photos.",
+        "Đo độ giống danh tính bằng face embedding, như cosine similarity ArcFace so với ảnh thật."
+       ],
+       [
+        "For a brand style or product, CLIP or DINO image similarity gives a rough score.",
+        "Với phong cách brand hay sản phẩm, độ tương đồng ảnh bằng CLIP hoặc DINO cho một điểm số tương đối."
+       ],
+       [
+        "Finally, ask humans, ideally the art director, to rate a blind sample.",
+        "Cuối cùng, nhờ con người, tốt nhất là art director, chấm điểm một mẫu ẩn danh."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "A digital twin uses a real person's face and body.",
+        "Digital twin dùng khuôn mặt và cơ thể của một người thật."
+       ],
+       [
+        "That needs written consent that covers which brands, which uses and for how long.",
+        "Điều đó cần sự đồng ý bằng văn bản ghi rõ brand nào, mục đích gì và trong bao lâu."
+       ],
+       [
+        "The model should be paid fairly and must be able to withdraw consent, which means deleting the LoRA.",
+        "Người mẫu nên được trả công công bằng và phải có quyền rút lại sự đồng ý, nghĩa là xóa LoRA."
+       ],
+       [
+        "Store LoRA files with access control, an owner and an expiry date, like any sensitive asset.",
+        "Lưu file LoRA với kiểm soát truy cập, người sở hữu và ngày hết hạn, như mọi tài sản nhạy cảm."
+       ],
+       [
+        "Training images must also be owned or licensed, not scraped from the web.",
+        "Ảnh train cũng phải thuộc sở hữu hoặc có licence, không được cào từ web."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Try prompts and adapters first, and fine-tune only for repeated identity or style.",
+        "Hãy thử prompt và adapter trước, chỉ fine-tune khi cần lặp lại danh tính hoặc phong cách."
+       ],
+       [
+        "Use LoRA with a rare token and prior preservation, and spend most of your effort on the data.",
+        "Dùng LoRA với rare token và prior preservation, và dồn phần lớn công sức vào dữ liệu."
+       ],
+       [
+        "Then evaluate on held-out prompts, and treat consent as part of the system, not as paperwork.",
+        "Sau đó evaluate trên held-out prompt, và coi sự đồng ý là một phần của hệ thống, không chỉ là giấy tờ."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Fine-tune for consistent identity or style; use prompts, adapters or compositing for the rest.",
+    "Fine-tune khi cần danh tính hoặc phong cách nhất quán; dùng prompt, adapter hoặc compositing cho các việc khác."
+   ],
+   [
+    "DreamBooth links a subject to a rare token; prior preservation prevents language drift.",
+    "DreamBooth gắn đối tượng với rare token; prior preservation chống language drift."
+   ],
+   [
+    "LoRA trains small low-rank matrices, so files are small and several LoRAs can be mixed.",
+    "LoRA train các ma trận low-rank nhỏ, nên file nhỏ và có thể trộn nhiều LoRA."
+   ],
+   [
+    "Varied, sharp, well-captioned images matter more than any hyperparameter.",
+    "Ảnh đa dạng, sắc nét, có caption tốt quan trọng hơn mọi hyperparameter."
+   ],
+   [
+    "Evaluate on held-out prompts with similarity scores and human review, and get clear consent for digital twins.",
+    "Evaluate trên held-out prompt bằng điểm tương đồng và người duyệt, và có sự đồng ý rõ ràng cho digital twin."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "fine-tuning",
+    "pos": "n",
+    "ipa": "/ˌfaɪn ˈtjuːnɪŋ/",
+    "en": "Training an existing model a bit more on new data so it learns something specific.",
+    "vi": "train thêm một model có sẵn trên dữ liệu mới để nó học điều cụ thể"
+   },
+   {
+    "w": "DreamBooth",
+    "pos": "n",
+    "ipa": "/ˈdriːmbuːθ/",
+    "en": "A method that teaches a diffusion model a new subject from a few images and a special token.",
+    "vi": "phương pháp dạy diffusion model một đối tượng mới từ vài ảnh và một token đặc biệt"
+   },
+   {
+    "w": "rare token",
+    "pos": "n",
+    "ipa": "/reə ˈtəʊkən/",
+    "en": "A word the model barely knows, used as the name of the new subject.",
+    "vi": "từ mà model gần như không biết, dùng làm tên cho đối tượng mới"
+   },
+   {
+    "w": "language drift",
+    "pos": "n",
+    "ipa": "/ˈlæŋɡwɪdʒ drɪft/",
+    "en": "When fine-tuning changes what a common word like 'woman' means to the model.",
+    "vi": "khi fine-tuning làm thay đổi nghĩa của một từ thông dụng như 'woman' với model"
+   },
+   {
+    "w": "prior preservation",
+    "pos": "n",
+    "ipa": "/ˈpraɪə ˌprezəˈveɪʃn/",
+    "en": "Training on the model's own class images so it keeps its general knowledge.",
+    "vi": "train kèm ảnh class do chính model sinh ra để nó giữ kiến thức chung"
+   },
+   {
+    "w": "class image",
+    "f": "class images",
+    "pos": "n",
+    "ipa": "/klɑːs ˈɪmɪdʒ/",
+    "en": "A generated image of the general class, such as 'a woman', used for prior preservation.",
+    "vi": "ảnh được sinh ra của lớp chung, như 'a woman', dùng cho prior preservation"
+   },
+   {
+    "w": "LoRA",
+    "pos": "n",
+    "ipa": "/ˈlɔːrə/",
+    "en": "Low-Rank Adaptation; training small extra matrices while the base model stays frozen.",
+    "vi": "Low-Rank Adaptation; train các ma trận nhỏ bổ sung trong khi giữ nguyên model gốc"
+   },
+   {
+    "w": "rank",
+    "pos": "n",
+    "ipa": "/ræŋk/",
+    "en": "The inner size of LoRA matrices; higher rank means more capacity and bigger files.",
+    "vi": "kích thước bên trong của ma trận LoRA; rank cao thì học được nhiều hơn và file lớn hơn"
+   },
+   {
+    "w": "digital twin",
+    "pos": "n",
+    "ipa": "/ˈdɪdʒɪtl twɪn/",
+    "en": "A model trained to generate images of one specific real person.",
+    "vi": "model được train để sinh ảnh của một người thật cụ thể"
+   },
+   {
+    "w": "overfitting",
+    "pos": "n",
+    "ipa": "/ˌəʊvəˈfɪtɪŋ/",
+    "en": "When a model copies its training images instead of generalising.",
+    "vi": "khi model chép lại ảnh train thay vì tổng quát hóa"
+   },
+   {
+    "w": "caption",
+    "f": "captions",
+    "pos": "n",
+    "ipa": "/ˈkæpʃn/",
+    "en": "The text that describes a training image.",
+    "vi": "đoạn text mô tả một ảnh train"
+   },
+   {
+    "w": "held-out prompt",
+    "f": "held-out prompts",
+    "pos": "n",
+    "ipa": "/ˌheld ˈaʊt prɒmpt/",
+    "en": "A test prompt that was never used in training.",
+    "vi": "prompt kiểm tra chưa từng được dùng khi train"
+   },
+   {
+    "w": "checkpoint",
+    "pos": "n",
+    "ipa": "/ˈtʃekpɔɪnt/",
+    "en": "A saved copy of the weights at a certain training step.",
+    "vi": "bản lưu weight tại một bước train nhất định"
+   },
+   {
+    "w": "consent",
+    "pos": "n",
+    "ipa": "/kənˈsent/",
+    "en": "Clear permission from a person to use their likeness.",
+    "vi": "sự cho phép rõ ràng của một người để dùng hình ảnh của họ"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why use a rare token like 'ohwx' instead of the model's real name in the prompt?",
+    "o": [
+     "Rare tokens train ten times faster.",
+     "Real names are blocked by diffusers.",
+     "Rare tokens remove the need for images.",
+     "The model knows almost nothing about it, so it can hold the new identity cleanly."
+    ],
+    "a": 3,
+    "vi": "Rare token gần như trống nghĩa với model, nên gắn danh tính mới vào không bị lẫn với kiến thức có sẵn như một từ thông dụng."
+   },
+   {
+    "q": "After training, the prompt 'a woman in a park' always shows Anna. What is this, and what helps?",
+    "o": [
+     "Underfitting; train fewer steps.",
+     "Language drift; use prior preservation with class images.",
+     "A VAE bug; change the VAE.",
+     "Normal behaviour; nothing can help."
+    ],
+    "a": 1,
+    "vi": "Đây là language drift: từ 'woman' bị đổi nghĩa. Prior preservation train kèm ảnh 'a woman' do model gốc sinh để giữ nghĩa chung."
+   },
+   {
+    "q": "A brand has 20,000 SKUs per season. Why is one LoRA per product usually a bad idea?",
+    "o": [
+     "LoRA cannot learn shoes.",
+     "LoRA files are always several gigabytes.",
+     "Training, evaluating and storing thousands of LoRAs does not scale; inpainting and compositing keep real pixels.",
+     "Products have no rare tokens."
+    ],
+    "a": 2,
+    "vi": "Mỗi LoRA cần dữ liệu, train, evaluation và QC riêng; với hàng chục nghìn SKU thì quá tốn kém, trong khi compositing giữ pixel thật chính xác hơn."
+   },
+   {
+    "q": "Which evaluation is the most trustworthy for a digital-twin LoRA?",
+    "o": [
+     "Held-out prompts with fixed seeds, face-embedding similarity and blind human review.",
+     "The four best training-time samples.",
+     "The final training loss value only.",
+     "The size of the LoRA file."
+    ],
+    "a": 0,
+    "vi": "Phải đo trên prompt chưa từng thấy, cùng seed để so checkpoint, kết hợp điểm tương đồng khuôn mặt và người duyệt ẩn danh; loss hay ảnh đẹp nhất không đủ."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "A client wants a digital twin of their in-house model. Walk me through your plan.",
+     "Khách hàng muốn digital twin của người mẫu nội bộ. Hãy trình bày kế hoạch của bạn."
+    ],
+    "a": [
+     "First, I confirm written consent that covers usage, brands and duration, and how the LoRA will be deleted if consent ends. Then I collect 20 to 40 sharp photos with varied angles, light and clothes, and write captions for everything except the identity. I train a DreamBooth LoRA on SDXL or FLUX with a rare token and prior preservation, and I save checkpoints every 200 steps. I pick the best checkpoint using held-out prompts, fixed seeds, face-embedding similarity and a blind review by the art director. Finally, I store the LoRA with access control and an expiry date.",
+     "Đầu tiên, tôi xác nhận có sự đồng ý bằng văn bản về mục đích sử dụng, brand và thời hạn, và cách xóa LoRA nếu sự đồng ý chấm dứt. Sau đó tôi thu thập 20 đến 40 ảnh sắc nét với góc, ánh sáng và trang phục đa dạng, và viết caption cho mọi thứ trừ danh tính. Tôi train DreamBooth LoRA trên SDXL hoặc FLUX với rare token và prior preservation, và lưu checkpoint mỗi 200 bước. Tôi chọn checkpoint tốt nhất bằng held-out prompt, seed cố định, độ tương đồng face embedding và một lượt duyệt ẩn danh của art director. Cuối cùng, tôi lưu LoRA với kiểm soát truy cập và ngày hết hạn."
+    ]
+   },
+   {
+    "q": [
+     "Your LoRA copies the grey studio background into every image. What went wrong and how do you fix it?",
+     "LoRA của bạn chép nền studio xám vào mọi ảnh. Đã sai ở đâu và bạn sửa thế nào?"
+    ],
+    "a": [
+     "This is overfitting caused by data with no variety, because the model learned the background as part of the subject. First, I would add images with different backgrounds, or remove the background and place the person on varied scenes. Then I would mention the background in each caption, so the model links it to words and not to the token. I would also try fewer steps or a lower rank and compare checkpoints. Finally, I would test on held-out prompts like 'on a beach' to confirm the fix.",
+     "Đây là overfitting do dữ liệu thiếu đa dạng, vì model đã học nền như một phần của đối tượng. Đầu tiên, tôi thêm ảnh có nền khác nhau, hoặc xóa nền và đặt người vào các bối cảnh đa dạng. Sau đó tôi ghi rõ nền trong từng caption, để model gắn nó với chữ chứ không phải với token. Tôi cũng thử ít bước hơn hoặc rank thấp hơn và so sánh các checkpoint. Cuối cùng, tôi test bằng held-out prompt như 'on a beach' để xác nhận đã sửa được."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "DreamBooth — Hugging Face Diffusers",
+    "https://huggingface.co/docs/diffusers/en/training/dreambooth"
+   ],
+   [
+    "LoRA — Hugging Face Diffusers",
+    "https://huggingface.co/docs/diffusers/en/training/lora"
+   ],
+   [
+    "Using LoRA for Efficient Stable Diffusion Fine-Tuning — Hugging Face Blog",
+    "https://huggingface.co/blog/lora"
+   ]
+  ],
+  "added": "2026-12-17"
+ }
+]

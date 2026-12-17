@@ -1,0 +1,602 @@
+[
+ {
+  "id": "t69",
+  "track": "cf",
+  "level": 3,
+  "added": "2026-12-17",
+  "title": "Deploying image generation models to production",
+  "title_vi": "Deploy model tạo ảnh lên production",
+  "tldr": [
+   "Image generation takes seconds per image, so production systems use async jobs with a queue and GPU workers, make each image cheaper with bf16, SDPA, torch.compile and fewer steps, and watch cost, latency, failures and model versions closely.",
+   "Tạo ảnh mất vài giây mỗi tấm, nên hệ thống production dùng job bất đồng bộ với queue và GPU worker, làm mỗi ảnh rẻ hơn bằng bf16, SDPA, torch.compile và giảm số bước, đồng thời theo dõi sát chi phí, độ trễ, lỗi và phiên bản model."
+  ],
+  "sections": [
+   {
+    "h": [
+     "Why a normal API call is not enough",
+     "Vì sao một lời gọi API bình thường là không đủ"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A text classifier answers in 50 milliseconds.",
+        "Một model phân loại văn bản trả lời trong 50 mili giây."
+       ],
+       [
+        "A diffusion model is different.",
+        "Model diffusion thì khác."
+       ],
+       [
+        "It starts from noise and cleans the image step by step, often for 20 to 50 steps.",
+        "Nó bắt đầu từ nhiễu và làm sạch ảnh từng bước, thường từ 20 đến 50 bước."
+       ],
+       [
+        "In a PyTorch benchmark, SDXL needed 7.4 seconds for one image with 30 steps on an A100.",
+        "Trong một benchmark của PyTorch, SDXL cần 7,4 giây cho một ảnh 30 bước trên A100."
+       ],
+       [
+        "Now imagine a brand asks for content kits for 2,000 products at once.",
+        "Giờ hãy tưởng tượng một thương hiệu yêu cầu content kit cho 2.000 sản phẩm cùng lúc."
+       ],
+       [
+        "If each kit has ten images, that is 20,000 images.",
+        "Nếu mỗi kit có mười ảnh, tổng cộng là 20.000 ảnh."
+       ],
+       [
+        "You cannot keep 20,000 HTTP requests open and hope that nothing times out.",
+        "Bạn không thể giữ 20.000 HTTP request mở và mong không cái nào bị timeout."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "This article shows one common design for serving image generation.",
+        "Bài này trình bày một thiết kế phổ biến để serve model tạo ảnh."
+       ],
+       [
+        "It is a general pattern, not a description of how dreem is built inside.",
+        "Đây là một mẫu chung, không phải mô tả cách dreem được xây dựng bên trong."
+       ],
+       [
+        "Creative Force's public pages list outside providers like FAL, Kling and Veo for some tasks.",
+        "Các trang công khai của Creative Force liệt kê các nhà cung cấp bên ngoài như FAL, Kling và Veo cho một số tác vụ."
+       ],
+       [
+        "So a real system often mixes self-hosted models with API calls to partners.",
+        "Nên một hệ thống thật thường kết hợp model tự host với gọi API của đối tác."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "The async job pattern",
+     "Mẫu job bất đồng bộ"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "The idea is to accept the work quickly and do it later.",
+        "Ý tưởng là nhận việc thật nhanh và làm sau."
+       ],
+       [
+        "The API checks the request, writes a job record and puts a message on a queue.",
+        "API kiểm tra request, ghi một bản ghi job và đẩy một message vào queue."
+       ],
+       [
+        "It returns a job ID at once, with the HTTP status 202 Accepted.",
+        "Nó trả về job ID ngay lập tức, với HTTP status 202 Accepted."
+       ],
+       [
+        "GPU workers take jobs from the queue, generate the images and upload them to object storage like S3.",
+        "GPU worker lấy job từ queue, tạo ảnh rồi upload lên object storage như S3."
+       ],
+       [
+        "Then the worker updates the job status and calls the client's webhook.",
+        "Sau đó worker cập nhật trạng thái job và gọi webhook của client."
+       ],
+       [
+        "Clients without a webhook can poll GET /jobs/{id} instead.",
+        "Client không có webhook có thể gọi GET /jobs/{id} định kỳ để hỏi."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "text",
+      "code": "client --POST /jobs--> API (FastAPI) --> queue (SQS / Redis)\n                          |                      |\n                     job table <---status---  GPU workers (warm models)\n                          |                      |\nclient <--webhook / GET /jobs/{id}--      object storage (S3) <-- images",
+      "cap": [
+       "The request path is fast; the slow GPU work happens behind the queue.",
+       "Đường đi của request rất nhanh; phần việc GPU chậm diễn ra phía sau queue."
+      ]
+     },
+     {
+      "t": "note",
+      "s": [
+       [
+        "Analogy: it works like a dry cleaner.",
+        "Ví von: nó hoạt động như tiệm giặt khô."
+       ],
+       [
+        "You leave the shirt, get a ticket, and they text you when it is ready.",
+        "Bạn gửi áo, nhận phiếu, và họ nhắn tin khi áo xong."
+       ],
+       [
+        "Nobody waits at the counter for two hours.",
+        "Không ai đứng chờ ở quầy hai tiếng đồng hồ."
+       ]
+      ]
+     },
+     {
+      "t": "code",
+      "lang": "python",
+      "code": "import json, uuid, redis\nfrom fastapi import FastAPI, Header\nfrom pydantic import BaseModel\n\napp, r = FastAPI(), redis.Redis()\n\nclass Job(BaseModel):\n    product_image_url: str\n    style: str = \"on-model, studio white\"\n    webhook_url: str | None = None\n\n@app.post(\"/jobs\", status_code=202)\ndef create_job(job: Job, idempotency_key: str = Header(...)):\n    if (old := r.get(f\"idem:{idempotency_key}\")):      # same request sent twice\n        return {\"job_id\": old.decode(), \"status\": \"queued\"}\n    job_id = str(uuid.uuid4())\n    r.set(f\"idem:{idempotency_key}\", job_id, ex=86400)\n    r.hset(f\"job:{job_id}\", mapping={\"status\": \"queued\", \"model\": \"gen-v7\"})\n    r.lpush(\"gen-queue\", json.dumps({\"id\": job_id, **job.model_dump()}))\n    return {\"job_id\": job_id, \"status\": \"queued\"}",
+      "cap": [
+       "A FastAPI endpoint that enqueues a job and returns 202 Accepted, with an idempotency key against duplicates.",
+       "Một endpoint FastAPI đẩy job vào queue và trả về 202 Accepted, có idempotency key để chống trùng lặp."
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Making each image cheaper and faster",
+     "Làm mỗi ảnh rẻ hơn và nhanh hơn"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Every second you save on the GPU is money saved on every image.",
+        "Mỗi giây tiết kiệm trên GPU là tiền tiết kiệm cho mọi tấm ảnh."
+       ],
+       [
+        "The PyTorch team showed this step by step for SDXL on an A100.",
+        "Team PyTorch đã trình bày việc này từng bước cho SDXL trên A100."
+       ]
+      ]
+     },
+     {
+      "t": "list",
+      "s": [
+       [
+        "Half precision: loading the model in bf16 cut the time from 7.4 to 4.6 seconds.",
+        "Half precision: nạp model ở bf16 giảm thời gian từ 7,4 xuống 4,6 giây."
+       ],
+       [
+        "SDPA, PyTorch's fused attention kernel, brought it down to 3.3 seconds.",
+        "SDPA, kernel attention gộp của PyTorch, đưa xuống còn 3,3 giây."
+       ],
+       [
+        "torch.compile on the UNet and VAE reached about 2.5 seconds.",
+        "torch.compile cho UNet và VAE đạt khoảng 2,5 giây."
+       ],
+       [
+        "Fused QKV projections and dynamic int8 quantization gave a small extra gain, to 2.4 seconds.",
+        "Gộp phép chiếu QKV và quantization int8 động cho thêm một chút, xuống 2,4 giây."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "That is about three times faster with no visible change in quality.",
+        "Tức là nhanh hơn khoảng ba lần mà chất lượng không thay đổi thấy được."
+       ],
+       [
+        "Fewer steps help even more.",
+        "Giảm số bước còn giúp nhiều hơn."
+       ],
+       [
+        "Distilled models, such as SDXL-Turbo or LCM variants, can make an image in one to eight steps.",
+        "Các model distilled, như SDXL-Turbo hay biến thể LCM, có thể tạo ảnh trong một đến tám bước."
+       ],
+       [
+        "You must check them on your golden set, because small text and logos can suffer.",
+        "Bạn phải kiểm tra chúng trên golden set, vì chữ nhỏ và logo có thể bị ảnh hưởng."
+       ],
+       [
+        "NVIDIA TensorRT can compile the model into an even faster engine for one GPU type.",
+        "NVIDIA TensorRT có thể biên dịch model thành engine nhanh hơn nữa cho một loại GPU."
+       ],
+       [
+        "Batching several images in one forward pass also raises throughput, if memory allows.",
+        "Gộp nhiều ảnh trong một lượt forward cũng tăng throughput, nếu bộ nhớ cho phép."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "One warning about torch.compile: the first call can take minutes.",
+        "Một cảnh báo về torch.compile: lần gọi đầu có thể mất vài phút."
+       ],
+       [
+        "A new image size also triggers a new compile.",
+        "Một kích thước ảnh mới cũng gây biên dịch lại."
+       ],
+       [
+        "So fix a few output sizes, and warm up each worker before it takes real jobs.",
+        "Vì vậy hãy cố định vài kích thước đầu ra, và warm up mỗi worker trước khi nhận job thật."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "GPUs, cold starts and cost per image",
+     "GPU, cold start và chi phí mỗi ảnh"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "A cold start is the time a new worker needs before its first image.",
+        "Cold start là thời gian một worker mới cần trước khi tạo được ảnh đầu tiên."
+       ],
+       [
+        "It includes starting the machine, pulling a large Docker image, loading several GB of weights and compiling.",
+        "Nó gồm khởi động máy, kéo Docker image lớn, nạp vài GB trọng số và biên dịch."
+       ],
+       [
+        "This can take several minutes.",
+        "Việc này có thể mất vài phút."
+       ],
+       [
+        "Keeping a few warm workers costs money, but it keeps latency stable.",
+        "Giữ vài worker luôn sẵn sàng thì tốn tiền, nhưng giữ độ trễ ổn định."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Autoscale on queue length, not on CPU usage.",
+        "Hãy autoscale theo độ dài queue, không theo mức dùng CPU."
+       ],
+       [
+        "If 600 jobs wait and one worker does 20 jobs a minute, you need more workers.",
+        "Nếu có 600 job đang chờ và mỗi worker làm 20 job một phút, bạn cần thêm worker."
+       ],
+       [
+        "On Kubernetes, a tool like KEDA can scale workers from a queue metric.",
+        "Trên Kubernetes, công cụ như KEDA có thể scale worker dựa trên metric của queue."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Cost per image is simple maths.",
+        "Chi phí mỗi ảnh là phép tính đơn giản."
+       ],
+       [
+        "Assume a GPU costs $2 per hour and makes one image every 3 seconds.",
+        "Giả sử một GPU giá 2 đô mỗi giờ và tạo một ảnh mỗi 3 giây."
+       ],
+       [
+        "At full use, that is 1,200 images per hour, or about $0.0017 per image.",
+        "Nếu chạy hết công suất, đó là 1.200 ảnh mỗi giờ, khoảng 0,0017 đô mỗi ảnh."
+       ],
+       [
+        "At 50% utilisation, the real cost doubles to about $0.0033.",
+        "Ở mức sử dụng 50%, chi phí thật tăng gấp đôi, khoảng 0,0033 đô."
+       ],
+       [
+        "So idle GPUs, not slow code, are often the biggest cost.",
+        "Vậy GPU ngồi không, chứ không phải code chậm, thường là khoản tốn nhất."
+       ],
+       [
+        "Also check GPU memory: SDXL in fp16 runs well on 24 GB cards.",
+        "Hãy kiểm tra cả bộ nhớ GPU: SDXL ở fp16 chạy tốt trên card 24 GB."
+       ],
+       [
+        "Bigger models may need cards with 48 or 80 GB.",
+        "Model lớn hơn có thể cần card 48 hoặc 80 GB."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Reliability, monitoring and safe releases",
+     "Độ tin cậy, giám sát và release an toàn"
+    ],
+    "blocks": [
+     {
+      "t": "list",
+      "s": [
+       [
+        "Retries: a failed job is tried two or three times, then moves to a dead-letter queue.",
+        "Retry: job lỗi được thử lại hai, ba lần, rồi chuyển vào dead-letter queue."
+       ],
+       [
+        "Idempotency: the same request sent twice must not create two jobs or two bills.",
+        "Idempotency: cùng một request gửi hai lần không được tạo hai job hay hai hóa đơn."
+       ],
+       [
+        "Monitoring: track p95 latency, failure rate, queue wait time and GPU utilisation.",
+        "Giám sát: theo dõi độ trễ p95, tỷ lệ lỗi, thời gian chờ trong queue và mức dùng GPU."
+       ],
+       [
+        "Safety filters: check every output for unsafe content and broken products before it is stored.",
+        "Bộ lọc an toàn: kiểm tra mọi ảnh đầu ra xem có nội dung không an toàn hay sản phẩm hỏng trước khi lưu."
+       ]
+      ]
+     },
+     {
+      "t": "p",
+      "s": [
+       [
+        "Version every model, and write the model version into each job record.",
+        "Đánh phiên bản cho mọi model, và ghi phiên bản model vào từng bản ghi job."
+       ],
+       [
+        "When a customer reports a bad image, you can see exactly which model made it.",
+        "Khi khách báo một ảnh xấu, bạn biết chính xác model nào đã tạo ra nó."
+       ],
+       [
+        "Release new models as a canary first, for example 5% of jobs.",
+        "Release model mới theo kiểu canary trước, ví dụ 5% số job."
+       ],
+       [
+        "Compare its failure rate and QC rejection rate with the old model.",
+        "So sánh tỷ lệ lỗi và tỷ lệ bị QC từ chối của nó với model cũ."
+       ],
+       [
+        "If the numbers get worse, roll back by switching the version flag, not by rebuilding.",
+        "Nếu số liệu xấu đi, rollback bằng cách đổi cờ phiên bản, không phải build lại."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "h": [
+     "Wrap-up",
+     "Tổng kết"
+    ],
+    "blocks": [
+     {
+      "t": "p",
+      "s": [
+       [
+        "Serving image generation is mostly a systems problem.",
+        "Serve model tạo ảnh phần lớn là bài toán hệ thống."
+       ],
+       [
+        "Use async jobs, make each image fast, keep GPUs busy and release changes carefully.",
+        "Dùng job bất đồng bộ, làm mỗi ảnh nhanh, giữ GPU luôn bận và release thay đổi cẩn thận."
+       ],
+       [
+        "Then your cost per image and your p95 latency become numbers you can plan with.",
+        "Khi đó chi phí mỗi ảnh và độ trễ p95 trở thành những con số bạn có thể dựa vào để lập kế hoạch."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "takeaways": [
+   [
+    "Image generation is slow, so use async jobs: API, queue, GPU workers, S3 and a webhook or status endpoint.",
+    "Tạo ảnh chậm, nên dùng job bất đồng bộ: API, queue, GPU worker, S3 và webhook hoặc endpoint trạng thái."
+   ],
+   [
+    "bf16, SDPA and torch.compile made SDXL about three times faster; distilled models cut steps further.",
+    "bf16, SDPA và torch.compile giúp SDXL nhanh hơn khoảng ba lần; model distilled còn giảm số bước nữa."
+   ],
+   [
+    "Cost per image is GPU price per hour divided by images per hour, and idle time raises it.",
+    "Chi phí mỗi ảnh bằng giá GPU mỗi giờ chia cho số ảnh mỗi giờ, và thời gian GPU ngồi không làm nó tăng."
+   ],
+   [
+    "Autoscale on queue length and keep some workers warm to avoid cold starts.",
+    "Autoscale theo độ dài queue và giữ vài worker luôn sẵn sàng để tránh cold start."
+   ],
+   [
+    "Use retries, idempotency keys, monitoring, model versions and canary releases with fast rollback.",
+    "Dùng retry, idempotency key, giám sát, phiên bản model và release canary có rollback nhanh."
+   ]
+  ],
+  "terms": [
+   {
+    "w": "async job",
+    "f": "async jobs",
+    "pos": "n",
+    "ipa": "/ˈeɪsɪŋk dʒɒb/",
+    "en": "A task that is accepted now and done later, while the client checks back or gets notified.",
+    "vi": "tác vụ được nhận ngay nhưng xử lý sau, client hỏi lại hoặc được báo khi xong"
+   },
+   {
+    "w": "queue",
+    "pos": "n",
+    "ipa": "/kjuː/",
+    "en": "A service that holds jobs in order until a worker takes them, such as SQS or Redis.",
+    "vi": "dịch vụ giữ các job theo thứ tự đến khi worker lấy đi, như SQS hay Redis"
+   },
+   {
+    "w": "webhook",
+    "pos": "n",
+    "ipa": "/ˈwebhʊk/",
+    "en": "A URL that your system calls to tell the client that something has happened.",
+    "vi": "URL mà hệ thống gọi tới để báo cho client biết có sự kiện xảy ra"
+   },
+   {
+    "w": "object storage",
+    "pos": "n",
+    "ipa": "/ˈɒbdʒɪkt ˈstɔːrɪdʒ/",
+    "en": "Cheap storage for files such as images, accessed by URL, like Amazon S3.",
+    "vi": "kho lưu file giá rẻ như ảnh, truy cập qua URL, ví dụ Amazon S3"
+   },
+   {
+    "w": "SDPA",
+    "pos": "n",
+    "ipa": "/es diː piː eɪ/",
+    "en": "Scaled dot product attention: PyTorch's fast, memory-efficient attention function.",
+    "vi": "hàm attention nhanh và tiết kiệm bộ nhớ của PyTorch"
+   },
+   {
+    "w": "torch.compile",
+    "pos": "n",
+    "ipa": "/tɔːtʃ kəmˈpaɪl/",
+    "en": "A PyTorch function that turns model code into optimised GPU kernels.",
+    "vi": "hàm của PyTorch biên dịch code model thành kernel GPU tối ưu"
+   },
+   {
+    "w": "distilled model",
+    "f": "distilled models",
+    "pos": "n",
+    "ipa": "/dɪˈstɪld ˈmɒdl/",
+    "en": "A smaller or faster model trained to copy a bigger one, often needing far fewer steps.",
+    "vi": "model nhỏ hoặc nhanh hơn được train để bắt chước model lớn, thường cần ít bước hơn nhiều"
+   },
+   {
+    "w": "TensorRT",
+    "pos": "n",
+    "ipa": "/ˈtensə ɑː tiː/",
+    "en": "NVIDIA's library that compiles models into fast inference engines for its GPUs.",
+    "vi": "thư viện của NVIDIA biên dịch model thành engine inference nhanh cho GPU của hãng"
+   },
+   {
+    "w": "cold start",
+    "pos": "n",
+    "ipa": "/kəʊld stɑːt/",
+    "en": "The delay before a new worker can serve, from booting, pulling images and loading weights.",
+    "vi": "độ trễ trước khi worker mới phục vụ được, do khởi động, kéo image và nạp trọng số"
+   },
+   {
+    "w": "autoscale",
+    "pos": "v",
+    "ipa": "/ˈɔːtəʊskeɪl/",
+    "en": "To add or remove workers automatically based on load.",
+    "vi": "tự động thêm hoặc bớt worker theo tải"
+   },
+   {
+    "w": "idempotency",
+    "pos": "n",
+    "ipa": "/ˌaɪdemˈpəʊtənsi/",
+    "en": "The property that repeating the same request has the same effect as sending it once.",
+    "vi": "tính chất gửi lại cùng request nhiều lần cũng chỉ có tác dụng như một lần"
+   },
+   {
+    "w": "dead-letter queue",
+    "pos": "n",
+    "ipa": "/ded ˈletə kjuː/",
+    "en": "A separate queue for jobs that failed too many times, kept for inspection.",
+    "vi": "queue riêng chứa các job lỗi quá nhiều lần, để xem xét sau"
+   },
+   {
+    "w": "p95 latency",
+    "pos": "n",
+    "ipa": "/piː ˈnaɪnti faɪv ˈleɪtənsi/",
+    "en": "The time within which 95% of requests finish.",
+    "vi": "thời gian mà 95% request hoàn thành trong đó"
+   },
+   {
+    "w": "canary",
+    "pos": "n",
+    "ipa": "/kəˈneəri/",
+    "en": "A release that sends a small share of traffic to a new version first.",
+    "vi": "kiểu release đưa một phần nhỏ traffic sang phiên bản mới trước"
+   }
+  ],
+  "questions": [
+   {
+    "q": "Why does the API return 202 Accepted and a job ID instead of the finished image?",
+    "o": [
+     "Because images cannot be sent over HTTP.",
+     "Because 202 is faster to type.",
+     "Because the GPU workers are in another country.",
+     "Because generation takes seconds per image, and holding thousands of requests open would cause timeouts."
+    ],
+    "a": 3,
+    "vi": "Tạo ảnh chậm (vài giây/ảnh), nên API nhận việc, trả job ID ngay, còn worker xử lý phía sau queue và báo kết quả qua webhook hoặc endpoint trạng thái."
+   },
+   {
+    "q": "A GPU costs $2 per hour and makes one image every 3 seconds, but it is busy only half the time. What is the real cost per image?",
+    "o": [
+     "About $0.0017",
+     "About $0.02",
+     "About $0.0033",
+     "About $2.00"
+    ],
+    "a": 2,
+    "vi": "3600/3 = 1.200 ảnh/giờ khi chạy hết công suất, tức 2/1200 ≈ 0,0017 đô; chỉ dùng 50% thì còn 600 ảnh/giờ, chi phí ≈ 0,0033 đô/ảnh."
+   },
+   {
+    "q": "What should trigger adding more GPU workers?",
+    "o": [
+     "High CPU usage on the API server.",
+     "A growing queue length compared with how fast workers finish jobs.",
+     "The time of day only.",
+     "The number of model versions."
+    ],
+    "a": 1,
+    "vi": "Với job bất đồng bộ, độ dài queue (và thời gian chờ) phản ánh trực tiếp lượng việc tồn đọng; CPU của API không cho biết GPU có đủ hay không."
+   },
+   {
+    "q": "Why should every job record store the model version?",
+    "o": [
+     "So you can trace a bad image to the exact model and compare versions during a canary release.",
+     "Because S3 requires it.",
+     "To make the image file smaller.",
+     "So the client can choose any GPU."
+    ],
+    "a": 0,
+    "vi": "Ghi phiên bản giúp truy vết ảnh lỗi về đúng model, so sánh tỷ lệ lỗi/QC giữa bản canary và bản cũ, và rollback nhanh."
+   }
+  ],
+  "interview": [
+   {
+    "q": [
+     "Design a service that generates on-model images for 20,000 products overnight.",
+     "Hãy thiết kế một dịch vụ tạo ảnh on-model cho 20.000 sản phẩm trong một đêm."
+    ],
+    "a": [
+     "First, I would make it asynchronous: an API accepts jobs with idempotency keys, writes them to a job table and pushes them to a queue. GPU workers keep the model warm, pull jobs, generate images, run quality and safety checks, and upload results to S3, then call a webhook. For capacity, if one image takes about 3 seconds, one GPU makes around 1,200 images per hour, so ten images for each of 20,000 products, or 200,000 images, need about 170 GPU-hours, which is roughly 21 GPUs for eight hours. I would autoscale on queue length and use spot instances, since overnight work can tolerate retries. Finally, I would monitor failure rate, p95 job time and GPU utilisation, and tag every image with the model version.",
+     "Đầu tiên, tôi làm nó bất đồng bộ: một API nhận job kèm idempotency key, ghi vào bảng job và đẩy vào queue. GPU worker giữ model luôn sẵn sàng, lấy job, tạo ảnh, chạy kiểm tra chất lượng và an toàn, upload kết quả lên S3 rồi gọi webhook. Về công suất, nếu một ảnh mất khoảng 3 giây, một GPU tạo khoảng 1.200 ảnh mỗi giờ, nên mười ảnh cho mỗi sản phẩm, tức 200.000 ảnh, cần khoảng 170 GPU-giờ, tương đương khoảng 21 GPU chạy tám tiếng. Tôi sẽ autoscale theo độ dài queue và dùng spot instance, vì việc chạy đêm chấp nhận được retry. Cuối cùng, tôi giám sát tỷ lệ lỗi, thời gian job p95 và mức dùng GPU, và gắn phiên bản model cho từng ảnh."
+    ]
+   },
+   {
+    "q": [
+     "Your image generation is too slow and expensive. Where do you start?",
+     "Việc tạo ảnh của bạn quá chậm và đắt. Bạn bắt đầu từ đâu?"
+    ],
+    "a": [
+     "First, I measure where the time goes: queue wait, model time per step, VAE decode and upload, plus GPU utilisation. If GPUs are idle, the fix is scheduling and batching, not the model. If the model is the bottleneck, I try the cheap wins: bf16, SDPA, torch.compile with fixed image sizes, and a better scheduler with fewer steps. Then I test a distilled model or TensorRT, but only after checking quality on our golden set, because small logos and text can break. I compare cost per image before and after, so the trade-off is clear for the team.",
+     "Đầu tiên, tôi đo xem thời gian đi đâu: chờ trong queue, thời gian model mỗi bước, VAE decode và upload, cùng mức dùng GPU. Nếu GPU ngồi không, cách sửa là lập lịch và batching, không phải model. Nếu model là nút thắt, tôi thử các cách rẻ: bf16, SDPA, torch.compile với kích thước ảnh cố định, và scheduler tốt hơn với ít bước hơn. Sau đó tôi thử model distilled hoặc TensorRT, nhưng chỉ sau khi kiểm tra chất lượng trên golden set, vì logo và chữ nhỏ dễ bị hỏng. Tôi so sánh chi phí mỗi ảnh trước và sau, để team thấy rõ sự đánh đổi."
+    ]
+   }
+  ],
+  "ref": [
+   [
+    "Accelerating Generative AI Part III: Diffusion, Fast — PyTorch Blog",
+    "https://pytorch.org/blog/accelerating-generative-ai-3/"
+   ],
+   [
+    "Accelerate inference — Hugging Face Diffusers docs",
+    "https://huggingface.co/docs/diffusers/en/optimization/fp16"
+   ],
+   [
+    "dreem — AI virtual studio for e-commerce",
+    "https://dreem.ai/"
+   ]
+  ]
+ }
+]
